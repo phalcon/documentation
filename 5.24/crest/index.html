@@ -338,7 +338,7 @@ offering lower resource consumption and high performance.
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li>PHP <code>^8.2</code>, with the <code>tokenizer</code> extension (<code>ext-tokenizer</code>; PHP turns it on by default)</li>
-<li>Phalcon v5, the <code>ext-phalcon</code> C extension (<code>^5.18</code>), or Phalcon v6, the <code>phalcon/phalcon</code> PHP implementation (<code>^6</code>). Crest itself needs neither of them to run</li>
+<li>Phalcon v5, the <code>ext-phalcon</code> C extension (<code>^5.24.1</code>), or Phalcon v6, the <code>phalcon/phalcon</code> PHP implementation (<code>^6</code>). Crest itself needs neither of them to run</li>
 <li>On Windows, Crest runs with PHP for Windows: its CI runs the unit tests and the hand-off there (see <a href="#the-global-crest-and-the-project-crest">The Global Crest and the Project Crest</a>). <code>new</code>, <code>up</code> and <code>down</code> with docker on Windows (Linux containers) get best effort only. On Windows, the Linux path is the Windows Subsystem for Linux (WSL2)</li>
 </ul>
 <h2 id="installation">Installation</h2>
@@ -477,7 +477,7 @@ offering lower resource consumption and high performance.
 </tr>
 <tr>
 <td><code>--phalcon=v5|v6</code></td>
-<td><code>v5</code> requires the C extension, 5.18 or later; <code>v6</code> the <code>phalcon/phalcon</code> package; defaults to <code>v5</code></td>
+<td><code>v5</code> requires the C extension, 5.24.1 or later; <code>v6</code> the <code>phalcon/phalcon</code> package; defaults to <code>v5</code></td>
 </tr>
 <tr>
 <td><code>--runtime=host|docker</code></td>
@@ -594,10 +594,6 @@ offering lower resource consumption and high performance.
 <td><code>crest.php</code></td>
 <td><code>'templateEngine' =&gt; 'volt'</code> (see <a href="#configuration">Configuration</a>)</td>
 </tr>
-<tr>
-<td><code>composer.json</code></td>
-<td>for <code>--phalcon=v6</code>, <code>phalcon/volt</code>: the <code>phalcon/phalcon</code> package has no Volt parser. The extension (<code>v5</code>) has it</td>
-</tr>
 </tbody>
 </table></div>
 <p><code>make:scaffold</code> then writes Volt views (see <a href="#generating-scaffolds">Generating Scaffolds</a>).</p>
@@ -660,9 +656,6 @@ offering lower resource consumption and high performance.
 </li>
 <li>
 <p>For <code>mariadb</code>, <code>mysql</code> and <code>pgsql</code>: the PDO extension in <code>resources/docker/Dockerfile</code>.</p>
-</li>
-<li>
-<p><code>phalcon/phql</code> in <code>composer.json</code>, for an MVC project with Phalcon v6. PHQL is the query language that a model uses to find rows (see <a href="#generating-models">Generating Models</a>).</p>
 </li>
 <li>
 <p>For <code>sqlite</code>: the empty file <code>storage/database.sqlite</code> (an empty file is a valid SQLite database), <code>storage/.gitkeep</code>, and <code>/storage/database.sqlite</code> in <code>.gitignore</code>. <code>--force</code> does not replace a database file that exists: git ignores the file, so nothing can restore its data.</p>
@@ -1070,8 +1063,7 @@ offering lower resource consumption and high performance.
 <span class="line"><span>No relations for users: the table has no foreign keys, and no foreign keys point to it. Relations come only from foreign keys.</span></span>
 <span class="line"><span>Created src/Models/Users.php</span></span></code></pre></figure>
 <p>Crest reads the table through the <code>db</code> service of your project. Thus it starts your front controller: <code>crest.php</code> must name it in <code>bootstrap</code> (see <a href="#commands-that-boot-the-project">Commands That Boot the Project</a>). A project from <code>crest new --flavor=mvc</code> with a database has the <code>db</code> service (see <a href="#the-database">The Database</a>). For a project without one, add a provider that registers it (<code>crest make:provider Db</code>).</p>
-<p>With the <code>phalcon/phalcon</code> package (Phalcon v6), a model also needs <code>phalcon/phql</code>, the package for PHQL (see <a href="#the-database">The Database</a>). The extension (Phalcon v5) has PHQL. For an MVC project with Phalcon v6, <code>crest new</code> with a database adds the package to <code>composer.json</code>. For another project, install it:</p>
-<figure class="nb-code-figure" data-nb-lang="bash"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="bash" data-nb-lang="bash"><code><span class="line"><span style="color:var(--code-parameter)">composer</span><span style="color:var(--code-string)"> require</span><span style="color:var(--code-string)"> phalcon/phql:1.0.x-dev</span></span></code></pre></figure>
+<p>A model finds rows with PHQL. The extension (Phalcon v5) has PHQL, and the <code>phalcon/phalcon</code> package (Phalcon v6) requires <code>phalcon/phql</code>, the package for PHQL. Thus a model needs no other package.</p>
 <p><code>Users</code> extends <code>UsersBase</code>, which extends <code>Phalcon\Mvc\Model</code>. The base has a property for each column, in the order of the table, and an <code>initialize()</code> that sets the table:</p>
 <figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">public</span><span style="color:var(--code-keyword)"> ?int</span><span style="color:var(--code-text)"> $id </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-constant)"> null</span><span style="color:var(--code-text)">;</span></span>
 <span class="line"><span style="color:var(--code-keyword)">public</span><span style="color:var(--code-keyword)"> ?string</span><span style="color:var(--code-text)"> $name </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-constant)"> null</span><span style="color:var(--code-text)">;</span></span></code></pre></figure>
@@ -1102,7 +1094,7 @@ offering lower resource consumption and high performance.
 </tbody>
 </table></div>
 <p>The column type is the type that Phalcon reads from the database. MySQL and MariaDB keep a <code>BOOLEAN</code> column as <code>TINYINT(1)</code>, so it gives <code>?int</code>. On SQLite, Phalcon reads <code>DOUBLE</code> and <code>BOOLEAN</code> columns as <code>VARCHAR</code>, so they give <code>?string</code>.</p>
-<p>On SQLite, a <code>TINYINT(1)</code> column gives <code>?int</code> before cphalcon 5.24.0 and before the tag of <code>phalcon/phalcon</code> after <code>v6.0.0RC4</code>. From these versions, it gives <code>?bool</code>, and a <code>Select</code> field in a scaffold.</p>
+<p>On SQLite, a <code>TINYINT(1)</code> column gives <code>?int</code> before cphalcon 5.24.0 and before <code>phalcon/phalcon</code> 6.0.0. From these versions, it gives <code>?bool</code>, and a <code>Select</code> field in a scaffold.</p>
 <p>Each property is nullable, with the default <code>null</code>, because a new model has no values yet. The class name comes from the table name: Crest makes the first letter of each part between <code>_</code> uppercase. <code>user_profiles</code> gives <code>UserProfiles</code>. To give a table another class, or a column another property name, see <a href="#names">Names</a>.</p>
 <p>When the table changes, run <code>make:model</code> again. Crest writes the base again, and keeps your model:</p>
 <figure class="nb-code-figure" data-nb-lang="text"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="text" data-nb-lang="text"><code><span class="line"><span>Updated src/Models/Base/UsersBase.php</span></span>
@@ -1195,7 +1187,7 @@ offering lower resource consumption and high performance.
 <p><code>--all</code> writes no models for views, and no models for the internal tables of SQLite (for example, <code>sqlite_sequence</code>). For the views too, add <code>--views</code>:</p>
 <figure class="nb-code-figure" data-nb-lang="bash"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="bash" data-nb-lang="bash"><code><span class="line"><span style="color:var(--code-parameter)">crest</span><span style="color:var(--code-string)"> make:model</span><span style="color:var(--code-constant)"> --all</span><span style="color:var(--code-constant)"> --views</span></span></code></pre></figure>
 <p>For one view, run <code>make:model &lt;view&gt;</code>. This works on each database. A view has no keys, so its model has no relations.</p>
-<p>Before cphalcon 5.24.0 and before the tag of <code>phalcon/phalcon</code> after <code>v6.0.0RC4</code>, <code>--all</code> also writes a model for each sequence on MariaDB. On PostgreSQL, it writes a model for each partition of a partitioned table, and one for the table. Phalcon lists them as tables. From these versions, a partitioned table gives one model, and a sequence or a partition gives none.</p>
+<p>Before cphalcon 5.24.0 and before <code>phalcon/phalcon</code> 6.0.0, <code>--all</code> also writes a model for each sequence on MariaDB. On PostgreSQL, it writes a model for each partition of a partitioned table, and one for the table. Phalcon lists them as tables. From these versions, a partitioned table gives one model, and a sequence or a partition gives none.</p>
 <p>To skip tables, give their names to one <code>--exclude</code>, separated by commas:</p>
 <figure class="nb-code-figure" data-nb-lang="bash"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="bash" data-nb-lang="bash"><code><span class="line"><span style="color:var(--code-parameter)">crest</span><span style="color:var(--code-string)"> make:model</span><span style="color:var(--code-constant)"> --all</span><span style="color:var(--code-constant)"> --exclude=audit_log,phalcon_migrations</span></span></code></pre></figure>
 <p>Give all the names to one <code>--exclude</code>. If you give <code>--exclude</code> two times, Crest uses only the last one.</p>
@@ -1284,7 +1276,7 @@ offering lower resource consumption and high performance.
 <figure class="nb-code-figure" data-nb-lang="text"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="text" data-nb-lang="text"><code><span class="line"><span>Skipped the relation belongsTo invoices(customer_id) -&gt; customers(id): the alias Customer has the name of a property</span></span></code></pre></figure>
 <p>Crest skips a relation when:</p>
 <ul>
-<li>the key does not name the referenced columns (SQLite accepts <code>REFERENCES customers</code>), before cphalcon 5.24.0 and before the tag of <code>phalcon/phalcon</code> after <code>v6.0.0RC4</code>. From these versions, Phalcon gives the primary key of the referenced table, and Crest writes the relation;</li>
+<li>the key does not name the referenced columns (SQLite accepts <code>REFERENCES customers</code>), before cphalcon 5.24.1 and before <code>phalcon/phalcon</code> 6.0.0. From these versions, Phalcon gives the primary key of the referenced table, and Crest writes the relation;</li>
 <li>the related table gives no class name, or a name that PHP reserves;</li>
 <li>Crest cannot read the base of the related table, for example because an attribute in it does not have two plain strings. The line gives the error;</li>
 <li>a key column of the related table has no usable property name, and no <code>--property</code> or attribute gives it one (see <a href="#names">Names</a>);</li>
@@ -1300,7 +1292,7 @@ offering lower resource consumption and high performance.
 <figure class="nb-code-figure" data-nb-lang="bash"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="bash" data-nb-lang="bash"><code><span class="line"><span style="color:var(--code-parameter)">crest</span><span style="color:var(--code-string)"> make:model</span><span style="color:var(--code-string)"> notes</span><span style="color:var(--code-constant)"> --property=</span><span style="color:var(--code-string)">"it's_id=userId"</span></span>
 <span class="line"><span style="color:var(--code-parameter)">crest</span><span style="color:var(--code-string)"> make:model</span><span style="color:var(--code-string)"> users</span></span></code></pre></figure>
 <p>You can also add a skipped relation in your model, in <code>initialize()</code> after <code>parent::initialize()</code>.</p>
-<p>Composite keys work on MySQL and MariaDB: the fields are arrays, for example <code>['order_id', 'line_no']</code>. On PostgreSQL and SQLite, composite keys work from the C extension cphalcon 5.24.0 and from the tag of <code>phalcon/phalcon</code> after <code>v6.0.0RC4</code>. Before these versions, Phalcon gives the wrong columns for a composite key on PostgreSQL. On SQLite, Phalcon gives one key for each column of a composite key. Thus Crest writes one relation for each column, and each relation uses only a part of the key.</p>
+<p>Composite keys work on MySQL and MariaDB: the fields are arrays, for example <code>['order_id', 'line_no']</code>. On PostgreSQL, composite keys work from the C extension cphalcon 5.24.0, and on SQLite from cphalcon 5.24.1. With <code>phalcon/phalcon</code>, they work from 6.0.0 on both. Before these versions, Phalcon gives the wrong columns for a composite key on PostgreSQL. On SQLite, Phalcon gives one key for each column of a composite key. Thus Crest writes one relation for each column, and each relation uses only a part of the key.</p>
 <p>An alias with the name of a <code>get</code> method of <code>Phalcon\Mvc\Model</code>, for example <code>Messages</code> (<code>getMessages()</code>) or <code>Source</code> (<code>getSource()</code>), works as a property (<code>$user-&gt;Messages</code>) and through <code>getRelated('Messages')</code>, but not as <code>$user-&gt;getMessages()</code>: PHP calls the method of the model.</p>
 <h3 id="the-schema">The Schema</h3>
 <p>Crest reads the tables of the default schema of the connection. To read the tables of another schema, give its name in the <code>models</code> key of <code>crest.php</code>:</p>
@@ -1345,7 +1337,7 @@ offering lower resource consumption and high performance.
 <p>When neither table is in the default schema, the error gives both names, and a line for one of them is enough. A table with a line in <code>models.classes</code> keeps its class, as the table of the default schema does: the error then gives only the other table. <code>make:model billing.users</code> stops with the same error.</p>
 <p>A foreign key to a table of a schema of the list gives a relation in each direction: a <code>belongsTo()</code> in the model of the key, and a <code>hasMany()</code> in the model of the referenced table. Crest gets the schema of the referenced table from Phalcon (<code>getReferencedSchema()</code>). A key to a schema that the list does not have gives a <code>Skipped</code> line:</p>
 <figure class="nb-code-figure" data-nb-lang="text"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="text" data-nb-lang="text"><code><span class="line"><span>Skipped the relation belongsTo receipts(customer_id) -&gt; crm.customers(id): the schema crm is not in models.schema</span></span></code></pre></figure>
-<p>Before cphalcon 5.24.0, on PostgreSQL, Phalcon gives the name of the database as the schema of each key. Thus with a list of schemas, each key gives a <code>Skipped</code> line there, also a key in one schema. cphalcon 5.24.0 and <code>phalcon/phalcon</code> 6.0.0 have the fix. A string, or no key, reads the keys as before, on each version.</p>
+<p>Before cphalcon 5.24.1, on PostgreSQL, Phalcon gives the name of the database as the schema of each key. Thus with a list of schemas, each key gives a <code>Skipped</code> line there, also a key in one schema. cphalcon 5.24.1 and <code>phalcon/phalcon</code> 6.0.0 have the fix. A string, or no key, reads the keys as before, on each version.</p>
 <p><code>model-base</code> has the placeholder <code>{{ name }}</code>: the name of the table, with its schema when it is not the default schema, for the comment of the base. <code>{{ table }}</code> is the table with no schema, for <code>setSource()</code>. A copy that you published before Crest added <code>{{ name }}</code> works, and its comment gives the table with no schema.</p>
 <p><strong>A key to another schema.</strong> With a string, or with no key, Crest writes a relation only to a table of the schema that it reads. A foreign key to a table of another schema gives no relation, also with no <code>models.schema</code>:</p>
 <figure class="nb-code-figure" data-nb-lang="text"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="text" data-nb-lang="text"><code><span class="line"><span>Skipped the relation belongsTo invoices(customer_id) -&gt; customers(id): the table customers is in another schema</span></span></code></pre></figure>
@@ -1354,7 +1346,7 @@ offering lower resource consumption and high performance.
 <ul>
 <li>When the schema also has a table or a view with the name of the referenced table, Crest cannot see the difference. It writes the relation to the model of that table or view in the schema.</li>
 <li>A key from a table of another schema to a table of this schema gives no <code>hasMany()</code>: Crest does not read the other schemas. With a list of schemas, Crest reads each schema of the list (see <strong>More than one schema</strong>).</li>
-<li>On PostgreSQL, two schemas can have the same table with the same key column. If you do not give the keys a name, PostgreSQL gives the two keys the same name, for example <code>invoices_customer_id_fkey</code>. Two keys with the same name can point to tables or columns with different names. For such keys, before cphalcon 5.24.0 and before the tag of <code>phalcon/phalcon</code> after <code>v6.0.0RC4</code>, Phalcon gives one key with the columns of the two keys. Crest then writes a relation with the column two times, or a <code>Skipped</code> line, for that key. To fix it, give one of the two keys another name, or use the release with the fix.</li>
+<li>On PostgreSQL, two schemas can have the same table with the same key column. If you do not give the keys a name, PostgreSQL gives the two keys the same name, for example <code>invoices_customer_id_fkey</code>. Two keys with the same name can point to tables or columns with different names. For such keys, before cphalcon 5.24.0 and before <code>phalcon/phalcon</code> 6.0.0, Phalcon gives one key with the columns of the two keys. Crest then writes a relation with the column two times, or a <code>Skipped</code> line, for that key. To fix it, give one of the two keys another name, or use the release with the fix.</li>
 </ul>
 <h3 id="getters-and-setters">Getters and Setters</h3>
 <p>phalcon-devtools is the Phalcon Devtools command line tool (see <a href="#references">References</a>). With <code>--get-set</code>, it wrote models with protected properties, and a getter and a setter for each column. With <code>'getSet' =&gt; true</code> in the <code>models</code> key of <code>crest.php</code>, each base that <code>make:model</code> writes has protected typed properties, and a getter and a setter for each property. The base of the table <code>people</code> (<code>id</code>, <code>first_name</code>) is:</p>
@@ -1443,7 +1435,7 @@ offering lower resource consumption and high performance.
 <li>A setter accepts only the type of the column, or null. In a file with <code>strict_types</code>, another type is a <code>TypeError</code>. A write through <code>__set()</code> (<code>$user-&gt;age = '42'</code>) and <code>assign()</code> use the weak rules of PHP: <code>'42'</code> converts, but <code>'abc'</code> for an <code>int</code> is a <code>TypeError</code>. The setters of devtools had no types, so they accepted each value.</li>
 <li>A getter gives the typed value.</li>
 </ul>
-<p>On <code>phalcon/phalcon</code> <code>v6.0.0RC4</code> and before, a write through <code>__set()</code> or <code>assign()</code> gives a <code>TypeError</code> when the value does not have the type of the column, also for <code>'42'</code>.</p>
+<p>Before <code>phalcon/phalcon</code> 6.0.0, a write through <code>__set()</code> or <code>assign()</code> gives a <code>TypeError</code> when the value does not have the type of the column, also for <code>'42'</code>.</p>
 <h3 id="when-makemodel-stops">When <code>make:model</code> Stops</h3>
 <p>Crest stops, and writes no file, when:</p>
 <ul>
@@ -1848,7 +1840,6 @@ offering lower resource consumption and high performance.
 <li>A foreign key column gets the field of its type, for example a <code>Numeric</code> field, not a list of the related rows.</li>
 <li>A <code>DELETE</code> that a foreign key refuses gives an error page.</li>
 <li>A column with the name <code>page</code> is also the parameter of the page in the URL.</li>
-<li>A project with the <code>phalcon/phalcon</code> package (Phalcon v6) needs <code>phalcon/phql</code> (see <a href="#the-database">The Database</a>).</li>
 </ul>
 <h2 id="generating-actions">Generating Actions</h2>
 <p><span class="badge badge--adr">ADR</span> For ADR projects (see the flavor table in <a href="#overview">Overview</a>).</p>
