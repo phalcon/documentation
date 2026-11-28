@@ -51,7 +51,7 @@ To start, see [Installation](#installation) and [Quick Start](#quick-start).
 ## Requirements
 
 - PHP `^8.2`, with the `tokenizer` extension (`ext-tokenizer`; PHP turns it on by default)
-- Phalcon v5, the `ext-phalcon` C extension (`^5.18`), or Phalcon v6, the `phalcon/phalcon` PHP implementation (`^6`). Crest itself needs neither of them to run
+- Phalcon v5, the `ext-phalcon` C extension (`^5.24.1`), or Phalcon v6, the `phalcon/phalcon` PHP implementation (`^6`). Crest itself needs neither of them to run
 - On Windows, Crest runs with PHP for Windows: its CI runs the unit tests and the hand-off there (see [The Global Crest and the Project Crest](#the-global-crest-and-the-project-crest)). `new`, `up` and `down` with docker on Windows (Linux containers) get best effort only. On Windows, the Linux path is the Windows Subsystem for Linux (WSL2)
 
 ## Installation
@@ -319,7 +319,7 @@ An MVC project has `public/index.php` (the web entry point) and the front contro
 | `--template-engine=phtml\|volt\|none` | the view engine of an MVC project: `phtml`, the default, `volt` (see [Volt](#volt)), or `none` for a project with no views (see [The MVC Project](#the-mvc-project)). An ADR project has no views, so `new` stops when you give it |
 | `--namespace=<name>` | root namespace for the generated code; defaults to `App` |
 | `--php=<major.minor>` | PHP version for `composer.json` and the Dockerfile; defaults to `8.4`, and must be 8.2 or later |
-| `--phalcon=v5\|v6` | `v5` requires the C extension, 5.18 or later; `v6` the `phalcon/phalcon` package; defaults to `v5` |
+| `--phalcon=v5\|v6` | `v5` requires the C extension, 5.24.1 or later; `v6` the `phalcon/phalcon` package; defaults to `v5` |
 | `--runtime=host\|docker` | where the project commands run (the `runtime` key of `crest.php`); defaults to `docker` |
 | `--service=<name>` | the docker compose service, for `docker`; defaults to `app` |
 | `--database=none\|mariadb\|mysql\|pgsql\|sqlite` | the database of the project; defaults to `none`. See [The Database](#the-database) |
@@ -387,7 +387,6 @@ The project then changes in these files:
 | `themes/default/` | the layout `index.volt` and the view `index/index.volt` |
 | `var/cache/volt/.gitignore` | keeps the compiled views out of git, and keeps the folder |
 | `crest.php` | `'templateEngine' => 'volt'` (see [Configuration](#configuration)) |
-| `composer.json` | for `--phalcon=v6`, `phalcon/volt`: the `phalcon/phalcon` package has no Volt parser. The extension (`v5`) has it |
 
 `make:scaffold` then writes Volt views (see [Generating Scaffolds](#generating-scaffolds)).
 
@@ -424,7 +423,6 @@ With a database, `new` also writes:
   `DB_NAME` is the project name, with `_` in place of `-`, cut to 64 characters. `DB_USERNAME` is the same name, cut to 32 characters. For `sqlite`, `.env` has only `DB_NAME=storage/database.sqlite`, relative to the project root.
 - For `mariadb`, `mysql` and `pgsql`: the service `database` in `docker-compose.yml`, with a named volume for its data and a health check. The app service starts when the database accepts connections. Thus `crest make:model` works right after `crest up` and `crest install`. The database listens on the host only at `127.0.0.1`, on the port `DB_PUBLISHED_PORT`: other computers cannot connect to it.
 - For `mariadb`, `mysql` and `pgsql`: the PDO extension in `resources/docker/Dockerfile`.
-- `phalcon/phql` in `composer.json`, for an MVC project with Phalcon v6. PHQL is the query language that a model uses to find rows (see [Generating Models](#generating-models)).
 - For `sqlite`: the empty file `storage/database.sqlite` (an empty file is a valid SQLite database), `storage/.gitkeep`, and `/storage/database.sqlite` in `.gitignore`. `--force` does not replace a database file that exists: git ignores the file, so nothing can restore its data.
 
 docker compose gives the values of `.env` to the app container. PHP on the host does not read `.env`. There, `DbProvider` uses its defaults: `127.0.0.1` and the published port. `DbProvider` reads each value from `getenv()`, then from `$_ENV`, then takes the default.
@@ -893,11 +891,7 @@ Created src/Models/Users.php
 
 Crest reads the table through the `db` service of your project. Thus it starts your front controller: `crest.php` must name it in `bootstrap` (see [Commands That Boot the Project](#commands-that-boot-the-project)). A project from `crest new --flavor=mvc` with a database has the `db` service (see [The Database](#the-database)). For a project without one, add a provider that registers it (`crest make:provider Db`).
 
-With the `phalcon/phalcon` package (Phalcon v6), a model also needs `phalcon/phql`, the package for PHQL (see [The Database](#the-database)). The extension (Phalcon v5) has PHQL. For an MVC project with Phalcon v6, `crest new` with a database adds the package to `composer.json`. For another project, install it:
-
-```bash
-composer require phalcon/phql:1.0.x-dev
-```
+A model finds rows with PHQL. The extension (Phalcon v5) has PHQL, and the `phalcon/phalcon` package (Phalcon v6) requires `phalcon/phql`, the package for PHQL. Thus a model needs no other package.
 
 `Users` extends `UsersBase`, which extends `Phalcon\Mvc\Model`. The base has a property for each column, in the order of the table, and an `initialize()` that sets the table:
 
@@ -1246,7 +1240,7 @@ Skipped the relation belongsTo invoices(customer_id) -> customers(id): the alias
 
 Crest skips a relation when:
 
-- the key does not name the referenced columns (SQLite accepts `REFERENCES customers`), before cphalcon 5.24.0 and before `phalcon/phalcon` 6.0.0. From these versions, Phalcon gives the primary key of the referenced table, and Crest writes the relation;
+- the key does not name the referenced columns (SQLite accepts `REFERENCES customers`), before cphalcon 5.24.1 and before `phalcon/phalcon` 6.0.0. From these versions, Phalcon gives the primary key of the referenced table, and Crest writes the relation;
 - the related table gives no class name, or a name that PHP reserves;
 - Crest cannot read the base of the related table, for example because an attribute in it does not have two plain strings. The line gives the error;
 - a key column of the related table has no usable property name, and no `--property` or attribute gives it one (see [Names](#names));
@@ -1275,7 +1269,7 @@ crest make:model users
 
 You can also add a skipped relation in your model, in `initialize()` after `parent::initialize()`.
 
-Composite keys work on MySQL and MariaDB: the fields are arrays, for example `['order_id', 'line_no']`. On PostgreSQL and SQLite, composite keys work from the C extension cphalcon 5.24.0 and from `phalcon/phalcon` 6.0.0. Before these versions, Phalcon gives the wrong columns for a composite key on PostgreSQL. On SQLite, Phalcon gives one key for each column of a composite key. Thus Crest writes one relation for each column, and each relation uses only a part of the key.
+Composite keys work on MySQL and MariaDB: the fields are arrays, for example `['order_id', 'line_no']`. On PostgreSQL, composite keys work from the C extension cphalcon 5.24.0, and on SQLite from cphalcon 5.24.1. With `phalcon/phalcon`, they work from 6.0.0 on both. Before these versions, Phalcon gives the wrong columns for a composite key on PostgreSQL. On SQLite, Phalcon gives one key for each column of a composite key. Thus Crest writes one relation for each column, and each relation uses only a part of the key.
 
 An alias with the name of a `get` method of `Phalcon\Mvc\Model`, for example `Messages` (`getMessages()`) or `Source` (`getSource()`), works as a property (`$user->Messages`) and through `getRelated('Messages')`, but not as `$user->getMessages()`: PHP calls the method of the model.
 
@@ -1374,7 +1368,7 @@ A foreign key to a table of a schema of the list gives a relation in each direct
 Skipped the relation belongsTo receipts(customer_id) -> crm.customers(id): the schema crm is not in models.schema
 ```
 
-Before cphalcon 5.24.0, on PostgreSQL, Phalcon gives the name of the database as the schema of each key. Thus with a list of schemas, each key gives a `Skipped` line there, also a key in one schema. cphalcon 5.24.0 and `phalcon/phalcon` 6.0.0 have the fix. A string, or no key, reads the keys as before, on each version.
+Before cphalcon 5.24.1, on PostgreSQL, Phalcon gives the name of the database as the schema of each key. Thus with a list of schemas, each key gives a `Skipped` line there, also a key in one schema. cphalcon 5.24.1 and `phalcon/phalcon` 6.0.0 have the fix. A string, or no key, reads the keys as before, on each version.
 
 `model-base` has the placeholder `{{ name }}`: the name of the table, with its schema when it is not the default schema, for the comment of the base. `{{ table }}` is the table with no schema, for `setSource()`. A copy that you published before Crest added `{{ name }}` works, and its comment gives the table with no schema.
 
@@ -1784,7 +1778,6 @@ $url->setBaseUri('/');
 - A foreign key column gets the field of its type, for example a `Numeric` field, not a list of the related rows.
 - A `DELETE` that a foreign key refuses gives an error page.
 - A column with the name `page` is also the parameter of the page in the URL.
-- A project with the `phalcon/phalcon` package (Phalcon v6) needs `phalcon/phql` (see [The Database](#the-database)).
 
 ## Generating Actions
 
