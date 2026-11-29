@@ -34,11 +34,13 @@ The `adapter` value is not case-sensitive.
 :::warning[WARNING]
 SQLite cannot do some changes with `ALTER TABLE`. When a migration changes an existing SQLite table, the package ignores these changes:
 
-* Modify a column
+* Modify a column, for example its type, its size, `NOT NULL` or its default. A rename of a column works. See [Renamed columns](#renamed-columns).
 * Add or drop a primary key
 * Add or drop a foreign key
 
-To make these changes, drop the table and create it again. A new SQLite table gets its primary key and its foreign keys in the `CREATE TABLE` statement.
+SQLite adds a new column at the end of the table. It ignores `first` and `after`.
+
+To make these changes, drop the table and create it again. A new SQLite table gets its primary key and its foreign keys in the `CREATE TABLE` statement. A primary key of more than one column keeps the order of the key.
 :::
 
 ## Installing via Composer
@@ -126,6 +128,8 @@ The `--table` option accepts:
 
 For the data options, see [Export data](#export-data).
 
+`generate` does not write a migration for the SQLite internal tables, for example `sqlite_sequence`, or for the PostgreSQL tables of an extension, for example `spatial_ref_sys` of PostGIS.
+
 `generate` compares each table with the newest migration file of that table, in all the migrations directories. If no table changed, `generate` creates no version and shows this message:
 
 ```
@@ -190,20 +194,20 @@ The configuration has two sections: `database` and `application`.
 
 ### Application options
 
-| Key                       | Description                                                                                                             |
-|---------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| `migrations`              | Migrations directory. To use more than one directory, separate them with commas                                         |
-| `log-in-db`               | `true` - keep the migrations log in the database. `false` - keep it in a file. See [Migrations log](#migrations-log)    |
-| `log-path`                | Path of the log file (file log). Default: `.phalcon/migration-version`. A relative path starts in the project directory |
-| `log-table`               | Name of the log table (database log). Default: `phalcon_migrations`                                                     |
-| `ts-based`                | `true` - `run`, `list`, `export` and `generate` use timestamp based versions. `false` (default) - incremental versions  |
-| `descr`                   | Description for timestamp based versions. When you set it, `generate` always creates a timestamp based version          |
-| `export-data-from-tables` | Tables to export data from. An array, or a comma-separated string. The data is exported with every migration            |
-| `namespace`               | Namespace of the generated migration classes                                                                            |
-| `truncate`                | `true` - same as the `--truncate` option                                                                                |
-| `no-auto-increment`       | `true` - same as the `--no-auto-increment` option                                                                       |
-| `skip-ref-schema`         | `true` - same as the `--skip-ref-schema` option                                                                         |
-| `skip-foreign-checks`     | `true` - same as the `--skip-foreign-checks` option                                                                     |
+| Key                       | Description                                                                                                                                                                            |
+|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `migrations`              | Migrations directory. To use more than one directory, separate them with commas                                                                                                        |
+| `log-in-db`               | `true` - keep the migrations log in the database. `false` - keep it in a file. See [Migrations log](#migrations-log)                                                                   |
+| `log-path`                | Path of the log file. Default: `.phalcon/migration-version`. A relative path starts in the project directory. With the database log, `run` reads this file when the log table is empty |
+| `log-table`               | Name of the log table (database log). Default: `phalcon_migrations`                                                                                                                    |
+| `ts-based`                | `true` - `run`, `list`, `export` and `generate` use timestamp based versions. `false` (default) - incremental versions                                                                 |
+| `descr`                   | Description for timestamp based versions. When you set it, `generate` always creates a timestamp based version                                                                         |
+| `export-data-from-tables` | Tables to export data from. An array, or a comma-separated string. The data is exported with every migration                                                                           |
+| `namespace`               | Namespace of the generated migration classes                                                                                                                                           |
+| `truncate`                | `true` - same as the `--truncate` option                                                                                                                                               |
+| `no-auto-increment`       | `true` - same as the `--no-auto-increment` option                                                                                                                                      |
+| `skip-ref-schema`         | `true` - same as the `--skip-ref-schema` option                                                                                                                                        |
+| `skip-foreign-checks`     | `true` - same as the `--skip-foreign-checks` option                                                                                                                                    |
 
 Each key has the same name as its CLI option. When you set a key and its CLI option, the CLI option wins.
 
@@ -213,6 +217,8 @@ To turn off a boolean key of the configuration from the CLI, give the option the
 * `false`, `no`, `n`, `off`, `0`
 
 Other values stop the command with an error. `--force=false` is the same as no `--force`.
+
+In the configuration, a boolean key can have a text value, for example a quoted INI value (`truncate = "false"`) or a value from an environment variable. A text uses the same words, with no case: `false`, `no`, `n`, `off`, `0` and an empty text are `false`. Other texts are `true`.
 
 :::warning[WARNING]
 Four keys have new names. The old names work in version 4, but each old name gives a PHP deprecation notice. Version 5.0 removes the old names.
@@ -539,6 +545,41 @@ These rules apply to the column definitions of a generated file:
 | `'primary' => true`                 | Written on the primary key columns on PostgreSQL and SQLite                                                                                                                                                                                         |
 | `'autoIncrement' => true`           | On SQLite, written for an `AUTOINCREMENT` column                                                                                                                                                                                                    |
 
+### Renamed columns
+
+The morph renames a column of the table when the file has a column with a new name at the place of that column, and the definition in the file is the same as the definition that the database gives for that column. The place is the column before it, or the column after it. The data of the column stays. MySQL, PostgreSQL and SQLite (3.25.0 and later) rename the column.
+
+```php
+<?php
+
+use Phalcon\Migrations\Db\Column;
+
+// Version 1.0.0
+$email = new Column('email', [
+    'type'    => Column::TYPE_VARCHAR,
+    'size'    => 255,
+    'notNull' => true,
+    'after'   => 'id',
+]);
+
+// Version 1.0.1: the same definition with a new name. On MySQL and PostgreSQL, the morph renames email to login.
+$login = new Column('login', [
+    'type'    => Column::TYPE_VARCHAR,
+    'size'    => 255,
+    'notNull' => true,
+    'after'   => 'id',
+]);
+```
+
+The morph compares the file with the definition that the database reads. A file that `generate` wrote has this definition. A definition that you wrote can be different. For example:
+
+* SQLite creates a `Column::TYPE_VARCHAR` column as `TEXT`, and reads it as `Column::TYPE_TEXT` with no size. For this reason, the example above does not rename on SQLite.
+* For a `TEXT` column, MySQL gives the size `65535`, and SQLite gives no size.
+
+If the definition is not the same, the morph adds the new column and drops the old column. The data of the old column is lost. On SQLite and PostgreSQL, a new `NOT NULL` column with no default stops the run when the table has rows.
+
+To rename a column, rename it in your development database (`ALTER TABLE ... RENAME COLUMN`), then run `generate`. Change the definition of the column in a different version.
+
 ### UUID primary keys
 
 The package does not make UUID values. Use one of these two methods for a UUID primary key.
@@ -671,7 +712,7 @@ The `DELETE` of a table that other tables refer to fails. With `ON DELETE CASCAD
 
 ### Clean the database
 
-The `clean` action drops the tables of the database, or deletes their data. It does not drop the log table. Without `--force`, it stops with the error `The clean action drops tables or deletes data: add --force to run it.`
+The `clean` action drops the tables of the database, or deletes their data. It does not drop the log table, the SQLite internal tables (for example `sqlite_sequence`) or the PostgreSQL tables of an extension. Without `--force`, it stops with the error `The clean action drops tables or deletes data: add --force to run it.`
 
 ```
 vendor/bin/phalcon-migrations clean --force
@@ -710,6 +751,12 @@ CREATE TABLE `users` (
 * The output has no data.
 * The database does not change. If a `morph()` method has code other than `morphTable()`, `export` runs that code.
 
+To write the SQL to a file, redirect the output. The banner and the error messages go to stderr, so the file has only the SQL:
+
+```
+vendor/bin/phalcon-migrations export --config=migrations.php > schema.sql
+```
+
 ## CLI Arguments and options
 
 **Arguments**
@@ -742,7 +789,7 @@ CREATE TABLE `users` (
 | `--data-only`                 | Delete the data and keep the tables (`clean` only)                                                                                                        |
 | `--ts-based`                  | Timestamp based migration version                                                                                                                         |
 | `--log-in-db`                 | Keep migrations log in the database table rather than in file. See [Migrations log](#migrations-log)                                                      |
-| `--log-path=s`                | Path of the log file (file log only). Default: `.phalcon/migration-version`                                                                               |
+| `--log-path=s`                | Path of the log file. With the database log, `run` reads it when the log table is empty. Default: `.phalcon/migration-version`                            |
 | `--log-table=s`               | Name of the log table (database log only). Default: `phalcon_migrations`                                                                                  |
 | `--namespace=s`               | Namespace of the generated migration classes (Generating only)                                                                                            |
 | `--dry`                       | Attempt requested operation without making changes to system (Generating only). `run --dry` stops with the error `The --dry option is for generate only.` |
@@ -754,6 +801,8 @@ CREATE TABLE `users` (
 | `--help`                      | Shows this help                                                                                                                                           |
 
 A boolean option takes `=false` to turn off a value of the configuration, for example `--log-in-db=false`. See [Application options](#application-options).
+
+The command writes the banner `Phalcon Migrations` and the error messages to stderr. The output of the action goes to stdout.
 
 ## Incremental versions
 
@@ -768,6 +817,8 @@ vendor/bin/phalcon-migrations generate --version=2.0.0
 A version with fewer than three parts gets zeros. For example, `--version=1.1` creates the version `1.1.0`.
 
 If the version already exists, the command stops with an error. To overwrite the files of the existing version, add `--force`.
+
+A version with another name can be the same version, for example `1.0.0.0` and `1.0.0` (see [Order of the versions](#order-of-the-versions)). `generate --version=1.0.0.0` next to `1.0.0` stops with the error `Version 1.0.0 already exists`. With `--force`, it overwrites the files of `1.0.0`.
 
 ### Order of the versions
 
