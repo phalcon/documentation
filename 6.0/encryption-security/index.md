@@ -533,7 +533,7 @@ echo $random->uuid(); // 1378c906-64bb-4f81-a8d6-4ae1bfcdec22
 
 ## UUID
 
-[Phalcon\Encryption\Security\Uuid][security-uuid] is a factory that generates UUIDs (Universally Unique Identifiers) for versions 1 through 7 as defined by [RFC 4122][rfc-4122] and [RFC 9562][rfc-9562]. Each version adapter is instantiated once and cached for reuse.
+[Phalcon\Encryption\Security\Uuid][security-uuid] is a factory that generates UUIDs (Universally Unique Identifiers) for versions 1 through 7 as defined by [RFC 4122][rfc-4122] and [RFC 9562][rfc-9562]. Each method returns a new object of a version class (`Version1` to `Version7` in the `Phalcon\Encryption\Security\Uuid` namespace), which holds a new UUID.
 
 ### Namespace Constants
 
@@ -548,38 +548,42 @@ echo $random->uuid(); // 1378c906-64bb-4f81-a8d6-4ae1bfcdec22
 
 ### Methods
 
+Each method returns an object. The object gives the UUID as a string: cast it with `(string)`, use it in a string context (for example `echo`), or encode it with `json_encode()`.
+
 ```php
-public function v1(): string
+public function v1(): Version1
 ```
 
-Generates a version 1 (time-based) UUID using a 60-bit UUID timestamp and a random node/clock-sequence.
+Generates a version 1 (time-based) UUID from a 60-bit timestamp, a random clock sequence and the node. The node is the MAC address of the host, or a random node when the package cannot read a MAC address.
 
 ```php
-public function v3(string $namespaceName, string $name): string
+public function v3(string $namespaceName, string $name): Version3
 ```
 
 Generates a version 3 (name-based MD5) UUID. The same namespace + name pair always produces the same UUID.
 
 ```php
-public function v4(): string
+public function v4(): Version4
 ```
 
 Generates a version 4 (random) UUID.
 
 ```php
-public function v5(string $namespaceName, string $name): string
+public function v5(string $namespaceName, string $name): Version5
 ```
 
 Generates a version 5 (name-based SHA-1) UUID. The same namespace + name pair always produces the same UUID.
 
 ```php
-public function v6(): string
+public function v6(): Version6
 ```
 
 Generates a version 6 (reordered time-based) UUID. Fields are reordered so that UUIDs sort lexicographically in chronological order.
 
+`Version1` and `Version6` are time-based. They also have `getDateTime(): DateTimeImmutable`, the time of the UUID, and `getNode(): string`, the node as 12 hexadecimal characters.
+
 ```php
-public function v7(): string
+public function v7(): Version7
 ```
 
 Generates a version 7 (Unix timestamp + random) UUID per RFC 9562. Monotonically increasing within the same millisecond window.
@@ -615,7 +619,7 @@ echo $uuid->v6();
 echo $uuid->v7();
 ```
 
-Because each adapter is instantiated lazily and cached, repeated calls to the same `v*()` method reuse the same adapter instance.
+Each call returns a new object with a new UUID. Versions 3 and 5 are the exception: the same namespace and name give the same UUID.
 
 ```php
 <?php
@@ -624,9 +628,12 @@ use Phalcon\Encryption\Security\Uuid;
 
 $uuid = new Uuid();
 
-// The v4 adapter is created once and reused
-$id1 = $uuid->v4();
-$id2 = $uuid->v4();
+$id1 = (string) $uuid->v4();
+$id2 = (string) $uuid->v4();
+// $id1 and $id2 are two different UUIDs
+
+$id   = $uuid->v7();
+$json = json_encode(['id' => $id]); // {"id":"<the UUID>"}
 ```
 
 ### Contracts
