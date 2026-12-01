@@ -15,7 +15,7 @@ title: "Tutorial - INVO"
 INVO runs on two Phalcon distributions from the same source tree:
 
 - **Phalcon v5** minimum `5.0` - the C extension. This is the default when the extension is loaded.
-- **Phalcon v6** currently `6.0` alpha - the `phalcon/phalcon` PHP package. No extension is required.
+- **Phalcon v6** currently `6.0` - the `phalcon/phalcon` PHP package. No extension is required.
 - The two are mutually exclusive at runtime. When the v5 extension is loaded, PHP uses it and the v6 package is shadowed.
 
 :::info[NOTE]
@@ -70,6 +70,10 @@ After the project is created, edit `.env` for your database, then create the sch
 composer migrate
 ```
 
+:::info[NOTE]
+INVO 6.0.0 uses the latest version of [Phalcon Migrations][db-migrations], version 5 (`phalcon/migrations` `^5.0`). The `composer migrate` script runs `phalcon-migrations run --config=resources/migrations.php`. The migrations create the tables and import the demo data. The configuration keeps the migrations log in the database, in the `phalcon_migrations` table.
+:::
+
 Serve the application with the built-in PHP web server:
 
 ```bash
@@ -106,15 +110,15 @@ The image installs one distribution at a time, selected by the `PHALCON_VARIANT`
 
 ```bash
 docker compose up -d --build                      # v5 (C extension, default)
-PHALCON_VARIANT=v6 docker compose up -d --build   # v6 (phalcon/phalcon, alpha)
+PHALCON_VARIANT=v6 docker compose up -d --build   # v6 (phalcon/phalcon)
 ```
 
 **Choosing the PHP version**
 
-The image is built for one PHP version at a time, selected by the `PHP_VERSION` build argument. The default is `8.5`, and `8.2` through `8.5` are supported:
+The image is built for one PHP version at a time, selected by the `PHP_VERSION` build argument. `8.2` through `8.5` are supported. When `PHP_VERSION` is not set, the default is `8.5`. The `.env.example` file sets `PHP_VERSION=8.2`, so a `.env` copied from it builds PHP 8.2. A value on the command line overrides the `.env` file:
 
 ```bash
-docker compose up -d --build                  # PHP 8.5 (default)
+docker compose up -d --build                  # PHP_VERSION of .env, or 8.5
 PHP_VERSION=8.2 docker compose up -d --build  # PHP 8.2
 ```
 
@@ -136,7 +140,7 @@ To run INVO directly on your host:
 
 ## Structure
 
-INVO follows the [PDS skeleton][pds-skeleton] layout. The application source lives under `src`, the views under `themes`, and all tooling configuration under `resources`:
+INVO follows the [PDS skeleton][pds-skeleton] layout. The application source lives under `src`, the views under `themes`, and most of the tooling configuration under `resources`. `docker-compose.yml` is in the project root:
 
 ```bash
 invo/
@@ -179,7 +183,7 @@ invo/
 | `src/Models`           | Database models                                        |
 | `src/Plugins`          | Plugins (security, not-found)                           |
 | `src/Providers`        | Providers: register services in the DI container        |
-| `tests`                | PHPUnit suites (unit, functional)                       |
+| `tests`                | PHPUnit suites (unit, functional, browser)               |
 | `themes/invo`          | Volt views                                              |
 | `var`                  | Runtime cache and logs                                  |
 
@@ -348,6 +352,7 @@ declare(strict_types=1);
 
 namespace Invo\Providers;
 
+use Invo\Exception;
 use Phalcon\Di\DiInterface;
 use Phalcon\Di\ServiceProviderInterface;
 
@@ -376,7 +381,7 @@ INVO reads installation-specific values from a `.env` file with [Dotenv][dotenv]
 | Option           | Description                                                                        |
 |------------------|------------------------------------------------------------------------------------|
 | `PROJECT_PREFIX` | Prefix for the Docker container and Compose project names. Defaults to `invo`.     |
-| `PHP_VERSION`    | PHP version used to build the Docker image. Defaults to `8.5`.                      |
+| `PHP_VERSION`    | PHP version of the Docker image. Defaults to `8.5`. `.env.example` sets `8.2`.     |
 | `PHALCON_VARIANT`| Phalcon distribution to install in the image, `v5` or `v6`. Defaults to `v5`.      |
 | `APP_PORT`       | Host port mapped to the container's port `8080`. Defaults to `8080`.               |
 | `UID` / `GID`    | Host user and group id used inside the container.                                  |
@@ -427,7 +432,7 @@ Phalcon does not enforce a convention for settings. Sections organize the option
 
 Because Phalcon is decoupled, a container gives every part of the application access to the registered services. The container is a [Phalcon\Di\Di][di]. It performs dependency injection and service location, instantiating components as they are needed.
 
-Most services are registered with anonymous functions, so the objects are created lazily. In `SessionProvider`, the closure only runs the first time the application requests the `session` service:
+Most services are registered with anonymous functions, so the objects are created lazily, the first time that the application requests the service. `SessionProvider` registers the `session` service this way. `SessionBagProvider` requests the `session` service when it registers the `sessionBag` service, so the session starts during the bootstrap of each request:
 
 ```php
 <?php
@@ -699,7 +704,7 @@ If the credentials do not match, the user is forwarded to the login page with a 
 
 ## Backend Security
 
-The backend is a private area for registered users only. Every time a user requests a controller and action, the application verifies that the current role (stored in the session) has access. If not, it forwards to the home page.
+The backend is a private area for registered users only. Every time a user requests a controller and action, the application verifies that the current role (stored in the session) has access. If not, it forwards to the `errors/show401` page and destroys the session. A controller that the ACL does not know forwards to the `errors/show404` page.
 
 To do this, INVO uses the [Dispatcher][dispatcher] component. When a URL is requested, the [Route][routing] component identifies the controller and action, and the [Dispatcher][dispatcher] loads the controller and executes the action.
 
@@ -748,7 +753,7 @@ class DispatcherProvider implements ServiceProviderInterface
 
 ### Events
 
-The [Events Manager][events] attaches listeners to a type of event. The event type here is `dispatch`. INVO attaches listeners to the `beforeExecuteRoute` and `beforeException` events. It uses them to check permissions and to catch not-found pages.
+The [Events Manager][events] attaches listeners to a type of event. The event type here is `dispatch`. INVO attaches listeners to the `beforeExecuteRoute` and `beforeException` events. It uses them to check permissions, to show the not-found page (`errors/show404`), and to show an error page (`errors/show500`) for other exceptions.
 
 When `beforeExecuteRoute` fires, the `SecurityPlugin` is notified:
 
@@ -995,14 +1000,14 @@ class ProductsController extends ControllerBase
 | `createAction` | Creates a product from the data entered in the `new` action                                              |
 | `deleteAction` | Deletes an existing product                                                                              |
 | `editAction`   | Shows the view to `edit` an existing product                                                             |
-| `indexAction`  | The start action, shows the `search` view                                                                |
+| `indexAction`  | The start action, shows the search form (the `index` view)                                               |
 | `newAction`    | Shows the view to create a `new` product                                                                 |
 | `saveAction`   | Updates a product from the data entered in the `edit` action                                             |
 | `searchAction` | Runs the `search` from the criteria sent by the `index`, returning a paginator for the results           |
 
 ## Search Form
 
-CRUD starts with the search form. It shows each field of the `products` table so the user can enter search criteria. The `products` table relates to `product_types`, so that field is populated from the `ProductTypes` model.
+CRUD starts with the search form. It shows the fields of the `products` table that the user can search on: `id`, `name`, `product_types_id` and `price`. The `products` table relates to `product_types`, so that field is populated from the `ProductTypes` model.
 
 `indexAction` passes a new `ProductsForm` to the view:
 
@@ -1011,8 +1016,6 @@ CRUD starts with the search form. It shows each field of the `products` table so
 
 public function indexAction(): void
 {
-    $this->persistent->searchParams = null;
-
     $this->view->form = new ProductsForm();
 }
 ```
@@ -1103,7 +1106,7 @@ $name->addValidators(
 $this->add($name);
 ```
 
-The `id` field is a hidden element when editing, and the product type is a `Select` element populated with `ProductTypes::find()`:
+On the search form, the `id` field is a text element. When the form gets the `edit` option, as in the `new` and `edit` actions, the `id` field is a hidden element. The product type is a `Select` element populated with `ProductTypes::find()`:
 
 ```php
 <?php
@@ -1123,41 +1126,41 @@ $type = new Select(
 );
 ```
 
-The `Select` element uses the resultset from `ProductTypes::find()` to fill the HTML `select`. Once the form is passed to the view, it is rendered:
+The `Select` element uses the resultset from `ProductTypes::find()` to fill the HTML `select`. Once the form is passed to the view (`themes/invo/products/index.volt`), it is rendered:
 
 ```twig
-<div class="row mb-3">
-    <div class="col-xs-12 col-md-6">
-        <h2>Search products</h2>
+<div class="page-head">
+    <div>
+        <h1>Products</h1>
+        <div class="sub">The items you put on invoices.</div>
     </div>
-    <div class="col-xs-12 col-md-6 text-right">
-        {{ link_to("products/new", "Create Product", "class": "btn btn-primary") }}
+    <div class="form-actions">
+        <a class="btn btn-secondary" href="{{ url('producttypes/index') }}">Product types →</a>
+        <a class="btn btn-primary" href="{{ url('products/new') }}">+ New product</a>
     </div>
 </div>
 
-<form action="/products/search" role="form" method="get">
+<form class="form-card" action="{{ url('products/search') }}" method="post">
     {% for element in form %}
         {% if is_a(element, 'Phalcon\Forms\Element\Hidden') %}
             {{ element }}
         {% else %}
-            <div class="form-group">
+            <div class="field">
                 {{ element.label() }}
-                <div class="controls">
-                    {{ element.setAttribute("class", "form-control") }}
-                </div>
+                {{ element.setAttribute("class", "form-control") }}
             </div>
         {% endif %}
     {% endfor %}
 
-    {{ submit_button("Search", "class": "btn btn-primary") }}
+    <button class="btn btn-dark" type="submit">Search</button>
 </form>
 ```
 
-When submitted, the `search` action runs the search from the data entered by the user.
+The form sends the data with `POST` to the `search` action, which runs the search from the data entered by the user.
 
 ## Search
 
-The `search` action has two operations. On `POST`, it runs the search from the submitted data. On `GET`, it moves the paginator to the requested page. The HTTP method is checked with the [Request][request] component:
+On `POST`, the `search` action builds the search from the submitted data and stores it. Then, on each request, it runs the stored search and shows the page that the `page` query parameter gives. The pagination links use `GET`. The HTTP method is checked with the [Request][request] component:
 
 ```php
 <?php
@@ -1165,12 +1168,10 @@ The `search` action has two operations. On `POST`, it runs the search from the s
 public function searchAction(): void
 {
     if ($this->request->isPost()) {
-        // POST
-    } else {
-        // GET
+        // Build the search from the submitted data and store it
     }
 
-    // ...
+    // Run the stored search and show the requested page
 }
 ```
 
@@ -1181,46 +1182,52 @@ public function searchAction(): void
 
 $query = Criteria::fromInput(
     $this->di,
-    'Products',
+    Products::class,
     $this->request->getPost()
 );
 ```
 
 `Criteria::fromInput` inspects the values that differ from `''` and `null` and builds the criteria:
 
-- If the field type is `text` or similar (`char`, `varchar`, `text`), it uses an SQL `like` operator.
+- If the column type is `varchar`, it uses an SQL `LIKE` operator, with the value between `%` characters.
 - Otherwise, it uses the `=` operator.
 
 `Criteria` ignores `$_POST` values that do not match a field. Values are escaped with bound parameters.
 
-The produced parameters are stored in the controller's persistent bag:
+The produced parameters are stored in the persistent bag. The parameters of `Criteria` also have the container in the `di` key. The action sets this key to `null`, so the container is not stored in the session:
 
 ```php
 <?php
 
-$this->persistent->searchParams = $query->getParams();
+$this->persistent->searchParams = ['di' => null] + $query->getParams();
 ```
 
-The `persistent` property is a session bag, a [Phalcon\Session\Bag][session-persistent-data] that persists data between requests. It is independent per controller.
+The `persistent` property gives the `sessionBag` service, a [Phalcon\Session\Bag][session-persistent-data] that persists data between requests. `SessionBagProvider` registers one shared bag with the name `bag`, so all the controllers use the same bag.
 
-The query runs from the built parameters:
+The query runs from the stored parameters:
 
 ```php
 <?php
 
-$products = Products::find($parameters);
+$parameters = [];
+if ($this->persistent->searchParams) {
+    $parameters = $this->persistent->searchParams;
+}
 
-if (count($products) === 0) {
+$products = Products::find($parameters);
+if (count($products) == 0) {
     $this->flash->notice('The search did not find any products');
 
     $this->dispatcher->forward([
         'controller' => 'products',
         'action'     => 'index',
     ]);
+
+    return;
 }
 ```
 
-If nothing is found, the user is forwarded to `index`. Otherwise, the results are passed to a paginator:
+If nothing is found, the user is forwarded to `index`. Otherwise, a paginator gets the current page:
 
 ```php
 <?php
@@ -1229,44 +1236,34 @@ use Phalcon\Paginator\Adapter\Model as Paginator;
 
 // ...
 
-$paginator = new Paginator(
-    [
-        'data'  => $products,
-        'limit' => 5,
-        'page'  => $numberPage,
-    ]
-);
+$paginator = new Paginator([
+    'model'      => Products::class,
+    'parameters' => $parameters,
+    'limit'      => 10,
+    'page'       => $this->request->getQuery('page', 'int', 1),
+]);
 
-$page = $paginator->paginate();
+$this->view->page = $paginator->paginate();
 ```
 
-The [paginator][db-pagination] receives the results, a per-page limit, and the page number. `paginate()` returns the chunk for the current page, which is passed to the view:
-
-```php
-<?php
-
-$this->view->page = $page;
-```
+The [paginator][db-pagination] receives the model, the search parameters, a per-page limit and the page number from the `page` query parameter. `paginate()` returns the chunk for the current page, which is passed to the view.
 
 In the view (`themes/invo/products/search.volt`), the current page is traversed with a Volt `for`:
 
 ```twig
 {% for product in page.items %}
     <tr>
-        <td>{{ product.id }}</td>
-        <td>{{ product.getProductTypes().name }}</td>
-        <td>{{ product.name }}</td>
-        <td>${{ "%.2f"|format(product.price) }}</td>
-        <td>{{ product.getActiveDetail() }}</td>
-        <td width="7%">
-            {{ link_to("products/edit/" ~ product.id, "Edit", "class": "btn btn-default") }}
-        </td>
-        <td width="7%">
-            {{ link_to("products/delete/" ~ product.id, "Delete", "class": "btn btn-default") }}
+        <td class="id">{{ product.id }}</td>
+        <td class="name">{{ product.name }}</td>
+        <td><span class="badge-type">{{ product.productTypes.name }}</span></td>
+        <td class="num">${{ "%.2f"|format(product.price) }}</td>
+        <td class="actions">
+            <a href="{{ url('products/edit/' ~ product.id) }}">Edit</a>
+            <a class="del" href="{{ url('products/delete/' ~ product.id) }}">Delete</a>
         </td>
     </tr>
 {% else %}
-    No products are recorded
+    <tr><td colspan="5">No products are recorded.</td></tr>
 {% endfor %}
 ```
 
@@ -1288,7 +1285,7 @@ A Volt `for` is the equivalent of a PHP `foreach`. It also supports `loop.first`
 {% endfor %}
 ```
 
-`product.id` in Volt is the same as `$product->id` in PHP. Some fields are rendered differently. For example, `product.getProductTypes().name` reads the related product type. To understand it, look at the `Products` model (`src/Models/Products.php`):
+`product.id` in Volt is the same as `$product->id` in PHP. Some fields are rendered differently. For example, `product.productTypes.name` reads the related product type. To understand it, look at the `Products` model (`src/Models/Products.php`):
 
 ```php
 <?php
@@ -1324,16 +1321,16 @@ class Products extends Model
 }
 ```
 
-`initialize()` is called once per request. It defines a relationship: the `product_types_id` attribute of `Products` relates to the `id` of `ProductTypes`, with the alias `productTypes`. The alias exposes the related record through the `getProductTypes()` magic method:
+`initialize()` is called once per request. It defines a relationship: the `product_types_id` attribute of `Products` relates to the `id` of `ProductTypes`, with the alias `productTypes`. The alias exposes the related record as the `productTypes` property. The `getProductTypes()` magic method gives the same record:
 
 ```twig
-<td>{{ product.getProductTypes().name }}</td>
+<td><span class="badge-type">{{ product.productTypes.name }}</span></td>
 ```
 
 The `price` is formatted with a Volt filter:
 
 ```twig
-<td>${{ "%.2f"|format(product.price) }}</td>
+<td class="num">${{ "%.2f"|format(product.price) }}</td>
 ```
 
 In PHP this is:
@@ -1342,98 +1339,87 @@ In PHP this is:
 <?php echo sprintf('%.2f', $product->price) ?>
 ```
 
-Whether a product is active is rendered with a model helper, `getActiveDetail()`, which returns `Yes` or `No` from the `active` field:
-
-```twig
-<td>{{ product.getActiveDetail() }}</td>
-```
+The model also has a helper, `getActiveDetail()`, which returns `Yes` or `No` from the `active` field. The `search` view does not use it.
 
 ## Create/Update
 
 Records are created and updated through the `new` and `edit` views. The submitted data is sent to the `create` and `save` actions.
 
-To create a product, the submitted data is assigned to a new `Products` instance:
+To create a product, `createAction` makes a new `Products` instance, and the form binds the submitted data to it:
 
 ```php
 <?php
 
 public function createAction(): void
 {
-    if (true !== $this->request->isPost()) {
-        $this->dispatcher->forward([
-            'controller' => 'products',
-            'action'     => 'index',
-        ]);
+    if (!$this->request->isPost()) {
+        $this->forward('products', 'index');
+
+        return;
     }
 
-    $form    = new ProductsForm();
-    $product = new Products();
+    $form            = new ProductsForm();
+    $product         = new Products();
+    $product->active = Status::ACTIVE;
 
-    $product->id               = $this->request->getPost('id', 'int');
-    $product->product_types_id = $this->request->getPost('product_types_id', 'int');
-    $product->name             = $this->request->getPost('name', 'striptags');
-    $product->price            = $this->request->getPost('price', 'double');
-    $product->active           = $this->request->getPost('active');
+    if (!$form->isValid($this->request->getPost(), $product)) {
+        $this->flashErrorsAndForward($form->getMessages(), 'products', 'new');
 
-    // ...
+        return;
+    }
+
+    if (!$product->save()) {
+        $this->flashErrorsAndForward($product->getMessages(), 'products', 'new');
+
+        return;
+    }
+
+    $form->clear();
+    $this->flash->success('Product was created successfully');
+
+    $this->forward('products', 'index');
 }
 ```
 
-The form filters sanitize the input when the data is passed to it. Filtering is optional but recommended. The ORM also escapes the data and casts it according to the column types.
+A new product is always active (`Status::ACTIVE`). `isValid()` runs every validator of the form. It also applies the filters of the form and assigns the filtered values to `$product`. Filtering is optional but recommended. The ORM also escapes the data and casts it according to the column types.
 
-Validation runs through the form:
+If the validation or `save()` fails, the messages are shown and the user returns to `products/new`. If `save()` succeeds, the form is cleared and the user goes to `products/index` with a success message.
+
+The `forward()`, `flashErrorsAndForward()` and `notFound()` helpers are in `ControllerBase` (`src/Controllers/ControllerBase.php`):
 
 ```php
 <?php
 
-$form = new ProductsForm();
-$product = new Products();
-
-$data = $this->request->getPost();
-
-if (true !== $form->isValid($data, $product)) {
-    $messages = $form->getMessages();
-
+protected function flashErrorsAndForward(
+    iterable $messages,
+    string $controller,
+    string $action,
+    array $params = []
+): void {
     foreach ($messages as $message) {
-        $this->flash->error($message->getMessage());
+        $this->flash->error((string) $message);
     }
 
-    $this->dispatcher->forward([
-        'controller' => 'products',
-        'action'     => 'new',
-    ]);
+    $this->forward($controller, $action, $params);
 }
-```
 
-`isValid()` runs every validator on the form. If validation fails, `$messages` holds the failures. If validation passes, the record is saved:
-
-```php
-<?php
-
-if ($product->save() === false) {
-    $messages = $product->getMessages();
-
-    foreach ($messages as $message) {
-        $this->flash->error($message->getMessage());
-    }
-
+protected function forward(string $controller, string $action, array $params = []): void
+{
     $this->dispatcher->forward([
-        'controller' => 'products',
-        'action'     => 'new',
+        'controller' => $controller,
+        'action'     => $action,
+        'params'     => $params,
     ]);
 }
 
-$form->clear();
-
-$this->flash->success('Product was created successfully');
-
-$this->dispatcher->forward([
-    'controller' => 'products',
-    'action'     => 'index',
-]);
+protected function notFound(string $message, string $controller, string $action, array $params = []): void
+{
+    $this->flash->error($message);
+    $this->forward($controller, $action, $params);
+}
 ```
 
-If `save()` fails, the messages are shown and the user returns to `products/new`. If it succeeds, the form is cleared and the user is redirected to `products/index` with a success message.
+A forward does not stop the action. For this reason, the actions return after each forward.
 
 To update a product, the existing record is loaded and bound to the form:
 
@@ -1442,29 +1428,18 @@ To update a product, the existing record is loaded and bound to the form:
 
 public function editAction($id): void
 {
-    if (true !== $this->request->isPost()) {
-        $product = Products::findFirstById($id);
+    $product = Products::findFirstById($id);
+    if (!$product) {
+        $this->notFound('Product was not found', 'products', 'index');
 
-        if (null === $product) {
-            $this->flash->error('Product was not found');
-
-            $this->dispatcher->forward([
-                'controller' => 'products',
-                'action'     => 'index',
-            ]);
-        }
-
-        $this->view->form = new ProductsForm(
-            $product,
-            [
-                'edit' => true,
-            ]
-        );
+        return;
     }
+
+    $this->view->form = new ProductsForm($product, ['edit' => true]);
 }
 ```
 
-The record is bound to the form by passing the model as the first argument. The user can change the values and submit them to the `save` action, which validates and saves them the same way as `create`.
+The record is bound to the form by passing the model as the first argument. The user can change the values and submit them to the `save` action. `saveAction` loads the product from the `id` field, then validates and saves it the same way as `create`.
 
 ## Dynamic Titles
 
@@ -1545,6 +1520,7 @@ The title is rendered in the main template (`themes/invo/index.volt`) with the V
 [config]: /5.24/config/
 [controllers]: /5.24/controllers/
 [crud]: https://en.wikipedia.org/wiki/Create,_read,_update_and_delete
+[db-migrations]: /5.24/db-migrations/
 [db-pagination]: /5.24/db-pagination/
 [di]: /5.24/di/
 [di-factorydefault]: /5.24/di/#factory-default

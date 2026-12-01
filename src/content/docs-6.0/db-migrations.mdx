@@ -139,7 +139,7 @@ Info: Nothing to generate: no table changed since the last version
 The compare ignores the version and the MySQL `AUTO_INCREMENT` value. If one table changed, `generate` writes the files of all the tables. With `--data` or `--export-data-from-tables`, `generate` always creates a version.
 
 :::info[NOTE]
-The format of the generated files changed after version 4.0.1. For this reason, the first `generate` after an update from 4.0.1 or earlier always creates a version.
+The format of the generated files changed in version 5.0.0. For this reason, the first `generate` after an update from 4.0.1 or earlier always creates a version.
 :::
 
 ### Run migrations
@@ -221,7 +221,7 @@ Other values stop the command with an error. `--force=false` is the same as no `
 In the configuration, a boolean key can have a text value, for example a quoted INI value (`truncate = "false"`) or a value from an environment variable. A text uses the same words, with no case: `false`, `no`, `n`, `off`, `0` and an empty text are `false`. Other texts are `true`.
 
 :::warning[WARNING]
-Four keys have new names. The old names work in version 4, but each old name gives a PHP deprecation notice. Version 5.0 removes the old names.
+Four keys have new names. The old names work in version 5, but each old name gives a PHP deprecation notice. Version 6.0 removes the old names.
 
 | New name                  | Old name               |
 |---------------------------|------------------------|
@@ -297,14 +297,18 @@ The package records each version that it applies. It uses the log to find the ve
 The file log and the database log are separate. Use the same log setting for all the `run`, `list` and `clean` commands of a project.
 :::
 
+:::info[NOTE]
+On MySQL and SQLite, the package compares the name of the log table with no case. `clean`, `generate` and the table checks of `import-log` and `run` skip each table with the name of the log table in any case, for example `migrations_log` and `MIGRATIONS_LOG`. The log itself uses the exact name. On Linux, MySQL table names are case-sensitive by default (`lower_case_table_names = 0`), so `--log-table=MIGRATIONS_LOG` and `--log-table=migrations_log` are two log tables. Use the same case for the name of the log table in all the commands. PostgreSQL compares the exact name.
+:::
+
 ### The default log
 
-In version 4, the file log is the default. In version 5.0, the database log becomes the default.
+In version 5, the file log is the default. In version 6.0, the database log becomes the default.
 
 If no setting chooses the log, `run`, `list` and `clean` give this PHP deprecation notice:
 
 ```
-The file log is the default in 4.x. 5.0 uses the database log. Set log-in-db (migrationsInDb in PHP) to true, then run import-log, or set it to false to keep the file log.
+The file log is the default in 5.x. 6.0 uses the database log. Set log-in-db (migrationsInDb in PHP) to true, then run import-log, or set it to false to keep the file log.
 ```
 
 To stop the notice, choose the log with one of these settings:
@@ -421,6 +425,88 @@ The `config` value must be a `Phalcon\Migrations\Utils\Config` object. Use `Conf
 | `skip-foreign-checks` | `bool`             | `true` - disable the foreign key checks during the run                                                                                                             |
 | `truncate`            | `bool`             | `true` - empty each table before `batchInsert()` imports its data                                                                                                  |
 
+### Other actions in PHP
+
+The other actions also have a static method in `Phalcon\Migrations\Migrations`. Each method needs the `config` key, with a `Phalcon\Migrations\Utils\Config` object.
+
+**`Migrations::generate()`**
+
+| Key                    | Type               | Description                                                                                                   |
+|------------------------|--------------------|---------------------------------------------------------------------------------------------------------------|
+| `config`               | `Config`           | Database configuration (required)                                                                             |
+| `migrationsDir`        | `array`            | Migrations directories (required)                                                                             |
+| `tableName`            | `string`           | Table name, comma-separated table names or a prefix with an asterisk. `@` - all the tables (required)         |
+| `version`              | `string`           | Version to generate. Default: the next version                                                                |
+| `force`                | `bool`             | `true` - overwrite the files of an existing version                                                           |
+| `tsBased`              | `bool`             | `true` - generate a timestamp based version                                                                   |
+| `descr`                | `string`           | Description of a timestamp based version                                                                      |
+| `exportData`           | `string`           | `always` or `oncreate`. See [Export data](#export-data)                                                       |
+| `exportDataFromTables` | `array`            | Tables to export data from                                                                                    |
+| `noAutoIncrement`      | `bool`             | `true` - leave out the `AUTO_INCREMENT` value of the table                                                    |
+| `skip-ref-schema`      | `bool`             | `true` - leave out the schema of the referenced table in the foreign keys                                     |
+| `namespace`            | `string`           | Namespace of the generated migration classes                                                                  |
+| `log-table`            | `string`           | Name of the log table, which `generate` skips. Default: `phalcon_migrations`                                  |
+| `verbose`              | `bool`             | `true` - dry run. `generate` writes no files. The `--dry` option of the CLI sets this key                     |
+
+**`Migrations::listAll()`**
+
+| Key             | Type     | Description                                      |
+|-----------------|----------|--------------------------------------------------|
+| `config`        | `Config` | Database configuration (required)                |
+| `migrationsDir` | `array`  | Migrations directories (required)                |
+| `tsBased`       | `bool`   | `true` - use timestamp based versions (required) |
+
+`listAll()` also accepts the `directory`, `migrationsInDb`, `log-path` and `log-table` keys of `Migrations::run()`.
+
+**`Migrations::clean()`**
+
+| Key         | Type     | Description                                                   |
+|-------------|----------|---------------------------------------------------------------|
+| `config`    | `Config` | Database configuration (required)                             |
+| `tableName` | `string` | Comma-separated table names. Default: `@` (all the tables)    |
+| `data-only` | `bool`   | `true` - delete the rows and keep the tables                  |
+
+`clean()` also accepts the `directory`, `migrationsInDb`, `log-path` and `log-table` keys of `Migrations::run()`.
+
+:::warning[WARNING]
+`Migrations::clean()` has no `force` key. The method drops the tables, or deletes their data, when you call it.
+:::
+
+**`Migrations::export()`**
+
+| Key             | Type               | Description                                                |
+|-----------------|--------------------|------------------------------------------------------------|
+| `config`        | `Config`           | Database configuration (required)                          |
+| `migrationsDir` | `array` / `string` | Migrations directories (required)                          |
+| `version`       | `string`           | Version to export. Default: the newest version             |
+| `tableName`     | `string`           | Comma-separated table names. Default: `@` (all the tables) |
+| `tsBased`       | `bool`             | `true` - use timestamp based versions                      |
+
+`export()` prints the SQL. See [Export the schema](#export-the-schema).
+
+```php
+<?php
+
+use Phalcon\Migrations\Migrations;
+use Phalcon\Migrations\Utils\Config;
+
+$config = Config::fromArray([
+    'database' => [
+        'adapter'  => 'mysql',
+        'host'     => '127.0.0.1',
+        'username' => 'root',
+        'password' => '',
+        'dbname'   => 'shop',
+    ],
+]);
+
+Migrations::generate([
+    'config'        => $config,
+    'migrationsDir' => [__DIR__ . '/db/migrations'],
+    'tableName'     => 'invoices,customers',
+]);
+```
+
 ## Migration files
 
 Each version is a directory in the migrations directory. The version directory has one PHP file for each table. The name of the file is the table name, for example `users.php`.
@@ -527,6 +613,138 @@ Since version 4.0.0, migration files use the `Phalcon\Migrations\Db\Column`, `Ph
 
 In version 4.0.1 and earlier, each file has a named class. The class name is the table name in CamelCase, then `Migration_`, then the version stamp, for example `UsersMigration_100`. These files run as before, also next to new files of the same table. `migrate-files` does not change them. To get the new format for a table, run `generate` again.
 
+### Column types
+
+The `type` option of a column takes one of the `Column::TYPE_*` constants of `Phalcon\Migrations\Db\Column`. The table shows the SQL type that each database gets.
+
+| Constant                     | MySQL        | PostgreSQL          | SQLite       |
+|------------------------------|--------------|---------------------|--------------|
+| `Column::TYPE_BIGINTEGER`    | `BIGINT`     | `BIGINT`            | `INTEGER`    |
+| `Column::TYPE_BIT`           | `BIT`        | `BIT`               | `INTEGER`    |
+| `Column::TYPE_BLOB`          | `BLOB`       | `BYTEA`             | `BLOB`       |
+| `Column::TYPE_BOOLEAN`       | `TINYINT(1)` | `BOOLEAN`           | `INTEGER`    |
+| `Column::TYPE_CHAR`          | `CHAR`       | `CHARACTER`         | `CHARACTER`  |
+| `Column::TYPE_DATE`          | `DATE`       | `DATE`              | `DATE`       |
+| `Column::TYPE_DATETIME`      | `DATETIME`   | `TIMESTAMP`         | `DATETIME`   |
+| `Column::TYPE_DECIMAL`       | `DECIMAL`    | `NUMERIC`           | `NUMERIC`    |
+| `Column::TYPE_DOUBLE`        | `DOUBLE`     | `DOUBLE PRECISION`  | `REAL`       |
+| `Column::TYPE_ENUM`          | `ENUM`       | `VARCHAR`           | `TEXT`       |
+| `Column::TYPE_FLOAT`         | `FLOAT`      | `FLOAT`             | `REAL`       |
+| `Column::TYPE_INTEGER`       | `INT`        | `INTEGER`           | `INTEGER`    |
+| `Column::TYPE_JSON`          | `JSON`       | `JSON`              | `TEXT`       |
+| `Column::TYPE_JSONB`         | `JSON`       | `JSONB`             | `TEXT`       |
+| `Column::TYPE_LONGBLOB`      | `LONGBLOB`   | `BYTEA`             | `BLOB`       |
+| `Column::TYPE_LONGTEXT`      | `LONGTEXT`   | `TEXT`              | `TEXT`       |
+| `Column::TYPE_MEDIUMBLOB`    | `MEDIUMBLOB` | `BYTEA`             | `BLOB`       |
+| `Column::TYPE_MEDIUMINTEGER` | `MEDIUMINT`  | `INTEGER`           | `INTEGER`    |
+| `Column::TYPE_MEDIUMTEXT`    | `MEDIUMTEXT` | `TEXT`              | `TEXT`       |
+| `Column::TYPE_SET`           | `SET`        | No mapping          | No mapping   |
+| `Column::TYPE_SMALLINTEGER`  | `SMALLINT`   | `SMALLINT`          | `INTEGER`    |
+| `Column::TYPE_TEXT`          | `TEXT`       | `TEXT`              | `TEXT`       |
+| `Column::TYPE_TIME`          | `TIME`       | `TIME`              | `TEXT`       |
+| `Column::TYPE_TIMESTAMP`     | `TIMESTAMP`  | `TIMESTAMP`         | `DATETIME`   |
+| `Column::TYPE_TINYBLOB`      | `TINYBLOB`   | `BYTEA`             | `BLOB`       |
+| `Column::TYPE_TINYINTEGER`   | `TINYINT`    | `SMALLINT`          | `INTEGER`    |
+| `Column::TYPE_TINYTEXT`      | `TINYTEXT`   | `TEXT`              | `TEXT`       |
+| `Column::TYPE_UUID`          | No mapping   | `UUID`              | No mapping   |
+| `Column::TYPE_VARCHAR`       | `VARCHAR`    | `CHARACTER VARYING` | `TEXT`       |
+
+*No mapping* means that the database has no type for the constant. Do not use the constant with that database.
+
+PostgreSQL and SQLite create a `Column::TYPE_ENUM` column as a text column. They do not keep the list of values.
+
+The `size` option applies to these types:
+
+* MySQL: all the types, except the `BLOB` and `TEXT` types, `BOOLEAN`, `DATE`, `DATETIME`, `DOUBLE`, `FLOAT`, `JSON`, `TIME` and `TIMESTAMP`. For the integer types, the size is only a display width.
+* PostgreSQL: only `BIT`, `CHAR`, `DECIMAL`, `ENUM` and `VARCHAR`.
+* SQLite: no type. The package does not write a size for SQLite.
+
+### Column options
+
+The second argument of `new Column()` is an array of options:
+
+| Option              | Type     | Default                | Description                                                                                                                                                     |
+|---------------------|----------|------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `type`              | `string` | `Column::TYPE_VARCHAR` | Type of the column. See [Column types](#column-types)                                                                                                           |
+| `size`              | `int`    | None                   | Size of the column, for example `255` for `VARCHAR(255)`. See [Column types](#column-types)                                                                     |
+| `scale`             | `int`    | None                   | Number of digits after the decimal point. Use it with `size`, for example `'size' => 10, 'scale' => 2` for `DECIMAL(10,2)`                                      |
+| `unsigned`          | `bool`   | `false`                | `true` - `UNSIGNED` (MySQL only)                                                                                                                                |
+| `notNull`           | `bool`   | `true`                 | `true` - `NOT NULL`. `false` - the column accepts `NULL`                                                                                                        |
+| `default`           | `mixed`  | None                   | Default value. `null` gives `DEFAULT NULL`. `CURRENT_TIMESTAMP`, `CURRENT_TIMESTAMP()` and `NOW()` have no quotes. Other values are texts in quotes             |
+| `defaultExpression` | `bool`   | `false`                | `true` - the `default` is an expression, with no quotes (PostgreSQL only)                                                                                       |
+| `onUpdate`          | `string` | None                   | `CURRENT_TIMESTAMP` gives `ON UPDATE CURRENT_TIMESTAMP` (MySQL only)                                                                                            |
+| `autoIncrement`     | `bool`   | `false`                | MySQL: `AUTO_INCREMENT`. PostgreSQL: `SERIAL`, with `primary`, when the morph creates the table. SQLite: `INTEGER PRIMARY KEY AUTOINCREMENT`, with `primary`    |
+| `primary`           | `bool`   | `false`                | The column is part of the primary key. When the morph creates the table and the `indexes` have no primary key, the primary key has the columns with this option |
+| `first`             | `bool`   | `false`                | `true` - the morph adds the column as the first column of the table (MySQL only)                                                                                |
+| `after`             | `string` | None                   | The morph adds the column after this column (MySQL only)                                                                                                        |
+| `comment`           | `string` | `''`                   | Comment of the column (MySQL and PostgreSQL)                                                                                                                    |
+| `options`           | `array`  | None                   | Values of a `Column::TYPE_ENUM` or `Column::TYPE_SET` column (MySQL only)                                                                                       |
+
+:::warning[WARNING]
+The default of `notNull` is `true`. A column with no `notNull` option is `NOT NULL`. To accept `NULL`, set `'notNull' => false`.
+:::
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Phalcon\Migrations\Db\Column;
+use Phalcon\Migrations\Db\Index;
+use Phalcon\Migrations\Mvc\Model\Migration;
+
+return new class extends Migration {
+    public const TABLE_NAME = 'invoices';
+
+    public function morph(): void
+    {
+        $this->morphTable(self::TABLE_NAME, [
+            'columns' => [
+                new Column('id', [
+                    'type'          => Column::TYPE_INTEGER,
+                    'unsigned'      => true,
+                    'autoIncrement' => true,
+                    'first'         => true,
+                ]),
+                new Column('total', [
+                    'type'    => Column::TYPE_DECIMAL,
+                    'size'    => 10,
+                    'scale'   => 2,
+                    'default' => '0.00',
+                    'after'   => 'id',
+                ]),
+                new Column('status', [
+                    'type'    => Column::TYPE_ENUM,
+                    'options' => ['draft', 'sent', 'paid'],
+                    'default' => 'draft',
+                    'after'   => 'total',
+                ]),
+                new Column('paid_at', [
+                    'type'    => Column::TYPE_DATETIME,
+                    'notNull' => false,
+                    'after'   => 'status',
+                ]),
+            ],
+            'indexes' => [
+                new Index('PRIMARY', ['id'], 'PRIMARY KEY'),
+            ],
+        ]);
+    }
+};
+```
+
+On MySQL, `export` shows this SQL for the file:
+
+```sql
+CREATE TABLE `invoices` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `total` DECIMAL(10,2) NOT NULL DEFAULT '0.00',
+    `status` ENUM('draft', 'sent', 'paid') NOT NULL DEFAULT 'draft',
+    `paid_at` DATETIME NULL,
+    PRIMARY KEY (`id`)
+);
+```
+
 ### Columns
 
 These rules apply to the column definitions of a generated file:
@@ -623,6 +841,75 @@ class Invoices extends Model
 }
 ```
 
+### Index definition
+
+`new Index($name, $columns, $type)` defines an index in the `indexes` key of the definition. The `$type` argument gives the kind of index:
+
+| Type                           | Index                                                               |
+|--------------------------------|---------------------------------------------------------------------|
+| `'PRIMARY KEY'` or `'PRIMARY'` | Primary key. An index with the name `PRIMARY` is also a primary key |
+| `'UNIQUE'`                     | Unique index                                                        |
+| `''`                           | Index. This is the default. Other values also give an index         |
+
+```php
+<?php
+
+use Phalcon\Migrations\Db\Index;
+
+$indexes = [
+    new Index('PRIMARY', ['id'], 'PRIMARY KEY'),
+    new Index('invoices_number_uindex', ['number'], 'UNIQUE'),
+    new Index('invoices_customer_status_index', ['customer_id', 'status'], ''),
+];
+```
+
+### Foreign key definition
+
+`new Reference($name, $definition)` defines a foreign key in the `references` key of the definition. The `$definition` argument has these keys:
+
+| Key                 | Type     | Description                                                                         |
+|---------------------|----------|-------------------------------------------------------------------------------------|
+| `referencedTable`   | `string` | Table that the foreign key refers to (required)                                     |
+| `columns`           | `array`  | Columns of this table (required)                                                    |
+| `referencedColumns` | `array`  | Columns of the referenced table, in the same order as `columns` (required)          |
+| `referencedSchema`  | `string` | Schema of the referenced table. Default: none, the database uses its current schema |
+| `onDelete`          | `string` | Action on delete, for example `CASCADE`, `SET NULL` or `RESTRICT`                   |
+| `onUpdate`          | `string` | Action on update, for example `CASCADE`, `SET NULL` or `RESTRICT`                   |
+
+A foreign key can have more than one column. Put the columns in the same order in `columns` and `referencedColumns`.
+
+`generate` writes a foreign key like this:
+
+```php
+<?php
+
+use Phalcon\Migrations\Db\Reference;
+
+$references = [
+    new Reference(
+        'invoices_customers_fk',
+        [
+            'referencedSchema' => 'shop',
+            'referencedTable' => 'customers',
+            'columns' => ['customer_id'],
+            'referencedColumns' => ['id'],
+            'onUpdate' => 'RESTRICT',
+            'onDelete' => 'CASCADE'
+        ]
+    ),
+];
+```
+
+When the morph adds this foreign key to the `invoices` table of the MySQL database `shop`, the SQL is:
+
+```sql
+ALTER TABLE `shop`.`invoices` ADD CONSTRAINT `invoices_customers_fk` FOREIGN KEY (`customer_id`) REFERENCES `shop`.`customers` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+```
+
+On MySQL, the schema is the database name. If the database has a different name in each environment, use `--skip-ref-schema` (or `skip-ref-schema`) with `generate`. The file then has no `referencedSchema`, and the foreign key refers to the table in the current database.
+
+SQLite creates a foreign key only with the table. See [Supported databases](#supported-databases).
+
 ### Indexes and foreign keys
 
 A generated file always has the `indexes` and `references` keys, also when the lists are empty. The morph changes the indexes and the foreign keys only when the file has the key:
@@ -691,6 +978,40 @@ The `Phalcon\Migrations\Mvc\Model\Migration` class has these methods, which you 
 | `batchDelete(string $tableName): void`                                  | Deletes all the rows of the table, if the `<table>.dat` file of the version exists                                                                                                  |
 | `getConnection(): AdapterInterface`                                     | Returns the database adapter (`Phalcon\Migrations\Db\Adapter\AdapterInterface`)                                                                                                     |
 
+### Custom SQL
+
+To run SQL in a migration method, use the adapter that `getConnection()` returns. The adapter has these methods:
+
+| Method                                                  | Description                                                                         |
+|---------------------------------------------------------|-------------------------------------------------------------------------------------|
+| `execute(string $sql, array $values = []): void`        | Runs a statement. `$values` has the values of the `?` placeholders, or named values |
+| `fetchAll(string $sql, array $values = []): array`      | Returns all the rows. Each row is an array with the column names as keys            |
+| `fetchOne(string $sql, array $values = []): array`      | Returns the first row, or an empty array                                            |
+| `tableExists(string $table, string $schema = ''): bool` | Returns `true` if the table exists                                                  |
+| `listTables(string $schema): array`                     | Returns the names of the tables of the schema                                       |
+| `getCurrentSchema(): string`                            | Returns the current schema. SQLite gives `main`                                     |
+| `begin()`, `commit()`, `rollback()`                     | Starts, commits or rolls back a transaction                                         |
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Phalcon\Migrations\Mvc\Model\Migration;
+
+return new class extends Migration {
+    public const TABLE_NAME = 'invoices';
+
+    public function up(): void
+    {
+        $this->getConnection()->execute(
+            'UPDATE invoices SET status = ? WHERE status IS NULL',
+            ['draft']
+        );
+    }
+};
+```
+
 ### Export data
 
 `generate` can export the data of a table. It writes the rows to a `<table>.dat` file (CSV format) in the version directory. The `--data` option controls how the migration imports the data:
@@ -756,6 +1077,14 @@ To write the SQL to a file, redirect the output. The banner and the error messag
 ```
 vendor/bin/phalcon-migrations export --config=migrations.php > schema.sql
 ```
+
+:::info[NOTE]
+When `display_errors` is on, PHP shows its notices on stdout, for example the deprecation notices of the old configuration keys. The notices are then in the file. Use the new names of the keys, or send the PHP notices to stderr:
+
+```
+php -d display_errors=stderr vendor/bin/phalcon-migrations export --config=migrations.php > schema.sql
+```
+:::
 
 ## CLI Arguments and options
 
@@ -861,6 +1190,31 @@ Migrations will be executed from oldest to newest.
 :::info[NOTE]
 Whenever migrations are run, the application scans all available migrations and their status irrespective of their "age". If one or more were not executed in a previous run, they will be executed in the next run.
 :::
+
+## Upgrade from 4.x to 5.0
+
+Version 5.0.0 changes some behavior of version 4. To upgrade:
+
+1. Use the new names of the configuration keys, and `--export-data-from-tables` in place of `--exportDataFromTables`. The old names give a PHP deprecation notice. Version 6.0 removes them. See [Application options](#application-options).
+2. Choose the migrations log with `log-in-db`. Version 6.0 makes the database log the default. To move to the database log, run `import-log`. See [Migrations log](#migrations-log).
+3. Examine your scripts. A CLI option now wins over the configuration for each setting, also `--descr`.
+4. MySQL: the connection uses the `utf8mb4` character set. In version 4, it used `utf8`. To keep `utf8`, set `charset` in the `database` section. See [Database options](#database-options).
+5. Generate again the versions that did not run yet, if their files do not have all the data of the table. See [Files from version 4.0.1 or earlier](#files-from-version-401-or-earlier).
+6. Make sure that your migration files have the comments of the columns. The morph now compares the comment. A column with no comment in the file loses the comment of the live column.
+7. Examine your incremental versions. `run` and `export` can stop with an error for two versions with the same old order number. See [Order of the versions](#order-of-the-versions).
+8. Remove `--dry` from `run`. In version 4, `run --dry` ran the migrations. Now it stops with an error.
+9. Examine the boolean keys of the configuration that have a text value. A text such as `"false"` or `"off"` is now `false`. In version 4, it was `true`.
+
+:::warning[WARNING]
+The morph of version 5 reads the `CURRENT_TIMESTAMP` defaults and the `ON UPDATE CURRENT_TIMESTAMP` of the live columns, and compares them with the file. The `generate` of version 4.0.1 and earlier left them out of the files. When an old file runs, the morph removes them from the live columns. This happens each time that the version runs, also on a new database, where all the versions run. Before you run the migrations, add the missing values to the old files, for example `'default' => "CURRENT_TIMESTAMP"` or `'onUpdate' => "CURRENT_TIMESTAMP"`. See [Files from version 4.0.1 or earlier](#files-from-version-401-or-earlier).
+:::
+
+The first `generate` after the update creates a version, because the format of the generated files changed. The old files run as before. See [Old migration files](#old-migration-files).
+
+If your code uses the classes of the package, also examine these changes:
+
+* `Config::$logInDb` is `null` when the configuration does not set `log-in-db`. In version 4, it was `false`.
+* `Generate::getEntity()` gives only the header of the file: the `declare` line, the namespace and the `use` lines. Use `Generate::getCode()` for the text of the file.
 
 ## Upgrade from 3.x to 4.0
 
