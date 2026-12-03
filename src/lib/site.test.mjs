@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { googleAnalytics, iconHead, indexedVersions, llmsVersions, versionBanner, versionTag } from "./site.mjs";
+import { existsSync } from "node:fs";
+
+import { versions } from "../versions.generated.mjs";
+import { crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, versionBanner, versionTag } from "./site.mjs";
 
 test("analytics head elements carry the measurement id", () => {
   const head = googleAnalytics("G-TEST");
@@ -94,4 +97,37 @@ test("llms.txt versions: a stable version with no index is not listed", () => {
     { version: "6.0", label: "6.0 (RC)" },
     { version: "5.21", label: "5.21" },
   ]);
+});
+
+test("the migrations page of each version goes to the site of the package, except 3.4 (the migrations of DevTools)", () => {
+  assert.deepEqual(migrationsRedirects(["6.0", "5.4", "4.2", "3.4"]), [
+    "/6.0/db-migrations   https://migrations.phalcon.io  301",
+    "/6.0/db-migrations/  https://migrations.phalcon.io  301",
+    "/5.4/db-migrations   https://migrations.phalcon.io  301",
+    "/5.4/db-migrations/  https://migrations.phalcon.io  301",
+    "/4.2/db-migrations   https://migrations.phalcon.io  301",
+    "/4.2/db-migrations/  https://migrations.phalcon.io  301",
+  ]);
+});
+
+test("a version whose migrations page redirects has no db-migrations page, and 3.4 keeps its page", () => {
+  const page = (version) => existsSync(new URL(`../content/docs-${version}/db-migrations.mdx`, import.meta.url));
+
+  assert.deepEqual(versions.filter((version) => version !== "3.4" && page(version)), []);
+  assert.ok(page("3.4"), "3.4");
+});
+
+test("the crest page of 5.24 and 6.0 goes to the site of crest; the other versions had no crest page", () => {
+  assert.deepEqual(crestRedirects(["6.1", "6.0", "5.24", "5.23", "4.2"]), [
+    "/6.0/crest   https://crest.phalcon.io  301",
+    "/6.0/crest/  https://crest.phalcon.io  301",
+    "/5.24/crest   https://crest.phalcon.io  301",
+    "/5.24/crest/  https://crest.phalcon.io  301",
+  ]);
+});
+
+test("no version has a crest page", () => {
+  const page = (version) => existsSync(new URL(`../content/docs-${version}/crest.mdx`, import.meta.url));
+
+  assert.deepEqual(versions.filter(page), []);
 });

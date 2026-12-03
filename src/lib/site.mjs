@@ -86,6 +86,48 @@ export const PRERELEASES = { };
  */
 export const DEPRECATED = ["4.2", "3.4"];
 
+/** The documentation site of the package phalcon/migrations. */
+export const MIGRATIONS_SITE = "https://migrations.phalcon.io";
+
+/**
+ * The lines of `dist/_redirects` that send the migrations page of each
+ * version to the site of the package. The versions have no page of their
+ * own. 3.4 keeps its page: it describes the migrations of DevTools, not the
+ * package. The old links have a trailing slash, so each version has both
+ * forms.
+ *
+ * @param {string[]} versions - The published versions, newest first.
+ * @returns {string[]}
+ */
+export function migrationsRedirects(versions) {
+  return versions
+    .filter((version) => version !== "3.4")
+    .flatMap((version) => [
+      `/${version}/db-migrations   ${MIGRATIONS_SITE}  301`,
+      `/${version}/db-migrations/  ${MIGRATIONS_SITE}  301`,
+    ]);
+}
+
+/** The documentation site of crest. */
+export const CREST_SITE = "https://crest.phalcon.io";
+
+/**
+ * The lines of `dist/_redirects` that send the crest page to the site of
+ * crest. Only 5.24 and 6.0 had the page. The old links have a trailing
+ * slash, so each version has both forms.
+ *
+ * @param {string[]} versions - The published versions, newest first.
+ * @returns {string[]}
+ */
+export function crestRedirects(versions) {
+  return versions
+    .filter((version) => ["5.24", "6.0"].includes(version))
+    .flatMap((version) => [
+      `/${version}/crest   ${CREST_SITE}  301`,
+      `/${version}/crest/  ${CREST_SITE}  301`,
+    ]);
+}
+
 /** The picker tag of a version, or undefined. */
 export function versionTag(version, stable = STABLE_VERSIONS, prereleases = PRERELEASES) {
   if (version === stable[0]) return "latest";

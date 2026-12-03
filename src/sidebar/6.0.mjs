@@ -94,7 +94,10 @@ export default [
             "label": "Devtools",
             "link": "/6.0/devtools/"
           },
-          "crest",
+          {
+            "label": "Crest",
+            "link": "https://crest.phalcon.io"
+          },
           "quill",
           "support-debug",
           "debug-bar",
@@ -273,7 +276,7 @@ export default [
       "db-pagination",
       {
         "label": "Migrations",
-        "link": "/6.0/db-migrations/"
+        "link": "https://migrations.phalcon.io"
       },
       {
         "label": "DataMapper",
