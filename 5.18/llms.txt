@@ -71,7 +71,6 @@
 - [Controllers](https://docs.phalcon.io/5.18/controllers/index.md)
 - [Data Mapper](https://docs.phalcon.io/5.18/datamapper/index.md)
 - [Database Abstraction Layer](https://docs.phalcon.io/5.18/db-layer/index.md)
-- [Database Migrations](https://docs.phalcon.io/5.18/db-migrations/index.md)
 - [Models](https://docs.phalcon.io/5.18/db-models/index.md)
 - [Model Behaviors](https://docs.phalcon.io/5.18/db-models-behaviors/index.md)
 - [Model Caching](https://docs.phalcon.io/5.18/db-models-cache/index.md)

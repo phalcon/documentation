@@ -61,7 +61,6 @@
 - [Controllers](https://docs.phalcon.io/4.2/controllers/index.md)
 - [Crypt Component](https://docs.phalcon.io/4.2/crypt/index.md)
 - [Database Abstraction Layer](https://docs.phalcon.io/4.2/db-layer/index.md)
-- [Database Migrations](https://docs.phalcon.io/4.2/db-migrations/index.md)
 - [Models](https://docs.phalcon.io/4.2/db-models/index.md)
 - [Model Behaviors](https://docs.phalcon.io/4.2/db-models-behaviors/index.md)
 - [Model Caching](https://docs.phalcon.io/4.2/db-models-cache/index.md)
