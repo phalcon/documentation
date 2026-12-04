@@ -45,6 +45,7 @@
 - [Assets Management](https://docs.phalcon.io/5.13/assets/index.md)
 - [Loader](https://docs.phalcon.io/5.13/autoload/index.md)
 - [Cache](https://docs.phalcon.io/5.13/cache/index.md)
+- [Changelog](https://docs.phalcon.io/5.13/changelog/index.md) — The changes of each release of Phalcon 5.13.
 - [Phalcon Coding Standard](https://docs.phalcon.io/5.13/coding-standard/index.md)
 - [Config Component](https://docs.phalcon.io/5.13/config/index.md)
 - [Contributions](https://docs.phalcon.io/5.13/contributions/index.md)

@@ -64,6 +64,7 @@
 - [Authentication and Authorization](https://docs.phalcon.io/5.21/auth/index.md)
 - [Loader](https://docs.phalcon.io/5.21/autoload/index.md)
 - [Cache](https://docs.phalcon.io/5.21/cache/index.md)
+- [Changelog](https://docs.phalcon.io/5.21/changelog/index.md) — The changes of each release of Phalcon 5.21.
 - [Phalcon Coding Standard](https://docs.phalcon.io/5.21/coding-standard/index.md)
 - [Config Component](https://docs.phalcon.io/5.21/config/index.md)
 - [Container](https://docs.phalcon.io/5.21/container/index.md)
