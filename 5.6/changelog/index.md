@@ -12,7 +12,7 @@ version: "5.6"
 
 The changes of each release that this documentation covers, newest first. The source is [`CHANGELOG-5.0.md`](https://github.com/phalcon/cphalcon/blob/master/CHANGELOG-5.0.md) of the repository.
 
-## [5.6.2](https://github.com/phalcon/cphalcon/releases/tag/v5.6.1) (2024-03-14)
+## [5.6.2](https://github.com/phalcon/cphalcon/releases/tag/v5.6.2) (2024-03-14)
 
 ### Tools
 
