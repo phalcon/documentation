@@ -32,6 +32,8 @@ if [[ -e "src/content/docs-${TO}" ]]; then
 fi
 
 cp -R "src/content/docs-${FROM}" "src/content/docs-${TO}"
+# The changelog page is generated for each version. The copy has the releases of the old version.
+rm -f "src/content/docs-${TO}/changelog.md"
 cp "src/sidebar/${FROM}.mjs" "src/sidebar/${TO}.mjs"
 cp "src/redirects/${FROM}.mjs" "src/redirects/${TO}.mjs"
 
@@ -46,3 +48,4 @@ docker run --rm -v "$PWD":/docs phalcon-docs-converter resources/nimbus/convert.
 
 echo "Version ${TO} created from ${FROM}: src/content/docs-${TO}, src/sidebar/${TO}.mjs, src/redirects/${TO}.mjs, src/pages/${TO}"
 echo "Don't forget to update STABLE_VERSIONS or PRERELEASES in src/lib/site.mjs"
+echo "Run 'pnpm run update-changelog' to write src/content/docs-${TO}/changelog.md"

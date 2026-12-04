@@ -14,7 +14,7 @@ export default [
         "items": [
           {
             "label": "Current Version",
-            "link": "https://github.com/phalcon/cphalcon/blob/5.0.x/CHANGELOG-5.0.md"
+            "link": "/5.23/changelog/"
           },
           {
             "label": "Releases",

@@ -67,7 +67,7 @@ public/assets/images/           # images, shared by all versions, referenced as 
 public/favicon.*, apple-touch-icon.png, android-chrome-*.png  # copies of phalcon/favicons/ in phalcon/assets: the icons (scripts/update-tokens.mjs); nimbus writes the SVG tag
 resources/nimbus/               # convert.py, its tests, templates, per-version overrides, parity.sh
 resources/og/card.html          # the layout of the social cards (the cards of phalcon/assets), see README.md
-scripts/                        # new-version.sh, update-nfr.mjs, update-tokens.mjs (the design files), token-sources.mjs (the tokens that src/ uses), og-cards.mjs, render-og-cards.mjs, check-og.mjs (the social cards), check-icons.mjs (the icons)
+scripts/                        # new-version.sh, update-nfr.mjs, changelog.mjs (the changelog pages), update-tokens.mjs (the design files), token-sources.mjs (the tokens that src/ uses), og-cards.mjs, render-og-cards.mjs, check-og.mjs (the social cards), check-icons.mjs (the icons)
 ```
 
 **Do not edit a generated file.** `src/content.config.ts`, `src/versions.generated.mjs`, `src/sidebar/*`, `src/redirects/*` and `src/pages/<version>/*` are written by `resources/nimbus/convert.py`; the route files come from `resources/nimbus/templates/*.tpl`. Change the template or the converter, then run `convert.py --register` again:
@@ -112,6 +112,7 @@ Rules:
 | Cut a new version | `scripts/new-version.sh 5.20 5.21`, then set `STABLE_VERSIONS` or `PRERELEASES` in `src/lib/site.mjs` when it is published. |
 | Publish a version | `STABLE_VERSIONS[0]` in `src/lib/site.mjs` is where `/` and `/latest/` lead and carries the "latest" tag. Stable versions show no banner; a version in `DEPRECATED` gets nimbus's deprecation banner and the Pagefind `status:deprecated` facet; every other version gets the caution banner from `versionBanner()`. |
 | Refresh the NFR page | `docker run --rm -v "$PWD":/docs phalcon-docs pnpm run update-nfr` (writes it in every version). |
+| Refresh the changelog pages | `docker run --rm -v "$PWD":/docs phalcon-docs pnpm run update-changelog` (writes `changelog.md` in every 5.x and 6.0 version). See [The changelog pages](#the-changelog-pages). |
 | Convert a MkDocs version | `convert.py --version <v> --source <checkout>/docs --nav <checkout>/mkdocs.yml --skip-locale-redirects`, then `convert.py --register`. Every version is converted already; the converter stays for a branch still in MkDocs form. Replace a converted page by hand from `resources/nimbus/overrides/` (see its README). |
 | Compare with the old site | `resources/nimbus/parity.sh <version>` - URLs and heading ids of `dist/<version>` against `gh-pages/<version>`. |
 | Install a registry component | `pnpm exec nimbus-docs add <slug>`, then register it in `src/components.ts` if `.mdx` uses it. |
@@ -128,6 +129,14 @@ docker run --rm -v "$PWD":/docs phalcon-docs pnpm lint:docs
 To compile-check MDX without a full build, run `@mdx-js/mdx`'s `compile()` over the files you touched (strip the frontmatter first) - it reports every error at once in seconds. `@mdx-js/mdx` is a transitive dependency, so import it from `node_modules/.pnpm/@mdx-js+mdx@<version>/...`.
 
 `pnpm exec nimbus-docs check --json` runs the environment, structural, authoring and type checks build-free and returns findings with fixes. Its notes about `head`, `versions` and `sidebar` are expected here: those config fields are computed, so only a build validates them.
+
+## The changelog pages
+
+`scripts/changelog.mjs` writes `src/content/docs-<version>/changelog.md` for each 5.x and 6.0 version. The sources are in `CHANGELOG` in `src/lib/site.mjs`: `CHANGELOG-5.0.md` of cphalcon (branch `master`, which has only released versions) for 5.x, and `CHANGELOG.md` of phalcon (branch `v6.0.x`) for 6.0. The script gets them from GitHub. When it cannot get one file, or a file has no release, it stops and changes no page. A release that is not out is not shown: a release named `Unreleased`, or a heading with no date, for example `(2026-xx-xx)`. 4.2 and 3.4 have no changelog page.
+
+Each release goes to one folder of its major: the newest folder that is not newer than the release, else the oldest folder of that major. So 5.0.0-5.3.x go to 5.4, 5.10.x goes to 5.9, and a 5.x release with no folder yet goes to the newest 5.x folder. The parser and the page functions are the same as in the docs of crest (`crest/docs/scripts/changelog.mjs`): make a fix in both. The tests are in `scripts/changelog.test.mjs`.
+
+The pages are `.md`, not `.mdx`: a `<` or a `{` in an entry cannot break the build, and the nimbus lint does not read them. Do not edit a page: change the changelog of cphalcon or phalcon. The deploy workflow does not write the pages: it publishes the pages in git. Write them at each release of cphalcon or phalcon: when the release is in its branch (`master` for cphalcon, `v6.0.x` for phalcon), run `scripts/new-version.sh` first for a new minor version, then `pnpm run update-changelog`, and commit and push the pages. The push deploys them. `scripts/new-version.sh` deletes the page that it copies: run `pnpm run update-changelog` to write the page of the new version. The sidebar item "Home → Changelog → Current Version" links `/<version>/changelog/`; the sidebar shows it only when the page exists.
 
 ## Deployment
 

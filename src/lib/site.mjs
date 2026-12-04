@@ -22,6 +22,15 @@ export const SITE_TITLE = "Phalcon Documentation";
 export const SITE_DESCRIPTION =
   "Phalcon Framework. A full-stack PHP framework delivered as a PHP extension, offering lower resource consumption and high performance.";
 
+/**
+ * The changelog files of the site, one for each major version. `scripts/changelog.mjs` writes the changelog page of
+ * each folder of a major from its file. A major with no file (4.2, 3.4) has no changelog page.
+ */
+export const CHANGELOG = [
+  { major: "5", repository: "https://github.com/phalcon/cphalcon", branch: "master", file: "CHANGELOG-5.0.md" },
+  { major: "6", repository: "https://github.com/phalcon/phalcon", branch: "v6.0.x", file: "CHANGELOG.md" },
+];
+
 /** @param {string} id - A GA4 measurement id such as `G-XXXXXXXXXX`. */
 export function googleAnalytics(id) {
   if (!id) return [];

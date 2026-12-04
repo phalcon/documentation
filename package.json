@@ -12,7 +12,8 @@
     "lint:docs": "nimbus-docs lint",
     "lint:docs:fix": "nimbus-docs lint --fix",
     "test": "node --test \"src/lib/*.test.mjs\" \"scripts/*.test.mjs\"",
-    "update-nfr": "node scripts/update-nfr.mjs"
+    "update-nfr": "node scripts/update-nfr.mjs",
+    "update-changelog": "node scripts/changelog.mjs"
   },
   "dependencies": {
     "@cloudflare/nimbus-docs": "0.20.0",
