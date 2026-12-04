@@ -40,6 +40,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm run update-nfr
 
+      - name: Update the changelog pages
+        run: pnpm run update-changelog
+
       - name: Get the design tools
         # src/lib/design-checks.mjs, src/lib/design-refresh.mjs and
         # src/lib/stars.mjs are copies of phalcon/tools/ in phalcon/assets: the
