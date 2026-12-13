@@ -137,6 +137,28 @@ export function crestRedirects(versions) {
     ]);
 }
 
+/** The documentation site of talon. */
+export const TALON_SITE = "https://talon.phalcon.io";
+
+/**
+ * The lines of `dist/_redirects` that send the talon page to the site of
+ * talon. Only 5.16 to 6.0 had the page. The old links have a trailing
+ * slash, so each version has both forms.
+ *
+ * @param {string[]} versions - The published versions, newest first.
+ * @returns {string[]}
+ */
+export function talonRedirects(versions) {
+  const withPage = ["6.0", "5.24", "5.23", "5.22", "5.21", "5.20", "5.19", "5.18", "5.17", "5.16"];
+
+  return versions
+    .filter((version) => withPage.includes(version))
+    .flatMap((version) => [
+      `/${version}/talon   ${TALON_SITE}  301`,
+      `/${version}/talon/  ${TALON_SITE}  301`,
+    ]);
+}
+
 /** The picker tag of a version, or undefined. */
 export function versionTag(version, stable = STABLE_VERSIONS, prereleases = PRERELEASES) {
   if (version === stable[0]) return "latest";

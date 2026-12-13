@@ -59,7 +59,10 @@ export default [
             "label": "Testing environment",
             "link": "/5.24/testing-environment/"
           },
-          "talon",
+          {
+            "label": "Talon",
+            "link": "https://talon.phalcon.io"
+          },
           {
             "label": "Coding Standard",
             "link": "/5.24/coding-standard/"
