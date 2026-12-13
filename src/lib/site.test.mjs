@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 
 import { versions } from "../versions.generated.mjs";
-import { crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, versionBanner, versionTag } from "./site.mjs";
+import { crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, talonRedirects, versionBanner, versionTag } from "./site.mjs";
 
 test("analytics head elements carry the measurement id", () => {
   const head = googleAnalytics("G-TEST");
@@ -128,6 +128,23 @@ test("the crest page of 5.24 and 6.0 goes to the site of crest; the other versio
 
 test("no version has a crest page", () => {
   const page = (version) => existsSync(new URL(`../content/docs-${version}/crest.mdx`, import.meta.url));
+
+  assert.deepEqual(versions.filter(page), []);
+});
+
+test("the talon page of 5.16 to 6.0 goes to the site of talon; the other versions had no talon page", () => {
+  assert.deepEqual(talonRedirects(["6.1", "6.0", "5.24", "5.16", "5.15", "4.2"]), [
+    "/6.0/talon   https://talon.phalcon.io  301",
+    "/6.0/talon/  https://talon.phalcon.io  301",
+    "/5.24/talon   https://talon.phalcon.io  301",
+    "/5.24/talon/  https://talon.phalcon.io  301",
+    "/5.16/talon   https://talon.phalcon.io  301",
+    "/5.16/talon/  https://talon.phalcon.io  301",
+  ]);
+});
+
+test("no version has a talon page", () => {
+  const page = (version) => existsSync(new URL(`../content/docs-${version}/talon.mdx`, import.meta.url));
 
   assert.deepEqual(versions.filter(page), []);
 });

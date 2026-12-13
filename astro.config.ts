@@ -10,7 +10,7 @@ import mkdocsHeadingIds from "./src/lib/mkdocs-heading-ids.mjs";
 import { mermaidFence } from "./src/lib/mermaid-fence";
 import { slashlessHref } from "./src/lib/slashless-href.mjs";
 import { slashlessLinks } from "./src/lib/slashless-links";
-import { crestRedirects, DEPRECATED, googleAnalytics, iconHead, migrationsRedirects, SITE_DESCRIPTION, SITE_TITLE, STABLE_VERSION } from "./src/lib/site.mjs";
+import { crestRedirects, DEPRECATED, googleAnalytics, iconHead, migrationsRedirects, SITE_DESCRIPTION, SITE_TITLE, STABLE_VERSION, talonRedirects } from "./src/lib/site.mjs";
 import codeTheme from "./src/styles/code-theme.json" with { type: "json" };
 import { redirects, sidebars, versions } from "./src/versions.generated.mjs";
 
@@ -79,6 +79,8 @@ const cloudflareRedirects = {
         ...migrationsRedirects(versions),
         // The crest page of 5.24 and 6.0 goes to the site of crest.
         ...crestRedirects(versions),
+        // The talon page of 5.16 to 6.0 goes to the site of talon.
+        ...talonRedirects(versions),
       ].join("\n");
 
       await writeFile(new URL("_redirects", dir), `${body}\n`, "utf8");
