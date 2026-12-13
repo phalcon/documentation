@@ -129,7 +129,7 @@ final class CalculatorTest extends AbstractUnitTestCase
 }
 ```
 
-`AbstractUnitTestCase` also provides `getProtectedProperty()`, `setProtectedProperty()`, `invokeMethod()`, and filesystem helpers such as `getNewFileName()` and `safeDeleteFile()`. See the [Talon][talon] page for the full list.
+`AbstractUnitTestCase` also provides `getProtectedProperty()`, `setProtectedProperty()`, `invokeMethod()`, and filesystem helpers such as `getNewFileName()` and `safeDeleteFile()`. See the [Talon][talon] site for the full list.
 
 ## Run the Tests
 
@@ -161,7 +161,7 @@ Tests: 2, Assertions: 2, Failures: 1.
 
 ## Next Steps
 
-- Database, functional, and browser tests, and the full base-class and trait reference: the [Talon][talon] page.
+- Database, functional, and browser tests, and the full base-class and trait reference: the [Talon][talon] site.
 - Building and testing the Phalcon extension itself: the [Testing environment][testing-environment] guide.
 
 ## Resources
@@ -169,7 +169,7 @@ Tests: 2, Assertions: 2, Failures: 1.
 - [PHPUnit documentation][phpunit]
 
 [phpunit]: https://phpunit.de
-[talon]: /5.19/talon/
+[talon]: https://talon.phalcon.io
 [testing-environment]: /5.19/testing-environment/
 
 Source: https://docs.phalcon.io/5.19/unit-testing/index.mdx

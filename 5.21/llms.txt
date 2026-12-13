@@ -137,7 +137,6 @@
 - [Settings](https://docs.phalcon.io/5.21/support-settings/index.md)
 - [Version Component](https://docs.phalcon.io/5.21/support-version/index.md)
 - [Tag (View Helpers)](https://docs.phalcon.io/5.21/tag/index.md)
-- [Talon](https://docs.phalcon.io/5.21/talon/index.md)
 - [Testing Environment](https://docs.phalcon.io/5.21/testing-environment/index.md)
 - [Clock Component](https://docs.phalcon.io/5.21/time-clock/index.md)
 - [Traits](https://docs.phalcon.io/5.21/traits/index.md)

@@ -199,7 +199,7 @@ Run a suite directly with:
 root@cphalcon-dev-8.1:/srv# ./vendor/bin/talon run unit
 ```
 
-The Composer scripts wrap these calls, so `composer test-unit` runs `talon run unit`. For the full Talon reference, see the [Talon][talon] page.
+The Composer scripts wrap these calls, so `composer test-unit` runs `talon run unit`. For the full Talon reference, see the [Talon][talon] site.
 
 ## Running Tests
 
@@ -317,7 +317,7 @@ For questions, join the [Discord][discord] server or our [Discussions][discussio
 [docker_compose]: https://docs.docker.com/compose/install/
 [docker_installation]: https://docs.docker.com/engine/installation/
 [phalcon-2]: https://blog.phalcon.io/post/phalcon-2-0-the-future
-[talon]: /5.18/talon/
+[talon]: https://talon.phalcon.io
 [zephir]: https://zephir-lang.com
 [zephir_docs]: https://docs.zephir-lang.com
 

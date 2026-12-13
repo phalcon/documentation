@@ -204,7 +204,7 @@ Run a suite directly with:
 phalcon@phalcon-dev-81:/srv$ ./vendor/bin/talon run unit
 ```
 
-The Composer scripts wrap these calls, so `composer test-unit` runs `talon run unit`. For the full Talon reference, see the [Talon][talon] page.
+The Composer scripts wrap these calls, so `composer test-unit` runs `talon run unit`. For the full Talon reference, see the [Talon][talon] site.
 
 ## Running Tests
 
@@ -382,9 +382,9 @@ For questions, join the [Discord][discord] server or our [Discussions][discussio
 [phpbench]: https://phpbench.readthedocs.io
 [phql]: https://github.com/phalcon/phql
 [quill]: /6.0/quill/
-[talon]: /6.0/talon/
-[talon-discovery]: /6.0/talon/#suite-discovery
-[talon-schema]: /6.0/talon/#schema-fixtures
+[talon]: https://talon.phalcon.io
+[talon-discovery]: https://talon.phalcon.io/latest/command-line-runner#suite-discovery
+[talon-schema]: https://talon.phalcon.io/latest/schema-fixtures
 [v5-debugging]: /5.24/testing-environment/#debugging
 [volt]: https://github.com/phalcon/volt
 [xdebug]: https://xdebug.org/docs/step_debug
