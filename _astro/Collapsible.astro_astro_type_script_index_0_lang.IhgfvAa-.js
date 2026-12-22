@@ -1,0 +1,1 @@
+import{t as e}from"./url-param-CmvdLmAB.kzIuTGPl.js";import{a as t}from"./client.D3IVsRgm.js";e(`[data-nb-collapsible]`,function(e){let n=e.querySelector(`[data-nb-collapsible-trigger]`),r=e.querySelector(`[data-nb-collapsible-content]`);if(!n||!r)return()=>{};let i=e.dataset.nbDefaultOpen===`true`,a=t({trigger:n,content:r,defaultOpen:i});return()=>a.destroy()});
