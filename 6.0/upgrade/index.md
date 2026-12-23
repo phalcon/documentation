@@ -447,6 +447,38 @@ In Phalcon v5, the Volt, PHQL and annotations parsers are C code in the extensio
 - Annotations: use an adapter that keeps the parsed annotations between the requests, for example `Phalcon\Annotations\Adapter\Apcu` or `Phalcon\Annotations\Adapter\Stream`. `Phalcon\Annotations\Adapter\Memory` parses the annotations again in each request.
 - Model metadata: use an adapter that keeps the metadata between the requests, for example `Phalcon\Mvc\Model\MetaData\Apcu`, `Phalcon\Mvc\Model\MetaData\Redis` or `Phalcon\Mvc\Model\MetaData\Stream`. This is important when you use the annotations strategy.
 
+### Stream Adapters
+
+#### Overrides of `toDirFromFile()`
+
+The `Stream` adapters get the protected static method `toDirFromFile()` from `Phalcon\Traits\Support\Helper\Str\DirFromFileTrait`. In Phalcon v5.24 and in the versions of Phalcon v6 after v6.0.0, the method has two new parameters: `int $length = 2` and `int $depth = 0`. If your class extends `Phalcon\Storage\Adapter\Stream` or `Phalcon\Cache\Adapter\Stream` and overrides `toDirFromFile()`, add the two parameters to your method. If you do not add them, PHP stops with a fatal error when it loads your class.
+
+```php
+<?php
+
+use Phalcon\Cache\Adapter\Stream;
+
+class InvoiceStream extends Stream
+{
+    protected static function toDirFromFile(
+        string $file,
+        bool $filesystemSafe = false,
+        int $length = 2,
+        int $depth = 0
+    ): string {
+        return substr($file, 0, 4) . '/';
+    }
+}
+```
+
+#### Folder Options
+
+The `Stream` adapters have the new options `dirChunkLength` and `dirDepth` (see [Folder Structure][storage-folder-structure]). With the default values, the folders do not change. If you set other values for a store that has data, the adapter does not find the existing entries. Call `clear()` to delete the old files.
+
+#### Keys With Dots
+
+Phalcon v6.0.0 does not change the dots of a key to dashes in the folder names. Phalcon v5 and the later versions of Phalcon v6 change them. After an upgrade from v6.0.0, the adapter does not find the entries of the keys that have dots. Call `clear()` after the upgrade.
+
 - - -
 
 ## Remove Phalcon v5
@@ -787,6 +819,7 @@ The output must start with `6`. If it starts with `5`, PHP still loads the v5 ex
 [psr-16]: https://www.php-fig.org/psr/psr-16/
 [psr-3]: https://www.php-fig.org/psr/psr-3/
 [psr-extension]: https://github.com/jbboehr/php-psr
+[storage-folder-structure]: /6.0/storage/#folder-structure
 [volt-tag-helpers]: /6.0/volt/#tag-helpers
 [zephir-phar]: https://github.com/phalcon/zephir/releases
 

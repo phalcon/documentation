@@ -938,9 +938,17 @@ offering lower resource consumption and high performance.
 <td><code>storageDir</code></td>
 <td></td>
 </tr>
+<tr>
+<td><code>dirChunkLength</code></td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td><code>dirDepth</code></td>
+<td><code>0</code></td>
+</tr>
 </tbody>
 </table></div>
-<p>If the <code>storageDir</code> is not defined a <code>Phalcon\Storage\Exception</code> will be thrown.</p>
+<p>If the <code>storageDir</code> is not defined a <code>Phalcon\Storage\Exception</code> will be thrown. For <code>dirChunkLength</code> and <code>dirDepth</code>, see <a href="#folder-structure">Folder Structure</a>.</p>
 <aside role="note" aria-label="NOTE" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-4" style="--_c: var(--nb-info); --_t: var(--nb-info-muted);" data-astro-cid-znle5jil><span class="shrink-0 flex items-center h-[1.375em]" aria-hidden="true" data-astro-cid-znle5jil><svg width="1em" height="1em" viewBox="0 0 256 256" class="w-[1em] h-[1em]" data-astro-cid-znle5jil="true" data-icon="ph:info"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m16-40a8 8 0 0 1-8 8a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 8 8m-32-92a12 12 0 1 1 12 12a12 12 0 0 1-12-12"/></svg></span><div class="flex min-w-0 flex-1 flex-col gap-0.5" data-astro-cid-znle5jil><p class="m-0 text-base font-semibold leading-snug" data-astro-cid-znle5jil>NOTE</p><div class="aside-card-body text-sm leading-normal" data-astro-cid-znle5jil><p>The adapter utilizes logic to store files in separate subdirectories based on the name of the key passed, thus avoiding the <code>too many files in one folder</code> limit present in Windows or Linux-based systems.</p></div></div></aside>
 <p>The following example demonstrates how to create a new <code>Stream</code> storage adapter, which will use the <a href="/6.0/api/phalcon_storage#storageserializerjson">Phalcon\Storage\Serializer\Json</a> serializer and have a default lifetime of 7200. It will store the data in <code>/data/storage</code>.</p>
 <figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
@@ -958,6 +966,67 @@ offering lower resource consumption and high performance.
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Stream</span><span style="color:var(--code-text)">($serializerFactory, $options);</span></span></code></pre></figure>
 <p>The above example used a <a href="/6.0/api/phalcon_storage#storageserializerfactory">Phalcon\Storage\SerializerFactory</a> object and the <code>defaultSerializer</code> option to tell the adapter to instantiate the relevant serializer.</p>
+<h4 id="folder-structure">Folder Structure</h4>
+<p>The adapter keeps each key in a file. The file is in a tree of folders under <code>storageDir</code> and the prefix. The adapter calculates the folder names from the key:</p>
+<ol>
+<li>It removes the prefix, the last dot and the text after it, and the last two characters. If no characters remain, it uses the first character of the key.</li>
+<li>It changes the dots to dashes.</li>
+<li>It splits the characters into folder names of <code>dirChunkLength</code> characters (default <code>2</code>).</li>
+<li>It keeps the first <code>dirDepth</code> folder levels. The default <code>0</code> keeps all the levels.</li>
+</ol>
+<p>The adapter casts the two options to integers. A <code>dirChunkLength</code> less than <code>1</code>, or a <code>dirDepth</code> less than <code>0</code>, throws a <code>Phalcon\Storage\Exceptions\InvalidConfiguration</code> exception.</p>
+<p>The folders for the key <code>user-profile-12345</code> are:</p>
+<div class="nb-table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>dirChunkLength</code></th>
+<th><code>dirDepth</code></th>
+<th>Folders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2</code></td>
+<td><code>0</code></td>
+<td><code>us/er/-p/ro/fi/le/-1/23/</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>0</code></td>
+<td><code>user/-pro/file/-123/</code></td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>2</code></td>
+<td><code>us/er/</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>1</code></td>
+<td><code>user/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The following example uses folder names of four characters and two folder levels.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\Adapter\Stream</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'storageDir'</span><span style="color:var(--code-keyword)">     =&gt;</span><span style="color:var(--code-string)"> '/data/storage'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'dirChunkLength'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-constant)"> 4</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'dirDepth'</span><span style="color:var(--code-keyword)">       =&gt;</span><span style="color:var(--code-constant)"> 2</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Stream</span><span style="color:var(--code-text)">($serializerFactory, $options);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">// Folders: user/-pro/</span></span>
+<span class="line"><span style="color:var(--code-text)">$adapter</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">set</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'user-profile-12345'</span><span style="color:var(--code-text)">, [</span><span style="color:var(--code-string)">'name'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Ada Lovelace'</span><span style="color:var(--code-text)">]);</span></span></code></pre></figure>
+<aside role="note" aria-label="NOTE" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-4" style="--_c: var(--nb-warning); --_t: var(--nb-warning-muted);" data-astro-cid-znle5jil><span class="shrink-0 flex items-center h-[1.375em]" aria-hidden="true" data-astro-cid-znle5jil><svg width="1em" height="1em" viewBox="0 0 256 256" class="w-[1em] h-[1em]" data-astro-cid-znle5jil="true" data-icon="ph:warning"><path fill="currentColor" d="M236.8 188.09L149.35 36.22a24.76 24.76 0 0 0-42.7 0L19.2 188.09a23.51 23.51 0 0 0 0 23.72A24.35 24.35 0 0 0 40.55 224h174.9a24.35 24.35 0 0 0 21.33-12.19a23.51 23.51 0 0 0 .02-23.72m-13.87 15.71a8.5 8.5 0 0 1-7.48 4.2H40.55a8.5 8.5 0 0 1-7.48-4.2a7.59 7.59 0 0 1 0-7.72l87.45-151.87a8.75 8.75 0 0 1 15 0l87.45 151.87a7.59 7.59 0 0 1-.04 7.72M120 144v-40a8 8 0 0 1 16 0v40a8 8 0 0 1-16 0m20 36a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/></svg></span><div class="flex min-w-0 flex-1 flex-col gap-0.5" data-astro-cid-znle5jil><p class="m-0 text-base font-semibold leading-snug" data-astro-cid-znle5jil>NOTE</p><div class="aside-card-body text-sm leading-normal" data-astro-cid-znle5jil><p>When you change <code>dirChunkLength</code> or <code>dirDepth</code> for a store that has data, the adapter looks for the existing entries in other folders. Thus, <code>has()</code> returns <code>false</code> and <code>get()</code> returns the default value for these entries. <code>getKeys()</code> still returns their keys, and <code>clear()</code> deletes their files. Call <code>clear()</code> when you change these options.</p></div></div></aside>
+<aside role="note" aria-label="NOTE" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-4" style="--_c: var(--nb-warning); --_t: var(--nb-warning-muted);" data-astro-cid-znle5jil><span class="shrink-0 flex items-center h-[1.375em]" aria-hidden="true" data-astro-cid-znle5jil><svg width="1em" height="1em" viewBox="0 0 256 256" class="w-[1em] h-[1em]" data-astro-cid-znle5jil="true" data-icon="ph:warning"><path fill="currentColor" d="M236.8 188.09L149.35 36.22a24.76 24.76 0 0 0-42.7 0L19.2 188.09a23.51 23.51 0 0 0 0 23.72A24.35 24.35 0 0 0 40.55 224h174.9a24.35 24.35 0 0 0 21.33-12.19a23.51 23.51 0 0 0 .02-23.72m-13.87 15.71a8.5 8.5 0 0 1-7.48 4.2H40.55a8.5 8.5 0 0 1-7.48-4.2a7.59 7.59 0 0 1 0-7.72l87.45-151.87a8.75 8.75 0 0 1 15 0l87.45 151.87a7.59 7.59 0 0 1-.04 7.72M120 144v-40a8 8 0 0 1 16 0v40a8 8 0 0 1-16 0m20 36a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/></svg></span><div class="flex min-w-0 flex-1 flex-col gap-0.5" data-astro-cid-znle5jil><p class="m-0 text-base font-semibold leading-snug" data-astro-cid-znle5jil>NOTE</p><div class="aside-card-body text-sm leading-normal" data-astro-cid-znle5jil><p>Phalcon v6.0.0 does not change the dots of a key to dashes in the folder names. Phalcon v5 and the later versions of Phalcon v6 change them. After an upgrade from v6.0.0, the adapter does not find the entries of the keys that have dots. Call <code>clear()</code> after the upgrade.</p></div></div></aside>
 <h3 id="custom_1">Custom</h3>
 <p>Phalcon also offers the <a href="/6.0/api/phalcon_storage#storageadapteradapterinterface">Phalcon\Storage\Adapter\AdapterInterface</a> which can be implemented in a custom class. The class can offer the storage adapter functionality you require.</p>
 <figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
