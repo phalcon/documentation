@@ -1928,6 +1928,23 @@ offering lower resource consumption and high performance.
 <span class="line"><span style="color:var(--code-text)">    ],</span></span>
 <span class="line"><span style="color:var(--code-keyword)">    new</span><span style="color:var(--code-constant)"> Uniqueness</span><span style="color:var(--code-text)">()</span></span>
 <span class="line"><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<p>For a <code>null</code> value, <code>Uniqueness</code> searches with <code>IS NULL</code>. Thus two records with <code>null</code> in the same field are duplicates. A unique index in MySQL, MariaDB, PostgreSQL and SQLite works differently: it allows more than one <code>NULL</code>, and for a combination of columns it does not compare a row that has a <code>NULL</code> in one of the columns. To use the same rule, add the <code>allowEmpty</code> option with the value <code>[null]</code>. The validator is then skipped if one of the fields is <code>null</code>:</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Filter\Validation\Validator\Uniqueness</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$validator</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">add</span><span style="color:var(--code-text)">(</span></span>
+<span class="line"><span style="color:var(--code-text)">    [</span></span>
+<span class="line"><span style="color:var(--code-string)">        "cst_name_last"</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">        "cst_name_first"</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">    ],</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    new</span><span style="color:var(--code-constant)"> Uniqueness</span><span style="color:var(--code-text)">(</span></span>
+<span class="line"><span style="color:var(--code-text)">        [</span></span>
+<span class="line"><span style="color:var(--code-string)">            "allowEmpty"</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-text)"> [</span><span style="color:var(--code-constant)">null</span><span style="color:var(--code-text)">],</span></span>
+<span class="line"><span style="color:var(--code-text)">        ]</span></span>
+<span class="line"><span style="color:var(--code-text)">    )</span></span>
+<span class="line"><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<p>Do not use <code>"allowEmpty" =&gt; true</code> for this. With <code>true</code>, the empty values <code>""</code>, <code>"0"</code>, <code>0</code> and <code>false</code> also skip the validator, but a database compares these values.</p>
 <p>It is possible to convert values before validation. This is useful in situations where values need to be converted for the database lookup:</p>
 <figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
 <span class="line"></span>
@@ -2444,6 +2461,7 @@ offering lower resource consumption and high performance.
 <span class="line"><span style="color:var(--code-text)">    )</span></span>
 <span class="line"><span style="color:var(--code-text)">);</span></span></code></pre></figure>
 <p>The <code>allowEmpty</code> rule is owned by the public <code>AbstractValidator::isAllowEmpty()</code> method, and the validation run delegates to it before each validator executes. Validators can override the method to define their own emptiness semantics - the <code>File</code> validators do, treating an upload with <code>UPLOAD_ERR_NO_FILE</code> as empty - and custom validators extending <code>AbstractValidator</code> inherit the behavior described above. The per-field map form is honored consistently in this pre-check as well.</p>
+<p>A validator that runs against a combination of fields, for example <code>Uniqueness</code> added with a list of fields, is skipped if <strong>any</strong> of its fields is empty and allowed to be empty. The order of the fields does not change the result.</p>
 <h2 id="recursive-validation">Recursive Validation</h2>
 <p>You can also run Validation instances within another via the <code>afterValidation()</code> method. In this example, validating the <code>CompanyValidation</code> instance will also check the <code>PhoneValidation</code> instance:</p>
 <figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>

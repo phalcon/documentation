@@ -1990,6 +1990,28 @@ $validator->add(
 );
 ```
 
+For a `null` value, `Uniqueness` searches with `IS NULL`. Thus two records with `null` in the same field are duplicates. A unique index in MySQL, MariaDB, PostgreSQL and SQLite works differently: it allows more than one `NULL`, and for a combination of columns it does not compare a row that has a `NULL` in one of the columns. To use the same rule, add the `allowEmpty` option with the value `[null]`. The validator is then skipped if one of the fields is `null`:
+
+```php
+<?php
+
+use Phalcon\Filter\Validation\Validator\Uniqueness;
+
+$validator->add(
+    [
+        "cst_name_last",
+        "cst_name_first",
+    ],
+    new Uniqueness(
+        [
+            "allowEmpty" => [null],
+        ]
+    )
+);
+```
+
+Do not use `"allowEmpty" => true` for this. With `true`, the empty values `""`, `"0"`, `0` and `false` also skip the validator, but a database compares these values.
+
 It is possible to convert values before validation. This is useful in situations where values need to be converted for the database lookup:
 
 ```php
@@ -2609,6 +2631,8 @@ $validation->add(
 ```
 
 The `allowEmpty` rule is owned by the public `AbstractValidator::isAllowEmpty()` method, and the validation run delegates to it before each validator executes. Validators can override the method to define their own emptiness semantics - the `File` validators do, treating an upload with `UPLOAD_ERR_NO_FILE` as empty - and custom validators extending `AbstractValidator` inherit the behavior described above. The per-field map form is honored consistently in this pre-check as well.
+
+A validator that runs against a combination of fields, for example `Uniqueness` added with a list of fields, is skipped if **any** of its fields is empty and allowed to be empty. The order of the fields does not change the result.
 
 ## Recursive Validation
 
