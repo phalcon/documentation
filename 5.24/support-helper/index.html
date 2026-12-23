@@ -822,8 +822,8 @@ offering lower resource consumption and high performance.
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-constant)">echo</span><span style="color:var(--code-text)"> $result; </span><span style="color:var(--code-comment)">// 'two'</span></span></code></pre></figure>
 <h3 id="order"><code>order</code></h3>
-<p><code>order(array $collection, mixed $attribute, string $order = 'asc'): array</code></p>
-<p>Sorts a collection of arrays or objects by an attribute of the object. It supports ascending/descending sorts but also flags that are identical to the ones used by <code>ksort</code> and <code>krsort</code></p>
+<p><code>order(array $collection, mixed $attribute, int $order = Order::ORDER_ASC, int $flags = 0): array</code></p>
+<p>Sorts a collection of arrays or objects by an attribute of the object. It supports ascending/descending sorts but also flags that are identical to the ones used by <code>asort</code> and <code>arsort</code>. Items with an equal attribute stay in the order of the collection. A <code>null</code> attribute is sorted as an empty string.</p>
 <figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Support\Helper\Arr\Order</span><span style="color:var(--code-text)">;</span></span>
