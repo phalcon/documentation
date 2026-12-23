@@ -636,7 +636,7 @@ This adapter is the simplest to set up since it uses the target system's file sy
 | `defaultSerializer` | `Php`     |
 | `lifetime`          | `3600`    |
 | `serializer`        | `null`    |
-| `prefix`            | `phstrm-` |
+| `prefix`            | `ph-strm` |
 | `stripPrefix`       | `true`    |
 | `storageDir`        |           |
 | `dirChunkLength`    | `2`       |
