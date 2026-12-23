@@ -139,6 +139,32 @@ v5.23 and earlier versions cannot read the new cache files. If you go back to an
 
 `Phalcon\Cache\AbstractCache` and `Phalcon\Storage\Adapter\AbstractAdapter` call `fireManagerEvent()` only when an events manager is set. A subclass that overrides the protected `fireManagerEvent()` method no longer gets these calls when no events manager is set. With an events manager, nothing changes.
 
+#### Stream Folder Options
+
+`Phalcon\Storage\Adapter\Stream` and `Phalcon\Cache\Adapter\Stream` have the new options `dirChunkLength` and `dirDepth` (see [Folder Structure][storage-folder-structure]). With the default values, the folders do not change. If you set other values for a store that has data, the adapter does not find the existing entries. Call `clear()` to delete the old files.
+
+#### Overrides of `toDirFromFile()`
+
+The `Stream` adapters get the protected static method `toDirFromFile()` from `Phalcon\Traits\Support\Helper\Str\DirFromFileTrait`. The method has two new parameters: `int $length = 2` and `int $depth = 0`. If your class extends a `Stream` adapter and overrides `toDirFromFile()`, add the two parameters to your method. If you do not add them, PHP stops with a fatal error when it loads your class.
+
+```php
+<?php
+
+use Phalcon\Cache\Adapter\Stream;
+
+class InvoiceStream extends Stream
+{
+    protected static function toDirFromFile(
+        string $file,
+        bool $filesystemSafe = false,
+        int $length = 2,
+        int $depth = 0
+    ): string {
+        return substr($file, 0, 4) . '/';
+    }
+}
+```
+
 ### Config
 
 `Phalcon\Config\Config::path()` no longer calls `has()` for each key of the path. It calls `has()` for the full path. It calls `has()` for the last key only when `get()` returns `null` and the default value is not `null`. A subclass of `Config` or of its adapters that overrides `has()` no longer controls the key walk. The result of `path()` does not change. A path through a value that is not a collection still throws an `Error`. The message of the error now names `get()` instead of `has()`.
@@ -1880,6 +1906,7 @@ If you wish to keep your Volt code the way it is, without changing method signat
 [psr-16]: https://www.php-fig.org/psr/psr-16/
 [psr-3]: https://www.php-fig.org/psr/psr-3/
 [psr-extension]: https://github.com/jbboehr/php-psr
+[storage-folder-structure]: /5.24/storage/#folder-structure
 [support]: #support
 [volt-tag-helpers]: /5.24/volt/#tag-helpers
 [zephir-phar]: https://github.com/phalcon/zephir/releases
