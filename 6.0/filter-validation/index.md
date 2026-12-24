@@ -1467,6 +1467,8 @@ $validator->add(
 );
 ```
 
+The expected value can be `0` or `"0"`. A missing field (`null`) fails, unless the `allowEmpty` option is set. The validator compares the values with `==`, thus the comparison is not strict. For example, the input `"01"` matches the expected value `"1"`, and the input `"00"` matches the expected value `"0"`.
+
 ### InclusionIn
 
 Check if a value is included in a list of values

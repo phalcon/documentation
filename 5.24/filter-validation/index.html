@@ -1537,6 +1537,7 @@ offering lower resource consumption and high performance.
 <span class="line"><span style="color:var(--code-text)">        ]</span></span>
 <span class="line"><span style="color:var(--code-text)">    )</span></span>
 <span class="line"><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<p>The expected value can be <code>0</code> or <code>"0"</code>. A missing field (<code>null</code>) fails, unless the <code>allowEmpty</code> option is set. The validator compares the values with <code>==</code>, thus the comparison is not strict. For example, the input <code>"01"</code> matches the expected value <code>"1"</code>, and the input <code>"00"</code> matches the expected value <code>"0"</code>.</p>
 <h3 id="inclusionin">InclusionIn</h3>
 <p>Check if a value is included in a list of values</p>
 <figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
