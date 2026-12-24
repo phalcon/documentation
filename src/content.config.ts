@@ -9,7 +9,9 @@ const schemaFields = { audience: z.literal("human").optional() };
 
 export const collections = {
   docs: defineCollection(docsCollection({ schemaFields })),
+  "docs-6.1": defineCollection(docsCollection({ base: "docs-6.1", schemaFields })),
   "docs-6.0": defineCollection(docsCollection({ base: "docs-6.0", schemaFields })),
+  "docs-5.25": defineCollection(docsCollection({ base: "docs-5.25", schemaFields })),
   "docs-5.24": defineCollection(docsCollection({ base: "docs-5.24", schemaFields })),
   "docs-5.23": defineCollection(docsCollection({ base: "docs-5.23", schemaFields })),
   "docs-5.22": defineCollection(docsCollection({ base: "docs-5.22", schemaFields })),
