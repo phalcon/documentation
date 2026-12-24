@@ -61,6 +61,74 @@ Error: Class "Phalcon\Annotations\Docblock\Parser\Parser" not found
 
 - - -
 
+## Upgrading from v6.0 to v6.1
+
+Phalcon v6.1 adds the folder options of the `Stream` adapters and fixes bugs. The changes below can affect your application.
+
+### Stream Adapters
+
+#### Overrides of `toDirFromFile()`
+
+The `Stream` adapters get the protected static method `toDirFromFile()` from `Phalcon\Traits\Support\Helper\Str\DirFromFileTrait`. The method has two new parameters: `int $length = 2` and `int $depth = 0`. If your class extends `Phalcon\Storage\Adapter\Stream` or `Phalcon\Cache\Adapter\Stream` and overrides `toDirFromFile()`, add the two parameters to your method. If you do not add them, PHP stops with a fatal error when it loads your class.
+
+```php
+<?php
+
+use Phalcon\Cache\Adapter\Stream;
+
+class InvoiceStream extends Stream
+{
+    protected static function toDirFromFile(
+        string $file,
+        bool $filesystemSafe = false,
+        int $length = 2,
+        int $depth = 0
+    ): string {
+        return substr($file, 0, 4) . '/';
+    }
+}
+```
+
+#### Folder Options
+
+The `Stream` adapters have the new options `dirChunkLength` and `dirDepth` (see [Folder Structure][storage-folder-structure]). With the default values, the folders do not change. If you set other values for a store that has data, the adapter does not find the existing entries. Call `clear()` to delete the old files.
+
+#### Keys With Dots
+
+Phalcon v6.0 does not change the dots of a key to dashes in the folder names. Phalcon v5 and Phalcon v6.1 change them. After an upgrade from v6.0, the adapter does not find the entries of the keys that have dots. Call `clear()` after the upgrade.
+
+### Http Request
+
+`Phalcon\Http\Request::getJsonRawBody()` and `Phalcon\Http\RequestInterface::getJsonRawBody()` declare the return type `mixed`. In v6.0, they declared `array | bool | stdClass`. For a JSON body that is a scalar or `null`, the method returns the decoded value (`null`, `int`, `float` or `string`). In v6.0, it threw a `TypeError`. A class that implements `RequestInterface` or extends `Request` with the old return type still works. Check the type of the returned value before you use it as an array or an object.
+
+### Support Helpers
+
+#### `Arr\Order`
+
+`Phalcon\Support\Helper\Arr\Order::__invoke()` returns all the items of the collection. Items with an equal attribute value stay in the order of the collection. In v6.0, the helper kept only the last item for each attribute value. If your code used the helper to remove duplicates, remove them in your code. The helper also keeps the items that are not arrays or objects, the same as Phalcon v5. In v6.0, it removed them.
+
+#### `Str\Increment` and `Str\Decrement`
+
+`Phalcon\Support\Helper\Str\Increment::__invoke()` and `Phalcon\Support\Helper\Str\Decrement::__invoke()` use only the last part of the text, after the last separator, as the number. They use it only when it has digits only. In v6.0, they used the second part and cast it to an integer. `Decrement` returns a text without a number unchanged.
+
+| Text        | `increment` v6.0 | `increment` v6.1 | `decrement` v6.0 | `decrement` v6.1 |
+|-------------|------------------|------------------|------------------|------------------|
+| `my_file_1` | `my_1`           | `my_file_2`      | `my`             | `my_file`        |
+| `file_2a`   | `file_3`         | `file_2a_1`      | `file_1`         | `file_2a`        |
+| `file`      | `file_1`         | `file_1`         | `file_0`         | `file`           |
+
+### Validation
+
+#### Combined Fields and `allowEmpty`
+
+A validator for a combination of fields, for example `Uniqueness`, with the `allowEmpty` option is skipped if any of its fields is empty. In v6.0, only the first field decided. Thus, a validator that ran in v6.0 because the first field was not empty is now skipped when another field is empty. To use the rule of a database unique index, set `allowEmpty` to `[null]` (see [Uniqueness][filter-validation-uniqueness]).
+
+#### `Identical`
+
+`Phalcon\Filter\Validation\Validator\Identical` without the `allowEmpty` option fails for a missing field (`null`). In v6.0, the per-field form, for example `['accepted' => ['terms' => '']]`, accepted a missing field when the expected value was `null`, `""`, `false` or `0`. The expected value `0` or `"0"` now works. In v6.0, it made the validation fail for all the values.
+
+- - -
+
 ## Upgrading from v5 to v6
 
 Phalcon v6 has the same classes and methods as Phalcon v5. The changes below can affect your application.
@@ -440,38 +508,6 @@ In Phalcon v5, the Volt, PHQL and annotations parsers are C code in the extensio
 - Annotations: use an adapter that keeps the parsed annotations between the requests, for example `Phalcon\Annotations\Adapter\Apcu` or `Phalcon\Annotations\Adapter\Stream`. `Phalcon\Annotations\Adapter\Memory` parses the annotations again in each request.
 - Model metadata: use an adapter that keeps the metadata between the requests, for example `Phalcon\Mvc\Model\MetaData\Apcu`, `Phalcon\Mvc\Model\MetaData\Redis` or `Phalcon\Mvc\Model\MetaData\Stream`. This is important when you use the annotations strategy.
 
-### Stream Adapters
-
-#### Overrides of `toDirFromFile()`
-
-The `Stream` adapters get the protected static method `toDirFromFile()` from `Phalcon\Traits\Support\Helper\Str\DirFromFileTrait`. In Phalcon v5.24 and in the versions of Phalcon v6 after v6.0.0, the method has two new parameters: `int $length = 2` and `int $depth = 0`. If your class extends `Phalcon\Storage\Adapter\Stream` or `Phalcon\Cache\Adapter\Stream` and overrides `toDirFromFile()`, add the two parameters to your method. If you do not add them, PHP stops with a fatal error when it loads your class.
-
-```php
-<?php
-
-use Phalcon\Cache\Adapter\Stream;
-
-class InvoiceStream extends Stream
-{
-    protected static function toDirFromFile(
-        string $file,
-        bool $filesystemSafe = false,
-        int $length = 2,
-        int $depth = 0
-    ): string {
-        return substr($file, 0, 4) . '/';
-    }
-}
-```
-
-#### Folder Options
-
-The `Stream` adapters have the new options `dirChunkLength` and `dirDepth` (see [Folder Structure][storage-folder-structure]). With the default values, the folders do not change. If you set other values for a store that has data, the adapter does not find the existing entries. Call `clear()` to delete the old files.
-
-#### Keys With Dots
-
-Phalcon v6.0.0 does not change the dots of a key to dashes in the folder names. Phalcon v5 and the later versions of Phalcon v6 change them. After an upgrade from v6.0.0, the adapter does not find the entries of the keys that have dots. Call `clear()` after the upgrade.
-
 - - -
 
 ## Remove Phalcon v5
@@ -813,5 +849,6 @@ The output must start with `6`. If it starts with `5`, PHP still loads the v5 ex
 [psr-3]: https://www.php-fig.org/psr/psr-3/
 [psr-extension]: https://github.com/jbboehr/php-psr
 [storage-folder-structure]: /6.1/storage/#folder-structure
+[filter-validation-uniqueness]: /6.1/filter-validation/#uniqueness
 [volt-tag-helpers]: /6.1/volt/#tag-helpers
 [zephir-phar]: https://github.com/phalcon/zephir/releases
