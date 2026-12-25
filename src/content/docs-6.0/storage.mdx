@@ -549,10 +549,8 @@ This adapter is the simplest to set up since it uses the target system's file sy
 | `prefix`            | `ph-strm` |
 | `stripPrefix`       | `true`    |
 | `storageDir`        |           |
-| `dirChunkLength`    | `2`       |
-| `dirDepth`          | `0`       |
 
-If the `storageDir` is not defined a `Phalcon\Storage\Exception` will be thrown. For `dirChunkLength` and `dirDepth`, see [Folder Structure](#folder-structure).
+If the `storageDir` is not defined a `Phalcon\Storage\Exception` will be thrown.
 
 :::info[NOTE]
 The adapter utilizes logic to store files in separate subdirectories based on the name of the key passed, thus avoiding the `too many files in one folder` limit present in Windows or Linux-based systems.
@@ -578,56 +576,6 @@ $adapter = new Stream($serializerFactory, $options);
 ```
 
 The above example used a [Phalcon\Storage\SerializerFactory][storage-serializerfactory] object and the `defaultSerializer` option to tell the adapter to instantiate the relevant serializer.
-
-#### Folder Structure
-
-The adapter keeps each key in a file. The file is in a tree of folders under `storageDir` and the prefix. The adapter calculates the folder names from the key:
-
-1. It removes the prefix, the last dot and the text after it, and the last two characters. If no characters remain, it uses the first character of the key.
-2. It changes the dots to dashes.
-3. It splits the characters into folder names of `dirChunkLength` characters (default `2`).
-4. It keeps the first `dirDepth` folder levels. The default `0` keeps all the levels.
-
-The adapter casts the two options to integers. A `dirChunkLength` less than `1`, or a `dirDepth` less than `0`, throws a `Phalcon\Storage\Exceptions\InvalidConfiguration` exception.
-
-The folders for the key `user-profile-12345` are:
-
-| `dirChunkLength` | `dirDepth` | Folders                    |
-|------------------|------------|----------------------------|
-| `2`              | `0`        | `us/er/-p/ro/fi/le/-1/23/` |
-| `4`              | `0`        | `user/-pro/file/-123/`     |
-| `2`              | `2`        | `us/er/`                   |
-| `4`              | `1`        | `user/`                    |
-
-The following example uses folder names of four characters and two folder levels.
-
-```php
-<?php
-
-use Phalcon\Storage\Adapter\Stream;
-use Phalcon\Storage\SerializerFactory;
-
-$serializerFactory = new SerializerFactory();
-
-$options = [
-    'storageDir'     => '/data/storage',
-    'dirChunkLength' => 4,
-    'dirDepth'       => 2,
-];
-
-$adapter = new Stream($serializerFactory, $options);
-
-// Folders: user/-pro/
-$adapter->set('user-profile-12345', ['name' => 'Ada Lovelace']);
-```
-
-:::warning[NOTE]
-When you change `dirChunkLength` or `dirDepth` for a store that has data, the adapter looks for the existing entries in other folders. Thus, `has()` returns `false` and `get()` returns the default value for these entries. `getKeys()` still returns their keys, and `clear()` deletes their files. Call `clear()` when you change these options.
-:::
-
-:::warning[NOTE]
-Phalcon v6.0.0 does not change the dots of a key to dashes in the folder names. Phalcon v5 and the later versions of Phalcon v6 change them. After an upgrade from v6.0.0, the adapter does not find the entries of the keys that have dots. Call `clear()` after the upgrade.
-:::
 
 ### Custom
 
