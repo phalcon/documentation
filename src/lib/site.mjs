@@ -78,7 +78,7 @@ export function iconHead(themeColor) {
  * the "latest" tag in the picker, the others get "stable". When 6.0 is
  * released: `["6.0", "5.22"]`, and remove it from PRERELEASES.
  */
-export const STABLE_VERSIONS = ["5.25", "6.2"];
+export const STABLE_VERSIONS = ["5.25", "6.1"];
 
 /** The version that `/` and `/latest/` lead to. */
 export const STABLE_VERSION = STABLE_VERSIONS[0];
@@ -122,8 +122,9 @@ export const CREST_SITE = "https://crest.phalcon.io";
 
 /**
  * The lines of `dist/_redirects` that send the crest page to the site of
- * crest. Only 5.24 and 6.0 had the page. The old links have a trailing
- * slash, so each version has both forms.
+ * crest. 5.24 and 6.0 had the page. `/latest/crest` leads to the stable
+ * version, so the newer versions have the redirect also. The old links have
+ * a trailing slash, so each version has both forms.
  *
  * @param {string[]} versions - The published versions, newest first.
  * @returns {string[]}
@@ -142,8 +143,9 @@ export const TALON_SITE = "https://talon.phalcon.io";
 
 /**
  * The lines of `dist/_redirects` that send the talon page to the site of
- * talon. Only 5.16 to 6.0 had the page. The old links have a trailing
- * slash, so each version has both forms.
+ * talon. 5.16 to 5.24 and 6.0 had the page. `/latest/talon` leads to the
+ * stable version, so the newer versions have the redirect also. The old
+ * links have a trailing slash, so each version has both forms.
  *
  * @param {string[]} versions - The published versions, newest first.
  * @returns {string[]}

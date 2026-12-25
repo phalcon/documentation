@@ -117,10 +117,14 @@ test("a version whose migrations page redirects has no db-migrations page, and 3
   assert.ok(page("3.4"), "3.4");
 });
 
-test("the crest page of 5.24 and 6.0 goes to the site of crest; the other versions had no crest page", () => {
-  assert.deepEqual(crestRedirects(["6.1", "6.0", "5.24", "5.23", "4.2"]), [
+test("the crest page of 5.24, 5.25, 6.0 and 6.1 goes to the site of crest; the other versions have no redirect", () => {
+  assert.deepEqual(crestRedirects(["6.1", "6.0", "5.25", "5.24", "5.23", "4.2"]), [
+    "/6.1/crest   https://crest.phalcon.io  301",
+    "/6.1/crest/  https://crest.phalcon.io  301",
     "/6.0/crest   https://crest.phalcon.io  301",
     "/6.0/crest/  https://crest.phalcon.io  301",
+    "/5.25/crest   https://crest.phalcon.io  301",
+    "/5.25/crest/  https://crest.phalcon.io  301",
     "/5.24/crest   https://crest.phalcon.io  301",
     "/5.24/crest/  https://crest.phalcon.io  301",
   ]);
@@ -132,10 +136,14 @@ test("no version has a crest page", () => {
   assert.deepEqual(versions.filter(page), []);
 });
 
-test("the talon page of 5.16 to 6.0 goes to the site of talon; the other versions had no talon page", () => {
-  assert.deepEqual(talonRedirects(["6.1", "6.0", "5.24", "5.16", "5.15", "4.2"]), [
+test("the talon page of 5.16 to 5.25, 6.0 and 6.1 goes to the site of talon; the other versions have no redirect", () => {
+  assert.deepEqual(talonRedirects(["6.1", "6.0", "5.25", "5.24", "5.16", "5.15", "4.2"]), [
+    "/6.1/talon   https://talon.phalcon.io  301",
+    "/6.1/talon/  https://talon.phalcon.io  301",
     "/6.0/talon   https://talon.phalcon.io  301",
     "/6.0/talon/  https://talon.phalcon.io  301",
+    "/5.25/talon   https://talon.phalcon.io  301",
+    "/5.25/talon/  https://talon.phalcon.io  301",
     "/5.24/talon   https://talon.phalcon.io  301",
     "/5.24/talon/  https://talon.phalcon.io  301",
     "/5.16/talon   https://talon.phalcon.io  301",

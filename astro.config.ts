@@ -77,9 +77,9 @@ const cloudflareRedirects = {
         `/latest/*  /${STABLE_VERSION}/:splat        301`,
         // The migrations page of each version goes to the site of the package.
         ...migrationsRedirects(versions),
-        // The crest page of 5.24 and 6.0 goes to the site of crest.
+        // The crest page of 5.24, 5.25, 6.0 and 6.1 goes to the site of crest.
         ...crestRedirects(versions),
-        // The talon page of 5.16 to 6.0 goes to the site of talon.
+        // The talon page of 5.16 to 5.25, 6.0 and 6.1 goes to the site of talon.
         ...talonRedirects(versions),
       ].join("\n");
 
