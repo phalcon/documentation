@@ -9304,6 +9304,49 @@ database value instead.
 @see https://github.com/phalcon/cphalcon/issues/16454
 
 
+## Mvc\Model\Hydration\GetProtectedProperties
+
+<ApiBadge variant="class">Class</ApiBadge>
+<SourceLink href="https://github.com/phalcon/cphalcon/blob/5.0.x/phalcon/Mvc/Model/Hydration/GetProtectedProperties.zep" />
+
+<ApiTree>
+
+- **`Phalcon\Mvc\Model\Hydration\GetProtectedProperties`**
+
+</ApiTree>
+
+<ApiUses>`ReflectionClass` · `ReflectionProperty`</ApiUses>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#mvcmodelhydrationgetprotectedproperties-getprotectedproperties" visibility="public" name="getProtectedProperties" returnType="array" params={[{"type":"string","name":"className","default":null}]}>
+Returns the declared protected properties of a class (including
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Public" count="1" />
+
+<h4 id="mvcmodelhydrationgetprotectedproperties-getprotectedproperties"><code>getProtectedProperties()</code></h4>
+
+```php
+public static function getProtectedProperties( string $className ): array;
+```
+
+Returns the declared protected properties of a class (including
+inherited ones) as [property name => ReflectionProperty], cached per
+class.
+
+Hydration\CloneResult is not in the Model class hierarchy. A direct
+write of a protected property from there falls back to __set(), which
+invokes a possible setter - or throws for a property without one.
+Writing through ReflectionProperty stores the raw value instead.
+
+@see https://github.com/phalcon/cphalcon/issues/17834
+
+
 ## Mvc\Model\Manager
 
 <ApiBadge variant="class">Class</ApiBadge>

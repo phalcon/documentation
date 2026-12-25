@@ -1321,7 +1321,7 @@ directory structure with the filename in the end
 ### Method Summary
 
 <ApiList>
-<ApiItem href="#traitssupporthelperstrdirfromfiletrait-todirfromfile" visibility="protected" name="toDirFromFile" returnType="string" params={[{"type":"string","name":"file","default":null},{"type":"bool","name":"filesystemSafe","default":"false"}]}>
+<ApiItem href="#traitssupporthelperstrdirfromfiletrait-todirfromfile" visibility="protected" name="toDirFromFile" returnType="string" params={[{"type":"string","name":"file","default":null},{"type":"bool","name":"filesystemSafe","default":"false"},{"type":"int","name":"length","default":"2"},{"type":"int","name":"depth","default":"0"}]}>
 </ApiItem>
 </ApiList>
 
@@ -1334,7 +1334,9 @@ directory structure with the filename in the end
 ```php
 protected static function toDirFromFile(
     string $file,
-    bool $filesystemSafe = false
+    bool $filesystemSafe = false,
+    int $length = 2,
+    int $depth = 0
 ): string;
 ```
 

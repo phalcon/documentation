@@ -314,7 +314,7 @@ public function setSignKey( string|null $signKey = null ): CookieInterface;
 
 Sets the cookie's sign key.
 
-The `$signKey' MUST be at least 32 characters long
+The `$signKey` MUST be at least 32 characters long
 and generated using a cryptographically secure pseudo random generator.
 
 Use NULL to disable cookie signing.
@@ -1045,7 +1045,7 @@ $request->getLanguages();
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Contracts\Http\AttributeRequest` · `Phalcon\Contracts\Http\HttpTypes` · `Phalcon\Di\AbstractInjectionAware` · `Phalcon\Events\ManagerInterface` · `Phalcon\Events\Traits\EventsAwareTrait` · `Phalcon\Filter\Filter` · `Phalcon\Filter\FilterInterface` · `Phalcon\Http\Message\RequestMethodInterface` · `Phalcon\Http\Request\Bag\AttributeBag` · `Phalcon\Http\Request\Exceptions\FilterServiceUnavailable` · `Phalcon\Http\Request\Exceptions\InvalidHost` · `Phalcon\Http\Request\Exceptions\InvalidHttpMethod` · `Phalcon\Http\Request\Exceptions\MissingFilters` · `Phalcon\Http\Request\Exceptions\SanitizerNotFound` · `Phalcon\Http\Request\File` · `Phalcon\Http\Request\FileInterface` · `Phalcon\Support\Helper\Json\Decode` · `Phalcon\Support\Traits\WeakTypesTrait` · `Phalcon\Traits\Php\FileTrait` · `stdClass`</ApiUses>
+<ApiUses>`Phalcon\Contracts\Http\AttributeRequest` · `Phalcon\Contracts\Http\HttpTypes` · `Phalcon\Di\AbstractInjectionAware` · `Phalcon\Events\ManagerInterface` · `Phalcon\Events\Traits\EventsAwareTrait` · `Phalcon\Filter\Filter` · `Phalcon\Filter\FilterInterface` · `Phalcon\Http\Message\RequestMethodInterface` · `Phalcon\Http\Request\Bag\AttributeBag` · `Phalcon\Http\Request\Exceptions\FilterServiceUnavailable` · `Phalcon\Http\Request\Exceptions\InvalidHost` · `Phalcon\Http\Request\Exceptions\InvalidHttpMethod` · `Phalcon\Http\Request\Exceptions\MissingFilters` · `Phalcon\Http\Request\Exceptions\SanitizerNotFound` · `Phalcon\Http\Request\File` · `Phalcon\Http\Request\FileInterface` · `Phalcon\Support\Helper\Json\Decode` · `Phalcon\Support\Traits\WeakTypesTrait` · `Phalcon\Traits\Php\FileTrait`</ApiUses>
 
 ### Method Summary
 
@@ -1113,7 +1113,7 @@ Gets host name used by the request.
 <ApiItem href="#httprequest-gethttpmethodparameteroverride" visibility="public" name="getHttpMethodParameterOverride" returnType="bool" params={[]}>
 Return the HTTP method parameter override flag
 </ApiItem>
-<ApiItem href="#httprequest-getjsonrawbody" visibility="public" name="getJsonRawBody" returnType="array|bool|stdClass" params={[{"type":"bool","name":"associative","default":"false"}]}>
+<ApiItem href="#httprequest-getjsonrawbody" visibility="public" name="getJsonRawBody" returnType="mixed" params={[{"type":"bool","name":"associative","default":"false"}]}>
 Gets decoded JSON HTTP raw request body
 </ApiItem>
 <ApiItem href="#httprequest-getlanguages" visibility="public" name="getLanguages" returnType="array" params={[]}>
@@ -1599,7 +1599,7 @@ Return the HTTP method parameter override flag
 <h4 id="httprequest-getjsonrawbody"><code>getJsonRawBody()</code></h4>
 
 ```php
-public function getJsonRawBody( bool $associative = false ): array|bool|stdClass;
+public function getJsonRawBody( bool $associative = false ): mixed;
 ```
 
 Gets decoded JSON HTTP raw request body
@@ -2195,7 +2195,7 @@ Interface for Phalcon\Http\Request
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Contracts\Http\HttpTypes` · `Phalcon\Http\Request\FileInterface` · `stdClass`</ApiUses>
+<ApiUses>`Phalcon\Contracts\Http\HttpTypes` · `Phalcon\Http\Request\FileInterface`</ApiUses>
 
 ### Method Summary
 
@@ -2242,7 +2242,7 @@ Return the available headers in the request
 <ApiItem href="#httprequestinterface-gethttphost" visibility="public" name="getHttpHost" returnType="string" params={[]}>
 Return the host name used by the request.
 </ApiItem>
-<ApiItem href="#httprequestinterface-getjsonrawbody" visibility="public" name="getJsonRawBody" returnType="array|bool|stdClass" params={[{"type":"bool","name":"associative","default":"false"}]}>
+<ApiItem href="#httprequestinterface-getjsonrawbody" visibility="public" name="getJsonRawBody" returnType="mixed" params={[{"type":"bool","name":"associative","default":"false"}]}>
 Return the decoded JSON HTTP raw request body
 </ApiItem>
 <ApiItem href="#httprequestinterface-getlanguages" visibility="public" name="getLanguages" returnType="array" params={[]}>
@@ -2539,7 +2539,7 @@ $request->getHttpHost(); // example.com
 <h4 id="httprequestinterface-getjsonrawbody"><code>getJsonRawBody()</code></h4>
 
 ```php
-public function getJsonRawBody( bool $associative = false ): array|bool|stdClass;
+public function getJsonRawBody( bool $associative = false ): mixed;
 ```
 
 Return the decoded JSON HTTP raw request body
@@ -4787,7 +4787,7 @@ public function setSignKey( string|null $signKey = null ): CookiesInterface;
 
 Sets the cookie's sign key.
 
-The `$signKey' MUST be at least 32 characters long
+The `$signKey` MUST be at least 32 characters long
 and generated using a cryptographically secure pseudo random generator.
 
 Use NULL to disable cookie signing.

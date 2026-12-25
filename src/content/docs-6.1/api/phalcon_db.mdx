@@ -5563,8 +5563,6 @@ Checks if a column is unsigned or not and returns the relevant SQL syntax
 </ApiItem>
 <ApiItem href="#dbdialecttraitstexttrait-exists" visibility="protected" name="exists" returnType="string" params={[{"type":"bool","name":"exists","default":null}]}>
 </ApiItem>
-<ApiItem href="#dbdialecttraitstexttrait-getexistssql" visibility="protected" name="getExistsSql" returnType="string" params={[{"type":"string","name":"table","default":null},{"type":"string","name":"viewName","default":null},{"type":"string|null","name":"schemaName","default":null}]}>
-</ApiItem>
 <ApiItem href="#dbdialecttraitstexttrait-getmysqlschemastring" visibility="protected" name="getMysqlSchemaString" returnType="string" params={[{"type":"string|null","name":"schemaName","default":null}]}>
 </ApiItem>
 <ApiItem href="#dbdialecttraitstexttrait-getnullstring" visibility="protected" name="getNullString" returnType="string" params={[]}>
@@ -5588,7 +5586,7 @@ Generates SQL to add the table creation options. The caller emits the
 
 ### Methods
 
-<ApiGroup label="Protected" count="27" />
+<ApiGroup label="Protected" count="26" />
 
 <h4 id="dbdialecttraitstexttrait-alter"><code>alter()</code></h4>
 
@@ -5718,16 +5716,6 @@ protected function drop( string $type ): string;
 
 ```php
 protected function exists( bool $exists ): string;
-```
-
-<h4 id="dbdialecttraitstexttrait-getexistssql"><code>getExistsSql()</code></h4>
-
-```php
-protected function getExistsSql(
-    string $table,
-    string $viewName,
-    string|null $schemaName
-): string;
 ```
 
 <h4 id="dbdialecttraitstexttrait-getmysqlschemastring"><code>getMysqlSchemaString()</code></h4>

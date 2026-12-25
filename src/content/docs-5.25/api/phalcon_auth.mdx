@@ -565,7 +565,7 @@ guard, and a default linear retrieveById - is shared here.
 <ApiItem href="#authadapterabstractarrayadapter-retrievebycredentials" visibility="public" name="retrieveByCredentials" returnType="AuthUserContract|null" params={[{"type":"array","name":"credentials","default":null}]}>
 Walks the user list and returns the first row whose non-'password'
 </ApiItem>
-<ApiItem href="#authadapterabstractarrayadapter-retrievebyid" visibility="public" name="retrieveById" returnType="AuthUserContract|null" params={[{"type":"mixed","name":"id","default":null}]}>
+<ApiItem href="#authadapterabstractarrayadapter-retrievebyid" visibility="public" name="retrieveById" returnType="AuthUserContract|null" params={[{"type":"int|string","name":"id","default":null}]}>
 Default linear-scan implementation. Memory overrides this for an O(1)
 </ApiItem>
 <ApiItem href="#authadapterabstractarrayadapter-hasidentifyingfield" visibility="protected" name="hasIdentifyingField" returnType="bool" params={[{"type":"array","name":"credentials","default":null}]}>
@@ -600,7 +600,7 @@ or empty) - protects callers from the silent "first row wins" footgun.
 <h4 id="authadapterabstractarrayadapter-retrievebyid"><code>retrieveById()</code></h4>
 
 ```php
-public function retrieveById( mixed $id ): AuthUserContract|null;
+public function retrieveById( int|string $id ): AuthUserContract|null;
 ```
 
 Default linear-scan implementation. Memory overrides this for an O(1)
@@ -967,7 +967,7 @@ In-memory adapter - useful for tests and small read-only user lists.
 </ApiItem>
 <ApiItem href="#authadaptermemory-fromoptions" visibility="public" name="fromOptions" returnType="static" params={[{"type":"Security","name":"hasher","default":null},{"type":"array","name":"options","default":null}]}>
 </ApiItem>
-<ApiItem href="#authadaptermemory-retrievebyid" visibility="public" name="retrieveById" returnType="AuthUser|null" params={[{"type":"mixed","name":"id","default":null}]}>
+<ApiItem href="#authadaptermemory-retrievebyid" visibility="public" name="retrieveById" returnType="AuthUser|null" params={[{"type":"int|string","name":"id","default":null}]}>
 Overridden for O(1) lookup via the id index built in the constructor.
 </ApiItem>
 <ApiItem href="#authadaptermemory-loadusers" visibility="protected" name="loadUsers" returnType="array" params={[]}>
@@ -999,7 +999,7 @@ public static function fromOptions(
 <h4 id="authadaptermemory-retrievebyid"><code>retrieveById()</code></h4>
 
 ```php
-public function retrieveById( mixed $id ): AuthUser|null;
+public function retrieveById( int|string $id ): AuthUser|null;
 ```
 
 Overridden for O(1) lookup via the id index built in the constructor.
@@ -2439,7 +2439,7 @@ protected function getServices(): array;
 </ApiItem>
 <ApiItem href="#authguardsession-login" visibility="public" name="login" returnType="void" params={[{"type":"AuthUser","name":"user","default":null},{"type":"bool","name":"remember","default":"false"}]}>
 </ApiItem>
-<ApiItem href="#authguardsession-loginbyid" visibility="public" name="loginById" returnType="AuthUser|false" params={[{"type":"mixed","name":"id","default":null},{"type":"bool","name":"remember","default":"false"}]}>
+<ApiItem href="#authguardsession-loginbyid" visibility="public" name="loginById" returnType="AuthUser|false" params={[{"type":"int|string","name":"id","default":null},{"type":"bool","name":"remember","default":"false"}]}>
 </ApiItem>
 <ApiItem href="#authguardsession-logout" visibility="public" name="logout" returnType="void" params={[]}>
 </ApiItem>
@@ -2552,7 +2552,7 @@ public function login(
 
 ```php
 public function loginById(
-    mixed $id,
+    int|string $id,
     bool $remember = false
 ): AuthUser|false;
 ```
@@ -3259,7 +3259,7 @@ not separately constructed copies.
 ### Method Summary
 
 <ApiList>
-<ApiItem href="#authmanagerfactory-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"Security","name":"hasher","default":null},{"type":"mixed","name":"container","default":null},{"type":"AdapterLocator|null","name":"adapterLocator","default":"null"},{"type":"GuardLocator|null","name":"guardLocator","default":"null"},{"type":"AccessLocator|null","name":"accessLocator","default":"null"}]}>
+<ApiItem href="#authmanagerfactory-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"Security","name":"hasher","default":null},{"type":"Collection|DiInterface","name":"container","default":null},{"type":"AdapterLocator|null","name":"adapterLocator","default":"null"},{"type":"GuardLocator|null","name":"guardLocator","default":"null"},{"type":"AccessLocator|null","name":"accessLocator","default":"null"}]}>
 </ApiItem>
 <ApiItem href="#authmanagerfactory-load" visibility="public" name="load" returnType="Manager" params={[{"type":"mixed","name":"config","default":null}]}>
 </ApiItem>
@@ -3295,7 +3295,7 @@ not separately constructed copies.
 ```php
 public function __construct(
     Security $hasher,
-    mixed $container,
+    Collection|DiInterface $container,
     AdapterLocator|null $adapterLocator = null,
     GuardLocator|null $guardLocator = null,
     AccessLocator|null $accessLocator = null

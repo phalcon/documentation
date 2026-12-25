@@ -9467,6 +9467,47 @@ database value instead.
 @see https://github.com/phalcon/cphalcon/issues/16454
 
 
+## Mvc\Model\Hydration\GetProtectedProperties
+
+<ApiBadge variant="class">Class</ApiBadge>
+<SourceLink href="https://github.com/phalcon/phalcon/blob/v6.0.x/src/Mvc/Model/Hydration/GetProtectedProperties.php" />
+
+<ApiTree>
+
+- **`Phalcon\Mvc\Model\Hydration\GetProtectedProperties`**
+
+</ApiTree>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#mvcmodelhydrationgetprotectedproperties-getprotectedproperties" visibility="public" name="getProtectedProperties" returnType="array" params={[{"type":"string","name":"className","default":null}]}>
+Returns the declared protected properties of a class (including
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Public" count="1" />
+
+<h4 id="mvcmodelhydrationgetprotectedproperties-getprotectedproperties"><code>getProtectedProperties()</code></h4>
+
+```php
+public static function getProtectedProperties( string $className ): array;
+```
+
+Returns the declared protected properties of a class (including
+inherited ones) as [property name => ReflectionProperty], cached per
+class.
+
+Hydration\CloneResult is not in the Model class hierarchy. A direct
+write of a protected property from there falls back to __set(), which
+invokes a possible setter - or throws for a property without one.
+Writing through ReflectionProperty stores the raw value instead.
+
+@see https://github.com/phalcon/cphalcon/issues/17834
+
+
 ## Mvc\Model\Manager
 
 <ApiBadge variant="class">Class</ApiBadge>
@@ -9500,7 +9541,7 @@ $invoice = new Invoices($di);
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider` · `Phalcon\Contracts\Mvc\MvcTypes` · `Phalcon\Db\Adapter\AdapterInterface` · `Phalcon\Di\DiInterface` · `Phalcon\Di\InjectionAwareInterface` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\Exception` · `Phalcon\Events\ManagerInterface` · `Phalcon\Events\Traits\EventsAwareTrait` · `Phalcon\Mvc\Model` · `Phalcon\Mvc\ModelInterface` · `Phalcon\Mvc\Model\Exceptions\InvalidConnectionService` · `Phalcon\Mvc\Model\Exceptions\ManagerOrmServicesUnavailable` · `Phalcon\Mvc\Model\Exceptions\ModelCouldNotLoad` · `Phalcon\Mvc\Model\Exceptions\ReferencedFieldsMismatch` · `Phalcon\Mvc\Model\Exceptions\RelationAliasMustBeString` · `Phalcon\Mvc\Model\Exceptions\UnknownRelationType` · `Phalcon\Mvc\Model\Query\BuilderInterface` · `Phalcon\Mvc\Model\Query\StatusInterface` · `Phalcon\Mvc\Model\Resultset\Simple` · `Phalcon\Support\Settings` · `Phalcon\Traits\Support\Helper\Str\UncamelizeTrait` · `ReflectionClass` · `ReflectionException` · `ReflectionProperty`</ApiUses>
+<ApiUses>`Phalcon\Annotations\Exceptions\InvalidSourceTable` · `Phalcon\Annotations\Models\MetaData\Source` · `Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider` · `Phalcon\Contracts\Mvc\MvcTypes` · `Phalcon\Db\Adapter\AdapterInterface` · `Phalcon\Di\DiInterface` · `Phalcon\Di\InjectionAwareInterface` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\Exception` · `Phalcon\Events\ManagerInterface` · `Phalcon\Events\Traits\EventsAwareTrait` · `Phalcon\Mvc\Model` · `Phalcon\Mvc\ModelInterface` · `Phalcon\Mvc\Model\Exceptions\InvalidConnectionService` · `Phalcon\Mvc\Model\Exceptions\ManagerOrmServicesUnavailable` · `Phalcon\Mvc\Model\Exceptions\ModelCouldNotLoad` · `Phalcon\Mvc\Model\Exceptions\ReferencedFieldsMismatch` · `Phalcon\Mvc\Model\Exceptions\RelationAliasMustBeString` · `Phalcon\Mvc\Model\Exceptions\UnknownRelationType` · `Phalcon\Mvc\Model\Query\BuilderInterface` · `Phalcon\Mvc\Model\Query\StatusInterface` · `Phalcon\Mvc\Model\Resultset\Simple` · `Phalcon\Support\Settings` · `Phalcon\Traits\Support\Helper\Str\UncamelizeTrait` · `ReflectionClass` · `ReflectionException` · `ReflectionProperty`</ApiUses>
 
 ### Method Summary
 
@@ -9605,7 +9646,7 @@ Returns the prefix for all model sources.
 Returns the mapped schema for a model
 </ApiItem>
 <ApiItem href="#mvcmodelmanager-getmodelsource" visibility="public" name="getModelSource" returnType="string" params={[{"type":"ModelInterface","name":"model","default":null}]}>
-Returns the mapped source for a model
+Returns the mapped source for a model. An explicit source takes
 </ApiItem>
 <ApiItem href="#mvcmodelmanager-getreadconnection" visibility="public" name="getReadConnection" returnType="AdapterInterface" params={[{"type":"ModelInterface","name":"model","default":null}]}>
 Returns the connection to read data related to a model
@@ -10194,7 +10235,9 @@ Returns the mapped schema for a model
 public function getModelSource( ModelInterface $model ): string;
 ```
 
-Returns the mapped source for a model
+Returns the mapped source for a model. An explicit source takes
+precedence over a class-level Source attribute when AttributesReader
+is configured, followed by the uncamelized class name.
 
 <h4 id="mvcmodelmanager-getreadconnection"><code>getReadConnection()</code></h4>
 
@@ -18873,7 +18916,7 @@ Get first row in the resultset
 <ApiItem href="#mvcmodelresultset-gethydratemode" visibility="public" name="getHydrateMode" returnType="int" params={[]}>
 Returns the current hydration mode
 </ApiItem>
-<ApiItem href="#mvcmodelresultset-getlast" visibility="public" name="getLast" returnType="\Phalcon\Mvc\Model\Row|\Phalcon\Mvc\ModelInterface|array|\stdClass|null" params={[]}>
+<ApiItem href="#mvcmodelresultset-getlast" visibility="public" name="getLast" returnType="array|\Phalcon\Mvc\Model\Row|\Phalcon\Mvc\ModelInterface|\stdClass|null" params={[]}>
 Get last row in the resultset. With the hydration mode arrays or
 </ApiItem>
 <ApiItem href="#mvcmodelresultset-getmessages" visibility="public" name="getMessages" returnType="array" params={[]}>
@@ -19076,7 +19119,7 @@ Returns the current hydration mode
 <h4 id="mvcmodelresultset-getlast"><code>getLast()</code></h4>
 
 ```php
-public function getLast(): \Phalcon\Mvc\Model\Row|\Phalcon\Mvc\ModelInterface|array|\stdClass|null;
+public function getLast(): array|\Phalcon\Mvc\Model\Row|\Phalcon\Mvc\ModelInterface|\stdClass|null;
 ```
 
 Get last row in the resultset. With the hydration mode arrays or
@@ -19290,7 +19333,7 @@ Get first row in the resultset
 <ApiItem href="#mvcmodelresultsetinterface-gethydratemode" visibility="public" name="getHydrateMode" returnType="int" params={[]}>
 Returns the current hydration mode
 </ApiItem>
-<ApiItem href="#mvcmodelresultsetinterface-getlast" visibility="public" name="getLast" returnType="\Phalcon\Mvc\Model\Row|\Phalcon\Mvc\ModelInterface|array|\stdClass|null" params={[]}>
+<ApiItem href="#mvcmodelresultsetinterface-getlast" visibility="public" name="getLast" returnType="array|\Phalcon\Mvc\Model\Row|\Phalcon\Mvc\ModelInterface|\stdClass|null" params={[]}>
 Get last row in the resultset. With the hydration mode arrays or
 </ApiItem>
 <ApiItem href="#mvcmodelresultsetinterface-getmessages" visibility="public" name="getMessages" returnType="array" params={[]}>
@@ -19373,7 +19416,7 @@ Returns the current hydration mode
 <h4 id="mvcmodelresultsetinterface-getlast"><code>getLast()</code></h4>
 
 ```php
-public function getLast(): \Phalcon\Mvc\Model\Row|\Phalcon\Mvc\ModelInterface|array|\stdClass|null;
+public function getLast(): array|\Phalcon\Mvc\Model\Row|\Phalcon\Mvc\ModelInterface|\stdClass|null;
 ```
 
 Get last row in the resultset. With the hydration mode arrays or
@@ -19592,7 +19635,7 @@ Phalcon\Mvc\Model\Resultset\Simple constructor
 </ApiItem>
 <ApiItem href="#mvcmodelresultsetsimple-__unserialize" visibility="public" name="__unserialize" returnType="void" params={[{"type":"array","name":"data","default":null}]}>
 </ApiItem>
-<ApiItem href="#mvcmodelresultsetsimple-current" visibility="public" name="current" returnType="ModelInterface|Row|array|stdClass|null" params={[]}>
+<ApiItem href="#mvcmodelresultsetsimple-current" visibility="public" name="current" returnType="array|ModelInterface|Row|stdClass|null" params={[]}>
 Returns current row in the resultset. With the hydration mode arrays or
 </ApiItem>
 <ApiItem href="#mvcmodelresultsetsimple-serialize" visibility="public" name="serialize" returnType="mixed" params={[]}>
@@ -19658,7 +19701,7 @@ public function __unserialize( array $data ): void;
 <h4 id="mvcmodelresultsetsimple-current"><code>current()</code></h4>
 
 ```php
-final public function current(): ModelInterface|Row|array|stdClass|null;
+final public function current(): array|ModelInterface|Row|stdClass|null;
 ```
 
 Returns current row in the resultset. With the hydration mode arrays or
@@ -26460,7 +26503,7 @@ Adapter to use PHP itself as templating engine
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Support\Traits\WeakTypesTrait`</ApiUses>
+<ApiUses>`Error` · `Phalcon\Support\Traits\WeakTypesTrait`</ApiUses>
 
 ### Method Summary
 
@@ -26503,7 +26546,7 @@ Designer friendly and fast template engine for PHP written in Zephir/C
 
 </ApiTree>
 
-<ApiUses>`Countable` · `Iterator` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\Exception` · `Phalcon\Html\Link\Link` · `Phalcon\Html\Link\Serializer\Header` · `Phalcon\Http\ResponseInterface` · `Phalcon\Mvc\View\Engine\Volt\Compiler` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidHaystack` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\MacroNotFound` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\MbstringRequired` · `Phalcon\Support\Traits\WeakTypesTrait` · `Phalcon\Traits\Php\InfoTrait`</ApiUses>
+<ApiUses>`Countable` · `Error` · `Iterator` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\Exception` · `Phalcon\Html\Link\Link` · `Phalcon\Html\Link\Serializer\Header` · `Phalcon\Http\ResponseInterface` · `Phalcon\Mvc\View\Engine\Volt\Compiler` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidHaystack` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\MacroNotFound` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\MbstringRequired` · `Phalcon\Support\Traits\WeakTypesTrait` · `Phalcon\Traits\Php\InfoTrait`</ApiUses>
 
 ### Method Summary
 

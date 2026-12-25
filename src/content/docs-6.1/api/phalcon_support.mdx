@@ -295,7 +295,7 @@ Returns a new collection sorted by value. Keys are preserved. When a
 <ApiItem href="#supportcollection-toarray" visibility="public" name="toArray" returnType="array" params={[]}>
 Returns the object in an array format
 </ApiItem>
-<ApiItem href="#supportcollection-tojson" visibility="public" name="toJson" returnType="string" params={[{"type":"int","name":"options","default":null}]}>
+<ApiItem href="#supportcollection-tojson" visibility="public" name="toJson" returnType="string" params={[{"type":"int","name":"options","default":"JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR"}]}>
 Returns the object in a JSON format
 </ApiItem>
 <ApiItem href="#supportcollection-unserialize" visibility="public" name="unserialize" returnType="void" params={[{"type":"string","name":"data","default":null}]}>
@@ -601,7 +601,7 @@ Returns the object in an array format
 <h4 id="supportcollection-tojson"><code>toJson()</code></h4>
 
 ```php
-public function toJson( int $options ): string;
+public function toJson( int $options = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ): string;
 ```
 
 Returns the object in a JSON format
@@ -2926,7 +2926,8 @@ public function __invoke(
 
 Sorts a collection of arrays or objects by an attribute of the object. It
 supports ascending/descending sorts but also flags that are identical to
-the ones used by `ksort` and `krsort`
+the ones used by `asort` and `arsort`. Items with an equal attribute stay in
+the order of the collection. A null attribute is sorted as an empty string
 
 <ApiTree>
 
@@ -4952,7 +4953,7 @@ Set an element in the collection
 <ApiItem href="#supportregistry-toarray" visibility="public" name="toArray" returnType="array" params={[]}>
 Returns the object in an array format
 </ApiItem>
-<ApiItem href="#supportregistry-tojson" visibility="public" name="toJson" returnType="string" params={[{"type":"int","name":"options","default":null}]}>
+<ApiItem href="#supportregistry-tojson" visibility="public" name="toJson" returnType="string" params={[{"type":"int","name":"options","default":"JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR"}]}>
 Returns the object in a JSON format
 </ApiItem>
 <ApiItem href="#supportregistry-unserialize" visibility="public" name="unserialize" returnType="void" params={[{"type":"string","name":"data","default":null}]}>
@@ -5140,7 +5141,7 @@ Returns the object in an array format
 <h4 id="supportregistry-tojson"><code>toJson()</code></h4>
 
 ```php
-final public function toJson( int $options ): string;
+final public function toJson( int $options = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ): string;
 ```
 
 Returns the object in a JSON format

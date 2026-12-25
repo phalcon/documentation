@@ -1623,7 +1623,7 @@ Build an adapter from a flat options map. Used by ManagerFactory to
 <ApiItem href="#contractsauthadapteradapter-retrievebycredentials" visibility="public" name="retrieveByCredentials" returnType="AuthUser|null" params={[{"type":"array","name":"credentials","default":null}]}>
 Find a user matching the given credentials (e.g. ['email' => 'a@b']).
 </ApiItem>
-<ApiItem href="#contractsauthadapteradapter-retrievebyid" visibility="public" name="retrieveById" returnType="AuthUser|null" params={[{"type":"mixed","name":"id","default":null}]}>
+<ApiItem href="#contractsauthadapteradapter-retrievebyid" visibility="public" name="retrieveById" returnType="AuthUser|null" params={[{"type":"int|string","name":"id","default":null}]}>
 Find a user by their unique identifier.
 </ApiItem>
 <ApiItem href="#contractsauthadapteradapter-validatecredentials" visibility="public" name="validateCredentials" returnType="bool" params={[{"type":"AuthUser","name":"user","default":null},{"type":"array","name":"credentials","default":null}]}>
@@ -1661,7 +1661,7 @@ Returns null if no user matches.
 <h4 id="contractsauthadapteradapter-retrievebyid"><code>retrieveById()</code></h4>
 
 ```php
-public function retrieveById( mixed $id ): AuthUser|null;
+public function retrieveById( int|string $id ): AuthUser|null;
 ```
 
 Find a user by their unique identifier.
@@ -2124,7 +2124,7 @@ Attempts to authenticate the user with the given credentials and, on
 </ApiItem>
 <ApiItem href="#contractsauthguardguardstateful-login" visibility="public" name="login" returnType="void" params={[{"type":"AuthUser","name":"user","default":null},{"type":"bool","name":"remember","default":"false"}]}>
 </ApiItem>
-<ApiItem href="#contractsauthguardguardstateful-loginbyid" visibility="public" name="loginById" returnType="AuthUser|false" params={[{"type":"mixed","name":"id","default":null},{"type":"bool","name":"remember","default":"false"}]}>
+<ApiItem href="#contractsauthguardguardstateful-loginbyid" visibility="public" name="loginById" returnType="AuthUser|false" params={[{"type":"int|string","name":"id","default":null},{"type":"bool","name":"remember","default":"false"}]}>
 Logs in the user identified by $id. Returns the resolved user on
 </ApiItem>
 <ApiItem href="#contractsauthguardguardstateful-logout" visibility="public" name="logout" returnType="void" params={[]}>
@@ -2162,7 +2162,7 @@ public function login(
 
 ```php
 public function loginById(
-    mixed $id,
+    int|string $id,
     bool $remember = false
 ): AuthUser|false;
 ```

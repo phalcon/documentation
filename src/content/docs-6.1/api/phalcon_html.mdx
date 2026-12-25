@@ -326,7 +326,7 @@ echo $escaped; // font\2D family\3A \20 \3C Verdana\3E
 ### Method Summary
 
 <ApiList>
-<ApiItem href="#htmlescaper-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"string","name":"encoding","default":"\"utf-8\""},{"type":"int","name":"flags","default":null},{"type":"bool","name":"doubleEncode","default":"true"}]}>
+<ApiItem href="#htmlescaper-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"string","name":"encoding","default":"\"utf-8\""},{"type":"int","name":"flags","default":"ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401"},{"type":"bool","name":"doubleEncode","default":"true"}]}>
 Constructor. Accepts the legacy scalar params for backward compatibility
 </ApiItem>
 <ApiItem href="#htmlescaper-attributes" visibility="public" name="attributes" returnType="string" params={[{"type":"mixed","name":"input","default":"null"}]}>
@@ -424,7 +424,7 @@ Escapes a URL. Delegates to `UrlEscaper`.
 ```php
 public function __construct(
     string $encoding = "utf-8",
-    int $flags,
+    int $flags = ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401,
     bool $doubleEncode = true
 );
 ```
@@ -1082,7 +1082,7 @@ Normalizes a string's encoding to UTF-32, used by the CSS and JS
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="encoding" type="string" default="&quot;utf-8&quot;">
 </ApiItem>
-<ApiItem kind="property" visibility="protected" name="flags" type="int" default="">
+<ApiItem kind="property" visibility="protected" name="flags" type="int" default="ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401">
 ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401
 </ApiItem>
 </ApiList>
@@ -2277,7 +2277,7 @@ Creates Doctype tags
 <ApiList>
 <ApiItem href="#htmlhelperdoctype-__construct" visibility="public" name="__construct" returnType="" params={[]}>
 </ApiItem>
-<ApiItem href="#htmlhelperdoctype-__invoke" visibility="public" name="__invoke" returnType="static" params={[{"type":"int","name":"type","default":"self::HTML5"},{"type":"string","name":"delimiter","default":"\"\n\""}]}>
+<ApiItem href="#htmlhelperdoctype-__invoke" visibility="public" name="__invoke" returnType="static" params={[{"type":"int","name":"type","default":"self::HTML5"},{"type":"string","name":"delimiter","default":"\"\\n\""}]}>
 Produce a `<doctype>` tag
 </ApiItem>
 <ApiItem href="#htmlhelperdoctype-__tostring" visibility="public" name="__toString" returnType="string" params={[]}>
@@ -2328,8 +2328,7 @@ public function __construct();
 ```php
 public function __invoke(
     int $type = self::HTML5,
-    string $delimiter = "
-"
+    string $delimiter = "\n"
 ): static;
 ```
 

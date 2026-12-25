@@ -508,6 +508,15 @@ Writes parsed annotations to files
 </ApiItem>
 </ApiList>
 
+### Constants
+
+<ApiList>
+<ApiItem kind="constant" name="FILE_HEADER" type="string" default="&quot;&lt;?php __halt_compiler();&quot;">
+The start of each cache file. PHP stops at __halt_compiler(), so a web
+request to a cache file shows nothing.
+</ApiItem>
+</ApiList>
+
 ### Properties
 
 <ApiList>
@@ -816,7 +825,7 @@ which Annotation::getExpression() gives back without a change.
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Annotations\Docblock\Scanner\Opcode` · `Phalcon\Contracts\Annotations\AnnotationsTypes` · `ReflectionAttribute` · `ReflectionClass` · `ReflectionException`</ApiUses>
+<ApiUses>`Phalcon\Contracts\Annotations\AnnotationsTypes` · `ReflectionAttribute` · `ReflectionClass` · `ReflectionException`</ApiUses>
 
 ### Method Summary
 
@@ -843,6 +852,11 @@ An attribute of this namespace gets the short name, so that `#[Column]`
 and `@Column` give the same name. Every other attribute keeps the full
 class name, so that an attribute of another library cannot take the
 place of a Phalcon one.
+</ApiItem>
+<ApiItem kind="constant" name="T_ANNOTATION" type="int" default="300">
+Type of an annotation node (PHANNOT_T_ANNOTATION). It has the same
+value as the type that the docblock parser gives, so that the parser
+package (phalcon/annotations) is not necessary to read attributes.
 </ApiItem>
 </ApiList>
 
@@ -1087,6 +1101,7 @@ Class for exceptions thrown by Phalcon\Annotations
     - **`Phalcon\Annotations\Exception`**
         - [`Phalcon\Annotations\Exceptions\AnnotationNotFound`](#annotationsexceptionsannotationnotfound)
         - [`Phalcon\Annotations\Exceptions\AnnotationsDirectoryNotWritable`](#annotationsexceptionsannotationsdirectorynotwritable)
+        - [`Phalcon\Annotations\Exceptions\InvalidSourceTable`](#annotationsexceptionsinvalidsourcetable)
         - [`Phalcon\Annotations\Exceptions\UnknownAnnotationExpression`](#annotationsexceptionsunknownannotationexpression)
 
 </ApiTree>
@@ -1187,6 +1202,39 @@ public function __construct();
 
 ```php
 public function __construct();
+```
+
+
+## Annotations\Exceptions\InvalidSourceTable
+
+<ApiBadge variant="class">Class</ApiBadge>
+<SourceLink href="https://github.com/phalcon/phalcon/blob/v6.0.x/src/Annotations/Exceptions/InvalidSourceTable.php" />
+
+<ApiTree>
+
+- `\Exception`
+    - [`Phalcon\Annotations\Exception`](#annotationsexception)
+        - **`Phalcon\Annotations\Exceptions\InvalidSourceTable`**
+
+</ApiTree>
+
+<ApiUses>`Phalcon\Annotations\Exception`</ApiUses>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#annotationsexceptionsinvalidsourcetable-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"mixed","name":"table","default":null}]}>
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Public" count="1" />
+
+<h4 id="annotationsexceptionsinvalidsourcetable-__construct"><code>__construct()</code></h4>
+
+```php
+public function __construct( mixed $table );
 ```
 
 
@@ -1328,7 +1376,22 @@ Marks a property as part of the primary key. It is the attribute form of `@Prima
 <ApiBadge variant="class">Class</ApiBadge>
 <SourceLink href="https://github.com/phalcon/phalcon/blob/v6.0.x/src/Annotations/Models/MetaData/Source.php" />
 
-Names the table of a model. No framework code reads it today.
+Names the table of a model when the annotations service uses AttributesReader.
+An explicit setSource() takes precedence. The model manager applies its
+table prefix to the source.
+The attribute applies only to the class declaring it; it is not inherited.
+PHPDoc @Source annotations do not change the model's table.
+A Source attribute must specify a non-empty string table name.
+
+```php
+use Phalcon\Annotations\Models\MetaData\Source;
+use Phalcon\Mvc\Model;
+
+#[Source(table: "customers")]
+class Customers extends Model
+{
+}
+```
 
 <ApiTree>
 
@@ -1336,12 +1399,18 @@ Names the table of a model. No framework code reads it today.
 
 </ApiTree>
 
-<ApiUses>`Attribute`</ApiUses>
+<ApiUses>`Attribute` · `Phalcon\Annotations\Adapter\AdapterInterface` · `Phalcon\Annotations\AttributesReader` · `Phalcon\Annotations\Collection` · `Phalcon\Annotations\Exceptions\InvalidSourceTable`</ApiUses>
 
 ### Method Summary
 
 <ApiList>
 <ApiItem href="#annotationsmodelsmetadatasource-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"string","name":"table","default":null}]}>
+</ApiItem>
+<ApiItem href="#annotationsmodelsmetadatasource-gettable" visibility="public" name="getTable" returnType="string|null" params={[{"type":"Collection","name":"annotations","default":null}]}>
+Returns the table from a Source annotation, or null when none is present.
+</ApiItem>
+<ApiItem href="#annotationsmodelsmetadatasource-gettablefromadapter" visibility="public" name="getTableFromAdapter" returnType="string|null" params={[{"type":"mixed","name":"adapter","default":null},{"type":"string","name":"className","default":null}]}>
+Returns the model's table when the adapter uses AttributesReader.
 </ApiItem>
 </ApiList>
 
@@ -1354,13 +1423,35 @@ Names the table of a model. No framework code reads it today.
 
 ### Methods
 
-<ApiGroup label="Public" count="1" />
+<ApiGroup label="Public" count="3" />
 
 <h4 id="annotationsmodelsmetadatasource-__construct"><code>__construct()</code></h4>
 
 ```php
 public function __construct( string $table );
 ```
+
+<h4 id="annotationsmodelsmetadatasource-gettable"><code>getTable()</code></h4>
+
+```php
+public static function getTable( Collection $annotations ): string|null;
+```
+
+Returns the table from a Source annotation, or null when none is present.
+Named arguments take precedence over positional arguments.
+
+<h4 id="annotationsmodelsmetadatasource-gettablefromadapter"><code>getTableFromAdapter()</code></h4>
+
+```php
+public static function getTableFromAdapter(
+    mixed $adapter,
+    string $className
+): string|null;
+```
+
+Returns the model's table when the adapter uses AttributesReader.
+Other readers do not opt in and are not asked to parse the class.
+A value that is not an annotations adapter does not opt in.
 
 
 ## Annotations\Reader
