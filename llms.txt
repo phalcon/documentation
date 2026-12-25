@@ -6,8 +6,10 @@ Each version of the documentation has its own index of its pages.
 
 ## Versions
 
-- [5.24 (latest)](https://docs.phalcon.io/5.24/llms.txt)
-- [6.0 (stable)](https://docs.phalcon.io/6.0/llms.txt)
+- [5.25 (latest)](https://docs.phalcon.io/5.25/llms.txt)
+- [6.1 (stable)](https://docs.phalcon.io/6.1/llms.txt)
+- [6.0](https://docs.phalcon.io/6.0/llms.txt)
+- [5.24](https://docs.phalcon.io/5.24/llms.txt)
 - [5.23](https://docs.phalcon.io/5.23/llms.txt)
 - [5.22](https://docs.phalcon.io/5.22/llms.txt)
 - [5.21](https://docs.phalcon.io/5.21/llms.txt)

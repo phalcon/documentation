@@ -484,7 +484,7 @@ echo $result; // 'two'
 
 `order(array $collection, mixed $attribute, int $order = Order::ORDER_ASC, int $flags = 0): array`
 
-Sorts a collection of arrays or objects by an attribute of the object. It supports ascending/descending sorts but also flags that are identical to the ones used by `asort` and `arsort`. Items with an equal attribute stay in the order of the collection. A `null` attribute is sorted as an empty string.
+Sorts a collection of arrays or objects by an attribute of the object. It supports ascending/descending sorts but also flags that are identical to the ones used by `ksort` and `krsort`
 
 ```php
 <?php

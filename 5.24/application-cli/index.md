@@ -372,44 +372,7 @@ $console
     ->handle();
 ```
 
-The dispatcher sends an option to the action only if the action can accept it:
-
-- An option goes to the action parameter that has the same name.
-- The dispatcher does not send an option if the action has no parameter with that name, or if a routed parameter fills that parameter. A variadic action (`...$options`) gets the options with unknown names, with the names as keys.
-- An option with a numeric name, for example `-1`, goes after the routed parameters, by position.
-
-All the options are available through the `getOption()`, `getOptions()` and `hasOption()` methods of the dispatcher.
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace MyApp\Tasks;
-
-use Phalcon\Cli\Task;
-
-class InvoicesTask extends Task
-{
-    public function exportAction(string $year, string $format = 'csv')
-    {
-        echo $year . ' ' . $format . PHP_EOL;
-
-        if (true === $this->dispatcher->hasOption('dry-run')) {
-            echo 'dry run' . PHP_EOL;
-        }
-    }
-}
-```
-
-```bash
-php cli.php invoices export 2026 --format=json --dry-run
-
-2026 json
-dry run
-```
-
-The action has no `dry-run` parameter. Thus, the dispatcher does not send that option, and the action reads it with `hasOption()`. For `--year=2025`, the routed parameter `2026` fills `$year`. Thus, the dispatcher does not send the option, and `getOption('year')` returns `2025`.
+An option goes to the action parameter that has the same name. All the options are available through the `getOption()`, `getOptions()` and `hasOption()` methods of the dispatcher.
 
 ## Previous Dispatch Accessors
 

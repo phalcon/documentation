@@ -639,12 +639,8 @@ This adapter is the simplest to set up since it uses the target system's file sy
 | `prefix`            | `ph-strm` |
 | `stripPrefix`       | `true`    |
 | `storageDir`        |           |
-| `dirChunkLength`    | `2`       |
-| `dirDepth`          | `0`       |
 
 If the `storageDir` is not defined a `Phalcon\Storage\Exception` will be thrown.
-
-The `dirChunkLength` and `dirDepth` options set the number of characters in each folder name and the maximum number of folder levels. For more information, see [Folder Structure][storage-folder-structure] in the Storage component.
 
 :::info[NOTE]
 The adapter utilizes logic to store files in separate subdirectories based on the name of the key passed, thus avoiding the `too many files in one folder` limit present in Windows or Linux-based systems.
@@ -1004,7 +1000,6 @@ PSR-16 has no atomic counters or key enumeration, so `increment()` / `decrement(
 [storage-adapter-stream]: /6.0/api/phalcon_storage/#storageadapterstream
 [storage-adapterfactory]: /6.0/api/phalcon_storage/#storageadapterfactory
 [storage-exception]: /6.0/api/phalcon_storage/#storageexception
-[storage-folder-structure]: /6.0/storage/#folder-structure
 [storage-serializer-abstractserializer]: /6.0/api/phalcon_storage/#storageserializerabstractserializer
 [storage-serializer-base64]: /6.0/api/phalcon_storage/#storageserializerbase64
 [storage-serializer-igbinary]: /6.0/api/phalcon_storage/#storageserializerigbinary
