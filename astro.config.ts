@@ -91,6 +91,10 @@ const cloudflareRedirects = {
 
 export default defineConfig({
   output: "static",
+  // Astro keeps the text of all the pages in one module by default. With 25
+  // versions that module is too large, and the build stops with "Zone
+  // Allocation failed". This option splits it into chunks.
+  experimental: { collectionStorage: "chunked" },
   // Slashless URLs. Pages still emit as `x/index.html` (the `directory`
   // build format — `file` would leak ".html" into Astro.url.pathname and
   // from there into canonicals, breadcrumbs and pagination), but every URL
