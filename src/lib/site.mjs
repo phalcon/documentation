@@ -78,7 +78,7 @@ export function iconHead(themeColor) {
  * the "latest" tag in the picker, the others get "stable". When 6.0 is
  * released: `["6.0", "5.22"]`, and remove it from PRERELEASES.
  */
-export const STABLE_VERSIONS = ["5.24", "6.0"];
+export const STABLE_VERSIONS = ["5.25", "6.2"];
 
 /** The version that `/` and `/latest/` lead to. */
 export const STABLE_VERSION = STABLE_VERSIONS[0];
@@ -130,7 +130,7 @@ export const CREST_SITE = "https://crest.phalcon.io";
  */
 export function crestRedirects(versions) {
   return versions
-    .filter((version) => ["5.24", "6.0"].includes(version))
+    .filter((version) => ["5.24", "5.25", "6.0", "6.1"].includes(version))
     .flatMap((version) => [
       `/${version}/crest   ${CREST_SITE}  301`,
       `/${version}/crest/  ${CREST_SITE}  301`,
@@ -149,7 +149,7 @@ export const TALON_SITE = "https://talon.phalcon.io";
  * @returns {string[]}
  */
 export function talonRedirects(versions) {
-  const withPage = ["6.0", "5.24", "5.23", "5.22", "5.21", "5.20", "5.19", "5.18", "5.17", "5.16"];
+  const withPage = ["6.1", "6.0", "5.25", "5.24", "5.23", "5.22", "5.21", "5.20", "5.19", "5.18", "5.17", "5.16"];
 
   return versions
     .filter((version) => withPage.includes(version))
