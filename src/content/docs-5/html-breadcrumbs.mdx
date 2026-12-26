@@ -85,6 +85,8 @@ Renders and outputs breadcrumb HTML. The template used is:
 
 The last set crumb will not have a link and will only have its text displayed. Each crumb is wrapped in `<dt></dt>` tags. The whole collection is wrapped in `<dl></dl>` tags. You can use them in conjunction with CSS to format the crumbs on screen according to the needs of your application.
 
+<Since v="5.20" type="changed" /> `render()` escapes the text and the links. Before 5.20, it did not: escape a value that comes from a user before you add it.
+
 When no crumbs have been added, `render()` returns an empty string.
 
 ```php

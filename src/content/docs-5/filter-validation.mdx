@@ -336,6 +336,8 @@ Phalcon offers a set of built-in validators for this component:
 | [Phalcon\Filter\Validation\Validator\Uniqueness][validation-validator-uniqueness]                       | Unique in Model            |
 | [Phalcon\Filter\Validation\Validator\Url][validation-validator-url]                                     | URL                        |
 
+<Since v="5.20" type="changed" /> These validators reject a value that cannot be a string, such as an array: `Alnum`, `Alpha`, `Confirmation`, `CreditCard`, `Digit`, `Numericality`, `Regex` and `StringLength`. Before 5.20, they did not test for this. For example, `Alnum` and `Alpha` read an array as the text `Array` and accepted it.
+
 ### Alnum
 
 Check for alphanumeric character(s)
@@ -1493,7 +1495,9 @@ $validator->add(
 );
 ```
 
-The expected value can be `0` or `"0"`. A missing field (`null`) fails, unless the `allowEmpty` option is set. The validator compares the values with `==`, thus the comparison is not strict. For example, the input `"01"` matches the expected value `"1"`, and the input `"00"` matches the expected value `"0"`.
+The validator compares the values with `==`, thus the comparison is not strict. For example, the input `"01"` matches the expected value `"1"`, and the input `"00"` matches the expected value `"0"`.
+
+<Since v="5.25" type="changed" /> The expected value can be `0` or `"0"`. A missing field (`null`) fails, unless the `allowEmpty` option is set. Before 5.25, the validator rejected all the values when the expected value was `0` or `"0"`. These values worked only in an array with one expected value for each field. In such an array, the expected values `0`, `""`, `false` and `null` also accepted a missing field.
 
 ### InclusionIn
 
@@ -1596,6 +1600,8 @@ $validator->add(
     )
 );
 ```
+
+<Since v="5.21" type="changed" /> The `allowReserved` and `allowPrivate` options can have a different value for each field. Before 5.21, the validator read an array as `true`: it accepted private and reserved addresses for all the fields.
 
 ### Numericality
 
@@ -1989,7 +1995,7 @@ $validator->add(
 );
 ```
 
-For a `null` value, `Uniqueness` searches with `IS NULL`. Thus two records with `null` in the same field are duplicates. A unique index in MySQL, MariaDB, PostgreSQL and SQLite works differently: it allows more than one `NULL`, and for a combination of columns it does not compare a row that has a `NULL` in one of the columns. To use the same rule, add the `allowEmpty` option with the value `[null]`. The validator is then skipped if one of the fields is `null`:
+For a `null` value, `Uniqueness` searches with `IS NULL`. Thus two records with `null` in the same field are duplicates. A unique index in MySQL, MariaDB, PostgreSQL and SQLite works differently: it allows more than one `NULL`, and for a combination of columns it does not compare a row that has a `NULL` in one of the columns. To use the same rule, add the `allowEmpty` option with the value `[null]`. <Since v="5.25" type="changed" /> The validator is then skipped if one of the fields is `null`. Before 5.25, it was skipped only if the first field was `null`.
 
 ```php
 <?php
@@ -2631,7 +2637,7 @@ $validation->add(
 
 The `allowEmpty` rule is owned by the public `AbstractValidator::isAllowEmpty()` method, and the validation run delegates to it before each validator executes. Validators can override the method to define their own emptiness semantics - the `File` validators do, treating an upload with `UPLOAD_ERR_NO_FILE` as empty - and custom validators extending `AbstractValidator` inherit the behavior described above. The per-field map form is honored consistently in this pre-check as well.
 
-A validator that runs against a combination of fields, for example `Uniqueness` added with a list of fields, is skipped if **any** of its fields is empty and allowed to be empty. The order of the fields does not change the result.
+<Since v="5.25" type="changed" /> A validator that runs against a combination of fields, for example `Uniqueness` added with a list of fields, is skipped if **any** of its fields is empty and allowed to be empty. The order of the fields does not change the result. Before 5.25, only the first field decided.
 
 ## Recursive Validation
 

@@ -618,6 +618,8 @@ $breadcrumbs->add("Home", "/", ["class" => "main"]);
 $breadcrumbs->add("Users");
 ```
 
+<Since v="5.20" type="changed" /> The helper escapes the text and the link. Before 5.20 (5.9 to 5.19), it escaped only the text.
+
 ```php
 public function clear(): void
 ```
@@ -1230,7 +1232,7 @@ echo $helper('/my-url', $options);
 public function label(array $attributes)
 ```
 
-Sets the label for the checkbox
+Sets the label for the checkbox. The `text` key contains the text of the label, and the other keys are attributes. <Since v="5.20" type="changed" /> The helper escapes the text. Before 5.20, it did not escape it.
 
 ```php
 public function strict(bool $flag = true): Checkbox
@@ -1476,7 +1478,7 @@ The `inputPassword` factory name resolves to [Phalcon\Html\Helper\Input\Generic]
 public function label(array $attributes)
 ```
 
-Sets the label for the radio
+Sets the label for the radio. The `text` key contains the text of the label, and the other keys are attributes. <Since v="5.20" type="changed" /> The helper escapes the text. Before 5.20, it did not escape it.
 
 ```php
 public function strict(bool $flag = true): Radio

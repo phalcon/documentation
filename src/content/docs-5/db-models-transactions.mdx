@@ -88,6 +88,8 @@ $customer->invoices       = $invoice;
 $customer->save();
 ```
 
+<Since v="5.24" type="changed" /> If an exception stops the `save()` call, Phalcon rolls the transaction back and throws the exception again. Before 5.24, an exception from the database or from an event of the model left the transaction open, and your code had to roll it back.
+
 ## Isolated
 
 Isolated transactions are executed in a new connection ensuring that all the generated SQL, virtual foreign key checks, and business rules are isolated from the main connection. This kind of transaction requires a transaction manager that globally manages each transaction created ensuring that they are correctly rolled back or committed before ending the request:

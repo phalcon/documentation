@@ -230,7 +230,7 @@ Returns the route that matches the handled URI
 public function getMatches(): array
 ```
 
-Returns the sub-expressions in the regular expression matched. After a static-route match, or when no route matches, it returns an empty array.
+Returns the sub-expressions in the regular expression matched. <Since v="5.23" type="changed" /> After a static-route match, or when no route matches, it returns an empty array. Before 5.23, it returned the matches of an earlier `handle()` call of the same router. From 5.14 to 5.22, the array could also contain the internal key `MARK`.
 
 ```php
 public function getModuleName(): string
@@ -454,6 +454,8 @@ These placeholders make the route expressions more readable and easier to unders
 Controller names are camelized, this means that characters (`-`) and (`_`) are removed and the next character is uppercased. For instance, `some_controller` is converted to `SomeController`.
 
 Since you can add as many routes as needed using the `add()` method, the order in which routes are added indicates their relevance. The routes added last have more relevance than the ones added above them. Internally, all defined routes are traversed in reverse order until [Phalcon\Mvc\Router][mvc-router] finds the one that matches the given URI and processes it, while ignoring the rest.
+
+<Since v="5.23" type="changed" /> The order is the same for routes with and without an HTTP method constraint. Before 5.23 (5.13 to 5.22), a route without this constraint could win over a route with one that was added later.
 
 ### Named Parameters
 
@@ -1445,6 +1447,8 @@ $route->beforeMatch(
 ```
 
 The above will check if the request has been made with AJAX and return <code>false</code> if it was not
+
+<Since v="5.23" type="changed" /> The router calls the callback one time for each request, and then tries the other routes. Before 5.23 (5.14 to 5.22), it could call a callback that returned `false` two times, and it could skip a route that was added earlier.
 
 You can create a filter class, to allow you to inject the same functionality in different routes.
 

@@ -199,7 +199,7 @@ $manager->logout();
 ## Guards
 
 :::warning[WARNING]
-A guard keeps the user that it finds for the life of the guard object. With PHP-FPM, each request builds a new manager with new guards. In a long-running worker (for example Swoole, RoadRunner or the FrankenPHP worker mode), build the manager for each request. If you keep one manager for many requests, a guard gives the user of an earlier request. The token guard also clears its user when you call `setRequest()` with the new request.
+A guard keeps the user that it finds for the life of the guard object. With PHP-FPM, each request builds a new manager with new guards. In a long-running worker (for example Swoole, RoadRunner or the FrankenPHP worker mode), build the manager for each request. If you keep one manager for many requests, a guard gives the user of an earlier request. <Since v="5.20" type="changed" /> The token guard also clears its user when you call `setRequest()` with the new request. Before 5.20, the token guard kept the user of the request before.
 :::
 
 ### Session Guard
@@ -229,6 +229,8 @@ $session->basic('email');
 $session->logout();
 ```
 
+<Since v="5.20" type="changed" /> The guard makes a new session id when a user logs in or logs out. Before 5.20, the session id stayed the same. In these versions, call `regenerateId()` of the session manager after a login and after a logout.
+
 Remember-me requires an adapter that implements `Phalcon\Contracts\Auth\Adapter\RememberAdapter` (the `model` adapter does). Passing `true` to `attempt()`/`login()` with an adapter that does not implement it throws `Phalcon\Auth\Exceptions\DoesNotImplement`.
 
 The session key and remember-cookie name are configurable through the guard `options`:
@@ -237,7 +239,7 @@ The session key and remember-cookie name are configurable through the guard `opt
 |----------------|------------|--------------------------------------------------------------------------|
 | `name`         | `auth`     | Session key holding the authenticated identifier                         |
 | `rememberName` | `remember` | Remember-me cookie name                                                  |
-| `rememberSecure` | `true`   | `Secure` flag of the remember-me cookie. Set to `false` only for a deployment that serves plain HTTP on purpose; it does not depend on the scheme the backend sees |
+| `rememberSecure` <Since v="5.20" /> | `true`   | `Secure` flag of the remember-me cookie. Set to `false` only for a deployment that serves plain HTTP on purpose; it does not depend on the scheme the backend sees. Before 5.20, the cookie had no `Secure` flag and no `HttpOnly` flag |
 | `rememberTtl`  | `31536000` | Remember-me cookie lifetime in seconds (365 days)                       |
 | `suffix`       | none       | Derives `auth_<suffix>` / `remember_<suffix>` names for multi-guard apps |
 

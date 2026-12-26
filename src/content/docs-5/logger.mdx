@@ -530,7 +530,9 @@ This component makes use of `formatters` to format messages before sending them 
 
 ### Line Formatter
 
-Formats the messages using a one-line string. The default logging format is:
+Formats the messages using a one-line string. <Since v="5.20" type="changed" /> The formatter replaces the control characters in the message, except the tab. For example, a line feed becomes `\x0A`. Before 5.20, it did not replace them: a message with a line feed used more than one line of the log.
+
+The default logging format is:
 
 ```bash
 [%date%][%level%] %message%

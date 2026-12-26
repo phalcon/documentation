@@ -269,7 +269,7 @@ or the regenerate action:
 ./cli.php users regenerate
 ```
 
-Action methods receive the routed parameters as positional arguments. An action can also receive the options of the command line by name. Refer to [Options](#options) for more information.
+Action methods receive the routed parameters as positional arguments. <Since v="5.9" /> An action can also receive the options of the command line by name. Refer to [Options](#options) for more information.
 
 ## Parameters
 
@@ -365,11 +365,13 @@ $console
     ->handle();
 ```
 
-The dispatcher sends an option to the action only if the action can accept it:
+<Since v="5.25" type="changed" /> The dispatcher sends an option to the action only if the action can accept it:
 
 - An option goes to the action parameter that has the same name.
 - The dispatcher does not send an option if the action has no parameter with that name, or if a routed parameter fills that parameter. A variadic action (`...$options`) gets the options with unknown names, with the names as keys.
 - An option with a numeric name, for example `-1`, goes after the routed parameters, by position.
+
+Before 5.25 (5.9 to 5.24), the dispatcher sent all the options by name, and PHP stopped with an error if the action could not accept one of them. Before 5.9, the dispatcher sent all the options by position, after the routed parameters.
 
 All the options are available through the `getOption()`, `getOptions()` and `hasOption()` methods of the dispatcher.
 

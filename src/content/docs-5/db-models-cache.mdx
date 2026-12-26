@@ -332,6 +332,8 @@ $invoice = $query->execute(
 );
 ```
 
+<Since v="5.21" type="changed" /> A query on more than one model gives a `Phalcon\Mvc\Model\Resultset\Complex`. A loop on this resultset gives all the rows, also when it comes from the cache. Before 5.21 (5.18 to 5.20), a loop on a `Complex` resultset from the cache gave no rows.
+
 ## Reusable Relationships
 
 Some models may have relationships with other models. This allows us to check the records that relate to instances in memory:

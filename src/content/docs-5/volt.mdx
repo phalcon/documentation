@@ -1579,6 +1579,8 @@ Manually escaped: {{ invoice.inv_title|e }}
 
 ```
 
+<Since v="5.24" type="changed" /> This mode does not escape the output of an escape filter (`e`, `escape`, `escape_attr`, `escape_css` or `escape_js`) again. Before 5.24, Volt escaped `{{ invoice.inv_title|e }}` two times in this mode: `&` became `&amp;amp;`.
+
 ## Extending Volt
 
 Unlike other template engines, Volt itself is not required to run the compiled templates. Once the templates are compiled there is no dependence on Volt. With performance independence in mind, Volt-only acts as a compiler for PHP templates.
@@ -2171,6 +2173,8 @@ $compiler->compile(
 );
 ```
 
+<Since v="5.23" type="changed" /> One compiler can compile more than one template with these methods. Before 5.23, `compileString()` and `compileFile()` kept the blocks and the `{% extends %}` state of the template before. Create a new compiler for each template in these versions.
+
 You can finally include the compiled template if needed:
 
 ```php
@@ -2225,6 +2229,8 @@ As mentioned above, based on the options provided during setup, Volt can check w
 These checks are performed when the `always` and `stat` options are set to `true`. For any project, checking the file system multiple times per request (one time per Volt file), is consuming resources. Additionally, you need to ensure that the folder used by Volt to compile the templates is writeable by your web server.
 
 You can create a script or a CLI task (using the [CLI Application][application-cli]) to compile and save all the Volt files when you deploy code. This way, you will be able to instruct Volt not to compile or stat each file in turn, increasing performance. Additionally, since these files are compiled during the deployment process, the volt folder will not need to be writeable, increasing security. Since the compiled Volt templates are phtml fragments, not allowing the webserver to generate executable code is always a good idea.
+
+<Since v="5.24" type="changed" /> The script can use `false` for the `stat` option. Before 5.24, the script needed `true`: with `false`, the second template that extended the same layout had serialized data in its output.
 
 Remember this script will be executed at the command line, but in order to compile our templates we will need to bootstrap our web application. In the example below, we will need to get the DI container that has all the services registered for our web application. Then we can use the Volt compiler to compile all the templates to the relevant folder.
 

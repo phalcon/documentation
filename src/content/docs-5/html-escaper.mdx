@@ -169,6 +169,8 @@ Content printed into javascript code must be properly escaped. `js()` helps with
 
 When the input is an empty string, or contains only the null codepoint, `js()` returns an empty string instead of `false`.
 
+<Since v="5.20" type="changed" /> `js()` also escapes the backslash. Before 5.20, it did not: a backslash at the end of the input could remove the effect of the quote that closes the string.
+
 ```php
 <?php
 

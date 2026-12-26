@@ -1643,6 +1643,8 @@ The following events are supported:
 
 ### Authentication example
 
+<Since v="5.20" type="changed" /> When a listener of `beforeHandleRoute` or `beforeExecuteRoute` returns `false`, the operation stops and the subsequent listeners do not run. Before 5.20, a subsequent listener that returned a different value replaced the `false`, and the operation continued.
+
 You can check whether a user has been authenticated or not using the `beforeExecuteRoute` event. The following example demonstrates such a scenario:
 
 ```php

@@ -305,7 +305,7 @@ public static function cloneResult(
 ): ModelInterface
 ```
 
-Assigns values to a model from an array returning a new model
+Assigns values to a model from an array returning a new model. <Since v="5.25" type="changed" /> The properties of the model can be `protected`. Before 5.25 (5.21 to 5.24), a `protected` property got its value through its setter, and one without a setter threw a [Phalcon\Mvc\Model\Exception][mvc-model-exception].
 
 ```php
 <?php

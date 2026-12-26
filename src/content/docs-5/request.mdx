@@ -417,6 +417,8 @@ $request
 $ipAddress = $request->getClientAddress(true);
 ```
 
+<Since v="5.20" type="changed" /> The component compares an address with all the addresses of `setTrustedProxies()`. Before 5.20 (5.11 to 5.19), it used only the first address of the list.
+
 ### Content
 
 | Name                     | Description                                                                    |

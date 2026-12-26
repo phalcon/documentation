@@ -1910,7 +1910,7 @@ try {
 }
 ```
 
-When the server rejects a transaction statement, the count stays correct:
+<Since v="5.21" type="changed" /> When the server rejects a transaction statement, the count stays correct. Before 5.21, the count was one too high after a `begin()` that failed, and one too low after a `commit()` that failed. The methods work as follows:
 
 - `begin()` restores the count when the transaction or the savepoint does not start, then throws the original exception again
 - `commit()` restores the count when the commit or the release of the savepoint fails, then throws the original exception again

@@ -477,7 +477,7 @@ echo $result; // 'two'
 
 `order(array $collection, mixed $attribute, int $order = Order::ORDER_ASC, int $flags = 0): array`
 
-Sorts a collection of arrays or objects by an attribute of the object. It supports ascending/descending sorts but also flags that are identical to the ones used by `asort` and `arsort`. Items with an equal attribute stay in the order of the collection. A `null` attribute is sorted as an empty string.
+Sorts a collection of arrays or objects by an attribute of the object. It supports ascending/descending sorts but also flags that are identical to the ones used by `asort` and `arsort`. A `null` attribute is sorted as an empty string. <Since v="5.25" type="changed" /> Items with an equal attribute stay in the order of the collection. Before 5.25, the result had only the last of these items, and the helper compared only the integer part of a `float` attribute.
 
 ```php
 <?php
@@ -1080,7 +1080,9 @@ $result = $helper->decrement($source);
 echo $result; // 'file_1'
 ```
 
-Only the last part of the text, after the last separator, can be the number, and it must have digits only. The other parts do not change, thus `my_file_2` becomes `my_file_1`. If the number becomes `0`, the helper removes the separator and the number: `file_1` becomes `file`. A text without a number at the end does not change: `file` stays `file`.
+If the number becomes `0`, the helper removes the separator and the number: `file_1` becomes `file`.
+
+<Since v="5.25" type="changed" /> Only the last part of the text, after the last separator, can be the number, and it must have digits only. The other parts do not change, thus `my_file_2` becomes `my_file_1`. A text without a number at the end does not change: `file` stays `file`. Before 5.25, the helper used the second part as the number and removed the parts after it: `my_file_2` became `my`, and `file` became `file_0`.
 
 ### `dirFromFile`
 
@@ -1266,7 +1268,7 @@ $result = $helper->increment($source);
 echo $result; // 'file_2'
 ```
 
-Only the last part of the text, after the last separator, can be the number, and it must have digits only. The other parts do not change, thus `my_file_1` becomes `my_file_2`. If the last part is not a number, the helper adds a new number: `file_2a` becomes `file_2a_1`.
+<Since v="5.25" type="changed" /> Only the last part of the text, after the last separator, can be the number, and it must have digits only. The other parts do not change, thus `my_file_1` becomes `my_file_2`. If the last part is not a number, the helper adds a new number: `file_2a` becomes `file_2a_1`. Before 5.25, the helper used the second part as the number and removed the parts after it: `my_file_1` became `my_1`, and `file_2a` became `file_3`.
 
 ### `interpolate`
 

@@ -220,6 +220,8 @@ In the example above, we will never show the element `some` from the `$_REQUEST`
 The keys of the array elements to be hidden are case-insensitive
 :::
 
+<Since v="5.24" type="changed" /> The component also hides these keys in nested arrays, for example `$_REQUEST['user']['some']`. Before 5.24, it hid only the keys of the first level.
+
 ## Handlers
 
 In order to catch exceptions and low severity errors, [Phalcon\Support\Debug][debug] makes use of `onUncaughtException()` and `onUncaughtLowSeverity()`. Most developers that use this component will never need to extend these methods. However, if you wish you can do so by extending the component and overriding these methods to manipulate the exception and return the output you require.
