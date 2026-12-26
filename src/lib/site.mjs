@@ -173,12 +173,14 @@ export const CONSOLIDATED = {
 
 /**
  * The lines of `dist/_redirects` for the old pages of v5 with no page of the
- * same name in the set of v5. `/5/en/*` comes after `consolidatedRedirects()`:
- * the first match wins, and `/5.9/en/acl/` first becomes `/5/en/acl/`.
+ * same name in the set of v5. An old language address of a minor needs two
+ * redirects: `/5.9/en/acl/` goes first to `/5/en/acl/`, then to `/5/acl/`.
  */
 export const V5_REDIRECTS = [
   "/5/environments-nanobox   /5/environments-docker   302",
   "/5/environments-nanobox/  /5/environments-docker/  302",
+  "/5/en                     /5/introduction          302",
+  "/5/en/                    /5/introduction          302",
   "/5/en/*                   /5/:splat                302",
 ];
 
@@ -212,6 +214,36 @@ export function staticFirst(rules) {
   const dynamic = (rule) => rule.split(/\s+/)[0].includes("*");
 
   return [...rules.filter((rule) => !dynamic(rule)), ...rules.filter(dynamic)];
+}
+
+/**
+ * All the rules of `dist/_redirects`, in the order of the file. The first rule that matches wins, and
+ * `staticFirst()` puts the exact paths before the wildcards.
+ *
+ * Bare `/latest` needs its own rule: the Cloudflare rule this replaces matched `/latest/*`, which never covered
+ * it, and it 404s. `/latest/` is listed too, or the wildcard sends it to `/${STABLE_VERSION}/`, which is only a
+ * meta-refresh stub and costs an extra hop.
+ *
+ * @param {string[]} versions - The published versions, newest first.
+ * @returns {string[]}
+ */
+export function redirectRules(versions) {
+  return staticFirst([
+    `/          /${STABLE_VERSION}/introduction  301`,
+    `/latest    /${STABLE_VERSION}/introduction  301`,
+    `/latest/   /${STABLE_VERSION}/introduction  301`,
+    `/latest/*  /${STABLE_VERSION}/:splat        301`,
+    // The migrations page of each version goes to the site of the package.
+    ...migrationsRedirects(versions),
+    // The crest page of 5 and 6 goes to the site of crest.
+    ...crestRedirects(versions),
+    // The talon page of 5 and 6 goes to the site of talon.
+    ...talonRedirects(versions),
+    // The minors of a major that has one set go to that set.
+    ...consolidatedRedirects(),
+    // The old pages of v5 with no page of the same name.
+    ...V5_REDIRECTS,
+  ]);
 }
 
 /** The picker tag of a version, or undefined. */

@@ -10,7 +10,7 @@ import mkdocsHeadingIds from "./src/lib/mkdocs-heading-ids.mjs";
 import { mermaidFence } from "./src/lib/mermaid-fence";
 import { slashlessHref } from "./src/lib/slashless-href.mjs";
 import { slashlessLinks } from "./src/lib/slashless-links";
-import { consolidatedRedirects, crestRedirects, DEPRECATED, googleAnalytics, iconHead, migrationsRedirects, SITE_DESCRIPTION, SITE_TITLE, STABLE_VERSION, staticFirst, talonRedirects, V5_REDIRECTS } from "./src/lib/site.mjs";
+import { DEPRECATED, googleAnalytics, iconHead, redirectRules, SITE_DESCRIPTION, SITE_TITLE, STABLE_VERSION } from "./src/lib/site.mjs";
 import codeTheme from "./src/styles/code-theme.json" with { type: "json" };
 import { redirects, sidebars, versions } from "./src/versions.generated.mjs";
 
@@ -65,28 +65,7 @@ const cloudflareRedirects = {
   name: "cloudflare-redirects",
   hooks: {
     "astro:build:done": async ({ dir, logger }: { dir: URL; logger: { info: (message: string) => void } }) => {
-      // First match wins, and `staticFirst()` writes the exact paths before the
-      // wildcards. Bare `/latest` needs its own line: the Cloudflare rule this
-      // replaces matched `/latest/*`, which never covered it, and it 404s.
-      // `/latest/` is listed too, or the wildcard sends it to
-      // `/${STABLE_VERSION}/`, which is only a meta-refresh stub and costs an
-      // extra hop.
-      const body = staticFirst([
-        `/          /${STABLE_VERSION}/introduction  301`,
-        `/latest    /${STABLE_VERSION}/introduction  301`,
-        `/latest/   /${STABLE_VERSION}/introduction  301`,
-        `/latest/*  /${STABLE_VERSION}/:splat        301`,
-        // The migrations page of each version goes to the site of the package.
-        ...migrationsRedirects(versions),
-        // The crest page of 5 and 6 goes to the site of crest.
-        ...crestRedirects(versions),
-        // The talon page of 5 and 6 goes to the site of talon.
-        ...talonRedirects(versions),
-        // The minors of a major that has one set go to that set.
-        ...consolidatedRedirects(),
-        // The old pages of v5 with no page of the same name. `/5/en/*` comes after the lines of the minors.
-        ...V5_REDIRECTS,
-      ]).join("\n");
+      const body = redirectRules(versions).join("\n");
 
       await writeFile(new URL("_redirects", dir), `${body}\n`, "utf8");
       logger.info(`_redirects written, /latest -> /${STABLE_VERSION}`);
@@ -96,9 +75,9 @@ const cloudflareRedirects = {
 
 export default defineConfig({
   output: "static",
-  // Astro keeps the text of all the pages in one module by default. With 25
-  // versions that module is too large, and the build stops with "Zone
-  // Allocation failed". This option splits it into chunks.
+  // Astro keeps the text of all the pages in one module by default. The site
+  // had 25 versions, that module was too large, and the build stopped with
+  // "Zone Allocation failed". This option splits it into chunks.
   experimental: { collectionStorage: "chunked" },
   // Slashless URLs. Pages still emit as `x/index.html` (the `directory`
   // build format — `file` would leak ".html" into Astro.url.pathname and
@@ -123,6 +102,10 @@ export default defineConfig({
   // Astro 7's Vite 8 bundler).
   vite: {
     plugins: [tailwindcss()],
+    // The chunks over the default limit of 500 kB are parts of Mermaid (the
+    // largest is elk, about 1,500 kB). No HTML page names them:
+    // src/scripts/mermaid loads them only on a page with a diagram.
+    build: { chunkSizeWarningLimit: 1600 },
   },
   // Code blocks use the shared code theme in both modes: src/styles/code-theme.json,
   // a copy of phalcon/css/code-theme.json in phalcon/assets. Its colors are

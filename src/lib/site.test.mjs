@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 
 import { versions } from "../versions.generated.mjs";
-import { CONSOLIDATED, consolidatedRedirects, crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, STABLE_VERSIONS, staticFirst, talonRedirects, V5_REDIRECTS, versionBanner, versionTag } from "./site.mjs";
+import { CONSOLIDATED, consolidatedRedirects, crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, redirectRules, STABLE_VERSIONS, staticFirst, talonRedirects, V5_REDIRECTS, versionBanner, versionTag } from "./site.mjs";
 
 test("analytics head elements carry the measurement id", () => {
   const head = googleAnalytics("G-TEST");
@@ -175,6 +175,8 @@ test("the old pages of 5 with no page of the same name have a redirect", () => {
   assert.deepEqual(V5_REDIRECTS, [
     "/5/environments-nanobox   /5/environments-docker   302",
     "/5/environments-nanobox/  /5/environments-docker/  302",
+    "/5/en                     /5/introduction          302",
+    "/5/en/                    /5/introduction          302",
     "/5/en/*                   /5/:splat                302",
   ]);
 });
@@ -188,17 +190,46 @@ test("staticFirst writes the rules without a * first, and each group keeps its o
   ]);
 });
 
-test("the redirects of the minors are in the limit of Cloudflare Pages for dynamic rules", () => {
-  const rules = staticFirst([...consolidatedRedirects(), ...V5_REDIRECTS]);
-  const dynamic = rules.map((rule) => rule.split(/\s+/)[0].includes("*"));
+test("the redirects of the site are in the limits of Cloudflare Pages", () => {
+  const from = redirectRules(versions).map((rule) => rule.split(/\s+/)[0]);
+  const dynamic = from.map((path) => path.includes("*"));
 
   assert.ok(dynamic.slice(dynamic.indexOf(true)).every(Boolean), "a rule without a * is after a rule with a *");
   assert.ok(dynamic.filter(Boolean).length < 100);
+  // The parser ignores a second rule with the same "from" part.
+  assert.deepEqual(from.filter((path, index) => from.indexOf(path) !== index), []);
 });
 
-test("an old language address of a minor of 5 first goes to the set of 5", () => {
-  const from = staticFirst([...consolidatedRedirects(), ...V5_REDIRECTS]).map((rule) => rule.split(/\s+/)[0]);
+/** The address where the rules of `_redirects` send `path`. The first rule that matches wins. */
+const lastAddress = (path, rules) => {
+  let address = path;
 
-  assert.ok(from.indexOf("/5.9/*") >= 0);
-  assert.ok(from.indexOf("/5.9/*") < from.indexOf("/5/en/*"));
+  for (let count = 0; count < 5; count++) {
+    const next = rules
+      .map((rule) => rule.split(/\s+/))
+      .find(([from]) => (from.endsWith("*") ? address.startsWith(from.slice(0, -1)) : address === from));
+
+    if (!next) return address;
+
+    const [from, to] = next;
+    address = to.replace(":splat", address.slice(from.length - 1));
+  }
+
+  throw new Error(`more than 5 redirects from ${path}`);
+};
+
+test("an old address arrives at its page through the redirects, also through more than one", () => {
+  const rules = redirectRules(versions);
+
+  for (const [from, to] of [
+    ["/5.9/en/acl/", "/5/acl/"],
+    ["/5.9/en", "/5/introduction"],
+    ["/5.9/en/", "/5/introduction"],
+    ["/5.10/storage/", "/5/storage/"],
+    ["/5.4/environments-nanobox/", "/5/environments-docker/"],
+    ["/5.20/talon", "https://talon.phalcon.io"],
+    ["/latest/storage/", "/5/storage/"],
+  ]) {
+    assert.equal(lastAddress(from, rules), to, from);
+  }
 });
