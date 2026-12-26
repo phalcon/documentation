@@ -807,7 +807,7 @@ The ACL interfaces now live in the `Phalcon\Contracts\Acl` namespace, which is t
 
 The legacy interfaces remain as deprecated bridges that extend the new contracts, so existing type hints and `instanceof` checks keep working without any change.
 
-Use the contracts below only in the type hints of new code. A class that you write must implement the legacy interface, because the component tests for the legacy interfaces. With a class that implements only the contract, `isAllowed()` and `addRole()` throw an exception, and the constructor of `Phalcon\Auth\Access\Acl` throws a `TypeError`.
+Use the contracts below only in the type hints of new code. A class that you write must implement the legacy interface, because `Phalcon\Acl\Adapter\Memory` and `Phalcon\Auth\Access\Acl` test for the legacy interfaces. With a class that implements only the contract, `isAllowed()` and `addRole()` throw an exception, and the constructor of `Phalcon\Auth\Access\Acl` throws a `TypeError`.
 
 | Deprecated interface                   | Replacement contract                    |
 |----------------------------------------|-----------------------------------------|
