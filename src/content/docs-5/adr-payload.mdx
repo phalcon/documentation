@@ -2,6 +2,8 @@
 title: "ADR - Payload"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 The payload is the value object the [domain][domain] returns to describe the outcome of its work. It is intentionally free of any HTTP meaning: it carries a *domain* status and data, which the [responder][responders] later translates into a response. This is the seam that lets the domain stay unaware of the web.

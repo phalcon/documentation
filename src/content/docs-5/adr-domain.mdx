@@ -2,6 +2,8 @@
 title: "ADR - Domain"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 The domain is your application's business logic: entities, services, and the rules that operate on them. In ADR the domain is completely unaware of HTTP. It receives plain input, does its work, and returns a [Payload][payload] describing what happened. Because it never touches the request or the response, the domain is simple to test and can be reused across HTTP, CLI, and queue contexts alike.

@@ -572,7 +572,7 @@ $validator->add(
 
 The closure passed as the `callback` option keeps its own `$this`. A closure that you write inside a class can therefore still read the properties and call the methods of the object that created it.
 
-To reach the validator from inside the callback, declare a second parameter. The [Phalcon\Filter\Validation\Validator\Callback][validation-validator-callback] validator is passed as the second argument to every closure that declares one. The callback can then call the validator's own public methods - such as `setTemplate()` - to change the failure message depending on which check failed. A closure that declares one parameter receives the data only. String function names and `[object, method]` callables never receive the validator.
+<Since v="5.19" type="changed" /> To reach the validator from inside the callback, declare a second parameter. The [Phalcon\Filter\Validation\Validator\Callback][validation-validator-callback] validator is passed as the second argument to every closure that declares one. The callback can then call the validator's own public methods - such as `setTemplate()` - to change the failure message depending on which check failed. A closure that declares one parameter receives the data only. String function names and `[object, method]` callables never receive the validator.
 
 ```php
 <?php
@@ -609,7 +609,7 @@ $validation->add(
 A template set this way applies to the current call only. The validator restores the previous template when the call ends. A later call that does not call `setTemplate()` therefore falls back to the `message` or `template` option.
 
 :::info[NOTE]
-Phalcon `5.17.0` to `5.18.2` bound the closure to the validator, which replaced `$this` inside the callback. A callback written for those versions must declare the second parameter and call `$validator->setTemplate()` in place of `$this->setTemplate()`.
+Before 5.19, the callback received the data only. In 5.17 and 5.18, the closure was bound to the validator, which replaced `$this` inside the callback. A callback written for those two versions must declare the second parameter and call `$validator->setTemplate()` in place of `$this->setTemplate()`.
 :::
 
 ### Confirmation
@@ -966,10 +966,10 @@ $validator->add(
 Each file validator checks the upload before it checks the file:
 
 - An upload larger than the PHP size limits fails with the `messageIniSize` message.
-- The value must be one uploaded-file array from `$_FILES`. Its `error` must be `UPLOAD_ERR_OK`, and its `tmp_name` must be a file that PHP received through HTTP POST. If not, validation fails with the `messageFileEmpty` message. As of 5.21, a missing file and a plain string also fail this check.
+- The value must be one uploaded-file array from `$_FILES`. Its `error` must be `UPLOAD_ERR_OK`, and its `tmp_name` must be a file that PHP received through HTTP POST. If not, validation fails with the `messageFileEmpty` message. <Since v="5.21" type="changed" /> A missing file and a plain string also fail this check. Before 5.21, this check accepted them.
 - The uploaded-file array must have the `name`, `type` and `size` keys. If not, validation fails with the `messageValid` message.
 
-As of 5.21, the resolution validators (`AspectRatio`, `Equal`, `Max` and `Min`) also reject a file that `getimagesize()` cannot read as an image. They use the `messageValid` message.
+<Since v="5.21" type="changed" /> The resolution validators (`AspectRatio`, `Equal`, `Max` and `Min`) also reject a file that `getimagesize()` cannot read as an image. They use the `messageValid` message. Before 5.21, they did not make this check, and `Max` accepted such a file.
 
 Set these messages with the `messageFileEmpty`, `messageIniSize` and `messageValid` options of the `File` validator:
 
@@ -1689,7 +1689,7 @@ minimum <= string length <= maximum
 
 This validator works like a container.
 
-Both boundaries are inclusive by default. `includedMinimum` and `includedMaximum` control one boundary each. Set an option to `false` to exclude that boundary.
+<Since v="5.19" type="changed" /> Both boundaries are inclusive by default. `includedMinimum` and `includedMaximum` control one boundary each. Set an option to `false` to exclude that boundary.
 
 | Option            | Default | `false` changes the test to |
 | ----------------- | ------- | --------------------------- |
@@ -1701,7 +1701,7 @@ The two options are independent. Setting one leaves the other at its default. Th
 Both options also accept an array keyed by field name, in the same way as `min`, `max` and the message options.
 
 :::info[NOTE]
-Phalcon `5.7.0` to `5.18.2` treated both boundaries as exclusive when `includedMinimum` and `includedMaximum` were not set. A string of exactly the minimum or maximum length failed the validation. The boundaries are now inclusive unless you set the option to `false`.
+Before 5.19 (5.9 to 5.18), both boundaries were exclusive when `includedMinimum` and `includedMaximum` were not set. A string of exactly the minimum or maximum length failed the validation.
 :::
 
 ```php

@@ -1065,7 +1065,9 @@ The value of `eager` is always an array. A string throws [Phalcon\Mvc\Model\Exce
 
 ### Single Records
 
-As of 5.21, `findFirst()` accepts the same `eager` parameter. The relation is loaded for the record that `findFirst()` returns. The cost is two queries - one for the invoice, one for the customer:
+<Since v="5.21" />
+
+`findFirst()` accepts the same `eager` parameter. The relation is loaded for the record that `findFirst()` returns. The cost is two queries - one for the invoice, one for the customer:
 
 ```php
 <?php

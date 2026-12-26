@@ -2,6 +2,8 @@
 title: "ADR - Router"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 The ADR router maps an incoming request to an action class by convention, with no route table to maintain. Every static path segment is a namespace segment, and the class name is the HTTP method followed by all of those segments concatenated. Segments that do not correspond to a namespace become request attributes.

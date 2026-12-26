@@ -2,6 +2,8 @@
 title: "ADR - Middleware"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 Middleware wraps an action, running code before and after it, or replacing it entirely. It is where cross-cutting concerns live: authentication, CORS, request identifiers, timing, and so on. The action stays focused on its one job while middleware handles everything around it.

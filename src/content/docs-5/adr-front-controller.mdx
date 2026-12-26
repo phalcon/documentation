@@ -2,6 +2,8 @@
 title: "ADR - Front Controller"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 The front controller is the entry point of an ADR application. A single call to its `run()` method boots the container, wires the services, handles the incoming request, emits the response, and returns a process exit code.

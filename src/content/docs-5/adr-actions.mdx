@@ -2,6 +2,8 @@
 title: "ADR - Actions"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 An action is a single, invokable class responsible for handling one route. Where an MVC controller groups many actions together as methods, an ADR action does exactly one thing: it reads input from the request, invokes the domain to perform the work, and hands the resulting payload to a responder to build the response.

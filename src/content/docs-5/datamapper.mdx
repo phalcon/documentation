@@ -736,7 +736,9 @@ The parameters must be enclosed in curly brackets `{}`
 
 ### Events
 
-As of 5.20 the connections fire lifecycle events through the [Phalcon\Events\Manager][events-manager]. The events report every connection and statement operation, and the `before*` events can cancel the operation before it runs.
+<Since v="5.19" />
+
+The connections fire lifecycle events through the [Phalcon\Events\Manager][events-manager]. The events report every connection and statement operation, and the `before*` events can cancel the operation before it runs.
 
 Events are only fired when an events manager is set on the connection. Call `setEventsManager()` with the manager, and `getEventsManager()` to read it back. The event names are constants on [Phalcon\DataMapper\Pdo\Events][datamapper-pdo-events], so you do not have to repeat the strings.
 
@@ -2974,16 +2976,16 @@ Any exceptions thrown in the [Phalcon\DataMapper\Pdo][datamapper-pdo-connection]
 
 ### Granular Exceptions
 
-The component raises granular subclasses under `Phalcon\DataMapper\Pdo\Exception\` so callers can catch a specific failure mode. `DriverNotSupported`, `UnknownDriverMethod` and `UnknownQueryMethod` were added in 5.14, and `OperationCancelled` in 5.20. Existing `catch (Phalcon\DataMapper\Pdo\Exception\Exception $e)` blocks continue to work unchanged.
+The component raises granular subclasses under `Phalcon\DataMapper\Pdo\Exception\` so callers can catch a specific failure mode. Existing `catch (Phalcon\DataMapper\Pdo\Exception\Exception $e)` blocks continue to work unchanged.
 
 | Class                                                  | Parent                                       | Thrown when                                                                                       |
 |--------------------------------------------------------|----------------------------------------------|---------------------------------------------------------------------------------------------------|
 | `Phalcon\DataMapper\Pdo\Exception\CannotDisconnect`    | `Phalcon\DataMapper\Pdo\Exception\Exception` | A connection cannot disconnect because its PDO instance was created outside and then injected.    |
 | `Phalcon\DataMapper\Pdo\Exception\ConnectionNotFound`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | The connection locator is asked for a connection under a name that is not registered.             |
-| `Phalcon\DataMapper\Pdo\Exception\DriverNotSupported`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A DSN names a PDO driver that has not been compiled into the running PHP binary.                  |
-| `Phalcon\DataMapper\Pdo\Exception\OperationCancelled`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A listener cancelled one of the cancellable `before*` events, so the operation did not run.       |
-| `Phalcon\DataMapper\Pdo\Exception\UnknownDriverMethod` | `Phalcon\DataMapper\Pdo\Exception\Exception` | A magic method call targets a driver method that does not exist on the PDO connection.            |
-| `Phalcon\DataMapper\Pdo\Exception\UnknownQueryMethod`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A `Query\Select` magic call routes to a method that the underlying query builder does not expose. |
+| `Phalcon\DataMapper\Pdo\Exception\DriverNotSupported` <Since v="5.14" />  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A DSN names a PDO driver that has not been compiled into the running PHP binary.                  |
+| `Phalcon\DataMapper\Pdo\Exception\OperationCancelled` <Since v="5.19" />  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A listener cancelled one of the cancellable `before*` events, so the operation did not run.       |
+| `Phalcon\DataMapper\Pdo\Exception\UnknownDriverMethod` <Since v="5.14" /> | `Phalcon\DataMapper\Pdo\Exception\Exception` | A magic method call targets a driver method that does not exist on the PDO connection.            |
+| `Phalcon\DataMapper\Pdo\Exception\UnknownQueryMethod` <Since v="5.14" />  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A `Query\Select` magic call routes to a method that the underlying query builder does not expose. |
 
 [atlasphp]: https://github.com/atlasphp
 [auraphp]: https://github.com/auraphp

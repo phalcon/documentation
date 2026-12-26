@@ -949,7 +949,9 @@ class IndexController extends Controller
 
 ### Granular Exceptions
 
-As of 5.14 the component raises granular subclasses of `Phalcon\Assets\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Assets\Exception $e)` blocks continue to work unchanged.
+<Since v="5.14" />
+
+The component raises granular subclasses of `Phalcon\Assets\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Assets\Exception $e)` blocks continue to work unchanged.
 
 | Class                                                  | Parent                     | Thrown when                                                          |
 |--------------------------------------------------------|----------------------------|----------------------------------------------------------------------|
@@ -962,7 +964,7 @@ As of 5.14 the component raises granular subclasses of `Phalcon\Assets\Exception
 | `Phalcon\Assets\Exceptions\InvalidTargetPath`          | `Phalcon\Assets\Exception` | A target path configured on a collection is empty or not writable.   |
 | `Phalcon\Assets\Exceptions\TargetPathIsDirectory`      | `Phalcon\Assets\Exception` | The configured target path points at a directory rather than a file. |
 
-As of 5.15 `CollectionNotFound` includes the requested collection name in its message, and any collection filter that is not a `Phalcon\Contracts\Assets\Filter` raises `InvalidFilter` instead of producing a fatal error.
+<Since v="5.15" type="changed" /> `CollectionNotFound` includes the requested collection name in its message, and any collection filter that is not a `Phalcon\Contracts\Assets\Filter` raises `InvalidFilter`. Before 5.15, the message did not include the name, only a filter that was not an object raised `InvalidFilter`, and an object with no `filter()` method caused a fatal error.
 
 [asset]: /5/api/phalcon_assets/#assetsasset
 [asset-css]: /5/api/phalcon_assets/#assetsassetcss

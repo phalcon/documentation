@@ -778,7 +778,9 @@ The annotation `@Column` supports the following parameters:
 
 #### PHP Attributes
 
-As of 5.22 the same columns can be described with PHP attributes. `Phalcon\Annotations\Models\MetaData` holds one class for each annotation of the table above. The strategy reads the two forms and produces the same metadata.
+<Since v="5.22" />
+
+The same columns can be described with PHP attributes. `Phalcon\Annotations\Models\MetaData` holds one class for each annotation of the table above. The strategy reads the two forms and produces the same metadata.
 
 The application selects the reader on the [annotations][annotations] service. The docblock reader stays the default, so this step is required:
 

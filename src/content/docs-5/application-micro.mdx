@@ -40,7 +40,7 @@ $app       = new Micro($container);
 ```
 
 :::warning[WARNING]
-Starting from Phalcon v5.3.0, the `Micro` object is no longer automatically registered in the dependency injection container with the name `application`. Developers are required to manage the application instance explicitly.
+<Since v="5.3" type="changed" /> The `Micro` object is not automatically registered in the dependency injection container with the name `application`. Developers are required to manage the application instance explicitly. Before 5.3, the object registered itself with this name when the container had no `application` service.
 :::
 
 ## Methods

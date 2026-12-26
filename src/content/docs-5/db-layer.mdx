@@ -1869,13 +1869,13 @@ try {
 
 The adapter counts the levels of the open transaction. `begin()` increases the count. `commit()` and `rollback()` decrease it. `getTransactionLevel()` returns the count. `isUnderTransaction()` returns `true` when the PDO connection has an active transaction.
 
-As of 5.21, `begin()`, `commit()` and `rollback()` compare the count with the PDO connection first. When the count is more than zero but the connection has no active transaction, the adapter sets the count to zero. This occurs:
+<Since v="5.21" type="changed" /> `begin()`, `commit()` and `rollback()` compare the count with the PDO connection first. When the count is more than zero but the connection has no active transaction, the adapter sets the count to zero. This occurs:
 
 - after a statement that commits implicitly, such as `CREATE TABLE` on MySQL
 - after a reconnect
 - after the transaction ends outside the adapter
 
-After this reset, `commit()` and `rollback()` throw `Phalcon\Db\Exceptions\NoActiveTransaction`. The adapter does not send a `COMMIT`, `ROLLBACK` or savepoint statement to the server.
+After this reset, `commit()` and `rollback()` throw `Phalcon\Db\Exceptions\NoActiveTransaction`. The adapter does not send a `COMMIT`, `ROLLBACK` or savepoint statement to the server. Before 5.21, the adapter used the count only: when the count was one, `commit()` and `rollback()` failed with a `PDOException`, and `begin()` did not start a transaction.
 
 ```php
 <?php
@@ -3107,7 +3107,9 @@ Any exceptions thrown in the `Phalcon\Db` namespace will be of type `Phalcon\Db\
 
 ### Granular Exceptions
 
-As of 5.14 the component raises granular subclasses of `Phalcon\Db\Exception` so callers can catch a specific failure mode. Every subclass extends `Phalcon\Db\Exception`, so existing `catch (Phalcon\Db\Exception $e)` blocks continue to work unchanged.
+<Since v="5.14" />
+
+The component raises granular subclasses of `Phalcon\Db\Exception` so callers can catch a specific failure mode. Every subclass extends `Phalcon\Db\Exception`, so existing `catch (Phalcon\Db\Exception $e)` blocks continue to work unchanged.
 
 | Class                                                     | Parent                 | Thrown when                                                                                  |
 |-----------------------------------------------------------|------------------------|----------------------------------------------------------------------------------------------|

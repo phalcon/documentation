@@ -1751,7 +1751,9 @@ For annotations that add routes, the following parameters are supported:
 
 ### PHP Attributes
 
-As of 5.22 the same routes can be written as PHP attributes. `Phalcon\Annotations\Router` holds one class for each annotation of the table above. The router reads the two forms in the same way and produces the same routes.
+<Since v="5.22" />
+
+The same routes can be written as PHP attributes. `Phalcon\Annotations\Router` holds one class for each annotation of the table above. The router reads the two forms in the same way and produces the same routes.
 
 The application selects the reader on the [annotations][annotations] service. The docblock reader stays the default, so this step is required:
 

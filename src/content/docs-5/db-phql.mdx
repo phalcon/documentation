@@ -815,7 +815,7 @@ $records  = $this
 PHQL resolves each name in this sequence:
 
 1. A relation alias on the model in the `FROM` clause
-2. As of 5.21, the name of the related model. The two models must have exactly one relation.
+2. <Since v="5.21" /> The name of the related model. The two models must have exactly one relation.
 
 A name that matches no relation throws `RelationshipNotFound`. A model name that has more than one relation to the model in the `FROM` clause throws `AmbiguousJoinRelation`. For example, when `Customers` has two `hasMany` relations to `Invoices`, `WITH Invoices` throws `AmbiguousJoinRelation`. Use the relation alias to select one of the relations.
 
@@ -1151,7 +1151,7 @@ $records  = $this
 
 ### String Literals
 
-A PHQL string literal is enclosed in single quotes or double quotes. As of 5.21, PHQL resolves these escape sequences in a string literal:
+A PHQL string literal is enclosed in single quotes or double quotes. <Since v="5.21" type="changed" /> PHQL resolves these escape sequences in a string literal:
 
 | Sequence | Result          |
 |----------|-----------------|
@@ -1162,7 +1162,7 @@ A PHQL string literal is enclosed in single quotes or double quotes. As of 5.21,
 | `\'`     | Single quote    |
 | `\"`     | Double quote    |
 
-Any other sequence keeps its backslash. Thus a `LIKE` pattern such as `'100\%'` reaches the database as `100\%`.
+Any other sequence keeps its backslash. Thus a `LIKE` pattern such as `'100\%'` reaches the database as `100\%`. Before 5.21, PHQL did not resolve the sequences in the table, thus the backslash stayed in the literal.
 
 In the example below, the literal `'\n'` reaches the database as a line feed. `REPLACE()` changes each line feed in the title to `<br>`:
 

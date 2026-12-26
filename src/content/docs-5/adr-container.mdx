@@ -2,6 +2,8 @@
 title: "ADR - Container and Provider"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 An ADR application is wired by the framework's autowiring [container][container]. Almost every class (actions, domains, middleware) is resolved automatically by type, so you rarely register anything by hand. What you do register are the *seams*: the handful of services the framework itself needs to run a request.

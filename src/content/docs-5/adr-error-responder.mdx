@@ -2,6 +2,8 @@
 title: "ADR - Error Responder"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 The error responder is the framework's safety net. The [application][front] wraps the whole request in a single `try`/`catch`, so any `Throwable` that escapes a [domain][domain], an [action][actions], or a [middleware][middleware] is handed to the error responder instead of reaching the client raw. It turns that exception into a proper response using the same [responder][responders] machinery as a successful request.

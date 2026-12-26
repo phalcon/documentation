@@ -2,6 +2,8 @@
 title: "ADR - Emitter"
 ---
 
+<Since v="5.18" />
+
 ## Overview
 
 The emitter is the last step in the request lifecycle: it takes the finished response and sends it to the client. Isolating this in its own component keeps the rest of the stack testable, because handling a request produces a response object rather than writing to the output directly. Only the emitter touches the output.
