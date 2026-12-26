@@ -124,6 +124,8 @@ if ($container->has('mailer')) {
 
 ### `getServiceNames()` - Registered Definitions
 
+<Since v="5.18" />
+
 Returns the names of every registered service definition, in registration order. Names that exist only as an alias, a pre-set instance or a parameter are not included, and neither are classes that autowiring would resolve on demand.
 
 ```php
@@ -519,6 +521,8 @@ Phalcon ships two ready-made providers that register the standard framework serv
 |---|---|
 | `Phalcon\Container\Provider\Web` | The standard set of services that `Phalcon\Di\FactoryDefault` pre-registers for web (MVC) applications. |
 | `Phalcon\Container\Provider\Cli` | The standard set of services that `Phalcon\Di\FactoryDefault\Cli` pre-registers for CLI applications. |
+
+<Since v="5.18" type="changed" /> `get()` also returns a service that implements `Phalcon\Di\InjectionAwareInterface`, such as the router or the dispatcher. The container does not call `setDI()` on it. Before 5.18, `get()` threw a `TypeError` for these services.
 
 ```php
 <?php

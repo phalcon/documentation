@@ -147,7 +147,7 @@ Internal handler to call a queue of events. Kept at this signature for backward 
 public function getListenerMap(): array
 ```
 
-Returns every event type that currently has at least one listener, mapped to that type's listeners - see [Introspection](#introspection).
+<Since v="5.18" /> Returns every event type that currently has at least one listener, mapped to that type's listeners - see [Introspection](#introspection).
 
 ```php
 public function getListeners(string $type): array
@@ -568,6 +568,8 @@ Subscribers are keyed internally by `spl_object_id()`, so re-adding the same ins
 :::
 
 ## Introspection
+
+<Since v="5.18" />
 
 `getListeners()` and `hasListeners()` both require an event type, so they can only confirm what you already suspect. `getListenerMap()` supplies the missing half: every type that currently has at least one listener, mapped to that type's listeners.
 
@@ -1537,7 +1539,7 @@ The events available in Phalcon are:
 | [DataMapper][datamapper]    | `dm:connectionLost` <Since v="5.19" /> | Connection                                              |
 | [Db][db-layer]              | `db:afterQuery`                      | Db                                                      |
 | [Db][db-layer]              | `db:beforeQuery`                     | Db                                                      |
-| [Db][db-layer]              | `db:connectionLost`                  | Db                                                      |
+| [Db][db-layer]              | `db:connectionLost` <Since v="5.16" /> | Db                                                      |
 | [Db][db-layer]              | `db:beginTransaction`                | Db                                                      |
 | [Db][db-layer]              | `db:createSavepoint`                 | Db, Savepoint Name                                      |
 | [Db][db-layer]              | `db:commitTransaction`               | Db                                                      |

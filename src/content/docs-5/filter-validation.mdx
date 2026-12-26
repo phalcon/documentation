@@ -96,7 +96,7 @@ public static function getDefaultMessage(
 ): string
 ```
 
-Returns the default message registered for a validator class, or an empty string when none has been registered
+<Since v="5.17" /> Returns the default message registered for a validator class, or an empty string when none has been registered
 
 ```php
 public function getEntity(): object
@@ -176,7 +176,7 @@ public static function setDefaultMessages(
 ): array
 ```
 
-Registers default messages for validators, keyed by validator class name. Calls are merged with any previously registered defaults. Returns the full map of registered defaults.
+<Since v="5.17" /> Registers default messages for validators, keyed by validator class name. Calls are merged with any previously registered defaults. Returns the full map of registered defaults.
 
 ```php
 public function setEntity(
@@ -323,7 +323,7 @@ Phalcon offers a set of built-in validators for this component:
 | [Phalcon\Filter\Validation\Validator\File\Size\Equal][validation-validator-file-size-equal]             | Equal File Size            |
 | [Phalcon\Filter\Validation\Validator\File\Size\Max][validation-validator-file-size-max]                 | Maximum File Size          |
 | [Phalcon\Filter\Validation\Validator\File\Size\Min][validation-validator-file-size-min]                 | Minimum File Size          |
-| [Phalcon\Filter\Validation\Validator\Files][validation-validator-files]                                 | Array of files             |
+| [Phalcon\Filter\Validation\Validator\Files][validation-validator-files] <Since v="5.17" /> | Array of files             |
 | [Phalcon\Filter\Validation\Validator\Identical][validation-validator-identical]                         | Equal specific value       |
 | [Phalcon\Filter\Validation\Validator\InclusionIn][validation-validator-inclusionin]                     | Within value set           |
 | [Phalcon\Filter\Validation\Validator\Ip][validation-validator-ip]                                       | IP                         |
@@ -940,7 +940,7 @@ $validator->add(
 );
 ```
 
-The File validator forwards an `allowWildcards` option to the [File MimeType](#file-mimetype) check it builds from `allowedTypes`. Set it to `true` to treat each `allowedTypes` entry as an anchored regular expression:
+<Since v="5.17" /> The File validator forwards an `allowWildcards` option to the [File MimeType](#file-mimetype) check it builds from `allowedTypes`. Set it to `true` to treat each `allowedTypes` entry as an anchored regular expression:
 
 ```php
 <?php
@@ -1049,7 +1049,7 @@ $validator->add(
 );
 ```
 
-By default the detected MIME type must match one of the configured `types` exactly. Set the `allowWildcards` option to `true` to match each configured entry as an anchored regular expression instead, which accepts a whole MIME family without listing every subtype:
+By default the detected MIME type must match one of the configured `types` exactly. <Since v="5.17" /> Set the `allowWildcards` option to `true` to match each configured entry as an anchored regular expression instead, which accepts a whole MIME family without listing every subtype:
 
 ```php
 <?php
@@ -1398,6 +1398,8 @@ $validator->add(
 ```
 
 ### Files
+
+<Since v="5.17" />
 
 Checks that a field holds a correct array of uploaded files.
 
@@ -2309,6 +2311,9 @@ if (count($messages)) {
 ```
 
 ### Default Messages
+
+<Since v="5.17" />
+
 You can register a default failure message for a validator class. The default is used whenever that validator runs without a message of its own. This lets you translate or override the built-in message of every validator of a given type in one place, instead of passing a `message` option to each instance.
 
 Register defaults with the static `Phalcon\Filter\Validation::setDefaultMessages()` method, keyed by validator class name. Read a registered default with `Phalcon\Filter\Validation::getDefaultMessage()`. Calls to `setDefaultMessages()` are merged, so defaults can be registered incrementally.

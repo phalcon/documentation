@@ -53,7 +53,7 @@ Only the keys listed below are recognised. Calls to `set()` for any other key ar
 | `orm.cast_last_insert_id_to_int`        | `bool` | Cast `lastInsertId` to `int` on auto-increment columns                                                                 |
 | `orm.cast_on_hydrate`                   | `bool` | Cast values to the column type during hydration                                                                        |
 | `orm.column_renaming`                   | `bool` | Honor the column-map during attribute lookup                                                                          |
-| `orm.disable_assign_setters`            | `bool` | Skip setter methods in `Model::assign()` only (not hydration; see `orm.call_setters_on_hydration`)                     |
+| `orm.disable_assign_setters` <Since v="5.16" type="changed" /> | `bool` | Skip setter methods in `Model::assign()` only (not hydration; see `orm.call_setters_on_hydration`). Before 5.16 (5.12 to 5.15), `true` also skipped them in hydration |
 | `orm.dynamic_update`                    | `bool` | Issue `UPDATE` statements only for changed columns                                                                     |
 | `orm.enable_implicit_joins`             | `bool` | Allow PHQL to auto-join related models                                                                                 |
 | `orm.enable_literals`                   | `bool` | Allow literals on the right-hand side of PHQL expressions                                                              |

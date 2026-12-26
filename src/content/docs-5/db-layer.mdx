@@ -994,6 +994,8 @@ $connection = new Mysql(
 
 ## Connection Liveness and Auto-Reconnect
 
+<Since v="5.16" />
+
 Long-running processes such as queue workers, daemons, and CLI loops can hold a connection open longer than the database server permits. When the server closes an idle connection (for example through the MySQL `wait_timeout` setting), the next query fails with a "server has gone away" error. The PDO adapters provide a liveness probe, an in-place reconnect, and an opt-in transparent retry to handle this.
 
 - MySQL recognizes a lost connection from driver error codes `2006` and `2013`
@@ -1411,6 +1413,8 @@ $invoice = $connection->fetchOne($sql, Phalcon\Db\Enum::FETCH_ASSOC);
 ```
 
 The `query()` method returns an instance of [Phalcon\Db\Result\Pdo][db-result-pdo]. These objects encapsulate all the functionality related to the returned resultset i.e. traversing, seeking specific records, `count` etc.
+
+<Since v="5.18" type="changed" /> With SQLite, `numRows()` also counts the rows of a statement that has more than one line, such as the statement below. Before 5.18, it did not return the count for such a statement.
 
 ```php
 <?php
@@ -1924,7 +1928,7 @@ The adapters also send events to an [Events Manager][events] if it is present. I
 |-----------------------|-------------------------------------|:--------:|
 | `afterQuery`          | After a query is executed           |    No    |
 | `beforeQuery`         | Before a query is executed          |   Yes    |
-| `connectionLost`      | After a lost connection is detected |    No    |
+| `connectionLost` <Since v="5.16" /> | After a lost connection is detected |    No    |
 | `beginTransaction`    | Before a transaction starts         |    No    |
 | `createSavepoint`     | Before a savepoint is created       |    No    |
 | `commitTransaction`   | Before a transaction is committed   |    No    |
@@ -2468,7 +2472,7 @@ Plain scalar values, the keywords `NULL` / `CURRENT_TIMESTAMP`, and numeric valu
 - MariaDB 10.2.7+ returns it as the DDL source, so string, date and time literals arrive wrapped in single quotes
 - PostgreSQL and SQLite are served by their own adapters and are unaffected
 
-The adapter identifies MariaDB from the server version, then removes the quoting and resolves the escape sequences inside the literal before building the `Phalcon\Db\Column`. `Phalcon\Db\Column::getDefault()` returns the stored value on both engines.
+<Since v="5.18" type="changed" /> The adapter identifies MariaDB from the server version, then removes the quoting and resolves the escape sequences inside the literal before building the `Phalcon\Db\Column`. `Phalcon\Db\Column::getDefault()` returns the stored value on both engines. Before 5.18 (5.13 to 5.17), it returned these values with the quotes on MariaDB, for example `'fi'`.
 
 ```php
 <?php

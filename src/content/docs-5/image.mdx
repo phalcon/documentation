@@ -71,6 +71,8 @@ Each adapter offers getters to provide information about the component:
 
 [Phalcon\Image\Adapter\Imagick][image-adapter-imagick] utilizes the [ImageMagick PHP extension][imagick]. In order for you to use this adapter, the extension has to be present in your system. The adapter offers all the methods described below in the operations section.
 
+<Since v="5.19" type="changed" /> `background()`, `reflection()`, `text()` and `watermark()` accept each opacity from `0` to `100` with this adapter, and `sharpen()` uses the exact amount. Before 5.19, the adapter used `0` for an opacity below `100`: for example, the background became transparent. `text()` then ignored the opacity, and the text was fully opaque. `sharpen()` rounded its amount down, so an amount below `34` had no effect.
+
 ## Blank Images
 
 Each adapter can create a blank, in-memory canvas instead of loading a file. Call the static `create()` method with the width and height in pixels. It returns a ready-to-use adapter that you can draw on, composite onto, and save.

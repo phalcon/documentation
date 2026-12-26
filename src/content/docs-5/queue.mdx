@@ -132,7 +132,7 @@ The contracts live in the `Phalcon\Contracts\Queue` namespace and are pure inter
 | `SubscriptionConsumer` | Consumes from several queues at once via callbacks.                               |
 | `Processor`            | Handles one message; returns `ACK` / `REJECT` / `REQUEUE`.                        |
 | `VisibilityAware`      | Marker for consumers that support a visibility timeout.                           |
-| `Inspectable`          | Marker for transports that can report per-queue statistics (`getStats()`).        |
+| `Inspectable` <Since v="5.17" /> | Marker for transports that can report per-queue statistics (`getStats()`).        |
 
 ### Processor return values
 
@@ -282,7 +282,7 @@ $consumer->acknowledge($message);
 
 The socket client reconnects automatically when the connection to the server is lost. A reconnect replays the session state the consumer established, so the tube it watches - and the tube a producer uses - is restored and consumption continues from the correct tube without any application change.
 
-`BeanstalkContext` implements [`Phalcon\Contracts\Queue\Inspectable`](#contracts). Detect the capability with `instanceof`, then call `getStats()` with a queue to read the Beanstalkd `stats-tube` fields for its tube. The read runs on its own short-lived connection, so it never shares the producer socket.
+<Since v="5.17" /> `BeanstalkContext` implements [`Phalcon\Contracts\Queue\Inspectable`](#contracts). Detect the capability with `instanceof`, then call `getStats()` with a queue to read the Beanstalkd `stats-tube` fields for its tube. The read runs on its own short-lived connection, so it never shares the producer socket.
 
 ```php
 <?php
@@ -331,6 +331,8 @@ The bounds come from `Phalcon\Queue\Consumer\WorkerOptions`; a value of `0` mean
 - `maxSeconds` - maximum run time in seconds
 - `maxMemory` - memory ceiling in megabytes
 - `jitter` - seconds added at random to `maxSeconds`, so a pool of workers does not restart in lockstep
+
+<Since v="5.19" type="changed" /> The worker counts each message, for `maxMessages` and for the number that `run()` returns. Before 5.19, it counted one pass over all the bound queues as one message, so the count was too low for a consumer with more than one queue.
 
 ### Running multiple workers
 

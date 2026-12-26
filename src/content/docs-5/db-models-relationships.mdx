@@ -769,6 +769,8 @@ foreach ($products as $product) {
 
 ### `setRelated()`
 
+<Since v="5.18" />
+
 `setRelated()` is the counterpart of `getRelated()`. It stores records in the relation cache, so that a later read of that relation returns them without querying the database.
 
 ```php
@@ -1018,6 +1020,8 @@ class Invoices extends Model
 ```
 
 ## Eager Loading
+
+<Since v="5.18" />
 
 Eager loading pre-loads a relation for every record in a resultset, using one query for the whole set instead of one query per record.
 

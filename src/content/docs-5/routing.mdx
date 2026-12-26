@@ -447,7 +447,7 @@ These placeholders make the route expressions more readable and easier to unders
 | `/:module`     | `/([a-zA-Z0-9\_\-]+)` | Valid module name with alpha-numeric characters only                                         |
 | `/:controller` | `/([a-zA-Z0-9\_\-]+)` | Valid controller name with alpha-numeric characters only                                     |
 | `/:action`     | `/([a-zA-Z0-9_-]+)`   | Valid action name with alpha-numeric characters only                                         |
-| `/:params`     | `(/.*)*`              | List of optional words separated by slashes. Only use this placeholder at the end of a route |
+| `/:params` <Since v="5.15" type="changed" /> | `(/.*)?` | List of optional words separated by slashes. Only use this placeholder at the end of a route. Before 5.15, the expression was `(/.*)*`, which matches the same routes. |
 | `/:namespace`  | `/([a-zA-Z0-9\_\-]+)` | Single level namespace name                                                                  |
 | `/:int`        | `/([0-9]+)`           | Integer parameter                                                                            |
 
@@ -1731,16 +1731,16 @@ Only methods marked with valid annotations are used as routes. The available ann
 
 | Annotation    | Description                                                                    | Usage                              |
 |---------------|--------------------------------------------------------------------------------|------------------------------------|
-| `Connect`     | Restrict the HTTP method to `CONNECT`                                          | `@Connect('/invoices/tunnel')`     |
+| `Connect` <Since v="5.17" /> | Restrict the HTTP method to `CONNECT`                                          | `@Connect('/invoices/tunnel')`     |
 | `Delete`      | Restrict the HTTP method to `DELETE`                                           | `@Delete('/invoices/delete/{id}')` |
 | `Get`         | Restrict the HTTP method to `GET`                                              | `@Get('/invoices/search')`         |
-| `Head`        | Restrict the HTTP method to `HEAD`                                             | `@Head('/invoices/search')`        |
+| `Head` <Since v="5.17" /> | Restrict the HTTP method to `HEAD`                                             | `@Head('/invoices/search')`        |
 | `Options`     | Restrict the HTTP method to `OPTIONS`                                          | `@Options('/invoices/info')`       |
 | `Patch`       | Restrict the HTTP method to `PATCH`                                            | `@Patch('/invoices/save')`         |
 | `Post`        | Restrict the HTTP method to `POST`                                             | `@Post('/invoices/save')`          |
-| `Purge`       | Restrict the HTTP method to `PURGE`                                            | `@Purge('/invoices/cache/{id}')`   |
+| `Purge` <Since v="5.17" /> | Restrict the HTTP method to `PURGE`                                            | `@Purge('/invoices/cache/{id}')`   |
 | `Put`         | Restrict the HTTP method to `PUT`                                              | `@Put('/invoices/save')`           |
-| `Trace`       | Restrict the HTTP method to `TRACE`                                            | `@Trace('/invoices/debug')`        |
+| `Trace` <Since v="5.17" /> | Restrict the HTTP method to `TRACE`                                            | `@Trace('/invoices/debug')`        |
 | `Route`       | Mark a method as a route. Must be placed in a method docblock                  | `@Route('/invoices/show')`         |
 | `RoutePrefix` | Prefix to be prepended to each route URI. Must be placed in the class docblock | `@RoutePrefix('/invoices')`        |
 

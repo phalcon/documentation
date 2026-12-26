@@ -489,7 +489,7 @@ The available built-in filters are:
 | `format`           | Formats a string using [`sprintf`][sprintf]                                                              |
 | `json_encode`      | Converts a value into its [JSON][json] representation                                                    |
 | `json_decode`      | Converts a value from its [JSON][json] representation to a PHP representation                            |
-| `join`             | Joins the array parts using a separator [`join`][join]                                                   |
+| `join` <Since v="5.16" type="changed" /> | Joins the array parts using a separator [`join`][join]. Before 5.16, the filter did not work: the compiled code did not use the variable or the array |
 | `keys`             | Returns the array keys using [`array_keys`][array_keys]                                                  |
 | `left_trim`        | Applies the [`ltrim`][ltrim] PHP function to the value. Removing extra spaces                            |
 | `length`           | Counts the string length or how many items are in an array or object, the equivalent of [`count`][count] |
@@ -1524,13 +1524,15 @@ Rendering `index.volt` produces:
 </html>
 ```
 
-Note the call to the function `super()`. With that function, it is possible to render the contents of the parent block. As partials, the path set to `extends` is, by default, a relative path under the current views directory (i.e. `app/views/`). Absolute and template-relative paths are also supported; see [Path Resolution](#path-resolution).
+Note the call to the function `super()`. With that function, it is possible to render the contents of the parent block. As partials, the path set to `extends` is, by default, a relative path under the current views directory (i.e. `app/views/`). <Since v="5.17" /> Absolute and template-relative paths are also supported; see [Path Resolution](#path-resolution).
 
 :::warning[WARNING]
 By default, and for performance reasons, Volt only checks for changes in the children templates to know when to re-compile to plain PHP again, so it is recommended to initialize Volt with the option `'always' => true`. Thus, the templates are compiled always taking into account changes in the parent templates.
 :::
 
 ### Path Resolution
+
+<Since v="5.17" type="changed" /> A path can also be absolute, or relative to the template. Before 5.17, each path was relative to the views directory.
 
 The path passed to `{% extends %}` and `{% include %}` is resolved when the template is compiled. Three forms are accepted:
 

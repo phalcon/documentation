@@ -1240,6 +1240,8 @@ public function strict(bool $flag = true): Checkbox
 
 Switches between strict (`===`) and loose (`==`) comparison of `value` against the `checked` attribute. Loose is the default.
 
+<Since v="5.19" type="changed" /> The second parameter of the constructor, a `Phalcon\Html\Helper\Doctype` object, is optional. Before 5.19 (5.10 to 5.18), the helper gave an error without it: use `new Checkbox($escaper, new Doctype())` in the example.
+
 ```php
 <?php
 
@@ -1350,6 +1352,8 @@ public function setType(string $type): Generic
 ```
 
 Changes the rendered `type=` attribute.
+
+<Since v="5.19" type="changed" /> The second parameter of the constructor, a `Phalcon\Html\Helper\Doctype` object, can be `null`. Before 5.19 (5.13 to 5.18), the helper gave an error without it: use `new Generic($escaper, new Doctype(), 'color')` in the example.
 
 ```php
 <?php
@@ -1485,6 +1489,8 @@ public function strict(bool $flag = true): Radio
 ```
 
 Switches between strict (`===`) and loose (`==`) comparison of `value` against the `checked` attribute. Loose is the default.
+
+<Since v="5.19" type="changed" /> The second parameter of the constructor, a `Phalcon\Html\Helper\Doctype` object, is optional. Before 5.19 (5.10 to 5.18), the helper gave an error without it: use `new Radio($escaper, new Doctype())` in the example.
 
 ```php
 <?php

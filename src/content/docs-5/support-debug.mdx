@@ -90,10 +90,10 @@ There are a few getters available that offer information about the component. Ex
 |-------------------|------------|----------------------------------------------------------------------|
 | `getCssSources()` | `string`   | Returns the stylesheets used to display the contents on screen       |
 | `getJsSources()`  | `string`   | Returns the javascript files used to display the contents on screen  |
-| `getRenderer()`   | `Renderer` | Returns the active renderer used to produce the output               |
+| `getRenderer()` <Since v="5.16" /> | `Renderer` | Returns the active renderer used to produce the output               |
 | `getVersion()`    | `string`   | Returns the link to the current version documentation                |
 
-The output CSS classes are based on [Bootstrap CSS][bootstrap]. To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below.
+The output CSS classes are based on [Bootstrap CSS][bootstrap]. <Since v="5.16" type="changed" /> To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below. Before 5.16, extend the component and override `getCssSources()` and `getJsSources()`.
 
 ## Setters
 
@@ -101,7 +101,7 @@ The output CSS classes are based on [Bootstrap CSS][bootstrap]. To change the ap
 
 | Method                                        | Description                                                                                          |
 |-----------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| `setRenderer(Renderer $renderer)`             | Set a custom renderer for the debug output                                                           |
+| `setRenderer(Renderer $renderer)` <Since v="5.16" /> | Set a custom renderer for the debug output                                                           |
 | `setShowBackTrace(bool $showBackTrace)`       | Show/hide the exception's backtrace                                                                  |
 | `setShowFileFragment(bool $showFileFragment)` | Show/Hide the file fragment in the output (related to the exception)                                 |
 | `setShowFiles(bool $showFiles)`               | Show/Hide the files in the backtrace                                                                 |
@@ -109,7 +109,7 @@ The output CSS classes are based on [Bootstrap CSS][bootstrap]. To change the ap
 
 ## Renderer
 
-The component delegates the presentation of the output to a renderer. The active renderer implements the `Phalcon\Contracts\Support\Debug\Renderer` contract, and the default is `Phalcon\Support\Debug\Renderer\HtmlRenderer`. Data collection is handled separately by a report builder, which hands the renderer a `Phalcon\Support\Debug\Report\ExceptionReport` describing the error.
+<Since v="5.16" /> The component delegates the presentation of the output to a renderer. The active renderer implements the `Phalcon\Contracts\Support\Debug\Renderer` contract, and the default is `Phalcon\Support\Debug\Renderer\HtmlRenderer`. Data collection is handled separately by a report builder, which hands the renderer a `Phalcon\Support\Debug\Report\ExceptionReport` describing the error.
 
 The contract exposes:
 
@@ -120,7 +120,7 @@ The contract exposes:
 | `getVersion()`                    | `string` | The framework version block                 |
 | `render(ExceptionReport $report)` | `string` | Renders the report to HTML                  |
 
-To change the output, implement the contract (or extend `HtmlRenderer`) and register it with `setRenderer()`:
+<Since v="5.16" /> To change the output, implement the contract (or extend `HtmlRenderer`) and register it with `setRenderer()`:
 
 ```php
 <?php
@@ -221,6 +221,8 @@ The keys of the array elements to be hidden are case-insensitive
 :::
 
 <Since v="5.24" type="changed" /> The component also hides these keys in nested arrays, for example `$_REQUEST['user']['some']`. Before 5.24, it hid only the keys of the first level.
+
+<Since v="5.16" type="changed" /> The `request` list hides elements of `$_REQUEST`. Before 5.16 (5.11 to 5.15), the component ignored this list and used the `server` list for the two arrays.
 
 ## Handlers
 

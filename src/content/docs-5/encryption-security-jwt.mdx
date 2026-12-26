@@ -579,25 +579,25 @@ The comparison is strict: a token whose `exp` equals the current second is still
 public function validateId(string|null $id = null): Validator
 ```
 
-Validates the id. If it is not the same as the `jti` value stored in the token, a `Validation: incorrect Id` error is added. A `null` id is not validated.
+Validates the id. If it is not the same as the `jti` value stored in the token, a `Validation: incorrect Id` error is added. <Since v="5.17" type="changed" /> A `null` id is not validated. Before 5.17, the parameter was necessary, and a `null` id was not skipped.
 
 ```php
 public function validateIssuedAt(int $timestamp): Validator
 ```
 
-Validates the `issued at` time. If the `iat` value stored in the token is greater than now, a `Validation: the token cannot be used yet (future)` error is added.
+Validates the `issued at` time. If the `iat` value stored in the token is greater than now, a `Validation: the token cannot be used yet (future)` error is added. <Since v="5.17" type="changed" /> A token is accepted at the exact `iat` second. Before 5.17, the error was also added for this second.
 
 ```php
 public function validateIssuer(string|null $issuer = null): Validator
 ```
 
-Validates the issuer. If it is not the same as the `iss` value stored in the token, a `Validation: incorrect issuer` error is added. A `null` issuer is not validated.
+Validates the issuer. If it is not the same as the `iss` value stored in the token, a `Validation: incorrect issuer` error is added. <Since v="5.17" type="changed" /> A `null` issuer is not validated. Before 5.17, the parameter was necessary, and a `null` issuer was not skipped.
 
 ```php
 public function validateNotBefore(int $timestamp): Validator
 ```
 
-Validates the not before time. If the `nbf` value stored in the token is greater than now, a `Validation: the token cannot be used yet (not before)` error is added.
+Validates the not before time. If the `nbf` value stored in the token is greater than now, a `Validation: the token cannot be used yet (not before)` error is added. <Since v="5.17" type="changed" /> A token is accepted at the exact `nbf` second. Before 5.17, the error was also added for this second.
 
 ```php
 public function validateSignature(SignerInterface $signer, string $passphrase): Validator
@@ -609,7 +609,7 @@ Validates the signature of the token. If the signature is not valid, a `Validati
 public function validateSubject(string|null $subject = null): Validator
 ```
 
-Validates the subject. If it is not the same as the `sub` value stored in the token, a `Validation: incorrect subject` error is added. A `null` subject is not validated.
+<Since v="5.17" /> Validates the subject. If it is not the same as the `sub` value stored in the token, a `Validation: incorrect subject` error is added. A `null` subject is not validated.
 
 #### Example
 
@@ -680,9 +680,9 @@ Validate the token claims. The validators that are executed are:
 - `validateIssuedAt()`
 - `validateIssuer()`
 - `validateNotBefore()`
-- `validateSubject()`
+- `validateSubject()` <Since v="5.17" />
 
-A claim with no value set in the validator is skipped. The constructor sets `exp`, `iat` and `nbf` to the current time; `aud`, `jti`, `iss` and `sub` are unset unless you `set()` them.
+The constructor sets `exp`, `iat` and `nbf` to the current time; `aud`, `jti`, `iss` and `sub` are unset unless you `set()` them. <Since v="5.17" type="changed" /> A claim with no value set in the validator is skipped. Before 5.17, it was not skipped: without an audience `validate()` threw an exception, and an unset id or issuer gave an error when the token had one.
 
 You can extend the [Phalcon\Encryption\Security\JWT\Validator][security-jwt-validator] and [Phalcon\Encryption\Security\JWT\Token\Token][security-jwt-token-token] objects to include more validators and execute them (as seen below).
 

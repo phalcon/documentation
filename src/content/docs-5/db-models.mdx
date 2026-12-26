@@ -982,7 +982,7 @@ public function setRelated(
 ): ModelInterface
 ```
 
-Stores related records in the relation cache, so that a subsequent `getRelated()` or property access returns them without querying. Does not stage the records to be saved; see [Model Relationships][db-models-relationships] for the difference.
+<Since v="5.18" /> Stores related records in the relation cache, so that a subsequent `getRelated()` or property access returns them without querying. Does not stage the records to be saved; see [Model Relationships][db-models-relationships] for the difference.
 
 ```php
 public function setSnapshotData(
@@ -1429,7 +1429,7 @@ Sets the table name to which the model should be mapped
 protected function skipAttributes(array $attributes)
 ```
 
-Sets a list of attributes that must be skipped from the generated `INSERT`/`UPDATE` statement
+Sets a list of attributes that must be skipped from the generated `INSERT`/`UPDATE` statement. <Since v="5.18" type="changed" /> The model skips these attributes. Before 5.18 (5.13 to 5.17), this method had no effect.
 
 ```php
 <?php
@@ -1457,7 +1457,7 @@ protected function skipAttributesOnCreate(
 ): void
 ```
 
-Sets a list of attributes that must be skipped from the generated `INSERT` statement
+Sets a list of attributes that must be skipped from the generated `INSERT` statement. <Since v="5.18" type="changed" /> The model skips these attributes. Before 5.18 (5.13 to 5.17), this method had no effect.
 
 ```php
 <?php
@@ -1485,7 +1485,7 @@ protected function skipAttributesOnUpdate(
 ): void
 ```
 
-Sets a list of attributes that must be skipped from the generated `UPDATE` statement
+Sets a list of attributes that must be skipped from the generated `UPDATE` statement. <Since v="5.18" type="changed" /> The model skips these attributes. Before 5.18 (5.13 to 5.17), this method had no effect.
 
 ```php
 <?php
@@ -1772,11 +1772,13 @@ The ORM expects camel case naming and underscores are commonly removed. It is th
 
 ### Setters During Hydration
 
-When the ORM loads records from the database - through `find()`, `findFirst()`, or any other path that runs through `Phalcon\Mvc\Model::cloneResultMap()` - it hydrates each row into a model instance. By default, hydration assigns the column values directly to the model properties and does not call setter methods.
+When the ORM loads records from the database - through `find()`, `findFirst()`, or any other path that runs through `Phalcon\Mvc\Model::cloneResultMap()` - it hydrates each row into a model instance. <Since v="5.16" type="changed" /> By default, hydration assigns the column values directly to the model properties and does not call setter methods. Before 5.16 (5.12 to 5.15), hydration called the setters, unless `orm.disable_assign_setters` was `true`.
+
+<Since v="5.17" type="changed" /> The default is the same for `private` properties. Before 5.17, the ORM called the setter of a `private` property, and threw an exception when the model had no such setter.
 
 This default keeps setter side effects out of the load path. A setter that runs an ORM query would otherwise execute on every hydrated record, and a setter that queries its own model would recurse: each `findFirst()` call hydrates a record, which calls the setter, which calls `findFirst()` again.
 
-To call setters during hydration, enable `orm.call_setters_on_hydration` (default `false`):
+<Since v="5.16" /> To call setters during hydration, enable `orm.call_setters_on_hydration` (default `false`):
 
 ```php
 <?php
@@ -2133,7 +2135,7 @@ $invoices = Invoices::find(
 
 **`eager`**
 
-Pre-loads the named relations, so that accessing them on the returned records issues no further queries. The value is an array of relation paths. See [Eager Loading][models-relationships-eager] for nested paths, per-relation options and the full behavior. <Since v="5.21" /> `findFirst()` accepts this parameter too.
+<Since v="5.18" /> Pre-loads the named relations, so that accessing them on the returned records issues no further queries. The value is an array of relation paths. See [Eager Loading][models-relationships-eager] for nested paths, per-relation options and the full behavior. <Since v="5.21" /> `findFirst()` accepts this parameter too.
 
 ```php
 <?php
@@ -2516,7 +2518,7 @@ Storing large query results in memory will consume many resources, so a resultse
 On a database system that cannot report a row count without running a second query - SQLite - enabling this setting costs one extra statement per resultset, because the number of rows has to be known before Phalcon can decide whether to hold it in memory.
 :::
 
-You can re-execute the underlying query at any time to update the resultset with fresh data from the database by calling `refresh()`. This is useful in long-running scripts or when you suspect the data may have changed since the resultset was last loaded. The internal pointer returns to the beginning, so the refreshed resultset can be traversed again from the first row.
+You can re-execute the underlying query at any time to update the resultset with fresh data from the database by calling `refresh()`. This is useful in long-running scripts or when you suspect the data may have changed since the resultset was last loaded. <Since v="5.18" type="changed" /> The internal pointer returns to the beginning, so the refreshed resultset can be traversed again from the first row. Before 5.18 (5.12 to 5.17), `refresh()` did not move the pointer, and the resultset could keep rows that it had read before: call `find()` again for the new rows.
 
 ```php
 <?php
@@ -2624,6 +2626,8 @@ $calculated = $invoices->calculate();
 ```
 
 ### Custom Resultset Rows
+
+<Since v="5.17" />
 
 A query that does not map every row to a single model returns `Phalcon\Mvc\Model\Row` instances. This happens when a query selects individual columns instead of a full model, or when it joins more than one model. `Phalcon\Mvc\Model\Query::setResultsetRowClass()` replaces that default row class with one of your own, so the rows can expose reusable methods.
 
@@ -3510,6 +3514,8 @@ The code above (for MySQL) instructs the RDBMS to assign the current timestamp o
 
 To achieve this task we can use the `skipAttributes` (for any operation), `skipAttributesOnCreate` (create) or `skipAttributesOnUpdate` (update)
 
+<Since v="5.18" type="changed" /> The model skips the attributes that these methods set. Before 5.18 (5.13 to 5.17), these methods had no effect.
+
 To tell [Phalcon\Mvc\Model][mvc-model] that always omits some fields in the creation and/or update of records in order to delegate the database system the assignation of the values by a trigger or a default:
 
 ```php
@@ -4170,6 +4176,8 @@ If conditions have been defined, we are checking if we have the `id` as a field 
 The `selectReadConnection()` method is called every time we need to get data from the database, and returns the correct connection to be used.
 
 ### Sticky Connections
+
+<Since v="5.17" />
 
 When you split reads and writes across two connections, a read issued immediately after a write can reach the read connection before it reflects the change, returning stale data or missing a row you just inserted. To avoid this within a single request, the models manager offers an opt-in *sticky* mode.
 
