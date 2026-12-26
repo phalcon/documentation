@@ -173,8 +173,8 @@ export const CONSOLIDATED = {
 
 /**
  * The lines of `dist/_redirects` for the old pages of v5 with no page of the
- * same name in the set of v5. They come after `consolidatedRedirects()`: the
- * first match wins, and `/5.9/en/acl/` first becomes `/5/en/acl/`.
+ * same name in the set of v5. `/5/en/*` comes after `consolidatedRedirects()`:
+ * the first match wins, and `/5.9/en/acl/` first becomes `/5/en/acl/`.
  */
 export const V5_REDIRECTS = [
   "/5/environments-nanobox   /5/environments-docker   302",
@@ -199,6 +199,19 @@ export function consolidatedRedirects(groups = CONSOLIDATED, status = 302) {
       `/${minor}/*  /${major}/:splat        ${status}`,
     ]),
   );
+}
+
+/**
+ * The rules of `_redirects` with no `*` in their "from" part, then the others, each group in its present order.
+ * Cloudflare Pages counts each rule after the first rule with a `*` as dynamic, and it reads only 100 dynamic rules.
+ *
+ * @param {string[]} rules - Lines of `_redirects`.
+ * @returns {string[]}
+ */
+export function staticFirst(rules) {
+  const dynamic = (rule) => rule.split(/\s+/)[0].includes("*");
+
+  return [...rules.filter((rule) => !dynamic(rule)), ...rules.filter(dynamic)];
 }
 
 /** The picker tag of a version, or undefined. */

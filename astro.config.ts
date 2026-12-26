@@ -10,7 +10,7 @@ import mkdocsHeadingIds from "./src/lib/mkdocs-heading-ids.mjs";
 import { mermaidFence } from "./src/lib/mermaid-fence";
 import { slashlessHref } from "./src/lib/slashless-href.mjs";
 import { slashlessLinks } from "./src/lib/slashless-links";
-import { consolidatedRedirects, crestRedirects, DEPRECATED, googleAnalytics, iconHead, migrationsRedirects, SITE_DESCRIPTION, SITE_TITLE, STABLE_VERSION, talonRedirects, V5_REDIRECTS } from "./src/lib/site.mjs";
+import { consolidatedRedirects, crestRedirects, DEPRECATED, googleAnalytics, iconHead, migrationsRedirects, SITE_DESCRIPTION, SITE_TITLE, STABLE_VERSION, staticFirst, talonRedirects, V5_REDIRECTS } from "./src/lib/site.mjs";
 import codeTheme from "./src/styles/code-theme.json" with { type: "json" };
 import { redirects, sidebars, versions } from "./src/versions.generated.mjs";
 
@@ -65,12 +65,13 @@ const cloudflareRedirects = {
   name: "cloudflare-redirects",
   hooks: {
     "astro:build:done": async ({ dir, logger }: { dir: URL; logger: { info: (message: string) => void } }) => {
-      // First match wins, so the exact paths precede the wildcard. Bare
-      // `/latest` needs its own line: the Cloudflare rule this replaces
-      // matched `/latest/*`, which never covered it, and it 404s. `/latest/`
-      // is listed too, or the wildcard sends it to `/${STABLE_VERSION}/`,
-      // which is only a meta-refresh stub and costs an extra hop.
-      const body = [
+      // First match wins, and `staticFirst()` writes the exact paths before the
+      // wildcards. Bare `/latest` needs its own line: the Cloudflare rule this
+      // replaces matched `/latest/*`, which never covered it, and it 404s.
+      // `/latest/` is listed too, or the wildcard sends it to
+      // `/${STABLE_VERSION}/`, which is only a meta-refresh stub and costs an
+      // extra hop.
+      const body = staticFirst([
         `/          /${STABLE_VERSION}/introduction  301`,
         `/latest    /${STABLE_VERSION}/introduction  301`,
         `/latest/   /${STABLE_VERSION}/introduction  301`,
@@ -83,9 +84,9 @@ const cloudflareRedirects = {
         ...talonRedirects(versions),
         // The minors of a major that has one set go to that set.
         ...consolidatedRedirects(),
-        // The old pages of v5 with no page of the same name. They come after the lines of the minors.
+        // The old pages of v5 with no page of the same name. `/5/en/*` comes after the lines of the minors.
         ...V5_REDIRECTS,
-      ].join("\n");
+      ]).join("\n");
 
       await writeFile(new URL("_redirects", dir), `${body}\n`, "utf8");
       logger.info(`_redirects written, /latest -> /${STABLE_VERSION}`);

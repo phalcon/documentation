@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 
 import { versions } from "../versions.generated.mjs";
-import { CONSOLIDATED, consolidatedRedirects, crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, STABLE_VERSIONS, talonRedirects, V5_REDIRECTS, versionBanner, versionTag } from "./site.mjs";
+import { CONSOLIDATED, consolidatedRedirects, crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, STABLE_VERSIONS, staticFirst, talonRedirects, V5_REDIRECTS, versionBanner, versionTag } from "./site.mjs";
 
 test("analytics head elements carry the measurement id", () => {
   const head = googleAnalytics("G-TEST");
@@ -177,4 +177,28 @@ test("the old pages of 5 with no page of the same name have a redirect", () => {
     "/5/environments-nanobox/  /5/environments-docker/  302",
     "/5/en/*                   /5/:splat                302",
   ]);
+});
+
+test("staticFirst writes the rules without a * first, and each group keeps its order", () => {
+  assert.deepEqual(staticFirst(["/b/*  /c/:splat  302", "/z    /y  301", "/a/*  /d  301", "/x    /w/*  302"]), [
+    "/z    /y  301",
+    "/x    /w/*  302",
+    "/b/*  /c/:splat  302",
+    "/a/*  /d  301",
+  ]);
+});
+
+test("the redirects of the minors are in the limit of Cloudflare Pages for dynamic rules", () => {
+  const rules = staticFirst([...consolidatedRedirects(), ...V5_REDIRECTS]);
+  const dynamic = rules.map((rule) => rule.split(/\s+/)[0].includes("*"));
+
+  assert.ok(dynamic.slice(dynamic.indexOf(true)).every(Boolean), "a rule without a * is after a rule with a *");
+  assert.ok(dynamic.filter(Boolean).length < 100);
+});
+
+test("an old language address of a minor of 5 first goes to the set of 5", () => {
+  const from = staticFirst([...consolidatedRedirects(), ...V5_REDIRECTS]).map((rule) => rule.split(/\s+/)[0]);
+
+  assert.ok(from.indexOf("/5.9/*") >= 0);
+  assert.ok(from.indexOf("/5.9/*") < from.indexOf("/5/en/*"));
 });
