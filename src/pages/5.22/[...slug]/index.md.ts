@@ -7,6 +7,7 @@ import {
 } from "@cloudflare/nimbus-docs";
 import { config } from "virtual:nimbus/config";
 import { apiItemMarkdown } from "../../../lib/api-item-markdown.mjs";
+import { sinceMarkdown } from "../../../lib/since.mjs";
 
 export const prerender = true;
 
@@ -37,8 +38,8 @@ export async function GET({ props }: { props: SlugProps }) {
       ? rawImage
       : config.socialImage;
 
-  // The rows of the API pages have a Markdown form of their own.
-  const markdown = renderEntryAsMarkdown(entry, { componentMap: { ApiItem: apiItemMarkdown } });
+  // The rows of the API pages and the version markers have a Markdown form of their own.
+  const markdown = renderEntryAsMarkdown(entry, { componentMap: { ApiItem: apiItemMarkdown, Since: sinceMarkdown } });
 
   const body = [
     "---",
