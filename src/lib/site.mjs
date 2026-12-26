@@ -73,7 +73,7 @@ export function iconHead(themeColor) {
 
 /**
  * The stable releases, newest first. It is a decision, not the newest
- * number: a pre-release (6.0 RC) is newer but not stable. Stable versions
+ * number: a pre-release (7.0 RC) is newer but not stable. Stable versions
  * show no banner; the first one is where `/` and `/latest/` lead and gets
  * the "latest" tag in the picker, the others get "stable". When 7.0 is
  * released: add "7", and remove it from PRERELEASES.

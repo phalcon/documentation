@@ -1,6 +1,6 @@
 /**
  * Write the changelog page of each version, src/content/docs-<version>/changelog.md, from the changelog files of
- * cphalcon (5.x) and phalcon (6.0) on GitHub (`CHANGELOG` in src/lib/site.mjs).
+ * cphalcon (5.x) and phalcon (6.x) on GitHub (`CHANGELOG` in src/lib/site.mjs).
  *
  *   pnpm run update-changelog
  *
@@ -19,8 +19,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { CHANGELOG } from "../src/lib/site.mjs";
 import { versions } from "../src/versions.generated.mjs";
 
-/** The two numbers of a version, for example [5, 10] for "5.10". */
-const numbers = (version) => version.split(".").map(Number);
+/**
+ * The major and the minor number of a version or a release: [5, 10] for "5.10" and "5.10.2", and [6, 0] for "6" (one
+ * folder for all the minors).
+ */
+const numbers = (name) => {
+  const [major, minor = 0] = name.split(".").slice(0, 2).map(Number);
+
+  return [major, minor];
+};
 
 /**
  * @param {string[]} list
@@ -52,13 +59,10 @@ const FENCE = /^\s*(```|~~~)/;
 /** A heading. */
 const HEADING = /^(#{1,6})\s/;
 
-/** The major and the minor number of a version or a release, for example [5, 10] for "5.10.2". */
-const minor = (name) => name.split(".").slice(0, 2).map(Number);
-
 /** True when the version is not newer than the release. */
 const notNewer = (version, release) => {
-  const [a, b] = minor(version);
-  const [c, d] = minor(release);
+  const [a, b] = numbers(version);
+  const [c, d] = numbers(release);
 
   return a < c || (a === c && b <= d);
 };

@@ -29,23 +29,23 @@ test("the icon head elements need a browser bar color", () => {
 });
 
 test("stable versions have no banner; others point to the stable release", () => {
-  const prereleases = { "6.0": "beta" };
+  const prereleases = { "6": "beta" };
   assert.equal(versionBanner("5.20", ["5.20"], prereleases), null);
   const older = versionBanner("5.19", ["5.20"], prereleases);
   assert.equal(older.type, "caution");
   assert.match(older.content, /The current stable release is <a href="\/5.20">5.20<\/a>/);
-  const beta = versionBanner("6.0", ["5.20"], prereleases);
+  const beta = versionBanner("6", ["5.20"], prereleases);
   assert.equal(beta.type, "caution");
-  assert.match(beta.content, /6.0<\/strong> \(beta\)\. <a href="\/5.20">5.20<\/a> remains/);
+  assert.match(beta.content, /6<\/strong> \(beta\)\. <a href="\/5.20">5.20<\/a> remains/);
 });
 
 test("with two stable releases, an older 5.x points to 5.20 and nothing shows on either stable", () => {
-  const stable = ["6.0", "5.20"];
-  assert.equal(versionBanner("6.0", stable, {}), null);
+  const stable = ["6", "5.20"];
+  assert.equal(versionBanner("6", stable, {}), null);
   assert.equal(versionBanner("5.20", stable, {}), null);
   assert.match(versionBanner("5.19", stable, {}).content, /<a href="\/5.20">5.20<\/a>/);
   // 4.2 is deprecated in production, so the fallback is asserted on its own.
-  assert.match(versionBanner("4.2", stable, {}, []).content, /<a href="\/6.0">6.0<\/a>/);
+  assert.match(versionBanner("4.2", stable, {}, []).content, /<a href="\/6">6<\/a>/);
 });
 
 test("a deprecated version has no banner of ours; nimbus shows its own", () => {
@@ -55,18 +55,18 @@ test("a deprecated version has no banner of ours; nimbus shows its own", () => {
 });
 
 test("picker tags: latest for the first stable, stable for the others, the pre-release tag otherwise", () => {
-  const stable = ["6.0", "5.20"];
-  assert.equal(versionTag("6.0", stable, {}), "latest");
+  const stable = ["6", "5.20"];
+  assert.equal(versionTag("6", stable, {}), "latest");
   assert.equal(versionTag("5.20", stable, {}), "stable");
   assert.equal(versionTag("5.19", stable, {}), undefined);
-  assert.equal(versionTag("7.0", stable, { "7.0": "alpha" }), "alpha");
+  assert.equal(versionTag("7", stable, { "7": "alpha" }), "alpha");
 });
 
 test("llms.txt versions: the first stable version first, then the others newest first, with their tags", () => {
-  const versions = ["6.0", "5.22", "5.21", "4.2", "3.4"];
-  assert.deepEqual(llmsVersions(versions, ["5.22"], { "6.0": "RC" }, ["4.2", "3.4"]), [
+  const versions = ["6", "5.22", "5.21", "4.2", "3.4"];
+  assert.deepEqual(llmsVersions(versions, ["5.22"], { "6": "RC" }, ["4.2", "3.4"]), [
     { version: "5.22", label: "5.22 (latest)" },
-    { version: "6.0", label: "6.0 (RC)" },
+    { version: "6", label: "6 (RC)" },
     { version: "5.21", label: "5.21" },
     { version: "4.2", label: "4.2 (deprecated)" },
     { version: "3.4", label: "3.4 (deprecated)" },
@@ -74,8 +74,8 @@ test("llms.txt versions: the first stable version first, then the others newest 
 });
 
 test("llms.txt versions: the other stable versions get the stable tag", () => {
-  assert.deepEqual(llmsVersions(["6.0", "5.22", "5.21"], ["6.0", "5.22"], {}, []), [
-    { version: "6.0", label: "6.0 (latest)" },
+  assert.deepEqual(llmsVersions(["6", "5.22", "5.21"], ["6", "5.22"], {}, []), [
+    { version: "6", label: "6 (latest)" },
     { version: "5.22", label: "5.22 (stable)" },
     { version: "5.21", label: "5.21" },
   ]);
@@ -86,23 +86,23 @@ test("llms.txt versions: only the versions with an index group that is not hidde
     { slug: "3.4", kind: "version", hidden: false },
     { slug: "5.21", kind: "version", hidden: true },
     { slug: "5.22", kind: "version", hidden: false },
-    { slug: "6.0", kind: "secondary", hidden: false },
+    { slug: "6", kind: "secondary", hidden: false },
     { slug: "guide", kind: "primary", hidden: false },
   ];
-  assert.deepEqual(indexedVersions(["6.0", "5.22", "5.21", "3.4"], groups), ["5.22", "3.4"]);
+  assert.deepEqual(indexedVersions(["6", "5.22", "5.21", "3.4"], groups), ["5.22", "3.4"]);
 });
 
 test("llms.txt versions: a stable version with no index is not listed", () => {
-  assert.deepEqual(llmsVersions(["6.0", "5.21"], ["5.22"], { "6.0": "RC" }, []), [
-    { version: "6.0", label: "6.0 (RC)" },
+  assert.deepEqual(llmsVersions(["6", "5.21"], ["5.22"], { "6": "RC" }, []), [
+    { version: "6", label: "6 (RC)" },
     { version: "5.21", label: "5.21" },
   ]);
 });
 
 test("the migrations page of each version goes to the site of the package, except 3.4 (the migrations of DevTools)", () => {
-  assert.deepEqual(migrationsRedirects(["6.0", "5.4", "4.2", "3.4"]), [
-    "/6.0/db-migrations   https://migrations.phalcon.io  301",
-    "/6.0/db-migrations/  https://migrations.phalcon.io  301",
+  assert.deepEqual(migrationsRedirects(["6", "5.4", "4.2", "3.4"]), [
+    "/6/db-migrations   https://migrations.phalcon.io  301",
+    "/6/db-migrations/  https://migrations.phalcon.io  301",
     "/5.4/db-migrations   https://migrations.phalcon.io  301",
     "/5.4/db-migrations/  https://migrations.phalcon.io  301",
     "/4.2/db-migrations   https://migrations.phalcon.io  301",

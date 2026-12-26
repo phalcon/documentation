@@ -11,8 +11,8 @@ const stableMajors = new Set(stable.map((release) => majorOf(release.version)));
 
 /**
  * A preview stays a preview only until its major version has a stable
- * release. The 6.0 previews thus leave the page on the day that 6.0 ships,
- * and no entry must change.
+ * release. The previews of a major thus leave the page on the day that its
+ * first release ships, and no entry must change.
  */
 const previews = releases.filter(
   (release) =>

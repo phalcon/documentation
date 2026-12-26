@@ -414,8 +414,8 @@ class GridCardsTest(unittest.TestCase):
 
 class RegisterTest(unittest.TestCase):
     def test_versions_sort_newest_first(self):
-        versions = sorted(["5.9", "5.20", "6.0", "5.11"], key=convert.version_key, reverse=True)
-        self.assertEqual(versions, ["6.0", "5.20", "5.11", "5.9"])
+        versions = sorted(["5.9", "5.20", "6", "5.11"], key=convert.version_key, reverse=True)
+        self.assertEqual(versions, ["6", "5.20", "5.11", "5.9"])
 
     def test_content_config_lists_every_version_literally(self):
         source = convert.content_config_source(["5.20", "5.19"])
