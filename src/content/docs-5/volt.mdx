@@ -297,6 +297,8 @@ The following options are available in Volt:
 | `prefix`     | `null`  | Prepend a prefix to the templates in the compilation path                                                               |
 | `stat`       | `true`  | Whether Phalcon must check if there are differences between the template file and its compiled path                     |
 
+<Since v="5.24" type="changed" /> With `stat` set to `false`, a template can extend a layout that is already compiled. Before 5.24, such a template had serialized data in its output. In these versions, compile all the templates first with `stat` set to `true`.
+
 The compilation path is generated according to the options above. You, however, have total freedom in defining the compilation path as an anonymous function, including the logic used to generate it. The anonymous function receives the relative path to the template in the predefined `views` directory.
 
 **Appending extensions**
@@ -2230,7 +2232,7 @@ These checks are performed when the `always` and `stat` options are set to `true
 
 You can create a script or a CLI task (using the [CLI Application][application-cli]) to compile and save all the Volt files when you deploy code. This way, you will be able to instruct Volt not to compile or stat each file in turn, increasing performance. Additionally, since these files are compiled during the deployment process, the volt folder will not need to be writeable, increasing security. Since the compiled Volt templates are phtml fragments, not allowing the webserver to generate executable code is always a good idea.
 
-<Since v="5.24" type="changed" /> The script can use `false` for the `stat` option. Before 5.24, the script needed `true`: with `false`, the second template that extended the same layout had serialized data in its output.
+<Since v="5.24" type="changed" /> The script can use `false` for the `stat` option. Before 5.24, the script needed `true`: with `false`, a template that extended a layout that was already compiled had serialized data in its output.
 
 Remember this script will be executed at the command line, but in order to compile our templates we will need to bootstrap our web application. In the example below, we will need to get the DI container that has all the services registered for our web application. Then we can use the Volt compiler to compile all the templates to the relevant folder.
 

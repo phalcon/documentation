@@ -189,7 +189,9 @@ A reader finds the annotations of a class and returns them as an array. The comp
 | [Phalcon\Annotations\Reader][annotations-reader]                                          | docblocks, with the syntax above   |
 | [Phalcon\Annotations\AttributesReader][annotations-attributesreader] <Since v="5.22" />   | PHP attributes, through Reflection |
 
-Both readers implement [Phalcon\Annotations\ReaderInterface][annotations-readerinterface], which declares one method, `parse()`. A reader of your own implements the same interface.
+Both readers implement [Phalcon\Annotations\ReaderInterface][annotations-readerinterface]. A reader of your own implements the same interface.
+
+<Since v="5.22" type="changed" /> The interface declares one method, `parse()`. Before 5.22, it also declared the static method `parseDocBlock()`, and a reader of your own had to have the two methods.
 
 Both readers work on every PHP version that Phalcon supports, because PHP attributes exist from PHP 8.0 and each release with `AttributesReader` needs PHP 8.1 or above.
 

@@ -122,7 +122,7 @@ public function fire(
 ): mixed
 ```
 
-Fires an event causing the active listeners to be notified. Returns the last non-`null` listener return value (or the stopping listener's return value when `$event->stop()` is called).
+Fires an event causing the active listeners to be notified. <Since v="5.13" type="changed" /> Returns the last non-`null` listener return value (or the stopping listener's return value when `$event->stop()` is called). Before 5.13, it returned the value of the last listener that ran, also when this value was `null`.
 
 ```php
 public function fireAll(
@@ -1003,7 +1003,7 @@ $result = $eventsManager->fire('orders:beforePay', $order);
 
 Default is off, preserving the historical last-wins return-value behavior so existing code is unaffected. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
 
-<Since v="5.20" type="changed" /> For these events, a `false` from a listener is always final, also when the flag is off: `acl:beforeCheckAccess`, `dispatch:beforeDispatch`, `dispatch:beforeExecuteRoute`, `micro:beforeHandleRoute` and `micro:beforeExecuteRoute`. Before 5.20, a subsequent listener that returned a different value replaced the `false`.
+<Since v="5.20" type="changed" /> For these events, a `false` from a listener is always final, also when the flag is off: `acl:beforeCheckAccess`, `dispatch:beforeDispatch`, `dispatch:beforeExecuteRoute`, `micro:beforeHandleRoute` and `micro:beforeExecuteRoute`. Before 5.20, a subsequent listener that returned a different value replaced the `false`. Before 5.13, a subsequent listener with no return value did this too.
 
 ## Kill Switch
 
