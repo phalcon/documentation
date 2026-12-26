@@ -1,0 +1,34 @@
+---
+/**
+ * Since — the marker of the version that a text needs.
+ *
+ *   <Since v="6.1" />                  6.1+
+ *   <Since v="6.1" type="changed" />   Changed in 6.1
+ *
+ * It applies to the text that it starts: alone on a line below a heading (the
+ * section), at the start of a paragraph or a sentence, or in a table row. Do
+ * not put it in a heading: the anchor comes from the heading text.
+ *
+ * "changed" has the warning color. "added" is purple, because no callout and
+ * no link has that color. Its background is the background of the page: on a
+ * purple tint the small text does not have sufficient contrast.
+ */
+import { sinceLabel } from "../lib/since.mjs";
+import { Badge } from "./ui/badge";
+
+interface Props {
+  /** The version, with a major and a minor: "6.1". */
+  v: string;
+  type?: "added" | "changed";
+}
+
+const { v, type = "added" } = Astro.props;
+const changed = type === "changed";
+---
+
+<Badge
+  text={sinceLabel({ v, type })}
+  variant={changed ? "warning" : "default"}
+  class={changed ? "border border-current" : "border border-current bg-background text-(color:--code-function)"}
+  title={changed ? `The behavior changed in Phalcon ${v}` : `Available in Phalcon ${v} and later`}
+/>

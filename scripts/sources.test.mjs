@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { releases } from "../src/data/releases.ts";
 import { definedTokens, footerProblems, missingTokens } from "../src/lib/design-checks.mjs";
+import { sinceProblems } from "../src/lib/since.mjs";
 import { cphalconStars } from "../src/lib/stars.mjs";
 import { versions } from "../src/versions.generated.mjs";
 import { sourceFiles, usedBySite } from "./token-sources.mjs";
@@ -372,7 +374,7 @@ test("every page points to the card of its page name, which scripts/render-og-ca
   // One card for each page name, the same for every version (/og/<slug>.png). The template writes the routes.
   const line = "const socialImage = entry.data.socialImage ?? `/og/${entry.id}.png`;";
   const routes = readdirSync(new URL("src/pages/", root), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && /^\d+\.\d+$/.test(entry.name))
+    .filter((entry) => entry.isDirectory() && /^\d+(?:\.\d+)?$/.test(entry.name))
     .map((entry) => `src/pages/${entry.name}/[...slug].astro`);
 
   assert.ok(readFileSync(new URL("resources/nimbus/templates/slug.astro.tpl", root), "utf8").includes(line));
@@ -380,11 +382,11 @@ test("every page points to the card of its page name, which scripts/render-og-ca
   assert.deepEqual(routes.filter((route) => !readFileSync(new URL(route, root), "utf8").includes(line)), []);
 });
 
-test("every Markdown version of a page writes the rows of the API pages with apiItemMarkdown", () => {
+test("every Markdown version of a page writes the API rows with apiItemMarkdown and the markers with sinceMarkdown", () => {
   // nimbus drops a component that has no Markdown renderer. The template writes the routes.
-  const line = "const markdown = renderEntryAsMarkdown(entry, { componentMap: { ApiItem: apiItemMarkdown } });";
+  const line = "const markdown = renderEntryAsMarkdown(entry, { componentMap: { ApiItem: apiItemMarkdown, Since: sinceMarkdown } });";
   const routes = readdirSync(new URL("src/pages/", root), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && /^\d+\.\d+$/.test(entry.name))
+    .filter((entry) => entry.isDirectory() && /^\d+(?:\.\d+)?$/.test(entry.name))
     .map((entry) => `src/pages/${entry.name}/[...slug]/index.md.ts`);
 
   assert.ok(readFileSync(new URL("resources/nimbus/templates/index.md.ts.tpl", root), "utf8").includes(line));
@@ -430,4 +432,17 @@ test("Built with Phalcon links to the page on phalcon.io", () => {
     assert.match(source, /["']Built with Phalcon["'], ["']?href["']?: ["']https:\/\/phalcon\.io\/built-with["']/, file);
     assert.doesNotMatch(source, /builtwith\.phalcon\.io/, file);
   }
+});
+
+test("each <Since> marker names a released minor of the major of its folder", () => {
+  const content = new URL("src/content/", root);
+  const problems = readdirSync(content, { recursive: true })
+    .filter((file) => /^docs-.*\.mdx$/.test(file))
+    .flatMap((file) => {
+      const folder = file.slice("docs-".length, file.indexOf("/"));
+
+      return sinceProblems(readFileSync(new URL(file, content), "utf8"), folder, releases).map((problem) => `${file}: ${problem}`);
+    });
+
+  assert.deepEqual(problems, []);
 });

@@ -9,7 +9,7 @@ Official [Phalcon][0] documentation website.
 
 ## How it is built
 
-The site is an [Astro](https://astro.build) project using [nimbus-docs](https://nimbus-docs.com). Every documentation version is a content collection of its own:
+The site is an [Astro](https://astro.build) project using [nimbus-docs](https://nimbus-docs.com). Every documentation version is a content collection of its own. v6 has one collection for all its minors (`6`), and each minor of v5 has its own:
 
 | Path | Purpose |
 |---|---|
@@ -45,11 +45,23 @@ docker run --rm -v "$PWD":/docs phalcon-docs pnpm test
 
 ### Start a new version
 
+For a minor of v5:
+
 ```bash
 scripts/new-version.sh 5.20 5.21
 ```
 
 Then edit `src/content/docs-5.21/`, and set `STABLE_VERSIONS` (or `PRERELEASES`) in `src/lib/site.mjs` when the version is published. The first entry of `STABLE_VERSIONS` is where `/` and `/latest/` lead.
+
+A minor of v6 has no folder of its own. Add its text to `src/content/docs-6/`, with a marker that shows the version that the text needs: `<Since v="6.1" />`. The rules are in `AGENT.md`, "Version markers".
+
+For a new major, use only the number of the major:
+
+```bash
+scripts/new-version.sh 6 7
+```
+
+Then delete the v6 markers from `src/content/docs-7/`, with their "In 6.0," sentences: `pnpm test` fails for a marker of a different major.
 
 ### Publish a release
 
@@ -60,19 +72,28 @@ grep -m1 '5\.21\.0' ../cphalcon/CHANGELOG-5.0.md    # 5.x
 grep -m1 'beta 12'  ../phalcon/CHANGELOG.md         # 6.0 previews
 ```
 
-For a new minor:
+For a new minor of v5:
 
 1. `scripts/new-version.sh 5.20 5.21`
 2. Add the release to the end of `src/data/releases.ts`
 3. Move `status: "maintained"` to the release that 5.21 supersedes
 4. Put the version first in `STABLE_VERSIONS` in `src/lib/site.mjs`
 
-For a major that leaves pre-release, 6.0 for example:
+For a new minor of v6, 6.2 for example:
 
-1. Add `{ version: "6.0", date: "...", php: "..." }` to `src/data/releases.ts`
-2. Set `STABLE_VERSIONS` to `["6.0", "5.20"]` and delete `6.0` from `PRERELEASES`
+1. Add the release to the end of `src/data/releases.ts`. If a 5.x release has the same date, the 5.x release comes last: the page shows the last entry as the latest release. If the 6.2 entry comes last, move the v5 `status: "maintained"` to the newest 5.x release
+2. Merge the text for 6.2, with its markers, into `src/content/docs-6/`. The markers need the entry of step 1, or `pnpm test` fails
+3. Add the section "Upgrading from v6.1 to v6.2" to `src/content/docs-6/upgrade.mdx`
+4. Correct the line "**Phalcon v6** currently" in `tutorial-invo.mdx` and `tutorial-vokuro.mdx`, in `docs-6` and in the newest 5.x folder
 
-The 6.0 previews then leave the page on their own: a preview is shown only while its major version has no stable release. Their entries can stay in the file or go, and the page is the same either way.
+`STABLE_VERSIONS` does not change, and `scripts/new-version.sh` is not necessary.
+
+For a major that leaves pre-release, 7.0 for example:
+
+1. Add `{ version: "7.0", date: "...", php: "..." }` to `src/data/releases.ts`
+2. Add `"7"` to `STABLE_VERSIONS` and delete it from `PRERELEASES`
+
+The 7.0 previews then leave the page on their own: a preview is shown only while its major version has no stable release. Their entries can stay in the file or go, and the page is the same either way.
 
 ### Convert a MkDocs version
 

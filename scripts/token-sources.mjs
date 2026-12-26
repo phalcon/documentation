@@ -12,7 +12,7 @@ const root = new URL("../", import.meta.url);
 const OUTSIDE = new Set(["src/styles/tokens.css"]);
 
 /** The files that resources/nimbus/convert.py writes (AGENT.md). Their link anchors (#add) are not colors. */
-const GENERATED = /^src\/(?:content\.config\.ts|versions\.generated\.mjs|sidebar\/|redirects\/|pages\/\d+\.\d+\/)/;
+const GENERATED = /^src\/(?:content\.config\.ts|versions\.generated\.mjs|sidebar\/|redirects\/|pages\/\d+(?:\.\d+)?\/)/;
 
 /**
  * The source files that can use a token or type a color: the stylesheets,

@@ -75,10 +75,10 @@ export function iconHead(themeColor) {
  * The stable releases, newest first. It is a decision, not the newest
  * number: a pre-release (6.0 RC) is newer but not stable. Stable versions
  * show no banner; the first one is where `/` and `/latest/` lead and gets
- * the "latest" tag in the picker, the others get "stable". When 6.0 is
- * released: `["6.0", "5.22"]`, and remove it from PRERELEASES.
+ * the "latest" tag in the picker, the others get "stable". When 7.0 is
+ * released: add "7", and remove it from PRERELEASES.
  */
-export const STABLE_VERSIONS = ["5.25", "6.1"];
+export const STABLE_VERSIONS = ["5.25", "6"];
 
 /** The version that `/` and `/latest/` lead to. */
 export const STABLE_VERSION = STABLE_VERSIONS[0];
@@ -122,7 +122,7 @@ export const CREST_SITE = "https://crest.phalcon.io";
 
 /**
  * The lines of `dist/_redirects` that send the crest page to the site of
- * crest. 5.24 and 6.0 had the page. `/latest/crest` leads to the stable
+ * crest. 5.24 and v6 had the page. `/latest/crest` leads to the stable
  * version, so the newer versions have the redirect also. The old links have
  * a trailing slash, so each version has both forms.
  *
@@ -131,7 +131,7 @@ export const CREST_SITE = "https://crest.phalcon.io";
  */
 export function crestRedirects(versions) {
   return versions
-    .filter((version) => ["5.24", "5.25", "6.0", "6.1"].includes(version))
+    .filter((version) => ["5.24", "5.25", "6"].includes(version))
     .flatMap((version) => [
       `/${version}/crest   ${CREST_SITE}  301`,
       `/${version}/crest/  ${CREST_SITE}  301`,
@@ -143,7 +143,7 @@ export const TALON_SITE = "https://talon.phalcon.io";
 
 /**
  * The lines of `dist/_redirects` that send the talon page to the site of
- * talon. 5.16 to 5.24 and 6.0 had the page. `/latest/talon` leads to the
+ * talon. 5.16 to 5.24 and v6 had the page. `/latest/talon` leads to the
  * stable version, so the newer versions have the redirect also. The old
  * links have a trailing slash, so each version has both forms.
  *
@@ -151,7 +151,7 @@ export const TALON_SITE = "https://talon.phalcon.io";
  * @returns {string[]}
  */
 export function talonRedirects(versions) {
-  const withPage = ["6.1", "6.0", "5.25", "5.24", "5.23", "5.22", "5.21", "5.20", "5.19", "5.18", "5.17", "5.16"];
+  const withPage = ["6", "5.25", "5.24", "5.23", "5.22", "5.21", "5.20", "5.19", "5.18", "5.17", "5.16"];
 
   return versions
     .filter((version) => withPage.includes(version))
@@ -159,6 +159,32 @@ export function talonRedirects(versions) {
       `/${version}/talon   ${TALON_SITE}  301`,
       `/${version}/talon/  ${TALON_SITE}  301`,
     ]);
+}
+
+/**
+ * The majors that have one set of documentation for all their minors, with
+ * the minors that had a set of their own. The text of each minor is in the
+ * git tag `docs-all-minors`.
+ */
+export const CONSOLIDATED = { "6": ["6.1", "6.0"] };
+
+/**
+ * The lines of `dist/_redirects` that send each old minor to the set of its
+ * major. The status is temporary (302) while the structure is a trial:
+ * browsers keep a permanent redirect (301).
+ *
+ * @param {Record<string, string[]>} groups - The old minors by major.
+ * @param {number} status - The HTTP status of the redirects.
+ * @returns {string[]}
+ */
+export function consolidatedRedirects(groups = CONSOLIDATED, status = 302) {
+  return Object.entries(groups).flatMap(([major, minors]) =>
+    minors.flatMap((minor) => [
+      `/${minor}    /${major}/introduction  ${status}`,
+      `/${minor}/   /${major}/introduction  ${status}`,
+      `/${minor}/*  /${major}/:splat        ${status}`,
+    ]),
+  );
 }
 
 /** The picker tag of a version, or undefined. */
