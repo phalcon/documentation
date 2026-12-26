@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { cardPage, pageCards, pageSlug, pageTitle } from "./og-cards.mjs";
 
-const ORDER = ["6.0", "5.22", "5.21", "3.4"];
+const ORDER = ["6", "5.22", "5.21", "3.4"];
 const page = (version, slug, title) => ({ slug, title, version });
 
 test("pageTitle reads the title of the front matter", () => {
@@ -20,7 +20,7 @@ test("pageTitle gives null for a page with no title", () => {
 });
 
 test("pageCards takes the title and the address of the stable version, also when a newer version has the page", () => {
-  const pages = [page("6.0", "di", "DI (6.0)"), page("5.22", "di", "Dependency Injection"), page("5.21", "di", "DI (5.21)")];
+  const pages = [page("6", "di", "DI (6)"), page("5.22", "di", "Dependency Injection"), page("5.21", "di", "DI (5.21)")];
 
   assert.deepEqual(pageCards(pages, ORDER, "5.22"), [
     { address: "docs.phalcon.io/latest/di", file: "og/di.png", title: "Dependency Injection" },
@@ -28,11 +28,11 @@ test("pageCards takes the title and the address of the stable version, also when
 });
 
 test("pageCards takes the newest version that has the page when the stable version does not", () => {
-  const pages = [page("3.4", "volt", "Volt (3.4)"), page("6.0", "volt", "Volt (6.0)"), page("3.4", "old", "Old")];
+  const pages = [page("3.4", "volt", "Volt (3.4)"), page("6", "volt", "Volt (6)"), page("3.4", "old", "Old")];
 
   assert.deepEqual(pageCards(pages, ORDER, "5.22"), [
     { address: "docs.phalcon.io/3.4/old", file: "og/old.png", title: "Old" },
-    { address: "docs.phalcon.io/6.0/volt", file: "og/volt.png", title: "Volt (6.0)" },
+    { address: "docs.phalcon.io/6/volt", file: "og/volt.png", title: "Volt (6)" },
   ]);
 });
 

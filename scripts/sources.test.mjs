@@ -84,7 +84,7 @@ test("the source scan leaves out the generated files: a link anchor in them is n
   // resources/nimbus/convert.py writes them (AGENT.md). An anchor such as #add in a sidebar must not fail a test.
   const files = sourceFiles();
 
-  for (const file of ["src/content.config.ts", "src/pages/5.22/[...slug].astro", "src/redirects/5.22.mjs", "src/sidebar/5.22.mjs", "src/versions.generated.mjs"]) {
+  for (const file of ["src/content.config.ts", "src/pages/5/[...slug].astro", "src/redirects/5.mjs", "src/sidebar/5.mjs", "src/versions.generated.mjs"]) {
     assert.ok(!files.includes(file), file);
   }
 

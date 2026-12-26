@@ -13,7 +13,7 @@ export default [
         "collapsed": true,
         "items": [
           {
-            "label": "Current Version",
+            "label": "All Versions",
             "link": "/6/changelog/"
           },
           {

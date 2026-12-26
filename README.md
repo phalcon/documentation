@@ -69,7 +69,7 @@ The `releases` page of every version reads `src/data/releases.ts`, so one entry 
 
 ```bash
 grep -m1 '5\.21\.0' ../cphalcon/CHANGELOG-5.0.md    # 5.x
-grep -m1 'beta 12'  ../phalcon/CHANGELOG.md         # 6.0 previews
+grep -m1 '6\.1\.0'  ../phalcon/CHANGELOG.md         # 6.x
 ```
 
 For a new minor of v5:
