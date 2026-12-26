@@ -2133,7 +2133,7 @@ $invoices = Invoices::find(
 
 **`eager`**
 
-Pre-loads the named relations, so that accessing them on the returned records issues no further queries. The value is an array of relation paths. See [Eager Loading][models-relationships-eager] for nested paths, per-relation options and the full behavior.
+Pre-loads the named relations, so that accessing them on the returned records issues no further queries. <Since v="5.21" /> `findFirst()` accepts this parameter too. The value is an array of relation paths. See [Eager Loading][models-relationships-eager] for nested paths, per-relation options and the full behavior.
 
 ```php
 <?php
@@ -3392,6 +3392,8 @@ foreach ($invoices as $invoice) {
 
 ## Table Names from Source Attributes
 
+<Since v="5.24" />
+
 To specify a model's table with a PHP attribute, select `AttributesReader` on the container's `annotations` service before using the model:
 
 ```php
@@ -4243,7 +4245,7 @@ class Invoices extends Model
 
 ## Model Features
 
-The ORM has several options that control specific behaviors globally. You can enable or disable these features by adding specific lines to your `php.ini` file, using the `setup` static method on the model, or using `Phalcon\Support\Settings` for a PHP-level override that does not call `ini_set()`.
+The ORM has several options that control specific behaviors globally. You can enable or disable these features by adding specific lines to your `php.ini` file, or using the `setup` static method on the model. <Since v="5.12" /> You can also use `Phalcon\Support\Settings` for a PHP-level override that does not call `ini_set()`.
 
 ```ini
 phalcon.orm.column_renaming = false
@@ -4266,7 +4268,7 @@ Model::setup(
 ```
 
 :::info[NOTE]
-`Model::setup()` writes these flags to process-global `Phalcon\Support\Settings`. They affect every model in the process at once, so call `setup()` once during bootstrap. It is not per-model or per-container configuration.
+<Since v="5.12" type="changed" /> `Model::setup()` writes these flags to process-global `Phalcon\Support\Settings`. They affect every model in the process at once, so call `setup()` once during bootstrap. It is not per-model or per-container configuration. Before 5.12, `Model::setup()` wrote the flags to the global variables of the extension.
 :::
 
 The available options are:
@@ -4319,7 +4321,7 @@ The available options are:
 
 **Using `Phalcon\Support\Settings`**
 
-`Phalcon\Support\Settings` provides PHP-level overrides for all framework settings. Unlike `ini_set()`, changes made with `Settings::set()` are stored in a static array and never modify the underlying `php.ini` configuration, which prevents settings from one project from leaking into another sharing the same PHP process.
+<Since v="5.12" /> `Phalcon\Support\Settings` provides PHP-level overrides for all framework settings. Unlike `ini_set()`, changes made with `Settings::set()` are stored in a static array and never modify the underlying `php.ini` configuration, which prevents settings from one project from leaking into another sharing the same PHP process.
 
 ```php
 <?php

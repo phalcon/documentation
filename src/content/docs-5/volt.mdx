@@ -820,7 +820,7 @@ Will not throw an error because `default` is a reserved word for filters like `{
 {% endswitch %}
 ```
 
-Before 5.14, the filter form inside a `switch` block raised `Syntax error, unexpected token DEFAULT`.
+Before 5.14, each `default` inside a `switch` block was treated as the clause. The `default` filter, `{{ default }}` and `{% set default = ... %}` raised `Syntax error, unexpected token DEFAULT`.
 
 **nested `switch`**
 

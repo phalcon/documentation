@@ -964,7 +964,7 @@ The component raises granular subclasses of `Phalcon\Assets\Exception` so caller
 | `Phalcon\Assets\Exceptions\InvalidTargetPath`          | `Phalcon\Assets\Exception` | A target path configured on a collection is empty or not writable.   |
 | `Phalcon\Assets\Exceptions\TargetPathIsDirectory`      | `Phalcon\Assets\Exception` | The configured target path points at a directory rather than a file. |
 
-<Since v="5.15" type="changed" /> `CollectionNotFound` includes the requested collection name in its message, and any collection filter that is not a `Phalcon\Contracts\Assets\Filter` raises `InvalidFilter`. Before 5.15, the message did not include the name, only a filter that was not an object raised `InvalidFilter`, and an object with no `filter()` method caused a fatal error.
+<Since v="5.15" type="changed" /> `CollectionNotFound` includes the requested collection name in its message, and any collection filter that does not implement `Phalcon\Assets\FilterInterface` raises `InvalidFilter`. Before 5.15, the message did not include the name, and `setFilters()` accepted objects without the interface: an object with a `filter()` method worked, and an object with no `filter()` method caused a fatal error. Only a filter that was not an object raised `InvalidFilter`.
 
 [asset]: /5/api/phalcon_assets/#assetsasset
 [asset-css]: /5/api/phalcon_assets/#assetsassetcss

@@ -1875,7 +1875,7 @@ The adapter counts the levels of the open transaction. `begin()` increases the c
 - after a reconnect
 - after the transaction ends outside the adapter
 
-After this reset, `commit()` and `rollback()` throw `Phalcon\Db\Exceptions\NoActiveTransaction`. The adapter does not send a `COMMIT`, `ROLLBACK` or savepoint statement to the server. Before 5.21, the adapter used the count only: when the count was one, `commit()` and `rollback()` failed with a `PDOException`, and `begin()` did not start a transaction.
+After this reset, `commit()` and `rollback()` throw `Phalcon\Db\Exceptions\NoActiveTransaction`. The adapter does not send a `COMMIT`, `ROLLBACK` or savepoint statement to the server. Before 5.21, the adapter used the count only: when the count was one, `commit()` and `rollback()` failed with a `PDOException` on PHP 8, and `begin()` did not start a transaction.
 
 ```php
 <?php
