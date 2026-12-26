@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 
 import { versions } from "../versions.generated.mjs";
-import { CONSOLIDATED, consolidatedRedirects, crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, STABLE_VERSIONS, talonRedirects, versionBanner, versionTag } from "./site.mjs";
+import { CONSOLIDATED, consolidatedRedirects, crestRedirects, googleAnalytics, iconHead, indexedVersions, llmsVersions, migrationsRedirects, STABLE_VERSIONS, talonRedirects, V5_REDIRECTS, versionBanner, versionTag } from "./site.mjs";
 
 test("analytics head elements carry the measurement id", () => {
   const head = googleAnalytics("G-TEST");
@@ -117,14 +117,12 @@ test("a version whose migrations page redirects has no db-migrations page, and 3
   assert.ok(page("3.4"), "3.4");
 });
 
-test("the crest page of 5.24, 5.25 and 6 goes to the site of crest; the other versions have no redirect", () => {
-  assert.deepEqual(crestRedirects(["6", "5.25", "5.24", "5.23", "4.2"]), [
+test("the crest page of 5 and 6 goes to the site of crest; the other versions have no redirect", () => {
+  assert.deepEqual(crestRedirects(["6", "5", "4.2"]), [
     "/6/crest   https://crest.phalcon.io  301",
     "/6/crest/  https://crest.phalcon.io  301",
-    "/5.25/crest   https://crest.phalcon.io  301",
-    "/5.25/crest/  https://crest.phalcon.io  301",
-    "/5.24/crest   https://crest.phalcon.io  301",
-    "/5.24/crest/  https://crest.phalcon.io  301",
+    "/5/crest   https://crest.phalcon.io  301",
+    "/5/crest/  https://crest.phalcon.io  301",
   ]);
 });
 
@@ -134,16 +132,12 @@ test("no version has a crest page", () => {
   assert.deepEqual(versions.filter(page), []);
 });
 
-test("the talon page of 5.16 to 5.25 and 6 goes to the site of talon; the other versions have no redirect", () => {
-  assert.deepEqual(talonRedirects(["6", "5.25", "5.24", "5.16", "5.15", "4.2"]), [
+test("the talon page of 5 and 6 goes to the site of talon; the other versions have no redirect", () => {
+  assert.deepEqual(talonRedirects(["6", "5", "4.2"]), [
     "/6/talon   https://talon.phalcon.io  301",
     "/6/talon/  https://talon.phalcon.io  301",
-    "/5.25/talon   https://talon.phalcon.io  301",
-    "/5.25/talon/  https://talon.phalcon.io  301",
-    "/5.24/talon   https://talon.phalcon.io  301",
-    "/5.24/talon/  https://talon.phalcon.io  301",
-    "/5.16/talon   https://talon.phalcon.io  301",
-    "/5.16/talon/  https://talon.phalcon.io  301",
+    "/5/talon   https://talon.phalcon.io  301",
+    "/5/talon/  https://talon.phalcon.io  301",
   ]);
 });
 
@@ -164,9 +158,23 @@ test("consolidatedRedirects sends the minors of a major to its one set", () => {
   ]);
 });
 
-test("the site has one set for v6, and no folder of its minors", () => {
-  assert.deepEqual(STABLE_VERSIONS, ["5.25", "6"]);
-  assert.deepEqual(CONSOLIDATED, { "6": ["6.1", "6.0"] });
+test("the site has one set for each of v5 and v6, and no folder of their minors", () => {
+  assert.deepEqual(STABLE_VERSIONS, ["5", "6"]);
+  assert.deepEqual(CONSOLIDATED["6"], ["6.1", "6.0"]);
   assert.ok(versions.includes("6"));
   assert.deepEqual(versions.filter((version) => Object.values(CONSOLIDATED).flat().includes(version)), []);
+});
+
+test("each minor of 5 goes to the one set, also a minor that never had a folder", () => {
+  assert.equal(CONSOLIDATED["5"].length, 26);
+  assert.deepEqual([CONSOLIDATED["5"][0], CONSOLIDATED["5"].at(-1)], ["5.25", "5.0"]);
+  assert.ok(consolidatedRedirects().includes("/5.10/*  /5/:splat        302"));
+});
+
+test("the old pages of 5 with no page of the same name have a redirect", () => {
+  assert.deepEqual(V5_REDIRECTS, [
+    "/5/environments-nanobox   /5/environments-docker   302",
+    "/5/environments-nanobox/  /5/environments-docker/  302",
+    "/5/en/*                   /5/:splat                302",
+  ]);
 });

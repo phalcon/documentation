@@ -1,7 +1,7 @@
 ---
 import { releases, type Release } from "@/data/releases";
 
-/** Every releases route carries its version: /5.15/releases/. */
+/** Every releases route carries its version: /5/releases/. */
 const pageVersion = Astro.url.pathname.split("/").filter(Boolean)[0] ?? "";
 
 const majorOf = (version: string): string => version.split(".")[0];

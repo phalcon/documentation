@@ -10,7 +10,7 @@ import mkdocsHeadingIds from "./src/lib/mkdocs-heading-ids.mjs";
 import { mermaidFence } from "./src/lib/mermaid-fence";
 import { slashlessHref } from "./src/lib/slashless-href.mjs";
 import { slashlessLinks } from "./src/lib/slashless-links";
-import { consolidatedRedirects, crestRedirects, DEPRECATED, googleAnalytics, iconHead, migrationsRedirects, SITE_DESCRIPTION, SITE_TITLE, STABLE_VERSION, talonRedirects } from "./src/lib/site.mjs";
+import { consolidatedRedirects, crestRedirects, DEPRECATED, googleAnalytics, iconHead, migrationsRedirects, SITE_DESCRIPTION, SITE_TITLE, STABLE_VERSION, talonRedirects, V5_REDIRECTS } from "./src/lib/site.mjs";
 import codeTheme from "./src/styles/code-theme.json" with { type: "json" };
 import { redirects, sidebars, versions } from "./src/versions.generated.mjs";
 
@@ -77,12 +77,14 @@ const cloudflareRedirects = {
         `/latest/*  /${STABLE_VERSION}/:splat        301`,
         // The migrations page of each version goes to the site of the package.
         ...migrationsRedirects(versions),
-        // The crest page of 5.24, 5.25 and 6 goes to the site of crest.
+        // The crest page of 5 and 6 goes to the site of crest.
         ...crestRedirects(versions),
-        // The talon page of 5.16 to 5.25 and 6 goes to the site of talon.
+        // The talon page of 5 and 6 goes to the site of talon.
         ...talonRedirects(versions),
         // The minors of a major that has one set go to that set.
         ...consolidatedRedirects(),
+        // The old pages of v5 with no page of the same name. They come after the lines of the minors.
+        ...V5_REDIRECTS,
       ].join("\n");
 
       await writeFile(new URL("_redirects", dir), `${body}\n`, "utf8");
