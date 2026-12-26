@@ -95,6 +95,22 @@ There are a few getters available that offer information about the component. Ex
 
 The output CSS classes are based on [Bootstrap CSS][bootstrap]. <Since v="5.16" type="changed" /> To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below. Before 5.16, extend the component and override `getCssSources()` and `getJsSources()`.
 
+Use `renderHtml()` to render an exception to an HTML string directly:
+
+```php
+<?php
+
+use Phalcon\Support\Debug;
+
+$debug = new Debug();
+
+try {
+    // ...
+} catch (\Throwable $ex) {
+    echo $debug->renderHtml($ex);
+}
+```
+
 ## Setters
 
 [Phalcon\Support\Debug][debug] also offers some setters to better customize the output when an error occurs in your application.
@@ -109,7 +125,9 @@ The output CSS classes are based on [Bootstrap CSS][bootstrap]. <Since v="5.16" 
 
 ## Renderer
 
-<Since v="5.16" /> The component delegates the presentation of the output to a renderer. The active renderer implements the `Phalcon\Contracts\Support\Debug\Renderer` contract, and the default is `Phalcon\Support\Debug\Renderer\HtmlRenderer`. Data collection is handled separately by a report builder, which hands the renderer a `Phalcon\Support\Debug\Report\ExceptionReport` describing the error.
+<Since v="5.16" />
+
+The component delegates the presentation of the output to a renderer. The active renderer implements the `Phalcon\Contracts\Support\Debug\Renderer` contract, and the default is `Phalcon\Support\Debug\Renderer\HtmlRenderer`. Data collection is handled separately by a report builder, which hands the renderer a `Phalcon\Support\Debug\Report\ExceptionReport` describing the error.
 
 The contract exposes:
 
@@ -120,7 +138,7 @@ The contract exposes:
 | `getVersion()`                    | `string` | The framework version block                 |
 | `render(ExceptionReport $report)` | `string` | Renders the report to HTML                  |
 
-<Since v="5.16" /> To change the output, implement the contract (or extend `HtmlRenderer`) and register it with `setRenderer()`:
+To change the output, implement the contract (or extend `HtmlRenderer`) and register it with `setRenderer()`:
 
 ```php
 <?php
@@ -137,22 +155,6 @@ $debug = new Debug();
 $debug
     ->setRenderer($renderer)
     ->listen();
-```
-
-Use `renderHtml()` to render an exception to an HTML string directly, using the active renderer:
-
-```php
-<?php
-
-use Phalcon\Support\Debug;
-
-$debug = new Debug();
-
-try {
-    // ...
-} catch (\Throwable $ex) {
-    echo $debug->renderHtml($ex);
-}
 ```
 
 ## Variables
@@ -222,7 +224,7 @@ The keys of the array elements to be hidden are case-insensitive
 
 <Since v="5.24" type="changed" /> The component also hides these keys in nested arrays, for example `$_REQUEST['user']['some']`. Before 5.24, it hid only the keys of the first level.
 
-<Since v="5.16" type="changed" /> The `request` list hides elements of `$_REQUEST`. Before 5.16 (5.11 to 5.15), the component ignored this list and used the `server` list for the two arrays.
+<Since v="5.16" type="changed" /> The `request` list hides elements of `$_REQUEST`. Before 5.16 (5.11 to 5.15), the component ignored this list and used the `server` list for the two arrays: put these names in the `server` list.
 
 ## Handlers
 

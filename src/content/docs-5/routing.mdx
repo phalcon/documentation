@@ -447,7 +447,7 @@ These placeholders make the route expressions more readable and easier to unders
 | `/:module`     | `/([a-zA-Z0-9\_\-]+)` | Valid module name with alpha-numeric characters only                                         |
 | `/:controller` | `/([a-zA-Z0-9\_\-]+)` | Valid controller name with alpha-numeric characters only                                     |
 | `/:action`     | `/([a-zA-Z0-9_-]+)`   | Valid action name with alpha-numeric characters only                                         |
-| `/:params` <Since v="5.15" type="changed" /> | `(/.*)?` | List of optional words separated by slashes. Only use this placeholder at the end of a route. Before 5.15, the expression was `(/.*)*`, which matches the same routes. |
+| `/:params`     | `(/.*)?`              | List of optional words separated by slashes. Only use this placeholder at the end of a route |
 | `/:namespace`  | `/([a-zA-Z0-9\_\-]+)` | Single level namespace name                                                                  |
 | `/:int`        | `/([0-9]+)`           | Integer parameter                                                                            |
 

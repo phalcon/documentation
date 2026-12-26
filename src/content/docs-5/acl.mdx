@@ -440,7 +440,7 @@ Phalcon allows developers to define their own role and component objects. These 
 * [Phalcon\Acl\ComponentAwareInterface][acl-componentaware] for Component
 
 :::info
-<Since v="5.17" /> These two interfaces are deprecated bridges to `Phalcon\Contracts\Acl\RoleAware` and `Phalcon\Contracts\Acl\ComponentAware`. The examples below still work unchanged; new code should implement the contracts. See [Contracts](#contracts).
+<Since v="5.17" /> `Phalcon\Contracts\Acl\RoleAware` and `Phalcon\Contracts\Acl\ComponentAware` are the new names of these two interfaces, which are deprecated bridges to them. Your classes must still implement the two interfaces above: `isAllowed()` throws an exception for a class that implements only the contract. See [Contracts](#contracts).
 :::
 
 ### Role
@@ -471,7 +471,7 @@ class ManagerRole implements RoleAwareInterface
     }
 
     // Implemented function from RoleAware Interface
-    public function getRoleName()
+    public function getRoleName(): string
     {
         return $this->roleName;
     }
@@ -514,7 +514,7 @@ class ReportsComponent implements ComponentAwareInterface
     }
 
     // Implemented function from ComponentAware Interface
-    public function getComponentName()
+    public function getComponentName(): string
     {
         return $this->componentName;
     }
@@ -797,7 +797,7 @@ $acl->setEventsManager($eventsManager);
 
 ## Custom
 
-<Since v="5.17" type="changed" /> Implement the `Phalcon\Contracts\Acl\Adapter\Adapter` contract to create your own ACL adapter or extend an existing one. The legacy [Phalcon\Acl\Adapter\AdapterInterface][acl-adapter-adapterinterface] interface still works - it now extends that contract - but it is deprecated. See [Contracts](#contracts). Before 5.17, only the legacy interface was available.
+Implement the [Phalcon\Acl\Adapter\AdapterInterface][acl-adapter-adapterinterface] interface to create your own ACL adapter or extend an existing one. <Since v="5.17" /> `Phalcon\Contracts\Acl\Adapter\Adapter` is the new name of this interface, which is a deprecated bridge to it. Your adapter must still implement the interface: `Phalcon\Auth\Access\Acl` does not accept an adapter that implements only the contract. See [Contracts](#contracts).
 
 ## Contracts
 
@@ -805,7 +805,9 @@ $acl->setEventsManager($eventsManager);
 
 The ACL interfaces now live in the `Phalcon\Contracts\Acl` namespace, which is their canonical home. The new `Phalcon\Contracts\Acl\Adapter\Persistable` contract used by the [storage adapter](#storage-adapter) is defined there as well.
 
-The legacy interfaces remain as deprecated bridges that extend the new contracts, so existing type hints and `instanceof` checks keep working without any change. New code should use the replacements below.
+The legacy interfaces remain as deprecated bridges that extend the new contracts, so existing type hints and `instanceof` checks keep working without any change.
+
+Use the contracts below only in the type hints of new code. A class that you write must implement the legacy interface, because the component tests for the legacy interfaces. With a class that implements only the contract, `isAllowed()` and `addRole()` throw an exception, and the constructor of `Phalcon\Auth\Access\Acl` throws a `TypeError`.
 
 | Deprecated interface                   | Replacement contract                    |
 |----------------------------------------|-----------------------------------------|

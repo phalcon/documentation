@@ -74,7 +74,7 @@ $manager = $factory->load([
 ]);
 ```
 
-`load()` accepts an array or a `Phalcon\Config\ConfigInterface`. Each guard entry declares its `type` (`session` or `token`), an `adapter` (`name` plus adapter `options`), and optional guard `options`. Exactly one guard should be marked `default`. <Since v="5.15" type="changed" /> A guard entry missing its `type`, its `adapter`, or the adapter `name` - or providing them with the wrong type - throws `Phalcon\Auth\Exception` with a message naming the offending guard and key. Before 5.15, the message did not name the guard, and a missing `adapter` gave a `TypeError`.
+`load()` accepts an array or a `Phalcon\Config\ConfigInterface`. Each guard entry declares its `type` (`session` or `token`), an `adapter` (`name` plus adapter `options`), and optional guard `options`. Exactly one guard should be marked `default`. <Since v="5.15" type="changed" /> A guard entry missing its `type`, its `adapter`, or the adapter `name` - or providing them with the wrong type - throws `Phalcon\Auth\Exception` with a message naming the offending guard and key (for the adapter `name`, the message does not name the guard). Before 5.15, the message did not name the guard, and a missing `adapter` gave a `TypeError`.
 
 ---
 

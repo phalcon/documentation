@@ -522,7 +522,7 @@ Phalcon ships two ready-made providers that register the standard framework serv
 | `Phalcon\Container\Provider\Web` | The standard set of services that `Phalcon\Di\FactoryDefault` pre-registers for web (MVC) applications. |
 | `Phalcon\Container\Provider\Cli` | The standard set of services that `Phalcon\Di\FactoryDefault\Cli` pre-registers for CLI applications. |
 
-<Since v="5.18" type="changed" /> `get()` also returns a service that implements `Phalcon\Di\InjectionAwareInterface`, such as the router or the dispatcher. The container does not call `setDI()` on it. Before 5.18, `get()` threw a `TypeError` for these services.
+<Since v="5.18" type="changed" /> `get()` also returns a service that implements `Phalcon\Di\InjectionAwareInterface`, such as the router or the dispatcher. The container does not call `setDI()` on it. For this reason, `get('transactionManager')` throws `Phalcon\Mvc\Model\Exceptions\ManagerOrmServicesUnavailable` when there is no default `Phalcon\Di\Di`. Before 5.18, `get()` threw a `TypeError` for these services.
 
 ```php
 <?php

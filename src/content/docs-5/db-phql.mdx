@@ -1598,7 +1598,7 @@ $records  = $this
 ;
 ```
 
-Updating a column from an expression that references the column. <Since v="5.17" type="changed" /> The expression can carry a bound placeholder. Before 5.17, a placeholder in an expression gave a PDO error:
+Updating a column from an expression that references the column. <Since v="5.17" type="changed" /> The expression can carry a bound placeholder:
 
 ```php
 <?php
@@ -1621,6 +1621,8 @@ $records  = $this
     )
 ;
 ```
+
+Before 5.17, a placeholder in an expression gave a PDO error.
 
 An `UPDATE` statement performs the update in two phases:
 
