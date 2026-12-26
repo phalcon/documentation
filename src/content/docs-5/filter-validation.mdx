@@ -1705,7 +1705,7 @@ Before 5.19, the options had a different effect:
 
 - In 5.9 to 5.18, both boundaries were exclusive when `includedMinimum` and `includedMaximum` were not set. A string of exactly the minimum or maximum length failed the validation.
 - In 5.0 to 5.8, both boundaries were inclusive when the options were not set, and the options had the opposite effect: `true` excluded the boundary and `false` included it.
-- In 5.0 to 5.18, the two options were not independent. When only the option of the first boundary in the array was set, the second boundary also used it. This was also true for `messageMinimum` and `messageMaximum`.
+- In 5.0 to 5.18, the two options were not independent. When only the option of the first boundary in the array was set, the second boundary also used it. `included` had precedence only for the first boundary: the second boundary used its own option when that option was set. The `message`, `messageMinimum` and `messageMaximum` options had the same behavior.
 :::
 
 ```php

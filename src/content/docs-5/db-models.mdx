@@ -2510,7 +2510,7 @@ Phalcon's resultsets emulate scrollable cursors. You can get any row by accessin
 Some database systems do not support scrollable cursors. This forces Phalcon to re-execute the query, in order to rewind the cursor to the beginning and obtain the record at the requested position. Similarly, if a resultset is traversed several times, the query must be executed the same number of times.
 :::
 
-Storing large query results in memory will consume many resources, so a resultset reads its rows from the database one at a time by default. You can instruct Phalcon to keep a small resultset in memory instead - which removes the re-execution above when it is traversed more than once - by setting the `orm.resultset_prefetch_records` setup value to the largest number of rows worth holding. A resultset with more rows than that keeps reading one row at a time, and the default of `0` never holds one in memory. This can be done either in `php.ini` or in the model `setup()`. More information about this can be found in the [features](#model-features) section.
+Storing large query results in memory will consume many resources, so a resultset reads its rows from the database one at a time by default. You can instruct Phalcon to keep a small resultset in memory instead - which removes the re-execution above when it is traversed more than once - by setting the `orm.resultset_prefetch_records` setup value to the largest number of rows worth holding. A resultset with more rows than that keeps reading one row at a time, and the default of `0` never holds one in memory. <Since v="5.24" type="changed" /> This can be done either in `php.ini` or in the model `setup()`. Before 5.24 (5.12 to 5.23), only `setup()` had an effect. Before 5.12, this setting had no effect. More information about this can be found in the [features](#model-features) section.
 
 :::info[NOTE]
 On a database system that cannot report a row count without running a second query - SQLite - enabling this setting costs one extra statement per resultset, because the number of rows has to be known before Phalcon can decide whether to hold it in memory.
@@ -4293,6 +4293,10 @@ The available options are:
 | `updateSnapshotOnSave`          | `true`  | Update snapshots on `save()`                                           |
 | `virtualForeignKeys`            | `true`  | Virtual foreign keys                                                   |
 
+<Since v="5.24" type="changed" /> `phqlLiterals` changes the PHQL parser. Before 5.24 (5.12 to 5.23), the parser used only the `ini` value `phalcon.orm.enable_literals`: a value from `setup()` or `Settings::set()` had no effect, and PHQL continued to accept literals with no error.
+
+<Since v="5.12" type="changed" /> `prefetchRecords` changes the number of rows held in memory. Before 5.12, this option had no effect.
+
 `ini` options:
 
 ```
@@ -4318,6 +4322,10 @@ The available options are:
 ; phalcon.db.escape_identifiers = On
 ; phalcon.db.force_casting = Off
 ```
+
+<Since v="5.23" /> `phalcon.orm.cache_level` and `phalcon.orm.unique_cache_id` are available as `ini` options.
+
+<Since v="5.24" type="changed" /> Phalcon uses the `ini` value of `phalcon.orm.resultset_prefetch_records`. Before 5.24, this value had no effect.
 
 **Using `Phalcon\Support\Settings`**
 

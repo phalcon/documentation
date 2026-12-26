@@ -1186,7 +1186,7 @@ $records  = $this
 
 Write the PHQL in a nowdoc when it contains escape sequences, because PHP does not change the text of a nowdoc. In a double-quoted PHP string or a heredoc, PHP resolves its own escape sequences, such as `\n` and `\\`, before PHQL reads the string. In a single-quoted PHP string, PHP resolves `\\` and `\'`.
 
-After PHQL resolves the sequences, the dialect quotes the value for the database. All dialects double a single quote. PostgreSQL and SQLite do not change the backslash. <Since v="5.20" type="changed" /> MySQL also doubles each backslash, because MySQL uses the backslash as an escape character. Before 5.20, the backslash was not doubled for MySQL. For the PHQL condition `Invoices.inv_title LIKE '100\%'`, the dialects emit:
+After PHQL resolves the sequences, the dialect quotes the value for the database. All dialects double a single quote. PostgreSQL and SQLite do not change the backslash. <Since v="5.20" type="changed" /> MySQL also doubles each backslash, because MySQL uses the backslash as an escape character. Before 5.20, the backslash was not doubled for MySQL, and a single quote after a backslash was not doubled for any database. For the PHQL condition `Invoices.inv_title LIKE '100\%'`, the dialects emit:
 
 ```sql
 -- MySQL
@@ -3150,7 +3150,7 @@ $result = $manager->executeQuery(
 );
 ```
 
-You can disallow literals as follows:
+<Since v="5.24" type="changed" /> You can disallow literals as follows:
 
 ```php
 <?php
@@ -3162,6 +3162,12 @@ Model::setup(
         'phqlLiterals' => false
     ]
 );
+```
+
+Before 5.24 (5.12 to 5.23), this call had no effect on the PHQL parser, and PHQL continued to accept literals with no error. In these versions, disallow literals in the `php.ini` file:
+
+```ini
+phalcon.orm.enable_literals = false
 ```
 
 You can (and should) use bound parameters whether literals are disabled or not.

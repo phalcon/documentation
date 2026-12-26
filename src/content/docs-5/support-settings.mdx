@@ -8,7 +8,7 @@ title: "Settings"
 
 [Phalcon\Support\Settings][support-settings] is a PHP-userland layer for reading and overriding the Phalcon extension's `ini` settings (`orm.*`, `db.*`, `form.*`). It replaces the `globals_get()` / `globals_set()` builtins that were previously sprinkled across the framework with a single class that is safe to use from application code.
 
-<Since v="5.12" type="changed" /> An override changes the behavior of the framework, because the framework reads its settings with `Settings::get()`. Before 5.12, only some classes did this. For example, the models did not read `orm.events` and `orm.virtual_foreign_keys` in this way, thus an override of these keys had no effect.
+<Since v="5.12" type="changed" /> An override changes the behavior of the framework, because the framework reads its settings with `Settings::get()`. Before 5.12, only some classes did this. For example, the models did not read `orm.events` and `orm.virtual_foreign_keys` in this way, thus an override of these keys had no effect. The PHQL parser is different: refer to the text below the table of the keys.
 
 The component exposes three static methods. There is nothing to instantiate.
 
@@ -47,6 +47,7 @@ Only the keys listed below are recognised. Calls to `set()` for any other key ar
 | `db.escape_identifiers`                 | `bool` | Escape identifiers in generated SQL                                                                                    |
 | `db.force_casting`                      | `bool` | Force bind-parameter casting in PDO                                                                                    |
 | `form.strict_entity_property_check`     | `bool` | Strict property-existence check in `Form::bind()`                                                                      |
+| `orm.cache_level` <Since v="5.24" /> | `int` | Cache of the PHQL parser: `-1` = no cache, `0` = cache of the parsed statements, `1` or more (default `3`) = also cache of the prepared queries |
 | `orm.call_setters_on_hydration` <Since v="5.16" /> | `bool` | Call model setters during ORM hydration (`find()` / `findFirst()`); `false` (default) skips them                       |
 | `orm.case_insensitive_column_map`       | `bool` | Case-insensitive lookup of column-map keys                                                                             |
 | `orm.cast_last_insert_id_to_int`        | `bool` | Cast `lastInsertId` to `int` on auto-increment columns                                                                 |
@@ -64,8 +65,13 @@ Only the keys listed below are recognised. Calls to `set()` for any other key ar
 | `orm.not_null_validations`              | `bool` | Add not-null validations automatically                                                                                 |
 | `orm.resultset_empty_left_join_model` <Since v="5.13" /> | `bool` | LEFT-JOIN hydration: `true` (default) returns an empty Model instance for unmatched rows; `false` returns plain `null` |
 | `orm.resultset_prefetch_records`        | `int`  | Hold a resultset in memory when it has at most this many rows (`0` = never hold one, read row by row)                  |
+| `orm.unique_cache_id` <Since v="5.24" /> | `int` | Number that the PHQL parser gives to the next statement in its cache. The parser uses only the `ini` value: an override changes only the result of `get()` |
 | `orm.update_snapshot_on_save`           | `bool` | Update the model snapshot after a successful save                                                                      |
 | `orm.virtual_foreign_keys`              | `bool` | Validate virtual foreign keys before save / delete                                                                     |
+
+<Since v="5.24" type="changed" /> The PHQL parser reads `orm.enable_literals` with `Settings::get()`. Before 5.24, an override of this key had no effect on the parser, which used the `ini` value `phalcon.orm.enable_literals`.
+
+<Since v="5.24" type="changed" /> `orm.resultset_prefetch_records` uses the `ini` value when the key has no override. Before 5.24, the `ini` value of this key had no effect.
 
 ## Examples
 
