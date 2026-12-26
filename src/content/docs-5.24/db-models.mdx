@@ -3392,10 +3392,6 @@ foreach ($invoices as $invoice) {
 
 ## Table Names from Source Attributes
 
-:::note[Availability]
-This section describes the fix in [cphalcon#17742](https://github.com/phalcon/cphalcon/pull/17742). Phalcon 5.23.0 does not use `Source` to choose a model's table. Until you install a release containing this fix, use `setSource()` in `initialize()` instead.
-:::
-
 To specify a model's table with a PHP attribute, select `AttributesReader` on the container's `annotations` service before using the model:
 
 ```php
