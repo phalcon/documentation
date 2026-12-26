@@ -1643,7 +1643,7 @@ The following events are supported:
 
 ### Authentication example
 
-<Since v="5.20" type="changed" /> When a listener of `beforeHandleRoute` or `beforeExecuteRoute` returns `false`, the operation stops and the subsequent listeners do not run. Before 5.20, a subsequent listener that returned a different value replaced the `false`, and the operation continued. Before 5.13, a subsequent listener with no return value did this too.
+<Since v="5.20" type="changed" /> When a listener of `beforeHandleRoute` or `beforeExecuteRoute` returns `false`, the operation stops and the subsequent listeners do not run. Before 5.20, a subsequent listener could replace the `false`, also one with no return value, and the operation continued: see [Stop on False](/5/events/#stop-on-false).
 
 You can check whether a user has been authenticated or not using the `beforeExecuteRoute` event. The following example demonstrates such a scenario:
 

@@ -124,6 +124,8 @@ public function fire(
 
 Fires an event causing the active listeners to be notified. <Since v="5.13" type="changed" /> Returns the last non-`null` listener return value (or the stopping listener's return value when `$event->stop()` is called). Before 5.13, it returned the value of the last listener that ran, also when this value was `null`.
 
+The listeners of the type (`db`) run before the listeners of the full event name (`db:beforeQuery`), and each kind has its own result. If the event goes to listeners of the two kinds, `fire()` returns the result of the second kind, also when it is `null`.
+
 ```php
 public function fireAll(
     string $eventType, 
@@ -1003,7 +1005,11 @@ $result = $eventsManager->fire('orders:beforePay', $order);
 
 Default is off, preserving the historical last-wins return-value behavior so existing code is unaffected. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
 
-<Since v="5.20" type="changed" /> For these events, a `false` from a listener is always final, also when the flag is off: `acl:beforeCheckAccess`, `dispatch:beforeDispatch`, `dispatch:beforeExecuteRoute`, `micro:beforeHandleRoute` and `micro:beforeExecuteRoute`. Before 5.20, a subsequent listener that returned a different value replaced the `false`. Before 5.13, a subsequent listener with no return value did this too.
+<Since v="5.20" type="changed" /> For these events, a `false` from a listener is always final, also when the flag is off: `acl:beforeCheckAccess`, `dispatch:beforeDispatch`, `dispatch:beforeExecuteRoute`, `micro:beforeHandleRoute` and `micro:beforeExecuteRoute`. Before 5.20, with the flag off, a subsequent listener replaced the `false` in these cases:
+
+- 5.0 to 5.19: the subsequent listener returned a different value.
+- 5.13 to 5.19: the subsequent listener returned nothing, the first listener was attached to the type (`acl`), and the subsequent listener was attached to the full event name (`acl:beforeCheckAccess`).
+- 5.0 to 5.12: the subsequent listener returned nothing.
 
 ## Kill Switch
 

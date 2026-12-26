@@ -756,7 +756,7 @@ Function-based rules registered through the closure form of `allow()` and `deny(
 
 <Since v="5.24" type="changed" /> `afterCheckAccess` is also triggered for a role that is not in the ACL. Before 5.24, it was not triggered for such a role.
 
-<Since v="5.20" type="changed" /> When a listener of `beforeCheckAccess` returns `false`, the access is denied and the subsequent listeners do not run. Before 5.20, a subsequent listener that returned a different value replaced the `false`. Before 5.13, a subsequent listener with no return value did this too.
+<Since v="5.20" type="changed" /> When a listener of `beforeCheckAccess` returns `false`, the access is denied and the subsequent listeners do not run. Before 5.20, a subsequent listener could replace the `false`, also one with no return value: see [Stop on False](/5/events/#stop-on-false).
 
 **Example:**
 

@@ -229,7 +229,7 @@ $session->basic('email');
 $session->logout();
 ```
 
-<Since v="5.20" type="changed" /> The guard makes a new session id when a user logs in, when the remember-me cookie logs the user in, and when a user logs out. Before 5.20, the session id stayed the same. In these versions, call `regenerateId()` of the session manager after a login, after a logout, and when `viaRemember()` returns `true`.
+<Since v="5.20" type="changed" /> The guard makes a new session id when a user logs in, when the remember-me cookie logs the user in, and when a user logs out. Before 5.20, the session id stayed the same. In these versions, call `regenerateId()` of the session manager after a login, after a logout, and when `viaRemember()` of the guard returns `true` after a call of `check()` or `user()`.
 
 Remember-me requires an adapter that implements `Phalcon\Contracts\Auth\Adapter\RememberAdapter` (the `model` adapter does). Passing `true` to `attempt()`/`login()` with an adapter that does not implement it throws `Phalcon\Auth\Exceptions\DoesNotImplement`.
 
