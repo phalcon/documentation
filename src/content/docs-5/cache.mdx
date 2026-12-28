@@ -200,7 +200,9 @@ The default serializer for all adapters is `Phalcon\Storage\Serializer\Php` whic
 :::danger[WARNING]
 The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If a person or a program that you do not trust can write to the cache backend, use the `Json` serializer. <Since v="5.20" /> The `allowedClasses` adapter option restricts the classes that the `Php` serializer can instantiate. For more information, see [Serializers](/5/storage/#serializers) in the Storage component.
 
-<Since v="5.20" type="changed" /> With the `Json` serializer, the `Stream` adapter does not make objects from its files. Before 5.20, this adapter called `unserialize()` on each file with all the serializers. With these versions, do not let other persons or programs write to `storageDir`.
+<Since v="5.20" type="changed" /> With the `Json` serializer, the `Stream` adapter makes no object of a class that is named in its files. Before 5.20, this adapter called `unserialize()` on each file with all the serializers. With these versions, do not let other persons or programs write to `storageDir`.
+
+Use 5.20.3 or later: 5.20.0 to 5.20.2 do not have all of these protections.
 :::
 
 The cache adapter can be configured to use a different serializer. The available serializers are:

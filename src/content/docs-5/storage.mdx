@@ -17,9 +17,11 @@ The default serializer for all adapters is `Phalcon\Storage\Serializer\Php` whic
 :::danger[WARNING]
 The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If an attacker can influence those bytes (for example a shared or writable cache backend), this allows PHP object injection and possibly remote code execution. For data that can be attacker-influenced, use the `Json` serializer instead of `Php`.
 
-<Since v="5.20" type="changed" /> With the `Json` serializer, the `Stream` adapter does not make objects from its files. Before 5.20, this adapter called `unserialize()` on each file with all the serializers. With these versions, do not let other persons or programs write to `storageDir`.
+<Since v="5.20" type="changed" /> With the `Json` serializer, the `Stream` adapter makes no object of a class that is named in its files. Before 5.20, this adapter called `unserialize()` on each file with all the serializers. With these versions, do not let other persons or programs write to `storageDir`.
 
 <Since v="5.20" /> If you must keep the `Php` serializer, restrict the classes it may instantiate with the `allowedClasses` adapter option (`false` for none, or a list of class names) - it is passed to `Phalcon\Storage\Serializer\Php::setAllowedClasses()` and also covers the nested content of the `Stream` adapter. A stored object of a class outside the list is reported as a failed read. An object of such a class inside an array or inside another object becomes a `__PHP_Incomplete_Class` object, and the read does not fail. If the object is in a property with a class type, PHP throws a `TypeError`.
+
+Use 5.20.3 or later: 5.20.0 to 5.20.2 do not have all of these protections.
 
 The `Igbinary` serializer has no such option: it instantiates whatever class the stored bytes name, so use it only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
 :::
@@ -516,6 +518,7 @@ You connect by supplying the seed hosts in the option `hosts`. The adapter alway
 
 <Since v="5.24" type="changed" /> The default of `hosts` is an array. Before 5.24 (5.19 to 5.23), it was a string, which the PHP class `RedisCluster` does not accept. The connection failed if `hosts` was not set.
 
+The following example connects to a cluster with two seed hosts:
 
 ```php
 <?php
@@ -533,7 +536,6 @@ $options = [
 
 $adapter = new RedisCluster($serializerFactory, $options);
 ```
-
 
 ### `Stream`
 

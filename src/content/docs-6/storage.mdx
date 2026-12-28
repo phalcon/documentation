@@ -490,6 +490,7 @@ You connect by supplying the seed hosts in the option `hosts`. The adapter alway
 | `auth`              | `''`                 |
 | `context`           | `null`               |
 
+The following example connects to a cluster with two seed hosts:
 
 ```php
 <?php
@@ -507,7 +508,6 @@ $options = [
 
 $adapter = new RedisCluster($serializerFactory, $options);
 ```
-
 
 ### `Stream`
 
