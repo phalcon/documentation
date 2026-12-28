@@ -2,15 +2,13 @@
 // rendered body, so a page's own prose points at the same slashless URLs
 // the chrome does (`trailingSlash: "never"` in astro.config.ts).
 //
-// The content keeps its MkDocs-era `/5.20/logger/` hrefs — they come from
-// resources/nimbus/convert.py and are regenerated whenever a version is
-// converted, so rewriting them in place would not survive the next run.
-// Normalizing here is the one place that does.
+// The content keeps its MkDocs-era `/5/logger/` hrefs. This plugin gives all
+// of them the form of the site, so the pages can use both forms.
 //
 // Shape follows nimbus's own plugins (see tableScroll in
 // @cloudflare/nimbus-docs/markdown): { name, element: { filter, visit } }.
 import type { tableScroll } from "@cloudflare/nimbus-docs/markdown";
-import { slashlessHref } from "./slashless-href.mjs";
+import { slashlessHref } from "@phalcon/docs-kit/lib/slashless-href.mjs";
 
 // The framework's plugin type (HastPluginDefinition) lives in the transitive
 // `satteri` package, which pnpm's strict layout can't type-import directly —
