@@ -3121,13 +3121,15 @@ The Db layer interfaces have been promoted to the `Phalcon\Contracts\Db` namespa
 | `Phalcon\Contracts\Db\Reference`       | `Phalcon\Db\ReferenceInterface`       |
 | `Phalcon\Contracts\Db\Result`          | `Phalcon\Db\ResultInterface`          |
 
-The legacy `Phalcon\Db\*Interface` types are kept as thin `@deprecated` extensions of the contracts so existing typehints (`function fooBar(ColumnInterface $col)`) and implementations (`class MyColumn implements ColumnInterface`) continue to work unchanged. The dialect and adapter interfaces are an exception. A custom dialect or adapter must have these signatures:
+The legacy `Phalcon\Db\*Interface` types are kept as thin `@deprecated` extensions of the contracts so existing typehints (`function fooBar(ColumnInterface $col)`) and implementations (`class MyColumn implements ColumnInterface`) continue to work unchanged. The dialect, adapter and column interfaces are an exception. A custom dialect, adapter or column must have these signatures:
 
 - `dropTable()` of the dialect has the third parameter `bool $ifExists = true`. Before 5.1, the interface did not have this parameter.
 - `forUpdate()` and `sharedLock()` of the dialect and of the adapter have the second parameter `string $modifier = ""`.
 - `getConnectionId()` of the adapter returns an `int`. Before 5.13, the return type was `string`.
 - <Since v="5.14" type="changed" /> The parameter `$number` of `limit()` of the adapter has no type. Before 5.14, the type was `int`.
-- <Since v="5.14" type="changed" /> `getDefaultValue()` of the adapter has the return type `RawValue | null`. Before 5.14, the return type was `RawValue`, which you can use in all versions.
+- `getDefaultValue()` of the adapter has the return type `RawValue`, which you can use in all versions. An adapter that extends `Phalcon\Db\Adapter\AbstractAdapter` cannot use a different type. <Since v="5.14" type="changed" /> The interface also accepts `RawValue | null`. Before 5.14, it accepted only `RawValue`.
+- <Since v="5.14" type="changed" /> `fetchColumn()` and `lastInsertId()` of the adapter must have the return type `string | bool`, and `query()` the return type `ResultInterface | bool`. You can use these types in all versions. Before 5.14, a class without these return types was also accepted.
+- <Since v="5.14" type="changed" /> `getSize()` and `getType()` of the column must have the return type `int | string`, and `getTypeValues()` the return type `array | string`. Before 5.14 (5.13), a class without these return types was also accepted.
 - <Since v="5.24" type="changed" /> `fetchColumn()` of the adapter has the return type `mixed`. Before 5.24, the return type was `string | bool`, which you can use in all versions.
 
 For new code prefer typehinting against the contracts:

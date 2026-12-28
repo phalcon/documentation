@@ -667,7 +667,7 @@ $image = $factory->load($options);
 
 ## Custom
 
-The [Phalcon\Image\Adapter\AdapterInterface][image-adapter-adapterinterface] interface must be implemented in order to create your own image adapters or extend the existing ones. You can then add it to the [Phalcon\Image\ImageFactory][image-imagefactory].
+The [Phalcon\Image\Adapter\AdapterInterface][image-adapter-adapterinterface] interface must be implemented in order to create your own image adapters or extend the existing ones. You can then add it to the [Phalcon\Image\ImageFactory][image-imagefactory]. <Since v="5.14" type="changed" /> The interface declares the methods `getHeight()` and `getWidth()`, and your class must have them. Before 5.14, the interface did not have these methods.
 
 ```php
 <?php
@@ -704,6 +704,16 @@ class MyImageAdapter implements AdapterInterface
      * Flip the image
      */
     public function flip(int $direction);
+
+    /**
+     * Return the height of the image
+     */
+    public function getHeight(): int;
+
+    /**
+     * Return the width of the image
+     */
+    public function getWidth(): int;
 
     /**
      * Add a mask to the image

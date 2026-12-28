@@ -169,7 +169,7 @@ echo $garble->getData(); // "I came, I saw, I conquered."
 ``` 
 
 :::info[NOTE]
-`Phalcon\Storage\Serializer\SerializerInterface` declares `getData()`, `serialize()`, `setData()` and `unserialize()`. <Since v="5.14" type="changed" /> It does not extend the PHP interface [Serializable][serializable]. Before 5.14, it did, and PHP 8.1 or later gave a deprecation message for a custom class without `__serialize()` and `__unserialize()`.
+`Phalcon\Storage\Serializer\SerializerInterface` declares `getData()`, `serialize()`, `setData()` and `unserialize()`. <Since v="5.14" type="changed" /> It does not extend the PHP interface [Serializable][serializable], and `unserialize()` must have the return type `void`, which you can use in all versions. Before 5.14, a class without this return type was also accepted. The interface extended `Serializable`, and PHP 8.1 or later gave a deprecation message for a custom class without `__serialize()` and `__unserialize()`.
 
 After `unserialize()` the adapters also call `isSuccess()` to detect a failed decode; that method is provided by `Phalcon\Storage\Serializer\AbstractSerializer`. Implement `isSuccess()` (returning `false` after a failed `unserialize()`) if you want a corrupt or unreadable entry to resolve to the default value instead of the decoded result. <Since v="5.15" type="changed" /> A custom serializer that implements the interface directly (as above) is not required to declare `isSuccess()` - the adapters guard the call and treat a missing method as success. Before 5.15, the adapters always called the method, and a serializer without it gave a PHP `Error` when an entry was read.
 :::
@@ -656,6 +656,10 @@ When you change `dirChunkLength` or `dirDepth` for a store that has data, the ad
 ### Custom
 
 Phalcon also offers the [Phalcon\Storage\Adapter\AdapterInterface][storage-adapter-adapterinterface] which can be implemented in a custom class. The class can offer the storage adapter functionality you require.
+
+<Since v="5.12" type="changed" /> The interface declares the method `deleteMultiple()`, and your class must have it. Before 5.12, the interface did not have this method.
+
+<Since v="5.14" type="changed" /> `decrement()` and `increment()` must have the return type `int | false`, which you can use in all versions. Before 5.14, a class without this return type was also accepted.
 
 ```php
 <?php

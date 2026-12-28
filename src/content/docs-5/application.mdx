@@ -109,7 +109,7 @@ public function setEventsManager(
 ): void
 ```
 
-Sets the events manager. <Since v="5.1" type="changed" /> The method also registers the manager in the container, with the name `eventsManager`. Before 5.1, it did not change the container.
+Sets the events manager. <Since v="5.1" type="changed" /> The method also registers the manager in the container, with the name `eventsManager`. Without a container, it throws an exception. If the service was used before, `getShared()` continues to return the old manager. Before 5.1, the method did not use the container.
 
 ```php
 public function handle(

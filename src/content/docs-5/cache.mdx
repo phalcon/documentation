@@ -343,7 +343,7 @@ $garble->unserialize($encrypted);
 echo $garble->getData(); // "I came, I saw, I conquered."
 ``` 
 
-<Since v="5.14" type="changed" /> The interface does not extend the PHP interface [Serializable][serializable]. Before 5.14, it did, and PHP 8.1 or later gave a deprecation message for a custom class without `__serialize()` and `__unserialize()`.
+<Since v="5.14" type="changed" /> The interface does not extend the PHP interface [Serializable][serializable], and `unserialize()` must have the return type `void`, which you can use in all versions. Before 5.14, a class without this return type was also accepted. The interface extended `Serializable`, and PHP 8.1 or later gave a deprecation message for a custom class without `__serialize()` and `__unserialize()`.
 
 After `unserialize()`, the adapters call `isSuccess()`, if the serializer has this method. When it returns `false`, the entry resolves to the default value. <Since v="5.15" type="changed" /> A custom serializer that implements the interface directly (as above) is not required to declare `isSuccess()`. Before 5.15, the adapters always called the method, and a serializer without it gave a PHP `Error` when an entry was read.
 
@@ -687,6 +687,10 @@ The above example used a [Phalcon\Storage\SerializerFactory][storage-serializerf
 ### Custom
 
 Phalcon also offers the [Phalcon\Cache\Adapter\AdapterInterface][cache-adapter-adapterinterface] which can be implemented in a custom class. The class can offer the cache adapter functionality you require.
+
+<Since v="5.12" type="changed" /> The interface declares the method `deleteMultiple()`, and your class must have it. Before 5.12, the interface did not have this method.
+
+<Since v="5.14" type="changed" /> `decrement()` and `increment()` must have the return type `int | false`, which you can use in all versions. Before 5.14, a class without this return type was also accepted.
 
 ```php
 <?php

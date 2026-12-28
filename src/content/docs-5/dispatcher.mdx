@@ -925,6 +925,8 @@ class InvoicesController extends CrudController implements BindableInterface
 }
 ```
 
+<Since v="5.14" type="changed" /> `getModelName()` must have a return type: `string`, `array` or `string | array`. You can use these types in all versions. Before 5.14, a class without this return type was also accepted.
+
 By declaring the model associated with the `InvoicesController` the binder can check the controller for the `getModelName()` method before passing the defined model into the parent `view` action.
 
 If your project structure does not use any base controllers, you can of course still bind the model directly into the controller action:
@@ -1300,6 +1302,8 @@ function configure(DispatcherContract $dispatcher): void
 ## Custom
 
 The [Phalcon\Mvc\DispatcherInterface][mvc-dispatcherinterface] interface must be implemented to create your own dispatcher. <Since v="5.1" type="changed" /> The interface declares the methods `getParameter()` and `getParameters()`, and your class must have them. Before 5.1, the interface did not have these methods.
+
+<Since v="5.14" type="changed" /> `setControllerName()`, `setControllerSuffix()` and `setDefaultController()` must have the return type `DispatcherInterface`, which you can use in all versions. Before 5.14, a class without this return type was also accepted.
 
 :::info[NOTE]
 <Since v="5.15" /> Prefer implementing the canonical `Phalcon\Contracts\Mvc\Dispatcher` contract. `Phalcon\Mvc\DispatcherInterface` still works (it extends the contract) but is deprecated. See [Interfaces and Contracts](#interfaces-and-contracts).
