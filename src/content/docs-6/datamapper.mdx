@@ -850,7 +850,7 @@ try {
     $connection->exec('DELETE FROM co_invoices');
 } catch (OperationCancelled $ex) {
     echo $ex->getMessage();
-    // Operation cancelled by a listener of 'dm:beforeExec'
+    // Operation canceled by a listener of 'dm:beforeExec'
 }
 ```
 

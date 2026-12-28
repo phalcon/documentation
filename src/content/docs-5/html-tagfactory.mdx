@@ -525,7 +525,8 @@ The code and output below have been formatted for readability
 The tag factory uses the same object for each call of a helper. These helpers keep data from the earlier calls in the same request:
 
 - `inputSelect` keeps the value of `selected()`. Call `selected()` for each list, before `add()`. For a list with no selected option, use `selected('')`.
-- `breadcrumbs` <Since v="5.9" /> keeps its entries. To remove them, call `clear()`.
+- `title` keeps the value of `setSeparator()`.
+- `breadcrumbs` <Since v="5.9" /> keeps its entries, attributes, separator and template. The method `clear()` removes only the entries. <Since v="5.12" /> The helper also keeps its prefix.
 - <Since v="5.13" /> `inputCheckbox`, `inputRadio` and `inputSelect` keep the value of `strict()`.
 - <Since v="5.4" type="changed" /> `link`, `meta`, `script` and `style` keep their elements. Thus a second `script()` also shows the elements of the first one. To remove the elements, call the method `reset()` of the helper. Before 5.4, each call of the helper removed its elements, and there was no method `reset()`.
 

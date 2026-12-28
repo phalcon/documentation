@@ -391,7 +391,7 @@ $eventsManager->attach(
 );
 ```
 
-## Backward Compatibility
+## Backwards Compatibility
 The old `fire()` method and the new `dispatch()` method share the same underlying listener queue. This means:
 
 - Listeners registered with `attach()` are triggered by **both** `fire()` and `dispatch()`

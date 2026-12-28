@@ -1455,7 +1455,7 @@ class EventsManager implements ManagerInterface
 
 Instead of implementing the interface from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly, and override `fire()`. <Since v="5.14" type="changed" /> A subclass can override `fire()`. Before 5.14 (5.13), the method was `final`.
 
-<Since v="5.20" type="changed" /> The signature of your method must be `fire(string $eventType, $source, $data = null, bool $cancelable = true, $stopOnFalse = null)`. Before 5.20, `fire()` did not have the parameter `$stopOnFalse`, but a subclass with this parameter also works.
+<Since v="5.20" type="changed" /> The signature of your method must be `fire(string $eventType, $source, $data = null, bool $cancelable = true, $stopOnFalse = null)`. Before 5.20, `fire()` did not have the parameter `$stopOnFalse`. A method with this signature also works there, but it must give only the first four arguments to `parent::fire()`.
 
 ### Extending the Built-in Manager
 
