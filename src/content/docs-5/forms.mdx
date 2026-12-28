@@ -465,7 +465,7 @@ Set form attributes collection
 public function setTagFactory(TagFactory $tagFactory): Form
 ```
 
-Sets the `Phalcon\Html\TagFactory` for the form. Element rendering looks for a `TagFactory` on the element (via `setTagFactory()`), then on the parent form, and then in the `tag` service of the default DI container. <Since v="5.12" type="changed" /> When none of them is available, the element throws a `Phalcon\Forms\Exception` (`tagFactoryNotFound()`). Before 5.12, the element made its own `TagFactory`, with the `escaper` service of the container or with a new `Phalcon\Html\Escaper`.
+Sets the `Phalcon\Html\TagFactory` for the form. Element rendering looks for a `TagFactory` on the element (via `setTagFactory()`), then on the parent form, and then in the `tag` service of the default DI container. <Since v="5.12" type="changed" /> When none of them is available, the element throws a `Phalcon\Forms\Exception` (`tagFactoryNotFound()`). Before 5.12, if the default DI container had no `tag` service, the element made its own `TagFactory`, with the `escaper` service of the container or with a new `Phalcon\Html\Escaper`. Without a default DI container, there was an `Error`.
 
 ```php
 public function setValidation(
@@ -1143,7 +1143,7 @@ $email->setFilters(
 $form->add($email);
 ```
 
-<Since v="5.11" type="changed" /> The validators also get the filtered value when you set the filter as a string. Before 5.11, in a form without an entity, they got the value without the filter: use an array with one filter.
+<Since v="5.11" type="changed" /> The validators also get the filtered value when you set the filter as a string. Before 5.11, they got the value without the filter in a form without an entity, and in 5.10 also in a form with an entity: use an array with one filter.
 
 :::info[NOTE]
 For more information regarding filters, you can check our [Filter document][filter-filter]

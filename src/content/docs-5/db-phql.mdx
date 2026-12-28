@@ -517,9 +517,9 @@ foreach ($invoices as $invoice) {
 }
 ```
 
-Scalars are mapped as properties of each 'row', while complete objects are mapped as properties with the alias of their related model. In the above example, the scalar `status` is accessed directly from the object, while the database row can be accessed by the `i` property, which is the alias of the model. Without an alias, the property has the name of the model with a lowercase first letter (`invoices`).
+Scalars are mapped as properties of each 'row', while complete objects are mapped as properties too. With `i.*`, the property has the alias of the model. In the above example, the scalar `status` is accessed directly from the object, while the database row can be accessed by the `i` property. With `*`, or for a model without an alias, the property has the name of the model with a lowercase first letter (`invoices`).
 
-<Since v="5.12" type="changed" /> For a model in a namespace and without an alias, the property has the full class name, for example `$invoice->{'MyApp\Models\Invoices'}`. Before 5.12, the first letter of this name was lowercase (`myApp\Models\Invoices`).
+<Since v="5.12" type="changed" /> For a model in a namespace, with `*` or without an alias, the property has the full class name, for example `$invoice->{'MyApp\Models\Invoices'}`. Before 5.12, the first letter of this name was lowercase (`myApp\Models\Invoices`).
 
 If you mix `*` selections from one model with columns from another, you will end up with both scalars and objects.
 

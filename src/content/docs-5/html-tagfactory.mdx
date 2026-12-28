@@ -174,7 +174,11 @@ echo $tag->aRaw('https://phalcon.io', $image);
 
 If you do not wish to call `newInstance()`, you can always use the method call that corresponds to the name of the helper. Some helpers accept a `bool` `$raw` parameter, which defines whether the input will be escaped or not. This is useful when creating anchor links with images.
 
-<Since v="5.13" /> The methods `tag()`, `voidTag()`, `aRaw()`, `buttonRaw()`, `elementRaw()`, `labelRaw()`, `olRaw()` and `ulRaw()`.
+<Since v="5.9" /> The method `breadcrumbs()`.
+
+<Since v="5.12" /> The methods `friendlyTitle()` and `preload()`.
+
+<Since v="5.13" /> The methods `inputCheckboxGroup()`, `inputRadioGroup()`, `tag()`, `voidTag()`, `aRaw()`, `buttonRaw()`, `elementRaw()`, `labelRaw()`, `olRaw()` and `ulRaw()`.
 
 ```php
 public function a(
@@ -225,6 +229,13 @@ public function form(
     array $attributes = []
 ): string
 
+public function friendlyTitle(
+    string $text, 
+    string $separator = '-', 
+    bool $lowercase = true, 
+    mixed $replace = null
+): string
+
 public function img(
     string $src, 
     array $attributes = []
@@ -235,6 +246,13 @@ public function inputCheckbox(
     string $value = null, 
     array $attributes = []
 ): Checkbox
+
+public function inputCheckboxGroup(
+    string $name, 
+    array $options, 
+    mixed $checked = null, 
+    array $attributes = []
+): CheckboxGroup
 
 public function inputColor(
     string $name, 
@@ -313,6 +331,13 @@ public function inputRadio(
     string $value = null, 
     array $attributes = []
 ): Radio
+
+public function inputRadioGroup(
+    string $name, 
+    array $options, 
+    mixed $checked = null, 
+    array $attributes = []
+): RadioGroup
 
 public function inputRange(
     string $name, 
@@ -395,6 +420,12 @@ public function ol(
     string $delimiter = null, 
     array $attributes = []
 ): Ol
+
+public function preload(
+    string $href, 
+    string $type = 'style', 
+    array $attributes = []
+): string
 
 public function script(
     string $indent = '    ', 
@@ -1174,12 +1205,12 @@ This helper creates only the opening `<form>` tag. You will need to use the `Clo
 
 [Phalcon\Html\Helper\FriendlyTitle][html-helper-friendlytitle] converts text to a URL-friendly slug.
 
-| Parameter                     | Description                                |
-|-------------------------------|--------------------------------------------|
-| `string $text`                | The text to convert                        |
-| `string $separator = '-'`     | The separator character                    |
-| `bool $lowercase = true`      | Convert the result to lowercase            |
-| `array\|string $replace = []` | Characters/strings to replace with a space |
+| Parameter                 | Description                                                             |
+|---------------------------|-------------------------------------------------------------------------|
+| `string $text`            | The text to convert                                                     |
+| `string $separator = '-'` | The separator character                                                 |
+| `bool $lowercase = true`  | Convert the result to lowercase                                         |
+| `mixed $replace = null`   | A string, or an array of strings, that the helper replaces with a space |
 
 ```php
 <?php

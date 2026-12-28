@@ -248,7 +248,7 @@ Each session can have a name. The session name is set in an HTTP cookie. If this
 You need to call this method before calling `start()` for the name to take effect
 :::
 
-<Since v="5.11" type="changed" /> The name must contain only letters, numbers, underscores, or hyphens, and cannot consist only of digits. A name with any other character is rejected with `Phalcon\Session\Exceptions\InvalidSessionName`. Before 5.11, `setName()` accepted each name.
+<Since v="5.11" type="changed" /> The name must contain only letters, numbers, underscores, or hyphens. A name with any other character is rejected with `Phalcon\Session\Exceptions\InvalidSessionName`. Before 5.11, `setName()` gave each name to PHP without a test.
 
 ```php
 <?php
@@ -365,7 +365,7 @@ The available options for Memcached are:
 
 | Name      | Description          |
 |-----------|----------------------|
-| `client` <Since v="5.10" type="changed" /> | client settings, an array with the `\Memcached::OPT_*` constants as keys. Before 5.10, they had no effect |
+| `client` <Since v="5.10" type="changed" /> | client settings, an array with the `\Memcached::OPT_*` constants as keys. Before 5.10, do not set them: the adapter gave them to other options |
 | `servers` | array of server data |
 
 The `servers` option is an array that contains the following options:

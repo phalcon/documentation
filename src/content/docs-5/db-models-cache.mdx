@@ -176,20 +176,22 @@ class Invoices extends Model
 {
     public static function find($parameters = null): ResultsetInterface
     {
-        $parameters = self::checkCacheParameters($parameters);
+        $parameters = self::checkCacheParameters('find', $parameters);
 
         return parent::find($parameters);
     }
 
     public static function findFirst($parameters = null)
     {
-        $parameters = self::checkCacheParameters($parameters);
+        $parameters = self::checkCacheParameters('findFirst', $parameters);
 
         return parent::findFirst($parameters);
     }
 
-    protected static function checkCacheParameters($parameters = null)
-    {
+    protected static function checkCacheParameters(
+        string $method,
+        $parameters = null
+    ) {
         if (null !== $parameters) {
             if (true !== is_array($parameters)) {
                 $parameters = [$parameters];
@@ -197,7 +199,10 @@ class Invoices extends Model
     
             if (true !== isset($parameters['cache'])) {
                 $parameters['cache'] = [
-                    'key'      => self::generateCacheKey($parameters),
+                    'key'      => self::generateCacheKey(
+                        $method,
+                        $parameters
+                    ),
                     'lifetime' => 300,
                 ];
             }
@@ -206,26 +211,18 @@ class Invoices extends Model
         return $parameters;
     }
 
-    protected static function generateCacheKey(array $parameters)
-    {
-        $uniqueKey = [];
-
-        foreach ($parameters as $key => $value) {
-            if (true === is_scalar($value)) {
-                $uniqueKey[] = $key . ':' . $value;
-            } elseif (true === is_array($value)) {
-                $uniqueKey[] = sprintf(
-                    '%s:[%s]',
-                    $key,
-                    self::generateCacheKey($value)
-                );
-            }
-        }
-
-        return join(',', $uniqueKey);
+    protected static function generateCacheKey(
+        string $method,
+        array $parameters
+    ): string {
+        return sha1(
+            serialize([static::class, $method, $parameters])
+        );
     }
 }
 ```
+
+The key of this example is a hash, because the parameters have characters that are not permitted in a key, for example `:`. The hash also contains the name of the class and of the method. Without them, two models, or `find()` and `findFirst()`, get the same key for the same parameters.
 
 Accessing the database is several times slower than calculating a cache key. You're free to implement any key generation strategy you find to better for your needs. Note that a good key avoids collisions as much as possible - meaning that different keys should return unrelated records.
 
@@ -243,20 +240,22 @@ abstract class AbstractCacheable extends Model
 {
     public static function find($parameters = null): ResultsetInterface
     {
-        $parameters = self::checkCacheParameters($parameters);
+        $parameters = self::checkCacheParameters('find', $parameters);
 
         return parent::find($parameters);
     }
 
     public static function findFirst($parameters = null)
     {
-        $parameters = self::checkCacheParameters($parameters);
+        $parameters = self::checkCacheParameters('findFirst', $parameters);
 
         return parent::findFirst($parameters);
     }
 
-    protected static function checkCacheParameters($parameters = null)
-    {
+    protected static function checkCacheParameters(
+        string $method,
+        $parameters = null
+    ) {
         if (null !== $parameters) {
             if (true !== is_array($parameters)) {
                 $parameters = [$parameters];
@@ -264,7 +263,10 @@ abstract class AbstractCacheable extends Model
     
             if (true !== isset($parameters['cache'])) {
                 $parameters['cache'] = [
-                    'key'      => self::generateCacheKey($parameters),
+                    'key'      => self::generateCacheKey(
+                        $method,
+                        $parameters
+                    ),
                     'lifetime' => 300,
                 ];
             }
@@ -273,23 +275,13 @@ abstract class AbstractCacheable extends Model
         return $parameters;
     }
 
-    protected static function generateCacheKey(array $parameters)
-    {
-        $uniqueKey = [];
-
-        foreach ($parameters as $key => $value) {
-            if (true === is_scalar($value)) {
-                $uniqueKey[] = $key . ':' . $value;
-            } elseif (true === is_array($value)) {
-                $uniqueKey[] = sprintf(
-                    '%s:[%s]',
-                    $key,
-                    self::generateCacheKey($value)
-                );
-            }
-        }
-
-        return join(',', $uniqueKey);
+    protected static function generateCacheKey(
+        string $method,
+        array $parameters
+    ): string {
+        return sha1(
+            serialize([static::class, $method, $parameters])
+        );
     }
 }
 ```
@@ -406,7 +398,7 @@ class Invoices extends Model
 }
 ```
 
-Note that this type of cache works in memory only, this means that cached data are released when the request is terminated.
+Note that this type of cache works in memory only, this means that cached data are released when the request is terminated. <Since v="5.12" type="changed" /> A successful `save()` or `delete()` of any model also clears this cache. Before 5.12, `save()` did not clear it.
 
 :::danger[DANGER]
 The above example is **for demonstration only** and should not be used in your code because it introduces the [N+1][n-1] problem
@@ -494,7 +486,7 @@ $customer = $invoice->getCustomer();
 $customer = $invoice->getRelated('customer');
 ```
 
-<Since v="5.12" type="changed" /> The model instance keeps the related record, thus only the first of these calls uses the `findFirst()` method of the `Customers` model. Before 5.12, each of them used it.
+<Since v="5.12" type="changed" /> The model instance keeps the related record until a successful `save()` or `delete()` of this instance, thus only the first of these calls uses the `findFirst()` method of the `Customers` model. Before 5.12, each of them used it.
 
 Additionally, we could replace the `findFirst()` method in the `Customers` model and implement the cache that is most appropriate for our application needs:
 

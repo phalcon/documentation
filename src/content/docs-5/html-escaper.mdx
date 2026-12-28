@@ -137,7 +137,7 @@ HTML syntax:
 
 CSS identifiers/values can be escaped by using `css()`. This method has been renamed. The old method `escapeCss()` will be removed in the future and emits a `@deprecated` warning.
 
-<Since v="5.12" type="changed" /> When the input is an empty string, or contains only the null codepoint, `css()` returns an empty string. Before 5.12, it returned `false`.
+<Since v="5.12" type="changed" /> When the input is an empty string or `"0"`, or contains a null codepoint, `css()` returns an empty string. Before 5.12, it returned `false` for an empty string and for a null codepoint, and `"0"` for `"0"`.
 
 ```php
 <?php
@@ -167,7 +167,7 @@ Volt syntax:
 
 Content printed into javascript code must be properly escaped. `js()` helps with this task. This method has been renamed. The old method `escapeJs()` will be removed in the future and emits a `@deprecated` warning.
 
-<Since v="5.12" type="changed" /> When the input is an empty string, or contains only the null codepoint, `js()` returns an empty string. Before 5.12, it returned `false`.
+<Since v="5.12" type="changed" /> When the input is an empty string or `"0"`, or contains a null codepoint, `js()` returns an empty string. Thus do not use the method for a number: use `(int)` or `(float)`. Before 5.12, it returned `false` for an empty string and for a null codepoint, and `"0"` for `"0"`.
 
 <Since v="5.20" type="changed" /> `js()` also escapes the backslash. Before 5.20, it did not: a backslash at the end of the input could remove the effect of the quote that closes the string.
 

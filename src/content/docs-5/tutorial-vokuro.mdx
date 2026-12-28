@@ -1496,7 +1496,7 @@ class Users extends Model
 }
 ```
 
-There is one `belongsTo` and three `hasMany` relationships. Each has an alias for easier access. The `belongsTo` relationship also sets `reusable` to on. When the relationship is called more than once in the same request, Phalcon runs the query only the first time and caches the result set. Subsequent calls use the cache.
+There is one `belongsTo` and three `hasMany` relationships. Each has an alias for easier access. The `belongsTo` relationship also sets `reusable` to on. When the relationship is called more than once in the same request, Phalcon runs the query only the first time and caches the result set. Subsequent calls use the cache, until a model is saved or deleted.
 
 The relationships also define foreign-key messages. If a relationship is violated, the defined message is raised.
 

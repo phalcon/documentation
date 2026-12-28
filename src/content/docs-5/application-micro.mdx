@@ -1745,7 +1745,10 @@ $app->before(
             $app
                 ->response
                 ->redirect('/error')
+                ->send()
             ;
+
+            $app->stop();
 
             return false;
         }
@@ -1755,7 +1758,7 @@ $app->before(
 );
 ```
 
-The code above executes before every route and returning `false` cancels the route execution.
+The code above executes before every route. `stop()` cancels the route execution. If the function returns `false` without `stop()`, the handler still runs. After `stop()`, the application does not send the response, thus the code calls `send()`.
 
 `after` Event
 
@@ -1826,7 +1829,10 @@ $app->before(
 
             $app['response']
                 ->redirect('/error')
+                ->send()
             ;
+
+            $app->stop();
 
             return false;
         }
@@ -1920,18 +1926,16 @@ class CacheMiddleware implements MiddlewareInterface
      */
     public function call(Micro $application)
     {
-        $cache  = $application['cache'];
-        $router = $application['router'];
+        $cache   = $application['cache'];
+        $request = $application['request'];
 
-        $key = preg_replace(
-            '/[^a-zA-Z0-9]/',
-            '',
-            $router->getRewriteUri()
-        );
+        $key = 'page-' . sha1($request->getURI());
 
         // Check if the request is cached
         if ($cache->has($key)) {
             echo $cache->get($key);
+
+            $application->stop();
 
             return false;
         }
@@ -1941,7 +1945,7 @@ class CacheMiddleware implements MiddlewareInterface
 }
 ```
 
-<Since v="5.9" /> `getRewriteUri()` returns the path of `$_GET['_url']`, or `/` without it. To use `$_SERVER['REQUEST_URI']`, call `$router->setUriSource(Router::URI_SOURCE_SERVER_REQUEST_URI)`. In the versions before 5.9, use `$application['request']->getURI(true)`.
+The key is a hash, because an address has characters that are not permitted in a key, for example `/`. `getURI()` returns the address with its query string, thus each address has its own key. Use the same key when you store the page in the cache. `stop()` prevents the handler from running: the value `false` alone does not. The key does not contain the user or the method of the request: use this middleware only for `GET` routes that have the same output for all the users.
 
 ### Middleware Events
 

@@ -167,6 +167,10 @@ FILTER_FLAG_NO_PRIV_RANGE
 
 By default, it will detect the IPv4 or IPv6 protocol if you do not use a predefined filter and sanitize the input. It will return `false` for invalid IP address or CIDR IP range.
 
+<Since v="5.11" type="changed" /> The flags `FILTER_FLAG_IPV4` and `FILTER_FLAG_IPV6` permit only that protocol, and the method removes the spaces around an IP address. Before 5.11 (5.10), these two flags had no effect, thus the method also returned an address of the other protocol. It returned `false` for an address with a space around it, and it accepted a mask that is not an integer, for example `/2.5`.
+
+<Since v="5.21" type="changed" /> The method also removes the spaces around a CIDR IP range. Before 5.21 (5.11 to 5.20), it returned `false` for such a range.
+
 #### `lower`
 
 ```php

@@ -219,7 +219,7 @@ The available methods are:
 
 | Method           | Description                                                                |
 |------------------|----------------------------------------------------------------------------|
-| `clear` <Since v="5.11" type="changed" /> | Flushes/clears the store. The `Redis` and `Stream` adapters delete only the keys that have their prefix. Before 5.11, they deleted all the keys of the Redis database or of `storageDir` |
+| `clear`          | Flushes/clears the store. Refer to the table below for the deleted keys    |
 | `decrement`      | Decrements a stored number                                                 |
 | `delete`         | Deletes data from the adapter                                              |
 | `deleteMultiple` <Since v="5.12" /> | Deletes multiple keys from the adapter in a single operation               |
@@ -231,6 +231,17 @@ The available methods are:
 | `increment`      | Increments a stored number                                                 |
 | `set`            | Stores data in the adapter                                                 |
 | `setForever`     | Stores data in the adapter without an expiration                           |
+
+The keys that `clear()` deletes are not the same for all the adapters:
+
+| Adapter          | Deleted keys                                                              |
+|------------------|---------------------------------------------------------------------------|
+| `Apcu`           | The keys that have the prefix of the adapter                              |
+| `Libmemcached`   | All the keys of the Memcached servers, also the keys of other applications |
+| `Memory`, `Weak` | The keys of this adapter object                                           |
+| `Redis` <Since v="5.11" type="changed" /> | The keys that have the prefix of the adapter. Before 5.11, all the keys of the Redis database |
+| `RedisCluster` <Since v="5.11" /> | All the keys of all the master nodes, also the keys of other applications |
+| `Stream` <Since v="5.11" type="changed" /> | The files in the folder of the prefix. Before 5.11, all the files in `storageDir` |
 
 :::info[NOTE]
 The `getAdapter()` method returns the connected adapter. This offers more flexibility to the developer since it can be used to execute additional methods that each adapter offers. For instance, for the `Redis` adapter you can use the `getAdapter()` to obtain the connected object and call `zAdd`, `zRange`, and other methods not exposed by the Phalcon adapter.
@@ -316,13 +327,13 @@ This adapter utilizes PHP's [memcached][memcached] extension to connect to Memca
 | `persistentId`                                  | `ph-mcid-`                            |
 | `saslAuthData['user']`                          |                                       |
 | `saslAuthData['pass']`                          |                                       |
-| `client[\Memcached::OPT_CONNECT_TIMEOUT]` <Since v="5.10" type="changed" /> | `50`. Before 5.10, the default was `10` |
+| `client[\Memcached::OPT_CONNECT_TIMEOUT]`       | `50`                                  |
 | `client[\Memcached::OPT_DISTRIBUTION]`          | `\Memcached::DISTRIBUTION_CONSISTENT` |
 | `client[\Memcached::OPT_SERVER_FAILURE_LIMIT]`  | `2`                                   |
 | `client[\Memcached::OPT_REMOVE_FAILED_SERVERS]` | `true`                                |
 | `client[\Memcached::OPT_RETRY_TIMEOUT]`         | `1`                                   |
 
-<Since v="5.10" type="changed" /> The adapter applies the `client` options. Before 5.10, it lost their keys, so neither your values nor these defaults had an effect: call `setOption()` on the result of `getAdapter()`.
+<Since v="5.10" type="changed" /> The adapter applies the `client` options. Before 5.10, it lost their keys: your values and these defaults changed other options of `Memcached`, and two or more values could give an exception. With these versions, do not set `client`: call `setOption()` on the result of `getAdapter()`.
 
 You can specify more than one server in the options array passed in the constructor. If `SASL` data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options or the class cannot add one or more servers in the pool, a `Phalcon\Storage\Exception` will be thrown.
 

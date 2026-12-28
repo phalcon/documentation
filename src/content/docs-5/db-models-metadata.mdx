@@ -407,6 +407,16 @@ Resets internal meta-data in order to regenerate it
  $metaData->reset();
 ```
 
+The method always deletes the metadata that the object holds in memory. The stored data that it also deletes depends on the adapter:
+
+| Adapter        | Stored data that `reset()` deletes |
+|----------------|------------------------------------|
+| `Apcu`         | None. The metadata stays in APCu until its lifetime ends, or until you delete it |
+| `Libmemcached` | All the keys of the Memcached servers, also the keys of other applications |
+| `Memory`       | None. This adapter does not store the metadata |
+| `Redis` <Since v="5.11" type="changed" /> | The keys that have the prefix of the adapter. Before 5.11, all the keys of the Redis database |
+| `Stream`       | None. Delete the files in `metaDataDir` |
+
 ```php
 public function setAutomaticCreateAttributes(
     ModelInterface $model, 

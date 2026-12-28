@@ -425,7 +425,10 @@ $ipAddress = $request->getClientAddress(true);
 
 <Since v="5.20" type="changed" /> The component compares an address with all the addresses of `setTrustedProxies()`. Before 5.20 (5.11 to 5.19), it used only the first address of the list.
 
-Before 5.11, there was no `setTrustedProxyHeader()`. The component used `HTTP_X_FORWARDED_FOR`, or `HTTP_CLIENT_IP` if that header was not there, and did not compare `REMOTE_ADDR` with the trusted proxies. In 5.10, with `setTrustedProxies()`, it threw an exception if no address of the header was a trusted proxy. It returned the first valid public IP from the left. Before 5.10, there was no `setTrustedProxies()`, and the component returned the first address of the header.
+Before 5.11, do not use `getClientAddress(true)` for a security decision: the client can select the address that it returns. Call `getClientAddress()`, which returns `REMOTE_ADDR`, and compare this address with the addresses of your proxies in your code. Read the header only if the address is one of your proxies. The component did not compare `REMOTE_ADDR` with the trusted proxies, and there was no `setTrustedProxyHeader()`. It used `HTTP_X_FORWARDED_FOR`, or `HTTP_CLIENT_IP` if that header was not there:
+
+- In 5.10, `setTrustedProxies()` had an effect only for a header with a comma. The component returned a header without a comma as it was, without a test, and it returned `false` if there was no header. If a header with a comma had no trusted proxy, the component threw an exception. It did not remove the space after a comma, thus it did not find a trusted proxy that follows a space. If the header had a trusted proxy, the component returned the first valid public IP from the left.
+- Before 5.10, there was no `setTrustedProxies()`. The component returned the first address of the header, or `REMOTE_ADDR` if there was no header.
 
 ### Content
 
@@ -607,13 +610,15 @@ class PostsController extends Controller
                 echo $file->getName(), ' ', $file->getSize(), '\n';
 
                 $file->moveTo(
-                    'files/' . $file->getName()
+                    'files/' . bin2hex(random_bytes(16))
                 );
             }
         }
     }
 }
 ```
+
+Do not use the result of `getName()` as the name of the stored file. The client selects this name: two files with the same name replace each other, and the name can have the extension of a script, for example `.php`.
 
 Each object returned by `Phalcon\Http\Request::getUploadedFiles()` is an instance of the [Phalcon\Http\Request\File][http-request-file] which implements the [Phalcon\Http\Request\FileInterface][http-request-fileinterface] class. Using the `$_FILES` superglobal array offers the same behavior. [Phalcon\Http\Request\File][http-request-file] encapsulates only the information related to each file uploaded with the request.
 

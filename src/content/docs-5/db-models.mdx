@@ -1639,7 +1639,7 @@ class Invoices extends Model
 :::warning[WARNING]
 The model class uses some properties internally for services. The names of those properties are reserved and cannot be used as fields in the database. Please keep that in mind when naming the fields of your tables. If there are collisions, your models will not update properly.
 
-`container`, `dirtyState`, `dirtyRelated`, `errorMessages`, `modelsManager`, `modelsMetaData`, `related`, `operationMade`, `oldSnapshot`, `skipped`, `snapshot`, `transaction`, `uniqueKey`, `uniqueParams`, `uniqueTypes`
+`container`, `dirtyState`, `dirtyRelated`, `errorMessages`, `modelsManager`, `modelsMetaData`, `related`, `operationMade`, `oldSnapshot`, `rawValues` <Since v="5.12" />, `skipped`, `snapshot`, `syncRelated` <Since v="5.14" />, `transaction`, `uniqueKey`, `uniqueParams`, `uniqueTypes`
 :::
 
 Models can be implemented with public properties, meaning that each property can be read and updated from any part of the code that has instantiated that model class:
@@ -3600,7 +3600,7 @@ class Invoices extends Model
 ```
 
 :::warning[WARNING]
-Never use a [Phalcon\Db\RawValue][db-rawvalue] to hold external or otherwise variable data (such as user input). A `RawValue` that is written as a model attribute is emitted into the SQL verbatim, with no quoting or escaping. <Since v="5.12" type="changed" /> The same is true for a `RawValue` that is passed as a query bind-parameter value: it is spliced into the compiled statement instead of being bound. Before 5.12, this value was bound as text. Wrapping untrusted data in a `RawValue` allows SQL injection.
+Never use a [Phalcon\Db\RawValue][db-rawvalue] to hold external or otherwise variable data (such as user input). A `RawValue` that is written as a model attribute is emitted into the SQL verbatim, with no quoting or escaping. The same is true for a `RawValue` that you give as the bind parameter of a column in a PHQL `INSERT` or `UPDATE`. <Since v="5.12" type="changed" /> It is also true for a `RawValue` that you give as a bind parameter in `find()`, in a PHQL `SELECT`, or in the conditions of a PHQL `UPDATE` or `DELETE`. Before 5.12, only these parameters were bound as text. Wrapping untrusted data in a `RawValue` allows SQL injection.
 :::
 
 ## Dynamic Updates

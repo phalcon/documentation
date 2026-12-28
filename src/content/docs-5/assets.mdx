@@ -865,6 +865,8 @@ class AssetsController extends ControllerBase
 }
 ```
 
+<Since v="5.9" type="changed" /> The action does not need parameters with the names of the route. Before 5.9, with PHP 8, the action of this example stopped with the error `Unknown named parameter`.
+
 If precompiled assets exist in the file system they must be served directly by the web server. So to get the benefit of static assets we have to update our server configuration. We will use an example configuration for Nginx. For Apache, it will be a little different:
 
 ```nginx

@@ -88,7 +88,7 @@ public function bind(
 ): ValidationInterface
 ```
 
-<Since v="5.10" type="changed" /> Assigns the data to an entity. The entity is used to obtain the validation values. When `$whitelist` is supplied, only the fields listed in it will be assigned to the entity; all other fields are skipped. Before 5.10, there was no `$whitelist` parameter, and the method did not write the data to the entity.
+<Since v="5.10" type="changed" /> Assigns the data to an entity. The entity is used to obtain the validation values. When `$whitelist` is supplied, only the fields listed in it will be assigned to the entity; all other fields are skipped. This method, and `validate()` with an entity, need a container with the `filter` service. Before 5.10, there was no `$whitelist` parameter, and the method did not write the data to the entity.
 
 ```php
 public static function getDefaultMessage(
@@ -2436,9 +2436,12 @@ When validating data that will be applied to an entity (e.g. a model), you can r
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 
+// The validation uses the `filter` service of this container
+$container  = new FactoryDefault();
 $validation = new Validation();
 
 $validation->add('name',  new PresenceOf(['message' => 'Name is required']));
@@ -2537,7 +2540,7 @@ class LoginValidation extends Validation
 }
 ```
 
-<Since v="5.9" type="changed" /> If `beforeValidation()` returns `false`, `validate()` also returns `false`, and `getMessages()` returns the messages that `beforeValidation()` appended. Before 5.9, `getMessages()` did not return them.
+<Since v="5.9" type="changed" /> If `beforeValidation()` returns `false`, `validate()` also returns `false`, and `getMessages()` returns the messages that you appended to the parameter `$messages`. Before 5.9, `getMessages()` did not return them: call `$this->appendMessage()` and not `$messages->appendMessage()`.
 
 ## Cancelling Validations
 
