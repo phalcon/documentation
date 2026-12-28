@@ -1216,9 +1216,11 @@ Volt is highly integrated with [Phalcon\Html\TagFactory][html-tagfactory], so yo
     {{ inputText('name', null, ['size': 32]) }}
 
     <label for='type'>Type</label>
-    {% for productType in productTypes }}
-    {{ inputSelect().addPlaceholder('...').add(productType.name, productType.id) }}
+    {% set select = inputSelect('    ', null, ['id': 'type', 'name': 'type']).addPlaceholder('...') %}
+    {% for productType in productTypes %}
+    {% set select = select.add(productType.name, productType.id) %}
     {% endfor %}
+    {{ select }}
 
     {{ inputSubmit('Send') }}
 
@@ -1229,21 +1231,23 @@ Volt is highly integrated with [Phalcon\Html\TagFactory][html-tagfactory], so yo
 The following PHP is generated:
 
 ```php
-<?= $this->tag->script("\t", "\n\n") ?>
+<?= $this->tag->script()->add('js/jquery.js') ?>
 
-<?= $this->tag->form(['products/save', 'method' : 'post']); ?>
+<?= $this->tag->form(['action' => "products/save", 'method' => "post"]) ?>
 
     <label for='name'>Name</label>
-    <?= $this->tag->inputText(['name', 'size' : 32]); ?>
+    <?= $this->tag->inputText("name", null, ['size' => 32]) ?>
 
     <label for='type'>Type</label>
+    <?php $select = $this->tag->inputSelect("    ", null, ['id' => "type", 'name' => "type"])->addPlaceholder('...'); ?>
     <?php foreach ($productTypes as $productType) { ?>
-    <?= $this->tag->addPlaceholder('...').add(productType.name, productType.id); ?>
+    <?php $select = $select->add($productType->name, $productType->id); ?>
     <?php } ?>
+    <?= $select ?>
 
-    <?= $this->tag->inputSubmit('Send'); ?>
+    <?= $this->tag->inputSubmit("Send") ?>
 
-<?= $this->tag->close('form'); ?>
+<?= $this->tag->close("form") ?>
 ```
 
 You can call any of the helpers that [Phalcon\Html\TagFactory][html-tagfactory] provides directly in Volt.
