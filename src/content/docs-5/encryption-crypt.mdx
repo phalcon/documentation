@@ -176,7 +176,7 @@ You can always get an array of all the available ciphers for your system by call
 
 ### Hash Algorithm
 
-The getter `getHashAlgorithm()` returns the hashing algorithm used by the component. If none has been explicitly defined by the setter `setHashAlgorithm()` the `sha256` will be used. If the hash algorithm defined is not available in the system or is wrong, a [Phalcon\Encryption\Crypt\Exception][crypt-exception] will be thrown.
+The getter `getHashAlgorithm()` returns the hashing algorithm used by the component. If none has been explicitly defined by the setter `setHashAlgorithm()` the `sha256` will be used. If the hash algorithm defined is not available in the system or is wrong, a [Phalcon\Encryption\Crypt\Exception][crypt-exception] will be thrown. <Since v="5.10" type="changed" /> `setHashAlgorithm()` compares the name with the available hashing algorithms. Before 5.10, it compared the name with the ciphers, and thus threw the exception for each hashing algorithm.
 
 You can always get an array of all the available hashing algorithms for your system by calling `getAvailableHashAlgorithms()`.
 
@@ -231,7 +231,7 @@ The component adds and removes a padding only for a cipher with a name that ends
 
 <Since v="5.15" type="changed" /> With a `cbc` cipher, `decrypt()` removes the padding of each constant also from a text with multibyte characters. Before 5.15, bytes of the padding could stay at the end of such a text, with no exception: with `PADDING_PKCS7` and `PADDING_ZERO` in 5.0 to 5.14, with `PADDING_ISO_IEC_7816_4` and `PADDING_SPACE` in 5.0 to 5.13, and with `PADDING_ANSI_X_923` and `PADDING_ISO_10126` in 5.0 to 5.8. `PADDING_DEFAULT` is correct in all minors. For these older minors, encrypt new data with it.
 
-In 5.0 to 5.8, with a `cbc` cipher and each constant except `PADDING_DEFAULT`, `encrypt()` also added a padding of an incorrect size to a text with multibyte characters. This data can keep bytes of the padding also when a later version decrypts it.
+<Since v="5.9" type="changed" /> With a `cbc` cipher and each constant except `PADDING_DEFAULT`, `encrypt()` adds a padding of the correct size to a text with multibyte characters. Before 5.9, the size was incorrect. This data can keep bytes of the padding also when a later version decrypts it.
 
 ## Dependency Injection
 

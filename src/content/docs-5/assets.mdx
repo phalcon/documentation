@@ -286,7 +286,7 @@ $manager
 
 ## Local/Remote Assets
 
-Local assets are those provided by the same application, located in a public location (usually `public`). The URLs for local assets are generated using the [url][url] service.
+Local assets are those provided by the same application, located in a public location (usually `public`). <Since v="5.12" type="changed" /> The URLs for local assets are generated using the [url][url] service. Before 5.12, the component only put a `/` before the path.
 
 Remote assets are those like common libraries such as [jQuery][jquery], [Bootstrap][bootstrap], etc., provided by a [CDN][cdn].
 
@@ -402,7 +402,9 @@ $headerCollection = $this
 
 ### Static Base URI
 
-When a [Phalcon\Mvc\Url][url] service is registered in the DI container, local asset paths are resolved through `$url->getStatic()` instead of being prefixed with a bare `/`. This honors the `staticBaseUri` (or `baseUri`) configured on the URL component and makes asset resolution work correctly for applications deployed in a subdirectory or served from a CDN base path.
+<Since v="5.12" type="changed" />
+
+When a [Phalcon\Mvc\Url][url] service is registered in the DI container, local asset paths are resolved through `$url->getStatic()`. Before 5.12, the component did not use this service: it put a `/` before each local path. The service honors the `staticBaseUri` (or `baseUri`) configured on the URL component and makes asset resolution work correctly for applications deployed in a subdirectory or served from a CDN base path.
 
 ```php
 <?php
@@ -418,7 +420,7 @@ $this->assets->addCss('css/style.css');
 // Rendered as: <link rel="stylesheet" type="text/css" href="/myapp/static/css/style.css" />
 ```
 
-If no `url` service is available, the previous behavior (bare `/` prefix) is retained.
+If no `url` service is available, the component puts a `/` before the path.
 
 ### Built-In Filters
 

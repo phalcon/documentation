@@ -66,7 +66,7 @@ $invoices = Invoices::find(
 );
 ```
 
-Cache this resultset using `my-cache` as the key. The results will expire in 7200 seconds, as set when setting the cache service
+Cache this resultset using `my-cache` as the key. <Since v="5.9" type="changed" /> The results will expire in 7200 seconds, as set when setting the cache service. Before 5.9, they expired in 3600 seconds, and the lifetime of the service had no effect.
 
 ```php
 $invoices = Invoices::find(
@@ -484,24 +484,26 @@ $invoice = Invoices::findFirst(
     ]
 );
 
-// Invoices::findFirst('...');
+// Customers::findFirst('...');
 $customer = $invoice->customer;               
 
-// Invoices::findFirst('...');
+// The same object, without a new query
 $customer = $invoice->getCustomer();
 
-// Invoices::findFirst('...');
+// The same object, without a new query
 $customer = $invoice->getRelated('customer');
 ```
 
-The above call the same `findFirst` method in the background. Additionally, we could replace the `findFirst()` method in the `Invoices` model and implement the cache that is most appropriate for our application needs:
+<Since v="5.12" type="changed" /> The model instance keeps the related record, thus only the first of these calls uses the `findFirst()` method of the `Customers` model. Before 5.12, each of them used it.
+
+Additionally, we could replace the `findFirst()` method in the `Customers` model and implement the cache that is most appropriate for our application needs:
 
 ```php
 <?php
 
 use Phalcon\Mvc\Model;
 
-class Invoices extends Model
+class Customers extends Model
 {
     public static function findFirst($parameters = null)
     {

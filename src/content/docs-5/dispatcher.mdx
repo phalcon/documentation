@@ -682,6 +682,8 @@ class InvoicesController extends Controller
 
 In the example above, we get the `invoiceId` as the first parameter passed and automatically sanitize it as an `integer`. The second parameter is the `filter` one, which is sanitized as a `string`
 
+<Since v="5.9" type="changed" /> The dispatcher gives the parameters to the action in their order, and not by name. Thus the action can have no parameters, or other names for them. Before 5.9, with PHP 8, it gave a named parameter by name: an action without a parameter of this name, as in this example, stopped with the error `Unknown named parameter`.
+
 :::info[NOTE]
 The `getParameter()`, `getParameters()`, `hasParameter()`, `setParameter()`, and `setParameters()` methods are the canonical parameter accessors. The shorter `getParam()`, `getParams()`, `hasParam()`, `setParam()`, and `setParams()` spellings are deprecated and will be removed in a future major release. Both spellings behave identically today, so existing code continues to work.
 :::
@@ -1090,12 +1092,12 @@ Only exceptions produced by the dispatcher and exceptions produced in the execut
 | Event Name             | Triggered                                                                                                                    | Can stop |
 |------------------------|------------------------------------------------------------------------------------------------------------------------------|:--------:|
 | `afterBinding`         | After models are bound but before executing route                                                                            |   Yes    |
-| `afterCallAction`      | After executing the action method; the action result is set on the observer.                                                 |    No    |
+| `afterCallAction` <Since v="5.9" /> | After executing the action method; the action result is set on the observer.                                                 |    No    |
 | `afterDispatch`        | After executing the controller/action method.                                                                                |   Yes    |
 | `afterDispatchLoop`    | After exiting the dispatch loop                                                                                              |    No    |
 | `afterExecuteRoute`    | After executing the controller/action method.                                                                                |    No    |
 | `afterInitialize`      | Allow to globally initialize the controller in the request                                                                   |    No    |
-| `beforeCallAction`     | Before executing the action method. Listeners may rewrite the handler, action, and params.                                   |    No    |
+| `beforeCallAction` <Since v="5.9" /> | Before executing the action method. Listeners may rewrite the handler, action, and params.                                   |    No    |
 | `beforeDispatch`       | After entering in the dispatch loop. The Dispatcher only knows the information passed by the Router.                         |   Yes    |
 | `beforeDispatchLoop`   | Before entering in the dispatch loop. The Dispatcher only knows the information passed by the Router.                        |   Yes    |
 | `beforeException`      | Before the dispatcher throws any exception                                                                                   |   Yes    |
@@ -1169,7 +1171,7 @@ A single lifecycle point can be intercepted through three independent channels. 
 
 1. **Events-manager listener** - for example `dispatch:beforeExecuteRoute`. A listener returning `false` cancels the dispatch; calling `forward()` re-enters the loop; throwing routes the exception through the `beforeException` channel. <Since v="5.20" type="changed" /> After a `false` from a listener of `dispatch:beforeDispatch` or `dispatch:beforeExecuteRoute`, the subsequent listeners do not run. Before 5.20, a subsequent listener could replace the `false`, also one with no return value, and the dispatch continued: see [Stop on False](/5/events/#stop-on-false).
 2. **Duck-typed handler method** - for example a `beforeExecuteRoute()` method on the controller or task itself. The presence of the method is cached per class. The `false` and `forward()` cancellation semantics match the event.
-3. **`dispatch:beforeCallAction` observer** - fired immediately before the action method runs. The dispatcher passes a [Phalcon\Support\Collection][support-collection] carrying the mutable keys `handler`, `action`, and `params`. Listeners may rewrite those keys to change what is invoked. The matching `dispatch:afterCallAction` event receives the same Collection plus a `result` key holding the action's return value. <Since v="5.15" type="changed" /> The substituted callable is re-validated before the call; a substituted action that does not exist raises a `Phalcon\Dispatcher\Exception` with code `EXCEPTION_ACTION_NOT_FOUND`. Before 5.15 (5.9 to 5.14), there was no exception: PHP gave a warning, and no action ran.
+3. <Since v="5.9" /> **`dispatch:beforeCallAction` observer** - fired immediately before the action method runs. The dispatcher passes a [Phalcon\Support\Collection][support-collection] carrying the mutable keys `handler`, `action`, and `params`. Listeners may rewrite those keys to change what is invoked. The matching `dispatch:afterCallAction` event receives the same Collection plus a `result` key holding the action's return value. <Since v="5.15" type="changed" /> The substituted callable is re-validated before the call; a substituted action that does not exist raises a `Phalcon\Dispatcher\Exception` with code `EXCEPTION_ACTION_NOT_FOUND`. Before 5.15 (5.9 to 5.14), there was no exception: PHP gave a warning, and no action ran.
 
 ```php
 <?php

@@ -326,7 +326,7 @@ The log level set is included in the logging. Anything **below** that level (i.e
 :::
 
 :::info[NOTE]
-Log level names are emitted in lowercase (for example: `error`, `warning`, `info`).
+<Since v="5.11" type="changed" /> Log level names are emitted in lowercase (for example: `error`, `warning`, `info`). Before 5.11, they were emitted in uppercase (for example: `ERROR`).
 :::
 
 :::danger[DANGER]
@@ -335,7 +335,7 @@ It is **never** a good idea to suppress logging levels in your application since
 
 ### Unknown Levels
 
-`CUSTOM` (`8`) doubles as the sink for any level the logger does not recognize. When `log()` receives a level it cannot map - a misspelled level name or an integer outside the defined constants - the message is recorded at the `CUSTOM` level instead of raising an exception. The level name is emitted as `custom`.
+`CUSTOM` (`8`) doubles as the sink for any level the logger does not recognize. When `log()` receives a level it cannot map - a misspelled level name or an integer outside the defined constants - the message is recorded at the `CUSTOM` level instead of raising an exception. <Since v="5.11" type="changed" /> The level name is emitted as `custom`. Before 5.11, it was emitted as `CUSTOM`.
 
 ```php
 <?php
@@ -552,7 +552,7 @@ If the default format of the message does not fit the needs of your application 
 |-------------|---------------------------------------------|
 | `%message%` | The message itself is expected to be logged |
 | `%date%`    | Date the message was added                  |
-| `%level%`   | Lowercase string with message level         |
+| `%level%` <Since v="5.11" type="changed" /> | Lowercase string with message level. Before 5.11, the string was uppercase |
 
 The following example demonstrates how to change the message format:
 

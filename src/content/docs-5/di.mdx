@@ -416,7 +416,7 @@ Resolves the service based on its configuration
 public function getAlias(string $name): string
 ```
 
-Returns the resolved service name for an alias, or an empty string if the alias does not exist.
+<Since v="5.11" /> Returns the resolved service name for an alias, or an empty string if the alias does not exist.
 
 ```php
 public static function getDefault(): DiInterface | null
@@ -622,7 +622,7 @@ Registers a service in the services container
 public function setAlias(string $name, string|array $aliases): Di
 ```
 
-Registers one or more aliases for an existing service.
+<Since v="5.11" /> Registers one or more aliases for an existing service.
 
 ```php
 public static function setDefault(<DiInterface> container)
@@ -1373,6 +1373,8 @@ $request = $requestService->resolve();
 ```
 
 ### Service Aliases
+
+<Since v="5.11" />
 
 :::warning[WARNING]
 Alias names must be strings, cannot collide with existing services/aliases, and the target service must already exist.

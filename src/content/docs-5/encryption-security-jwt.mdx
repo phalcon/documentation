@@ -316,7 +316,7 @@ Adds a custom claim in the claims collection
 public function getAudience(): array
 ```
 
-Returns the `aud` contents. If `aud` is not set, this method returns an empty array.
+Returns the `aud` contents. <Since v="5.11" type="changed" /> If `aud` is not set, this method returns an empty array. Before 5.11, it returned `null`.
 
 ```php
 public function getClaims(): array
@@ -446,6 +446,8 @@ The passphrase must:
 - contain at least one digit
 - contain at least one special character
 
+<Since v="5.11" type="changed" /> The digit and the special character are both necessary. Before 5.11, one of the two was sufficient.
+
 ```php
 private function setClaim(string $name, $value): Builder
 ```
@@ -553,7 +555,7 @@ Validates the audience. If it is not included in the token's `aud`, a `Validatio
 public function validateClaim(string $name, mixed $value): Validator
 ```
 
-Validates a custom claim by name against an expected value.
+<Since v="5.11" /> Validates a custom claim by name against an expected value.
 
 In a validator example chain, include one custom claim check, e.g.:
 

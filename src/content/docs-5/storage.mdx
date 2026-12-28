@@ -34,7 +34,7 @@ The `igbinary` serializes relies on the `igbinary_serialize` and `igbinary_unser
 
 ### `Json`
 
-The `JSON` serializer uses `json_encode` and `json_decode`. The target system must have JSON support available for PHP.
+The `JSON` serializer uses `json_encode` and `json_decode`. The target system must have JSON support available for PHP. <Since v="5.12" type="changed" /> The data can be any object that `json_encode` accepts. Before 5.12, an object without the `JsonSerializable` interface threw an `InvalidArgumentException`.
 
 ### `MemcachedIgbinary`
 
@@ -219,10 +219,10 @@ The available methods are:
 
 | Method           | Description                                                                |
 |------------------|----------------------------------------------------------------------------|
-| `clear`          | Flushes/clears the store                                                   |
+| `clear` <Since v="5.11" type="changed" /> | Flushes/clears the store. The `Redis` and `Stream` adapters delete only the keys that have their prefix. Before 5.11, they deleted all the keys of the Redis database or of `storageDir` |
 | `decrement`      | Decrements a stored number                                                 |
 | `delete`         | Deletes data from the adapter                                              |
-| `deleteMultiple` | Deletes multiple keys from the adapter in a single operation               |
+| `deleteMultiple` <Since v="5.12" /> | Deletes multiple keys from the adapter in a single operation               |
 | `get`            | Reads data from the adapter                                                |
 | `getAdapter`     | Returns the already connected adapter or connects to the backend server(s) |
 | `getKeys`        | Returns all the keys stored (optional filter parameter)                    |
@@ -258,7 +258,7 @@ The adapters share one interface but differ in how some operations behave. These
 | `Libmemcached` | Native, atomic                       | `getAllKeys()` (server-dependent)   | `getAllKeys()` may be incomplete on modern memcached builds  |
 | `Memory`       | Read-modify-write                    | In-memory array (cheap)             | Per-request only; not shared across processes                |
 | `Redis`        | Native, atomic                       | Non-blocking `SCAN` iteration       | Phalcon-side or backend-native (`OPT_SERIALIZER`) serializers |
-| `RedisCluster` | Native, atomic                       | Blocking `KEYS` across master nodes | Per-node `SCAN` not yet implemented                          |
+| `RedisCluster` <Since v="5.11" /> | Native, atomic                       | Blocking `KEYS` across master nodes | Per-node `SCAN` not yet implemented                          |
 | `Stream`       | Read-modify-write (not atomic)       | Recursive directory traversal       | Counter updates are racy across concurrent processes         |
 
 <Since v="5.15" type="changed" /> `getKeys()` of the `Redis` adapter uses `SCAN`. Before 5.15, it used the `KEYS` command, which blocks the server while it runs.
@@ -316,11 +316,13 @@ This adapter utilizes PHP's [memcached][memcached] extension to connect to Memca
 | `persistentId`                                  | `ph-mcid-`                            |
 | `saslAuthData['user']`                          |                                       |
 | `saslAuthData['pass']`                          |                                       |
-| `client[\Memcached::OPT_CONNECT_TIMEOUT]`       | `10`                                  |
+| `client[\Memcached::OPT_CONNECT_TIMEOUT]` <Since v="5.10" type="changed" /> | `50`. Before 5.10, the default was `10` |
 | `client[\Memcached::OPT_DISTRIBUTION]`          | `\Memcached::DISTRIBUTION_CONSISTENT` |
 | `client[\Memcached::OPT_SERVER_FAILURE_LIMIT]`  | `2`                                   |
 | `client[\Memcached::OPT_REMOVE_FAILED_SERVERS]` | `true`                                |
 | `client[\Memcached::OPT_RETRY_TIMEOUT]`         | `1`                                   |
+
+<Since v="5.10" type="changed" /> The adapter applies the `client` options. Before 5.10, it lost their keys, so neither your values nor these defaults had an effect: call `setOption()` on the result of `getAdapter()`.
 
 You can specify more than one server in the options array passed in the constructor. If `SASL` data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options or the class cannot add one or more servers in the pool, a `Phalcon\Storage\Exception` will be thrown.
 
@@ -427,9 +429,9 @@ This adapter utilizes PHP's [redis][redis] extension to connect to a Redis serve
 | `persistent`        | `false`     |
 | `auth`              |             |
 | `socket`            |             |
-| `ssl`               |             |
+| `ssl` <Since v="5.9" /> |             |
 
-If `auth` data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options, or the server cannot connect or authenticate, a `Phalcon\Storage\Exception` will be thrown.
+If `auth` data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options, or the server cannot connect or authenticate, a `Phalcon\Storage\Exception` will be thrown. <Since v="5.9" type="changed" /> This is also the exception for a server that does not answer. Before 5.9, the adapter did not catch the `\RedisException` of the connection.
 
 The following example demonstrates how to create a new `Redis` storage adapter, which will use the [Phalcon\Storage\Serializer\Json][storage-serializer-json] serializer and have a default lifetime of 7200. It will use the `10.4.13.100` as the host, connect to port `6379`, and select the index `1`.
 
@@ -484,6 +486,8 @@ echo $storage->get('my-key');      // 3
 ```
 
 ### `RedisCluster`
+
+<Since v="5.11" />
 
 This adapter utilizes PHP's [redis][redis] extension to connect to a Redis Cluster. It extends the `Redis` adapter and shares its serializer support, but connects to multiple nodes and uses `ph-redc-` as its default key prefix.
 
@@ -803,10 +807,12 @@ The parameters you can use for the factory are:
 | `libmemcached` | [Phalcon\Storage\Adapter\Libmemcached][storage-adapter-libmemcached] |
 | `memory`       | [Phalcon\Storage\Adapter\Memory][storage-adapter-memory]             |
 | `redis`        | [Phalcon\Storage\Adapter\Redis][storage-adapter-redis]               |
-| `redisCluster` | [Phalcon\Storage\Adapter\RedisCluster][storage-adapter-rediscluster] |
+| `rediscluster` <Since v="5.11" /> | [Phalcon\Storage\Adapter\RedisCluster][storage-adapter-rediscluster] |
 | `stream`       | [Phalcon\Storage\Adapter\Stream][storage-adapter-stream]             |
 
 ## Events
+
+<Since v="5.8" />
 
 The [Phalcon\Storage\AbstractAdapter][storage-adapter-abstractadapter] object implements the [Phalcon\Events\EventsAware][events-eventsawareinterface] interfaces. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
 
@@ -820,8 +826,8 @@ The [Phalcon\Storage\AbstractAdapter][storage-adapter-abstractadapter] object im
 | `afterHas`             | Fires after the value has been requested      |         No         |
 | `beforeDelete`         | Fires before the value is deleted             |         No         |
 | `afterDelete`          | Fires after the value has been deleted        |         No         |
-| `beforeDeleteMultiple` | Fires before multiple values are deleted      |         No         |
-| `afterDeleteMultiple`  | Fires after multiple values have been deleted |         No         |
+| `beforeDeleteMultiple` <Since v="5.12" /> | Fires before multiple values are deleted      |         No         |
+| `afterDeleteMultiple` <Since v="5.12" /> | Fires after multiple values have been deleted |         No         |
 | `beforeIncrement`      | Fires before the value has been incremented   |         No         |
 | `afterIncrement`       | Fires after the value has been incremented    |         No         |
 | `beforeDecrement`      | Fires before the value has been decremented   |         No         |

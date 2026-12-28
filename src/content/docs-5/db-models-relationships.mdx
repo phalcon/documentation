@@ -316,7 +316,7 @@ Depending on the needs of our application we might want to store data in one tab
 
 Using relationships, you can get only those `Customers` that relate to our `Invoices` that have a certain `cst_status_flag`. Defining that constraint in the relationship allows you to let the model do all the work.
 
-It also accepts a closure, which is evaluated every time before the related records are accessed. This enables the conditions to be automatically updated between queries.
+It also accepts a closure, which is evaluated before the related records are read. This enables the conditions to be automatically updated between queries. <Since v="5.12" type="changed" /> The model instance keeps the related records, thus the closure is not evaluated again for the next access from the same instance. It is evaluated again if you give arguments, for example `getRelated('customersNearby', [])`. Before 5.12, it was evaluated for each access.
 
 ```php
 <?php
@@ -454,6 +454,8 @@ class Products extends Model
 :::info[NOTE]
 The field mappings in the relationship are one for one i.e. the first field of the source model array matches the first field of the target array etc. The field count must be identical in both source and target models.
 :::
+
+<Since v="5.12" type="changed" /> You can also read `hasOneThrough()` and `hasManyToMany()` relationships that have arrays of fields. When you save a model, the new related records of a relationship with arrays are saved too. Before 5.12, the read and the save threw an exception.
 
 ### Reusable Cache Key Override
 
@@ -1013,7 +1015,7 @@ echo $phone->getParent();
 
 ## Caching
 
-Accessing related data can significantly increase the number of queries in your database. You can reduce this load as much as possible, by utilizing the `reusable` option in your relationship. Setting this option to `true` will instruct Phalcon to cache the results of the relationship the first time it is accessed, so that subsequent calls to the same relationship can use the cached resultset and not request the data again from the database. This cache is active during the same request.
+Accessing related data can significantly increase the number of queries in your database. You can reduce this load as much as possible, by utilizing the `reusable` option in your relationship. Setting this option to `true` will instruct Phalcon to cache the results of the relationship the first time it is accessed, so that subsequent calls to the same relationship can use the cached resultset and not request the data again from the database. This cache is active during the same request. <Since v="5.12" type="changed" /> The option also works for `hasOneThrough()` and `hasManyToMany()`. Before 5.12, it had no effect for these two relationships.
 
 :::info[NOTE]
 You are encouraged to use the `reusable` option as often as possible in your relationships

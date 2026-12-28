@@ -517,7 +517,9 @@ foreach ($invoices as $invoice) {
 }
 ```
 
-Scalars are mapped as properties of each 'row', while complete objects are mapped as properties with the name of their related model. In the above example, the scalar `status` is accessed directly from the object, while the database row can be accessed by the `invoices` property, which is the same name as the name of the model.
+Scalars are mapped as properties of each 'row', while complete objects are mapped as properties with the alias of their related model. In the above example, the scalar `status` is accessed directly from the object, while the database row can be accessed by the `i` property, which is the alias of the model. Without an alias, the property has the name of the model with a lowercase first letter (`invoices`).
+
+<Since v="5.12" type="changed" /> For a model in a namespace and without an alias, the property has the full class name, for example `$invoice->{'MyApp\Models\Invoices'}`. Before 5.12, the first letter of this name was lowercase (`myApp\Models\Invoices`).
 
 If you mix `*` selections from one model with columns from another, you will end up with both scalars and objects.
 
@@ -2164,6 +2166,8 @@ Sets a `FOR UPDATE` clause
 $builder->forUpdate(true);
 ```
 
+<Since v="5.12" type="changed" /> The query uses the write connection of the model. Before 5.12, it used the read connection.
+
 ```php
 public function from(mixed $models): BuilderInterface
 ```
@@ -2416,6 +2420,8 @@ $builder->notBetweenHaving(
 );
 ```
 
+<Since v="5.12" type="changed" /> The SQL of this condition is `NOT BETWEEN`. Before 5.12, it was `BETWEEN NOT`: MySQL and PostgreSQL gave a syntax error, and SQLite returned wrong rows.
+
 ```php
 public function notBetweenWhere(
     string $expr, 
@@ -2436,6 +2442,8 @@ $builder->notBetweenWhere(
     5000
 );
 ```
+
+<Since v="5.12" type="changed" /> The SQL of this condition is `NOT BETWEEN`. Before 5.12, it was `BETWEEN NOT`: MySQL and PostgreSQL gave a syntax error, and SQLite returned wrong rows.
 
 ```php
 public function notInHaving(

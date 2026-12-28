@@ -59,7 +59,7 @@ Additional constants are available in the [Phalcon\Db\Column][db-column] object.
 | Type                 | Description    |
 |----------------------|----------------|
 | `TYPE_BIGINTEGER`    | Big integer    |
-| `TYPE_BINARY`        | Binary         |
+| `TYPE_BINARY` <Since v="5.8" type="changed" /> | Binary. Before 5.8, the constant had the same value as `TYPE_TINYINTEGER` |
 | `TYPE_BIT`           | Bit            |
 | `TYPE_BLOB`          | Blob           |
 | `TYPE_BOOLEAN`       | Boolean        |
@@ -85,11 +85,11 @@ Additional constants are available in the [Phalcon\Db\Column][db-column] object.
 | `TYPE_TINYBLOB`      | Tiny Blob      |
 | `TYPE_TINYINTEGER`   | Tiny Integer   |
 | `TYPE_TINYTEXT`      | Tiny Text      |
-| `TYPE_UUID`          | UUID           |
-| `TYPE_VARBINARY`     | Varbinary      |
+| `TYPE_UUID` <Since v="5.12" /> | UUID           |
+| `TYPE_VARBINARY` <Since v="5.11" type="changed" /> | Varbinary. Before 5.11, `describeColumns()` of the MySQL adapter gave `TYPE_BINARY` for such a column |
 | `TYPE_VARCHAR`       | Varchar        |
 
-`TYPE_UUID` maps to the PostgreSQL native `uuid` column type via `Phalcon\Db\Adapter\Pdo\Postgresql` and `Phalcon\Db\Dialect\Postgresql`. Other adapters fall back to a string representation.
+<Since v="5.12" /> `TYPE_UUID` maps to the PostgreSQL native `uuid` column type via `Phalcon\Db\Adapter\Pdo\Postgresql` and `Phalcon\Db\Dialect\Postgresql`. The MySQL and SQLite dialects throw `Phalcon\Db\Exception` for it. <Since v="5.12" type="changed" /> `describeColumns()` of the PostgreSQL adapter gives this type for a `uuid` column. Before 5.12, it gave `TYPE_CHAR` with the size `36`.
 
 **PostgreSQL-specific Column Types**
 
@@ -2148,7 +2148,7 @@ $connection->insert(
 As above, the file `/storage/logs/queries.log` will contain something like this:
 
 ```
-[2019-12-25 01:02:03][INFO] INSERT INTO `co_invoices` 
+[2019-12-25 01:02:03][info] INSERT INTO `co_invoices` 
     SET (`inv_cst_id`, `inv_title`) 
     VALUES (1, 'Invoice for ACME Inc.')
 ```
@@ -2156,7 +2156,7 @@ As above, the file `/storage/logs/queries.log` will contain something like this:
 The listener will also work with models and their operations. It will also include all bound parameters that the query uses at the end of the logged statement.
 
 ```
-[2019-12-25 01:02:03][INFO] SELECT `co_customers`.`cst_id`, 
+[2019-12-25 01:02:03][info] SELECT `co_customers`.`cst_id`, 
     ...,
     FROM `co_customers` 
     WHERE LOWER(`co_customers`.`cst_email`) = :cst_email 

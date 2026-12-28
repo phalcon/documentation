@@ -78,6 +78,8 @@ $debug
     ->listen();
 ```
 
+<Since v="5.9" type="changed" /> With PHP 8, the component shows the low severity errors. Before 5.9, with PHP 8, it showed an `ArgumentCountError` in place of the notice or the warning.
+
 :::info[NOTE]
 The `listenExceptions()` and `listenLowSeverity()` are **ON** switches. If you wish to switch listening to exceptions or low severity errors **OFF** you need to pass `false` in the `listen()` method.
 :::

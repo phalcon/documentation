@@ -36,7 +36,7 @@ The registered names for respective helpers are:
 | `a`                  | `Phalcon\Html\Helper\Anchor`                                |
 | `aRaw` <Since v="5.13" /> | `Phalcon\Html\Helper\Anchor` (raw)                          |
 | `base`               | `Phalcon\Html\Helper\Base`                                  |
-| `breadcrumbs`        | `Phalcon\Html\Helper\Breadcrumbs`                           |
+| `breadcrumbs` <Since v="5.9" /> | `Phalcon\Html\Helper\Breadcrumbs`                           |
 | `body`               | `Phalcon\Html\Helper\Body`                                  |
 | `button`             | `Phalcon\Html\Helper\Button`                                |
 | `buttonRaw` <Since v="5.13" /> | `Phalcon\Html\Helper\Button` (raw)                          |
@@ -45,7 +45,7 @@ The registered names for respective helpers are:
 | `element`            | `Phalcon\Html\Helper\Element`                               |
 | `elementRaw` <Since v="5.13" /> | `Phalcon\Html\Helper\Element` (raw)                         |
 | `form`               | `Phalcon\Html\Helper\Form`                                  |
-| `friendlyTitle`      | `Phalcon\Html\Helper\FriendlyTitle`                         |
+| `friendlyTitle` <Since v="5.12" /> | `Phalcon\Html\Helper\FriendlyTitle`                         |
 | `img`                | `Phalcon\Html\Helper\Img`                                   |
 | `inputCheckbox`      | `Phalcon\Html\Helper\Input\Checkbox`                        |
 | `inputCheckboxGroup` <Since v="5.13" /> | `Phalcon\Html\Helper\Input\CheckboxGroup`                   |
@@ -79,7 +79,7 @@ The registered names for respective helpers are:
 | `meta`               | `Phalcon\Html\Helper\Meta`                                  |
 | `ol`                 | `Phalcon\Html\Helper\Ol`                                    |
 | `olRaw` <Since v="5.13" /> | `Phalcon\Html\Helper\Ol` (raw)                              |
-| `preload`            | `Phalcon\Html\Helper\Preload`                               |
+| `preload` <Since v="5.12" /> | `Phalcon\Html\Helper\Preload`                               |
 | `script`             | `Phalcon\Html\Helper\Script`                                |
 | `style`              | `Phalcon\Html\Helper\Style`                                 |
 | `tag` <Since v="5.13" /> | `Phalcon\Html\Helper\Tag`                                   |
@@ -496,7 +496,7 @@ The code and output below have been formatted for readability
 
 **Boolean HTML5 attributes**
 
-When an attribute value is set to `true`, the helper renders it as a standalone attribute name (e.g. `async`, `defer`) instead of `async="1"`. This follows the [HTML5 boolean attribute][html5-boolean] specification.
+<Since v="5.12" type="changed" /> When an attribute value is set to `true`, the helper renders it as a standalone attribute name (e.g. `async`, `defer`). Before 5.12, it rendered the name with the value `1`, for example `async="1"`. The standalone name follows the [HTML5 boolean attribute][html5-boolean] specification:
 
 ```php
 <?php
@@ -507,8 +507,11 @@ use Phalcon\Html\Helper\Script;
 $escaper = new Escaper();
 $helper  = new Script($escaper);
 
-echo $helper('/app.js', ['type' => 'text/javascript', 'async' => true]);
-// <script type="text/javascript" async src="/app.js"></script>
+$result = $helper();
+$result->add('/app.js', ['type' => 'text/javascript', 'async' => true]);
+
+echo $result;
+// <script type="text/javascript" src="/app.js" async></script>
 ```
 
 ### `a`
@@ -573,6 +576,8 @@ echo $helper('/myurl', $options);
 
 ### `breadcrumbs`
 
+<Since v="5.9" />
+
 [Phalcon\Html\Helper\Breadcrumbs][html-helper-breadcrumbs] creates HTML for breadcrumbs based on the existing or passed template.
 
 | Parameter           | Description   |
@@ -593,6 +598,8 @@ Each of the words above (apart from the last one) are links to the respective pa
 [Phalcon\Html\Helper\Breadcrumbs][html-helper-breadcrumbs] offers functionality to add text, URL, icon and attributes to each element. The resulting HTML when calling `render()` will have each breadcrumb formatted and enclosed in the HTML structure defined by the template. Each element will be separated from another using the default separator `<li>/</li>`.
 
 ### Methods
+
+<Since v="5.9" />
 
 ```php
 public function __invoke(
@@ -653,7 +660,7 @@ Returns the attributes of the parent element
 public function getPrefix(): string
 ```
 
-Returns the link prefix that is prepended to every non-empty link during rendering.
+<Since v="5.12" /> Returns the link prefix that is prepended to every non-empty link during rendering.
 
 ```php
 public function getSeparator(): string
@@ -695,7 +702,7 @@ Sets the attributes for the parent element
 public function setPrefix(string $prefix): static
 ```
 
-Sets a string prefix that is prepended to every non-empty link during rendering. When called, any previously injected `UrlInterface` is replaced by the static prefix string.
+<Since v="5.12" /> Sets a string prefix that is prepended to every non-empty link during rendering. When called, any previously injected `UrlInterface` is replaced by the static prefix string.
 
 ```php
 public function setSeparator(string $separator): static
@@ -720,6 +727,8 @@ public function toArray(): array
 Returns the internal breadcrumbs array
 
 ### Subdirectory / Prefix Support
+
+<Since v="5.12" />
 
 When a Phalcon application is installed in a subdirectory (e.g. `https://example.com/myapp/`), links added with `add()` need the subdirectory prepended so they resolve correctly.
 
@@ -772,6 +781,8 @@ echo $breadcrumbs->render();
 
 ### Templates
 
+<Since v="5.9" />
+
 The default templates are:
 
 *Main*
@@ -811,9 +822,13 @@ The available placeholders are:
 
 ### Separator
 
+<Since v="5.9" />
+
 The separator is what is printed between each of the breadcrumbs. By default, the separator is `<li>/</li>`. You can change the separator by calling `setSeparator()`.
 
 ### Example
+
+<Since v="5.9" />
 
 Our application needs to display breadcrumbs in the following format:
 
@@ -1060,10 +1075,12 @@ echo $helper('form');
 
 [Phalcon\Html\Helper\Doctype][html-helper-doctype] creates a `<doctype>` tag.
 
-| Parameter           | Description                       |
-|---------------------|-----------------------------------|
-| `int $flag`         | The text to display               |
-| `string $delimiter` | Whether to escape or not the text |
+<Since v="5.10" type="changed" /> The tag factory gives the doctype to the input helpers. They end the tag with `/>` for an XHTML doctype, and with `>` for the other doctypes. Before 5.10, they always used `/>`.
+
+| Parameter           | Description                                            |
+|---------------------|--------------------------------------------------------|
+| `int $type`         | The document type, a constant of `Doctype`             |
+| `string $delimiter` | The text at the end of the tag and between its parts   |
 
 ```php
 <?php
@@ -1152,6 +1169,8 @@ This helper creates only the opening `<form>` tag. You will need to use the `Clo
 :::
 
 ### `friendlyTitle`
+
+<Since v="5.12" />
 
 [Phalcon\Html\Helper\FriendlyTitle][html-helper-friendlytitle] converts text to a URL-friendly slug.
 
@@ -1266,15 +1285,12 @@ $options = [
 $result = $helper('my-name', 'yes', $options);
 
 echo $result;
-// <hidden name="my_name" value="no">
-// <label for="my_id">
-//     <input type="checkbox"
-//         id="my_id"
-//         name="my_name"
-//         value="yes"
-//         checked="checked" />
-//     some text
-// </label>
+// <hidden name="my-name" value="no">
+// <input type="checkbox"
+//     id="my-id"
+//     name="my-name"
+//     value="yes"
+//     checked="checked">
 ```
 
 ### `inputCheckboxGroup`
@@ -1524,15 +1540,12 @@ $options = [
 $result = $helper('my-name', 'yes', $options);
 
 echo $result;
-// <hidden name="my_name" value="no">
-// <label for="my_id">
-//     <input type="radio"
-//         id="my_id"
-//         name="my_name"
-//         value="yes"
-//         checked="checked" />
-//     some text
-// </label>
+// <hidden name="my-name" value="no">
+// <input type="radio"
+//     id="my-id"
+//     name="my-name"
+//     value="yes"
+//     checked="checked">
 ```
 
 ### `inputRadioGroup`
@@ -1647,7 +1660,7 @@ Create an option group
 public function fromData(SelectData $data): Select
 ```
 
-Populates the select options from a data provider (see "Data providers" below). Flat entries use `value => label` format; nested arrays produce `<optgroup>` sections.
+<Since v="5.12" /> Populates the select options from a data provider (see "Data providers" below). Flat entries use `value => label` format; nested arrays produce `<optgroup>` sections.
 
 ```php
 public function placeholder(string $text): Select
@@ -1718,7 +1731,7 @@ echo $result;
 
 <Since v="5.13" type="changed" /> `fromData()` accepts any class implementing `Phalcon\Contracts\Html\Helper\Input\SelectData`. Two built-in providers are available. Before 5.13 (5.12), the interface was `Phalcon\Html\Helper\Input\Select\SelectDataInterface`, and it had only the method `getOptions()`.
 
-`Phalcon\Html\Helper\Input\Select\ArrayData` wraps a plain PHP array. Flat entries (`value => label`) produce plain options; nested arrays (`groupLabel => [value => label, ...]`) produce `<optgroup>` sections.
+<Since v="5.12" /> `Phalcon\Html\Helper\Input\Select\ArrayData` wraps a plain PHP array. Flat entries (`value => label`) produce plain options; nested arrays (`groupLabel => [value => label, ...]`) produce `<optgroup>` sections.
 
 ```php
 <?php
@@ -2018,6 +2031,8 @@ echo $result;
 
 ### `preload`
 
+<Since v="5.12" />
+
 [Phalcon\Html\Helper\Preload][html-helper-preload] creates a `<link rel="preload">` tag for resource hinting. If a `ResponseInterface` is injected into `TagFactory`, it also sets the HTTP `Link:` header.
 
 | Parameter                | Description                                                         |
@@ -2050,12 +2065,14 @@ To also set the HTTP `Link:` response header (for HTTP/2 server push), pass a `R
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Html\Escaper;
 use Phalcon\Html\TagFactory;
 
-$escaper  = new Escaper();
-$response = $container->get('response');
-$factory  = new TagFactory($escaper, [], $response);
+$container = new FactoryDefault();
+$escaper   = new Escaper();
+$response  = $container->get('response');
+$factory   = new TagFactory($escaper, [], $response);
 
 echo $factory->preload('/my-font.woff2', 'font');
 // <link rel="preload" href="/my-font.woff2" as="font" />

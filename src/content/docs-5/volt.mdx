@@ -93,7 +93,7 @@ Checks if a macro is defined and calls it
 convertEncoding(string $text, string $from, string $to): string
 ```
 
-Performs a string conversion
+<Since v="5.12" type="changed" /> Performs a string conversion from the charset `$from` to the charset `$to`. Before 5.12, the result was correct only for a conversion between `utf8` and `latin1`.
 
 ```php
 getCompiler(): Compiler
@@ -479,7 +479,7 @@ The available built-in filters are:
 |--------------------|----------------------------------------------------------------------------------------------------------|
 | `abs`              | Applies the [`abs`][abs] PHP function to a value.                                                        |
 | `capitalize`       | Capitalizes a string by applying the [`ucwords`][ucwords] PHP function to the value                      |
-| `convert_encoding` | Converts a string from one charset to another                                                            |
+| `convert_encoding` <Since v="5.12" type="changed" /> | Converts a string from one charset to another. Before 5.12, the result was correct only for a conversion between `utf8` and `latin1` |
 | `default`          | Sets a default value in case the evaluated expression is empty, not set, or evaluates to falsy value     |
 | `e`                | Applies [`Phalcon\Html\Escaper->html()`][escaper] to the value                                           |
 | `escape`           | Applies [`Phalcon\Html\Escaper->html()`][escaper] to the value                                           |
@@ -2112,7 +2112,7 @@ Sets a single compiler option
 public function setOptions(array $options): Compiler
 ```
 
-Sets the compiler options. Returns the compiler instance for fluent chaining.
+Sets the compiler options. <Since v="5.12" type="changed" /> Returns the compiler instance for fluent chaining. Before 5.12, it returned no value.
 
 ```php
 public function setUniquePrefix(string $prefix): Compiler

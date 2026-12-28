@@ -49,7 +49,7 @@ The cache component implements methods that are in line with [PSR-16][psr-16] bu
 Each Cache component contains a supplied Cache adapter which in turn is responsible for all operations.
 
 :::info[NOTE]
-Cache keys are validated on every operation. A key must be a non-empty string containing only the characters `A-Z`, `a-z`, `0-9`, `-`, `_`, and `.`. A key containing any other character throws `Phalcon\Cache\Exception\InvalidArgumentException` before the operation runs. The same validation applies to every key in the `*Multiple` operations. <Since v="5.15" type="changed" /> An empty key also throws this exception. Before 5.15, the cache accepted an empty key.
+Cache keys are validated on every operation. A key must be a non-empty string containing only the characters `A-Z`, `a-z`, `0-9`, `-`, `_`, and `.`. A key containing any other character throws `Phalcon\Cache\Exception\InvalidArgumentException` before the operation runs. The same validation applies to every key in the `*Multiple` operations. <Since v="5.12" type="changed" /> This includes `deleteMultiple()`. Before 5.12, it did not validate the keys. <Since v="5.15" type="changed" /> An empty key also throws this exception. Before 5.15, the cache accepted an empty key.
 :::
 
 ### `get` - `getMultiple`
@@ -116,13 +116,13 @@ To delete an item from the cache you need to call the `delete()` method with a k
 $result = $cache->delete('my-key');
 ```
 
-If you wish to delete more than one key with one call, you can call `deleteMultiple()`, passing an array with the keys needed. The method returns `true` if all keys were successfully deleted, or `false` if any key did not exist or could not be deleted. The keys are validated before deletion - if a key contains invalid characters, a `Phalcon\Cache\Exception\InvalidArgumentException` will be thrown.
+If you wish to delete more than one key with one call, you can call `deleteMultiple()`, passing an array with the keys needed. The method returns `true` if all keys were successfully deleted, or `false` if any key did not exist or could not be deleted. <Since v="5.12" type="changed" /> The keys are validated before deletion - if a key contains invalid characters, a `Phalcon\Cache\Exception\InvalidArgumentException` will be thrown. Before 5.12, there was no validation.
 
 ```php
 $result = $cache->deleteMultiple(['my-key1', 'my-key2']);
 ```
 
-If you wish to clear all the keys, you can call the `clear()` method. The method returns `true` on success and `false` on failure.
+If you wish to clear all the keys, you can call the `clear()` method. The method returns `true` on success and `false` on failure. <Since v="5.11" type="changed" /> With the `Redis` and `Stream` adapters, it deletes only the keys that have the prefix of the adapter. Before 5.11, it deleted all the keys of the Redis database or of `storageDir`.
 
 ## Factory
 
@@ -209,7 +209,7 @@ The `igbinary` serializes relies on the `igbinary_serialize` and `igbinary_unser
 
 ### `Json`
 
-The `JSON` serializer uses `json_encode` and `json_decode`. The target system must have JSON support available for PHP.
+The `JSON` serializer uses `json_encode` and `json_decode`. The target system must have JSON support available for PHP. <Since v="5.12" type="changed" /> The data can be any object that `json_encode` accepts. Before 5.12, an object without the `JsonSerializable` interface threw an `InvalidArgumentException`.
 
 ### `MemcachedIgbinary`
 
@@ -392,10 +392,10 @@ The available methods are:
 
 | Method           | Description                                                                |
 |------------------|----------------------------------------------------------------------------|
-| `clear`          | Flushes/clears the cache                                                   |
+| `clear` <Since v="5.11" type="changed" /> | Flushes/clears the cache. The `Redis` and `Stream` adapters delete only the keys that have their prefix. Before 5.11, they deleted all the keys of the Redis database or of `storageDir` |
 | `decrement`      | Decrements a stored number                                                 |
 | `delete`         | Deletes data from the adapter                                              |
-| `deleteMultiple` | Deletes multiple keys from the adapter in a single operation               |
+| `deleteMultiple` <Since v="5.12" /> | Deletes multiple keys from the adapter in a single operation               |
 | `get`            | Reads data from the adapter                                                |
 | `getAdapter`     | Returns the already connected adapter or connects to the backend server(s) |
 | `getKeys`        | Returns all the keys stored (optional filter parameter)                    |
@@ -474,11 +474,13 @@ This adapter utilizes PHP's [memcached][memcached] extension to connect to Memca
 | `persistentId`                                  | `ph-mcid-`                            |
 | `saslAuthData['user']`                          |                                       |
 | `saslAuthData['pass']`                          |                                       |
-| `client[\Memcached::OPT_CONNECT_TIMEOUT]`       | `10`                                  |
+| `client[\Memcached::OPT_CONNECT_TIMEOUT]` <Since v="5.10" type="changed" /> | `50`. Before 5.10, the default was `10` |
 | `client[\Memcached::OPT_DISTRIBUTION]`          | `\Memcached::DISTRIBUTION_CONSISTENT` |
 | `client[\Memcached::OPT_SERVER_FAILURE_LIMIT]`  | `2`                                   |
 | `client[\Memcached::OPT_REMOVE_FAILED_SERVERS]` | `true`                                |
 | `client[\Memcached::OPT_RETRY_TIMEOUT]`         | `1`                                   |
+
+<Since v="5.10" type="changed" /> The adapter applies the `client` options. Before 5.10, it lost their keys, so neither your values nor these defaults had an effect: call `setOption()` on the result of `getAdapter()`.
 
 You can specify more than one server in the options array passed in the constructor. If `SASL` data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options or the class cannot add one or more servers in the pool, a `Phalcon\Storage\Exception` will be thrown.
 
@@ -572,7 +574,7 @@ This adapter utilizes PHP's [redis][redis] extension to connect to a Redis serve
 | `auth`              |             |
 | `socket`            |             |
 
-If `auth` data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options, or the server cannot connect or authenticate, a `Phalcon\Storage\Exception` will be thrown.
+If `auth` data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options, or the server cannot connect or authenticate, a `Phalcon\Storage\Exception` will be thrown. <Since v="5.9" type="changed" /> This is also the exception for a server that does not answer. Before 5.9, the adapter did not catch the `\RedisException` of the connection.
 
 The following example demonstrates how to create a new `Redis` cache adapter, which will use the [Phalcon\Storage\Serializer\Json][storage-serializer-json] serializer and have a default lifetime of 7200. It will use the `10.4.13.100` as the host, connect to port `6379`, and select the index `1`.
 
@@ -840,6 +842,8 @@ The parameters you can use for the factory are:
 
 ## Events
 
+<Since v="5.8" />
+
 The [Phalcon\Cache\AbstractCache][cache-abstract-cache] object implements the [Phalcon\Events\EventsAware][events-eventsawareinterface] interfaces. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
 
 | Event                  | Description                                     | Emitted by | Can stop operation |
@@ -873,7 +877,7 @@ The two layers do not emit an identical set of events:
 
 * `cache:beforeGetMultiple`, `cache:afterGetMultiple`, `cache:beforeSetMultiple` and `cache:afterSetMultiple` are emitted by the facade only. The adapter offers no `getMultiple()` or `setMultiple()` method.
 * `cache:beforeIncrement`, `cache:afterIncrement`, `cache:beforeDecrement` and `cache:afterDecrement` are emitted by the adapter only. The facade offers no `increment()` or `decrement()` method, so these events never reach an events manager wired into the facade alone. Listen for them on the adapter, which you can reach with `getAdapter()`.
-* `cache:beforeDeleteMultiple` and `cache:afterDeleteMultiple` are emitted by both layers, since the facade delegates `deleteMultiple()` to the adapter method of the same name.
+* <Since v="5.12" type="changed" /> `cache:beforeDeleteMultiple` and `cache:afterDeleteMultiple` are emitted by both layers, since the facade delegates `deleteMultiple()` to the adapter method of the same name. Before 5.12 (5.8 to 5.11), only the facade emitted them, and the adapter emitted `cache:beforeDelete` and `cache:afterDelete` for each key.
 
 The events `beforeGet`, `beforeHas` and `beforeSet` fire only after key validation passes, so an operation that throws on an invalid key does not emit its `before*` event. `getMultiple()` and `deleteMultiple()` validate each key after their `before*` event. <Since v="5.15" type="changed" /> `beforeDelete` and `beforeSetMultiple` also fire only after key validation passes. Before 5.15 (5.8 to 5.14), these two events fired before it.
 

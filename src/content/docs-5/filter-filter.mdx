@@ -156,7 +156,7 @@ Remove all characters except digits, plus and minus sign, and casts the value as
 Ip( string $input, int $filter = 0 ): string|false
 ```
 
-Sanitizes an IP address or CIDR IP range. Internally it uses [filter_var][filter_var] for IP validation. CIDR masks are validated according to IP family (`0-32` for IPv4, `0-128` for IPv6). Returns `false` for invalid values.
+<Since v="5.10" /> Sanitizes an IP address or CIDR IP range. Internally it uses [filter_var][filter_var] for IP validation. CIDR masks are validated according to IP family (`0-32` for IPv4, `0-128` for IPv6). Returns `false` for invalid values.
 
 ```
 FILTER_FLAG_IPV4

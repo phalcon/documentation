@@ -329,7 +329,7 @@ Returns the validator object registered in the form
 public function getValue(string $name): mixed
 ```
 
-Gets a value from the internal related entity or from the default value
+<Since v="5.11" type="changed" /> Gets a value from the internal related entity, from the data of the form, from `$_POST`, or from the default value. Before 5.11, the method did not read `$_POST`.
 
 ```php
 public function has(string $name): bool
@@ -369,7 +369,7 @@ Do not use the whitelist together with an entity in `isValid()`, or with a form 
 Once the `bind()` process finishes, the modified `entity` will be passed in the `beforeValidation` event (if events are enabled) and after that, all the validators will be called on the form using the modified `entity` object.
 
 :::info[NOTE]
-During `isValid()`, field filters are applied through the form binding flow even when an element has no validators. This keeps entity/input normalization consistent across validated and non-validated fields.
+During `isValid()`, field filters are applied through the form binding flow even when an element has no validators. This keeps entity/input normalization consistent across validated and non-validated fields. <Since v="5.12" type="changed" /> Before 5.12 (5.10 and 5.11), `isValid()` did not apply the filters of an element that had no validators.
 :::
 
 :::info[NOTE]
@@ -465,7 +465,7 @@ Set form attributes collection
 public function setTagFactory(TagFactory $tagFactory): Form
 ```
 
-Sets the `Phalcon\Html\TagFactory` for the form. Element rendering looks for a `TagFactory` first on the element (via `setTagFactory()`) and falls back to the parent form's factory. When neither is available, `getLocalTagFactory()` throws `Phalcon\Forms\Exception::tagFactoryNotFound()` rather than silently constructing a default `TagFactory` - this surfaces a missing DI registration early instead of producing an inconsistent escaper chain.
+Sets the `Phalcon\Html\TagFactory` for the form. Element rendering looks for a `TagFactory` on the element (via `setTagFactory()`), then on the parent form, and then in the `tag` service of the default DI container. <Since v="5.12" type="changed" /> When none of them is available, the element throws a `Phalcon\Forms\Exception` (`tagFactoryNotFound()`). Before 5.12, the element made its own `TagFactory`, with the `escaper` service of the container or with a new `Phalcon\Html\Escaper`.
 
 ```php
 public function setValidation(
@@ -1142,6 +1142,8 @@ $email->setFilters(
 );
 $form->add($email);
 ```
+
+<Since v="5.11" type="changed" /> The validators also get the filtered value when you set the filter as a string. Before 5.11, in a form without an entity, they got the value without the filter: use an array with one filter.
 
 :::info[NOTE]
 For more information regarding filters, you can check our [Filter document][filter-filter]

@@ -88,7 +88,7 @@ public function bind(
 ): ValidationInterface
 ```
 
-Assigns the data to an entity. The entity is used to obtain the validation values. When `$whitelist` is supplied, only the fields listed in it will be assigned to the entity; all other fields are skipped.
+<Since v="5.10" type="changed" /> Assigns the data to an entity. The entity is used to obtain the validation values. When `$whitelist` is supplied, only the fields listed in it will be assigned to the entity; all other fields are skipped. Before 5.10, there was no `$whitelist` parameter, and the method did not write the data to the entity.
 
 ```php
 public static function getDefaultMessage(
@@ -211,13 +211,13 @@ public function validate(
 ): Messages
 ```
 
-Validate a set of data according to a set of rules. When `$whitelist` is supplied, only the listed fields are bound to `$entity`; validation itself still runs over all configured fields.
+Validate a set of data according to a set of rules. <Since v="5.10" type="changed" /> The method also writes the data to `$entity`. When `$whitelist` is supplied, only the listed fields are bound to `$entity`; validation itself still runs over all configured fields. Before 5.10, there was no `$whitelist` parameter, and the method did not write the data to the entity.
 
 ```php
 public function fails(): bool
 ```
 
-Verify if the validation has failed or not. Returns `true` when validation fails, `false` when validation succeeds.
+<Since v="5.10" /> Verify if the validation has failed or not. Returns `true` when validation fails, `false` when validation succeeds.
 
 ```php
 <?php
@@ -774,7 +774,7 @@ $validator->add(
 
 ### Email
 
-Checks if a value has a correct e-mail format. If the data to be validated contains UTF-8 characters, you can set the `allowUTF8` option to `true` to allow them.
+Checks if a value has a correct e-mail format. <Since v="5.9" /> If the data to be validated contains UTF-8 characters, you can set the `allowUTF8` option to `true` to allow them.
 
 ```php
 <?php
@@ -2429,6 +2429,8 @@ The `appendMessages()` method accepts an array or any `Traversable`. Passing any
 
 ## Whitelist
 
+<Since v="5.10" />
+
 When validating data that will be applied to an entity (e.g. a model), you can restrict which fields are assigned to the entity by passing a `$whitelist` array. Only the fields listed in the whitelist will be bound; all other incoming fields are ignored. Validators still run over all configured fields regardless of the whitelist.
 
 ```php
@@ -2443,7 +2445,11 @@ $validation->add('name',  new PresenceOf(['message' => 'Name is required']));
 $validation->add('email', new PresenceOf(['message' => 'Email is required']));
 $validation->add('role',  new PresenceOf(['message' => 'Role is required']));
 
-$entity = new stdClass();
+$entity = new class {
+    public $name;
+    public $email;
+    public $role;
+};
 
 // Only 'name' and 'email' are assigned to $entity even though 'role' is in the data
 $messages = $validation->validate(
@@ -2530,6 +2536,8 @@ class LoginValidation extends Validation
     }
 }
 ```
+
+<Since v="5.9" type="changed" /> If `beforeValidation()` returns `false`, `validate()` also returns `false`, and `getMessages()` returns the messages that `beforeValidation()` appended. Before 5.9, `getMessages()` did not return them.
 
 ## Cancelling Validations
 

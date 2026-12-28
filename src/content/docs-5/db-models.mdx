@@ -1632,6 +1632,8 @@ class Invoices extends Model
 }
 ```
 
+<Since v="5.12" type="changed" /> `onConstruct()` also runs when a model is unserialized, for example when it comes from a cache. Before 5.12, it ran only when a model was created with its constructor.
+
 **Properties vs. Setters/Getters**
 
 :::warning[WARNING]
@@ -2177,6 +2179,8 @@ $invoices = Invoices::find(
 );
 ```
 
+<Since v="5.12" type="changed" /> The query uses the write connection of the model. Before 5.12, it used the read connection.
+
 **`group`**
 
 Allows to collect data across multiple records and group the results by one or more columns `'group' => 'name, status'`
@@ -2518,7 +2522,7 @@ Storing large query results in memory will consume many resources, so a resultse
 On a database system that cannot report a row count without running a second query - SQLite - enabling this setting costs one extra statement per resultset, because the number of rows has to be known before Phalcon can decide whether to hold it in memory. <Since v="5.18" type="changed" /> With the default of `0`, this statement runs only when the number of rows is necessary, for example with `count()` or `getLast()`. Before 5.18, each resultset cost this statement, also when the setting was `0`.
 :::
 
-You can re-execute the underlying query at any time to update the resultset with fresh data from the database by calling `refresh()`. This is useful in long-running scripts or when you suspect the data may have changed since the resultset was last loaded. <Since v="5.18" type="changed" /> The internal pointer returns to the beginning, so the refreshed resultset can be traversed again from the first row. Before 5.18 (5.12 to 5.17), `refresh()` did not move the pointer, and the resultset could keep rows that it had read before: call `find()` again for the new rows.
+<Since v="5.12" /> You can re-execute the underlying query at any time to update the resultset with fresh data from the database by calling `refresh()`. This is useful in long-running scripts or when you suspect the data may have changed since the resultset was last loaded. <Since v="5.18" type="changed" /> The internal pointer returns to the beginning, so the refreshed resultset can be traversed again from the first row. Before 5.18 (5.12 to 5.17), `refresh()` did not move the pointer, and the resultset could keep rows that it had read before: call `find()` again for the new rows.
 
 ```php
 <?php
@@ -3485,6 +3489,8 @@ echo $invoice->inv_id; // 4
 
 [Phalcon\Mvc\Model][mvc-model] attempts to recognize the identity column from each table. However, depending on the database system, these columns might be serial columns, such as in the case of PostgreSQL, or `auto_increment` columns in the case of MySQL.
 
+<Since v="5.12" type="changed" /> If you set a value for the identity column before you create the record, the model keeps this value. Before 5.12, a model in PostgreSQL always read the sequence after the insert. Thus it got the last value of the sequence and not your value, or PostgreSQL gave an error because the session had not used the sequence.
+
 PostgreSQL uses sequences to generate automatically numeric values for the primary key. Phalcon tries to obtain the generated value from the sequence `table_field_seq`, for example: `co_invoices_id_seq`. If the sequence name is different, you can always use the `getSequenceName()` method in the model, instructing Phalcon the sequence it needs to use for the primary key:
 
 ```php
@@ -3594,7 +3600,7 @@ class Invoices extends Model
 ```
 
 :::warning[WARNING]
-Never use a [Phalcon\Db\RawValue][db-rawvalue] to hold external or otherwise variable data (such as user input). A `RawValue` is emitted into the SQL verbatim, with no quoting or escaping - both when written as a model attribute and when passed as a query bind-parameter value (it is spliced into the compiled statement instead of being bound). Wrapping untrusted data in a `RawValue` allows SQL injection.
+Never use a [Phalcon\Db\RawValue][db-rawvalue] to hold external or otherwise variable data (such as user input). A `RawValue` that is written as a model attribute is emitted into the SQL verbatim, with no quoting or escaping. <Since v="5.12" type="changed" /> The same is true for a `RawValue` that is passed as a query bind-parameter value: it is spliced into the compiled statement instead of being bound. Before 5.12, this value was bound as text. Wrapping untrusted data in a `RawValue` allows SQL injection.
 :::
 
 ## Dynamic Updates
@@ -4179,7 +4185,7 @@ In the above example, we are checking the `$intermediate` array, which is an arr
 
 If conditions have been defined, we are checking if we have the `id` as a field in the conditions, and retrieve its value. If the `id` is between `0` and `100000` then we use `dbShard1`, alternatively `dbShard2`.
 
-The `selectReadConnection()` method is called every time we need to get data from the database, and returns the correct connection to be used.
+The `selectReadConnection()` method is called every time we need to get data from the database, and returns the correct connection to be used. <Since v="5.12" type="changed" /> It is not called for a query with the `for_update` option, which uses the write connection. Before 5.12, it was called for this query too.
 
 ### Sticky Connections
 

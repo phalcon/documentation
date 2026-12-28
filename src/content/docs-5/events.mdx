@@ -879,9 +879,9 @@ $component->process();
 When `process` is executed, the two methods in the listener will be executed. Your log will then have the following entries:
 
 ```txt
-[2019-12-25 01:02:03][INFO] Before Notification
-[2019-12-25 01:02:03][INFO] Processing...
-[2019-12-25 01:02:03][INFO] After Notification
+[2019-12-25 01:02:03][info] Before Notification
+[2019-12-25 01:02:03][info] Processing...
+[2019-12-25 01:02:03][info] After Notification
 ```
 
 ### Custom Data
@@ -1377,25 +1377,38 @@ class EventsManager implements ManagerInterface
     /**
      * @param string          $eventType
      * @param object|callable $handler
+     * @param int             $priority
      */
-    public function attach(string $eventType, $handler);
+    public function attach(
+        string $eventType,
+        $handler,
+        int $priority = self::DEFAULT_PRIORITY
+    ): void {
+        // ...
+    }
 
     /**
      * @param string          $eventType
      * @param object|callable $handler
      */
-    public function detach(string $eventType, $handler);
+    public function detach(string $eventType, $handler): void
+    {
+        // ...
+    }
 
     /**
-     * @param string $type
+     * @param string|null $type
      */
-    public function detachAll(string $type = null);
+    public function detachAll(?string $type = null): void
+    {
+        // ...
+    }
 
     /**
      * @param string $eventType
      * @param object $source
      * @param mixed  $data
-     * @param mixed  $cancelable
+     * @param bool   $cancelable
      * 
      * @return mixed
      */
@@ -1403,24 +1416,34 @@ class EventsManager implements ManagerInterface
         string $eventType, 
         $source, 
         $data = null, 
-        bool $cancelable = false
-    );
+        bool $cancelable = true
+    ) {
+        // ...
+    }
 
     /**
      * @param string $type
      *
      * @return array
      */
-    public function getListeners(string $type): array;
+    public function getListeners(string $type): array
+    {
+        // ...
+    }
 
     /**
      * @param string $type
      *
      * @return bool
      */
-    public function hasListeners(string $type): bool;
+    public function hasListeners(string $type): bool
+    {
+        // ...
+    }
 }
 ```
+
+<Since v="5.10" type="changed" /> The `attach()` method has the `$priority` parameter. Before 5.10, the interface did not have this parameter, or the constant `DEFAULT_PRIORITY`: use `Manager::DEFAULT_PRIORITY`.
 
 <Since v="5.13" type="changed" /> The interface also has these methods: `addSubscriber()`, `arePrioritiesEnabled()`, `clearSubscribers()`, `collectResponses()`, `enablePriorities()`, `getResponses()`, `getSubscribers()`, `isCollecting()`, `isValidHandler()` and `removeSubscriber()`. Before 5.13, it had only the methods of the example.
 
@@ -1520,24 +1543,24 @@ The events available in Phalcon are:
 | [Auth][auth]                | `auth:afterLogout` <Since v="5.14" /> | Auth, User                                              |
 | [Auth][auth]                | `auth:beforeLogin` <Since v="5.14" /> | Auth                                                    |
 | [Auth][auth]                | `auth:beforeLogout` <Since v="5.14" /> | Auth, User                                              |
-| [Cache][cache]              | `cache:afterSet`                     | Cache                                                   |
-| [Cache][cache]              | `cache:afterGet`                     | Cache                                                   |
-| [Cache][cache]              | `cache:afterHas`                     | Cache                                                   |
-| [Cache][cache]              | `cache:afterIncrement`               | Cache                                                   |
-| [Cache][cache]              | `cache:afterDecrement`               | Cache                                                   |
-| [Cache][cache]              | `cache:afterDelete`                  | Cache                                                   |
-| [Cache][cache]              | `cache:beforeSet`                    | Cache                                                   |
-| [Cache][cache]              | `cache:beforeGet`                    | Cache                                                   |
-| [Cache][cache]              | `cache:beforeHas`                    | Cache                                                   |
-| [Cache][cache]              | `cache:beforeIncrement`              | Cache                                                   |
-| [Cache][cache]              | `cache:beforeDecrement`              | Cache                                                   |
-| [Cache][cache]              | `cache:beforeDelete`                 | Cache                                                   |
-| [Cache][cache]              | `cache:afterGetMultiple`             | Cache                                                   |
-| [Cache][cache]              | `cache:afterSetMultiple`             | Cache                                                   |
-| [Cache][cache]              | `cache:afterDeleteMultiple`          | Cache                                                   |
-| [Cache][cache]              | `cache:beforeGetMultiple`            | Cache                                                   |
-| [Cache][cache]              | `cache:beforeSetMultiple`            | Cache                                                   |
-| [Cache][cache]              | `cache:beforeDeleteMultiple`         | Cache                                                   |
+| [Cache][cache]              | `cache:afterSet` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:afterGet` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:afterHas` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:afterIncrement` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:afterDecrement` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:afterDelete` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeSet` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeGet` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeHas` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeIncrement` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeDecrement` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeDelete` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:afterGetMultiple` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:afterSetMultiple` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:afterDeleteMultiple` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeGetMultiple` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeSetMultiple` <Since v="5.8" /> | Cache                                                   |
+| [Cache][cache]              | `cache:beforeDeleteMultiple` <Since v="5.8" /> | Cache                                                   |
 | [CLI][application-cli]      | `dispatch:beforeException`           | Console, Exception                                      |
 | [Console][application-cli]  | `console:afterHandleTask`            | Console, Task                                           |
 | [Console][application-cli]  | `console:afterStartModule`           | Console, Module                                         |
@@ -1571,13 +1594,13 @@ The events available in Phalcon are:
 | [Db][db-layer]              | `db:rollbackTransaction`             | Db                                                      |
 | [Db][db-layer]              | `db:rollbackSavepoint`               | Db, Savepoint Name                                      |
 | [Dispatcher][dispatcher]    | `dispatch:afterBinding`              | Dispatcher                                              |
-| [Dispatcher][dispatcher]    | `dispatch:afterCallAction`           | Dispatcher                                              |
+| [Dispatcher][dispatcher]    | `dispatch:afterCallAction` <Since v="5.9" /> | Dispatcher, Collection                                  |
 | [Dispatcher][dispatcher]    | `dispatch:afterDispatch`             | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:afterDispatchLoop`         | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:afterExecuteRoute`         | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:afterInitialize`           | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:beforeDispatch`            | Dispatcher                                              |
-| [Dispatcher][dispatcher]    | `dispatch:beforeCallAction`          | Dispatcher                                              |
+| [Dispatcher][dispatcher]    | `dispatch:beforeCallAction` <Since v="5.9" /> | Dispatcher, Collection                                  |
 | [Dispatcher][dispatcher]    | `dispatch:beforeDispatchLoop`        | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:beforeException`           | Dispatcher, Exception                                   |
 | [Dispatcher][dispatcher]    | `dispatch:beforeExecuteRoute`        | Dispatcher                                              |
@@ -1625,20 +1648,20 @@ The events available in Phalcon are:
 | [Router][routing]           | `router:beforeMount`                 | Router, Group                                           |
 | [Router][routing]           | `router:matchedRoute`                | Router, Route                                           |
 | [Router][routing]           | `router:notMatchedRoute`             | Router, Route                                           |
-| [Storage][storage]          | `storage:afterSet`                   | Storage                                                 |
-| [Storage][storage]          | `storage:afterGet`                   | Storage                                                 |
-| [Storage][storage]          | `storage:afterHas`                   | Storage                                                 |
-| [Storage][storage]          | `storage:afterIncrement`             | Storage                                                 |
-| [Storage][storage]          | `storage:afterDecrement`             | Storage                                                 |
-| [Storage][storage]          | `storage:afterDelete`                | Storage                                                 |
-| [Storage][storage]          | `storage:beforeSet`                  | Storage                                                 |
-| [Storage][storage]          | `storage:beforeGet`                  | Storage                                                 |
-| [Storage][storage]          | `storage:beforeHas`                  | Storage                                                 |
-| [Storage][storage]          | `storage:beforeIncrement`            | Storage                                                 |
-| [Storage][storage]          | `storage:beforeDecrement`            | Storage                                                 |
-| [Storage][storage]          | `storage:beforeDelete`               | Storage                                                 |
-| [Storage][storage]          | `storage:afterDeleteMultiple`        | Storage                                                 |
-| [Storage][storage]          | `storage:beforeDeleteMultiple`       | Storage                                                 |
+| [Storage][storage]          | `storage:afterSet` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:afterGet` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:afterHas` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:afterIncrement` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:afterDecrement` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:afterDelete` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:beforeSet` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:beforeGet` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:beforeHas` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:beforeIncrement` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:beforeDecrement` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:beforeDelete` <Since v="5.8" /> | Storage                                                 |
+| [Storage][storage]          | `storage:afterDeleteMultiple` <Since v="5.12" /> | Storage                                                 |
+| [Storage][storage]          | `storage:beforeDeleteMultiple` <Since v="5.12" /> | Storage                                                 |
 | [View][views]               | `view:afterCompile`                  | Volt                                                    |
 | [View][views]               | `view:afterRender`                   | View                                                    |
 | [View][views]               | `view:afterRenderView`               | View                                                    |

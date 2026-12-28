@@ -154,6 +154,8 @@ You can crop images programmatically. The `crop()` method accepts the following 
 | `int $offsetX` | the X offset (optional) |
 | `int $offsetY` | the Y offset (optional) |
 
+<Since v="5.12" type="changed" /> Without an offset, the method uses the center of the image. An offset of `0` is the left or the top edge of the image. Before 5.12, the method used the center also for the offset `0`.
+
 The following example crops 100px by 100px from the center of the image:
 
 ```php
@@ -557,6 +559,8 @@ Adds a watermark to an image. The available parameters are:
 | `int $opacity`                | the opacity of the image (optional - default `100`) |
 
 The watermark is read through its `render()` output, so a watermark produced by a different adapter composites correctly. Each call performs one encode/decode round trip.
+
+<Since v="5.9" type="changed" /> The adapter uses `$offsetY` for the vertical position. Before 5.9, it used `$offsetX` for the horizontal and for the vertical position.
 
 The following example puts the watermark in the top left corner of the image:
 

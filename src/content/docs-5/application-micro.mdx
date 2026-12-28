@@ -1924,13 +1924,13 @@ class CacheMiddleware implements MiddlewareInterface
         $router = $application['router'];
 
         $key = preg_replace(
-            '/^[a-zA-Z0-9]/',
+            '/[^a-zA-Z0-9]/',
             '',
             $router->getRewriteUri()
         );
 
         // Check if the request is cached
-        if ($cache->exists($key)) {
+        if ($cache->has($key)) {
             echo $cache->get($key);
 
             return false;
@@ -1940,6 +1940,8 @@ class CacheMiddleware implements MiddlewareInterface
     }
 }
 ```
+
+<Since v="5.9" /> `getRewriteUri()` returns the path of `$_GET['_url']`, or `/` without it. To use `$_SERVER['REQUEST_URI']`, call `$router->setUriSource(Router::URI_SOURCE_SERVER_REQUEST_URI)`. In the versions before 5.9, use `$application['request']->getURI(true)`.
 
 ### Middleware Events
 
