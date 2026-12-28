@@ -257,10 +257,6 @@ export default [
         "link": "/6/db-models-events/"
       },
       {
-        "label": "Events (PSR-14)",
-        "link": "/6/db-models-events-psr/"
-      },
-      {
         "label": "Metadata",
         "link": "/6/db-models-metadata/"
       },
