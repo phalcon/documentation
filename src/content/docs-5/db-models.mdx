@@ -1545,9 +1545,9 @@ Executes validators on every validation call
 
 namespace MyApp\Models;
 
+use Phalcon\Filter\Validation;
+use Phalcon\Filter\Validation\Validator\ExclusionIn;
 use Phalcon\Mvc\Model;
-use Phalcon\Validation;
-use Phalcon\Validation\Validator\ExclusionIn;
 
 class Invoices extends Model
 {
@@ -2049,7 +2049,7 @@ When binding parameters, you can use this option to define additional casting to
 <?php
 
 use MyApp\Models\Invoices;
-use Phalcon\Mvc\Model\Column;
+use Phalcon\Db\Column;
 
 $invoice = Invoices::findFirst(
     [
@@ -2592,7 +2592,7 @@ In the model, we set the class in the `getResultsetClass()` as follows:
 ```php
 <?php
 
-namespace Phalcon\Test\Models\Statistics;
+namespace MyApp\Models;
 
 use MyApp\Mvc\Model\Resultset\Custom;
 use Phalcon\Mvc\Model;
@@ -4015,7 +4015,7 @@ We can define which model connects to which database in the `initialize` method 
 
 use Phalcon\Di\FactoryDefault;
 use Phalcon\Db\Adapter\Pdo\Mysql;
-use Phalcon\Db\Adapter\Pdo\PostgreSQL;
+use Phalcon\Db\Adapter\Pdo\Postgresql;
 
 $container = new FactoryDefault();
 
@@ -4039,7 +4039,7 @@ $container->set(
 $container->set(
     'dbPostgres',
     function () {
-        return new PostgreSQL(
+        return new Postgresql(
             [
                 'host'     => 'localhost',
                 'username' => 'postgres',
@@ -4078,7 +4078,7 @@ You can set two different connections and utilize each database in each model tr
 
 use Phalcon\Di\FactoryDefault;
 use Phalcon\Db\Adapter\Pdo\Mysql;
-use Phalcon\Db\Adapter\Pdo\PostgreSQL;
+use Phalcon\Db\Adapter\Pdo\Postgresql;
 
 $container = new FactoryDefault();
 
@@ -4509,7 +4509,7 @@ use Phalcon\Di\Di;
 use Phalcon\Mvc\Model;
 use Phalcon\Mvc\Model\Manager;
 use Phalcon\Db\Adapter\Pdo\Sqlite;
-use Phalcon\Mvc\Model\Metadata\Memory;
+use Phalcon\Mvc\Model\MetaData\Memory;
 
 $container = new Di();
 

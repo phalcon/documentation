@@ -477,28 +477,26 @@ try {
 You can therefore find which file and line of the application's code generated the exception, as well as the components involved in generating the exception:
 
 ```html
-PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost'
+PDOException: SQLSTATE[HY000] [1045] Access denied for user 'root'@'localhost'
     (using password: NO)
  File=/app/public/index.php
  Line=74
 #0 [internal function]: PDO->__construct('mysql:host=loca...', 'root', '', Array)
-#1 [internal function]: Phalcon\Db\Adapter\Pdo->connect(Array)
+#1 [internal function]: Phalcon\Db\Adapter\Pdo\AbstractPdo->connect(Array)
 #2 /app/public/index.php(74):
-    Phalcon\Db\Adapter\Pdo->__construct(Array)
-#3 [internal function]: {closure}()
-#4 [internal function]: call_user_func_array(Object(Closure), Array)
-#5 [internal function]: Phalcon\Di->_factory(Object(Closure), Array)
-#6 [internal function]: Phalcon\Di->get('db', Array)
-#7 [internal function]: Phalcon\Di->getShared('db')
-#8 [internal function]: Phalcon\Mvc\Model->getConnection()
-#9 [internal function]: Phalcon\Mvc\Model::_getOrCreateResultset('Users', Array, true)
-#10 /app/app/controllers/SessionController.php(83):
+    Phalcon\Db\Adapter\Pdo\AbstractPdo->__construct(Array)
+#3 [internal function]: Closure->{closure}()
+#4 [internal function]: Phalcon\Di\Service->resolve(NULL, Object(Phalcon\Di\FactoryDefault))
+#5 [internal function]: Phalcon\Di\Di->get('db', NULL)
+#6 [internal function]: Phalcon\Di\Di->getShared('db')
+...
+#21 /app/app/controllers/SessionController.php(83):
     Phalcon\Mvc\Model::findFirst('email='demo@pha...')
-#11 [internal function]: SessionController->startAction()
-#12 [internal function]: call_user_func_array(Array, Array)
-#13 [internal function]: Phalcon\Mvc\Dispatcher->dispatch()
-#14 /app/public/index.php(114): Phalcon\Mvc\Application->handle()
-#15 {main}
+#22 [internal function]: SessionController->startAction()
+#23 [internal function]: Phalcon\Dispatcher\AbstractDispatcher->callActionMethod(Object(SessionController), 'startAction', Array)
+#24 [internal function]: Phalcon\Dispatcher\AbstractDispatcher->dispatch()
+#25 /app/public/index.php(114): Phalcon\Mvc\Application->handle('/session/start')
+#26 {main}
 ```
 
 As demonstrated above, the exception information contains parameters and method calls that were involved in the call that generated the exception fragment above. [Exception::getTrace()][exception_gettrace] provides additional information if necessary.

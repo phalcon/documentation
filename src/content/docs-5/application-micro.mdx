@@ -795,8 +795,7 @@ With this simple change, all handlers remain uninstantiated until requested by a
 For large applications, there's no need to mount all collections, even if they are lazy-loaded. Phalcon uses `regex` to match routes and to speed up the routing process, a _pre-filter_ can be run. For instance:
 
 ```php
-$uri = new \Phalcon\Http\Message\Uri($_SERVER['REQUEST_URI']);
-$path = $uri->getPath();
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $parts = explode("/", $path);
 $collection = $parts[1];
 

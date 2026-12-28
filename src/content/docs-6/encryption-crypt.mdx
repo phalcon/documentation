@@ -504,8 +504,6 @@ function encryptValue(Crypt $crypt, string $value): string
 
 Exceptions thrown in the [Phalcon\Encryption\Crypt][crypt] component will be of type [Phalcon\Encryption\Crypt\Exception\Exception][crypt-exception]. If however, you are using signing and the calculated hash for `decrypt()` does not match, [Phalcon\Encryption\Crypt\Exception\Mismatch][crypt-mismatch] will be thrown. You can use these exceptions to selectively catch exceptions thrown only from this component.
 
-With signing, which is the default, `decrypt()` also throws `Mismatch` when OpenSSL cannot decrypt the text, for example with an incorrect key and a `gcm` or `cbc` cipher.
-
 ```php
 <?php
 
@@ -525,6 +523,8 @@ class IndexController extends Controller
     }
 }
 ```
+
+With signing, which is the default, `decrypt()` also throws `Mismatch` when OpenSSL cannot decrypt the text, for example with an incorrect key and a `gcm` or `cbc` cipher.
 
 ### Granular Exceptions
 

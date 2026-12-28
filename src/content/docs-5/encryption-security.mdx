@@ -91,7 +91,7 @@ class SessionController extends Controller
                 // OK
             }
         } else {
-            $this->security->hash(rand());
+            $this->security->hash((string) rand());
         }
 
         // ERROR
@@ -142,7 +142,7 @@ Separating the error messages is not a good idea. If a hacker that is using brut
 Finally, you will notice in the example that when the user is not found, we call:
 
 ```php
-$this->security->hash(rand());
+$this->security->hash((string) rand());
 ```
 
 This is done to protect against timing attacks. Irrespective of whether a user exists or not, the script will take roughly the same amount of time to execute, since it is computing a hash again, even though we will never use that result.

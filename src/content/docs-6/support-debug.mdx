@@ -467,28 +467,26 @@ try {
 You can therefore find which file and line of the application's code generated the exception, as well as the components involved in generating the exception:
 
 ```html
-PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost'
+PDOException: SQLSTATE[HY000] [1045] Access denied for user 'root'@'localhost'
     (using password: NO)
- File=/app/public/index.php
- Line=74
-#0 [internal function]: PDO->__construct('mysql:host=loca...', 'root', '', Array)
-#1 [internal function]: Phalcon\Db\Adapter\Pdo->connect(Array)
-#2 /app/public/index.php(74):
-    Phalcon\Db\Adapter\Pdo->__construct(Array)
-#3 [internal function]: {closure}()
-#4 [internal function]: call_user_func_array(Object(Closure), Array)
-#5 [internal function]: Phalcon\Di->_factory(Object(Closure), Array)
-#6 [internal function]: Phalcon\Di->get('db', Array)
-#7 [internal function]: Phalcon\Di->getShared('db')
-#8 [internal function]: Phalcon\Mvc\Model->getConnection()
-#9 [internal function]: Phalcon\Mvc\Model::_getOrCreateResultset('Users', Array, true)
-#10 /app/app/controllers/SessionController.php(83):
-    Phalcon\Mvc\Model::findFirst('email='demo@pha...')
-#11 [internal function]: SessionController->startAction()
-#12 [internal function]: call_user_func_array(Array, Array)
-#13 [internal function]: Phalcon\Mvc\Dispatcher->dispatch()
-#14 /app/public/index.php(114): Phalcon\Mvc\Application->handle()
-#15 {main}
+ File=/app/vendor/phalcon/phalcon/src/Support/Traits/WeakTypesTrait.php
+ Line=131
+#0 /app/vendor/phalcon/phalcon/src/Support/Traits/WeakTypesTrait.php(131): PDO->__construct('mysql:host=loca...', 'root', '', Array)
+#1 /app/vendor/phalcon/phalcon/src/Db/Adapter/Pdo/AbstractPdo.php(394): Phalcon\Db\Adapter\Pdo\AbstractPdo::weakNew('PDO', Array)
+#2 /app/vendor/phalcon/phalcon/src/Db/Adapter/Pdo/AbstractPdo.php(114): Phalcon\Db\Adapter\Pdo\AbstractPdo->connect(Array)
+#3 /app/public/index.php(74): Phalcon\Db\Adapter\Pdo\AbstractPdo->__construct(Array)
+#4 /app/vendor/phalcon/phalcon/src/Di/Service.php(163): Closure->{closure}()
+#5 /app/vendor/phalcon/phalcon/src/Di/Di.php(257): Phalcon\Di\Service->resolve(NULL, Object(Phalcon\Di\FactoryDefault))
+#6 /app/vendor/phalcon/phalcon/src/Di/Di.php(395): Phalcon\Di\Di->get('db', NULL)
+#7 /app/vendor/phalcon/phalcon/src/Mvc/Model/Manager.php(2290): Phalcon\Di\Di->getShared('db')
+...
+#22 /app/app/controllers/SessionController.php(83): Phalcon\Mvc\Model::findFirst('email='demo@pha...')
+#23 /app/vendor/phalcon/phalcon/src/Support/Traits/WeakTypesTrait.php(57): SessionController->startAction()
+#24 /app/vendor/phalcon/phalcon/src/Dispatcher/AbstractDispatcher.php(212): Phalcon\Dispatcher\AbstractDispatcher::weakCallArray(Array, Array)
+#25 /app/vendor/phalcon/phalcon/src/Dispatcher/AbstractDispatcher.php(667): Phalcon\Dispatcher\AbstractDispatcher->callActionMethod(Object(SessionController), 'startAction', Array)
+#26 /app/vendor/phalcon/phalcon/src/Mvc/Application.php(321): Phalcon\Dispatcher\AbstractDispatcher->dispatch()
+#27 /app/public/index.php(114): Phalcon\Mvc\Application->handle('/session/start')
+#28 {main}
 ```
 
 As demonstrated above, the exception information contains parameters and method calls that were involved in the call that generated the exception fragment above. [Exception::getTrace()][exception_gettrace] provides additional information if necessary.

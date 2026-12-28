@@ -3216,8 +3216,8 @@ For the example below, we are using the `MATCH_AGAINST` method for MySQL.
 ```php
 <?php
 
-use Phalcon\Db\Dialect\MySQL as Dialect;
-use Phalcon\Db\Adapter\Pdo\MySQL as Connection;
+use Phalcon\Db\Dialect\Mysql as Dialect;
+use Phalcon\Db\Adapter\Pdo\Mysql as Connection;
 
 $dialect = new Dialect();
 $dialect->registerCustomFunction(
@@ -3266,8 +3266,8 @@ Another example showcasing `GROUP_CONCAT`:
 ```php
 <?php
 
-use Phalcon\Db\Dialect\MySQL as Dialect;
-use Phalcon\Db\Adapter\Pdo\MySQL as Connection;
+use Phalcon\Db\Dialect\Mysql as Dialect;
+use Phalcon\Db\Adapter\Pdo\Mysql as Connection;
 
 $dialect = new Dialect();
 $dialect->registerCustomFunction(

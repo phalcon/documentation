@@ -1813,8 +1813,6 @@ You can extend this functionality and create your own helpers.
 ```php
 <?php
 
-namespace MyApp;
-
 use Phalcon\Tag;
 
 class MyTags extends Tag
@@ -1872,10 +1870,10 @@ After creating our custom helper, we will autoload the new directory that contai
 ```php
 <?php
 
-use Phalcon\Loader\Loader;
+use Phalcon\Autoload\Loader;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Application;
-use Phalcon\Di\FactoryDefault();
-use Phalcon\Exception as PhalconException;
+use Phalcon\Mvc\Application\Exception as PhalconException;
 
 try {
     $loader = new Loader();

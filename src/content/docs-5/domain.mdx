@@ -15,7 +15,7 @@ The [Action Domain Responder][adr] requires a data transfer mechanism between th
 ```php
 <?php
 
-use Phalcon\Domain\Payload;
+use Phalcon\Domain\Payload\Payload;
 
 $payload = new Payload();
 ```
@@ -44,7 +44,7 @@ All the setters return a [Phalcon\Domain\Payload\Payload][payload-payload] objec
 
 ```php
 <?php
-use Phalcon\Domain\PayloadFactory;
+use Phalcon\Domain\Payload\PayloadFactory;
 
 $payloadFactory = new PayloadFactory();
 $payload = $payloadFactory->newInstance();
@@ -117,7 +117,7 @@ These statuses can be used at the display/view layer of your application to proc
 <?php
 
 use Application\Models\Reports;
-use Phalcon\Domain\PayloadFactory;
+use Phalcon\Domain\Payload\PayloadFactory;
 use Phalcon\Domain\Payload\Status;
 use Phalcon\Mvc\Controller;
 

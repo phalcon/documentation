@@ -15,7 +15,7 @@ Our component can be implemented as follows:
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 
 class InvoiceComponent
 {
@@ -30,7 +30,7 @@ class InvoiceComponent
             ]
         );
         
-        $invoice = $connection->exec(
+        $invoice = $connection->fetchOne(
             'SELECT * FROM Invoices WHERE inv_id = 1'
         );
 
@@ -47,7 +47,7 @@ We use the `calculate` method to get our data. Inside the method, we create a ne
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 
 class InvoiceComponent
 {
@@ -57,7 +57,7 @@ class InvoiceComponent
     {
         $invoice = $this
             ->connection
-            ->exec(
+            ->fetchOne(
                 'SELECT * FROM Invoices WHERE inv_id = 1'
             )
         ;
@@ -97,7 +97,7 @@ In order to centralize this functionality, we can implement a global registry pa
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 
 class Registry
 {
@@ -122,7 +122,7 @@ class InvoiceComponent
     {
         $invoice = $this
             ->connection
-            ->exec(
+            ->fetchOne(
                 'SELECT * FROM Invoices WHERE inv_id = 1'
             )
         ;
@@ -151,7 +151,7 @@ The above implementation will create a new connection every time we call `getCon
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 
 class Registry
 {
@@ -193,7 +193,7 @@ class InvoiceComponent
     {
         $invoice = $this
             ->connection
-            ->exec(
+            ->fetchOne(
                 'SELECT * FROM Invoices WHERE inv_id = 1'
             )
         ;
@@ -305,7 +305,7 @@ We are now back where we started, instantiating dependencies within the componen
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 use Phalcon\Di\Di;
 use Phalcon\Di\DiInterface;
 
@@ -727,7 +727,7 @@ Some limitations can be overcome by passing additional variables to the closure'
 ```php
 <?php
 
-use Phalcon\Config;
+use Phalcon\Config\Config;
 use Phalcon\Db\Adapter\Pdo\Mysql;
 
 $config = new Config(
