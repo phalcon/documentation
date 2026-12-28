@@ -431,10 +431,10 @@ public function getColumnList(
 Gets a list of columns
 
 ```php
-public function getConnectionId(): string
+public function getConnectionId(): int
 ```
 
-Gets the active connection unique identifier
+Gets the active connection unique identifier. <Since v="5.13" type="changed" /> The declared return type is `int`. Before 5.13, it was `string`.
 
 ```php
 public function getDefaultValue(): RawValue
@@ -2448,7 +2448,7 @@ A `Phalcon\Db\Column` with `generated` set rejects `default` and `autoIncrement`
 
 ### Default Value Expressions
 
-<Since v="5.13" type="changed" /> Default values that are not plain scalars - for example MySQL 8.0.13+ `DEFAULT (UUID())`, PostgreSQL `DEFAULT gen_random_uuid()`, or SQLite 3.31+ `DEFAULT strftime('%s','now')` - must be wrapped in `Phalcon\Db\RawValue` so the dialect emits them verbatim instead of quoting. Before 5.13, the dialects used a `RawValue` as a plain string, and quoted it. Only the PostgreSQL dialect did not quote it for the numeric types.
+<Since v="5.13" type="changed" /> Default values that are not plain scalars - for example MySQL 8.0.13+ `DEFAULT (UUID())`, PostgreSQL `DEFAULT gen_random_uuid()`, or SQLite 3.31+ `DEFAULT strftime('%s','now')` - must be wrapped in `Phalcon\Db\RawValue` so the dialect emits them verbatim instead of quoting. Before 5.13, the dialects used a `RawValue` as a plain string. Thus they quoted an expression such as `UUID()`.
 
 ```php
 <?php
@@ -3104,7 +3104,11 @@ The Db layer interfaces have been promoted to the `Phalcon\Contracts\Db` namespa
 | `Phalcon\Contracts\Db\Reference`       | `Phalcon\Db\ReferenceInterface`       |
 | `Phalcon\Contracts\Db\Result`          | `Phalcon\Db\ResultInterface`          |
 
-The legacy `Phalcon\Db\*Interface` types are kept as thin `@deprecated` extensions of the contracts so existing typehints (`function fooBar(ColumnInterface $col)`) and implementations (`class MyColumn implements ColumnInterface`) continue to work unchanged. The dialect and adapter interfaces are an exception: `forUpdate()` and `sharedLock()` have the second parameter `string $modifier = ""`, thus a custom dialect or adapter that declares these methods must also have it.
+The legacy `Phalcon\Db\*Interface` types are kept as thin `@deprecated` extensions of the contracts so existing typehints (`function fooBar(ColumnInterface $col)`) and implementations (`class MyColumn implements ColumnInterface`) continue to work unchanged. The dialect and adapter interfaces are an exception. A custom dialect or adapter must have these signatures:
+
+- `forUpdate()` and `sharedLock()` of the dialect and of the adapter have the second parameter `string $modifier = ""`.
+- `getConnectionId()` of the adapter returns an `int`. Before 5.13, the return type was `string`.
+- <Since v="5.14" type="changed" /> The parameter `$number` of `limit()` of the adapter has no type. Before 5.14, the type was `int`.
 
 For new code prefer typehinting against the contracts:
 

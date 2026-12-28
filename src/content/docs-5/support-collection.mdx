@@ -554,7 +554,7 @@ print_r($even->toArray()); // ['two' => 2, 'four' => 4]
 
 ### `map(callable $callback)`
 
-Returns a new collection with every entry replaced by `$callback($value, $key)`. Keys are preserved.
+Returns a new collection with every entry replaced by `$callback($value, $key)`. Keys are preserved. The new collection has the same `$type`, thus a callback that returns a different type causes an `InvalidArgumentException`.
 
 ```php
 <?php
@@ -709,7 +709,7 @@ echo $restored->getType(); // 'int' - guard preserved
 ```
 
 :::info[Backwards compatibility]
-<Since v="5.13" /> `__unserialize()` accepts both the structured format **and** the legacy flat-array format of the releases before 5.13, so existing serialized blobs stored in caches, sessions, or databases keep deserializing without intervention. When a legacy blob is loaded, the missing fields default to `insensitive = true`, `strictNull = false`, `type = null`.
+<Since v="5.13" /> `__unserialize()` accepts both the structured format **and** the legacy flat-array format of the releases before 5.13, so it can read existing serialized blobs stored in caches, sessions, or databases. There is one exception: if the old data has an element `data` that is an array, only the elements of this array are read, and all the other elements are lost with no error. When a legacy blob is loaded, the missing fields default to `insensitive = true`, `strictNull = false`, `type = null`.
 :::
 
 ## Transformations
@@ -818,7 +818,7 @@ Read-only operations - `get`, `has`, `keys`, `values`, `count`, `first`, `last`,
 
 ## Custom Objects
 
-Phalcon allows developers to define their own collection objects. <Since v="5.13" type="changed" /> These objects must implement the canonical contract [Phalcon\Contracts\Support\Collection][contracts-support-collection]. The expanded interface mirrors every public method exposed by `Phalcon\Support\Collection`. Before 5.13, the interface was `Phalcon\Support\Collection\CollectionInterface`, and it had only the methods of the old collection: `__get()`, `__isset()`, `__set()`, `__unset()`, `clear()`, `get()`, `getKeys()`, `getValues()`, `has()`, `init()`, `remove()`, `set()`, `toArray()` and `toJson()`.
+Phalcon allows developers to define their own collection objects. <Since v="5.13" type="changed" /> These objects must implement the canonical contract [Phalcon\Contracts\Support\Collection][contracts-support-collection]. The contract extends `ArrayAccess` and `IteratorAggregate`. It has the methods of `Phalcon\Support\Collection`, but not `count()`, `jsonSerialize()` and the methods for the serialization. Do not add the type `callable` to a parameter `$callback`: this gives a fatal error. Before 5.13, the interface was `Phalcon\Support\Collection\CollectionInterface`, and it had only the methods of the old collection: `__get()`, `__isset()`, `__set()`, `__unset()`, `clear()`, `get()`, `getKeys()`, `getValues()`, `has()`, `init()`, `remove()`, `set()`, `toArray()` and `toJson()`.
 
 ```php
 <?php
@@ -826,68 +826,177 @@ Phalcon allows developers to define their own collection objects. <Since v="5.13
 namespace MyApp;
 
 use Phalcon\Contracts\Support\Collection as CollectionContract;
+use Traversable;
 
 class MyCollection implements CollectionContract
 {
-    public function __get(string $element): mixed;
+    public function __get(string $element): mixed
+    {
+        // ...
+    }
 
-    public function __isset(string $element): bool;
+    public function __isset(string $element): bool
+    {
+        // ...
+    }
 
-    public function __set(string $element, mixed $value): void;
+    public function __set(string $element, mixed $value): void
+    {
+        // ...
+    }
 
-    public function __unset(string $element): void;
+    public function __unset(string $element): void
+    {
+        // ...
+    }
 
-    public function clear(): void;
+    public function clear(): void
+    {
+        // ...
+    }
 
-    public function column(string $propertyOrMethod): array;
+    public function column(string $propertyOrMethod): array
+    {
+        // ...
+    }
 
-    public function each(callable $callback): static;
+    public function each($callback): static
+    {
+        // ...
+    }
 
-    public function filter(callable $callback): static;
+    public function filter($callback): static
+    {
+        // ...
+    }
 
-    public function first(): mixed;
+    public function first(): mixed
+    {
+        // ...
+    }
 
     public function get(
         string $element,
         mixed $defaultValue = null,
         ?string $cast = null
-    ): mixed;
+    ): mixed {
+        // ...
+    }
 
-    public function getKeys(bool $insensitive = true): array;
+    public function getIterator(): Traversable
+    {
+        // ...
+    }
 
-    public function getType(): ?string;
+    public function getKeys(bool $insensitive = true): array
+    {
+        // ...
+    }
 
-    public function getValues(): array;
+    public function getType(): ?string
+    {
+        // ...
+    }
 
-    public function has(string $element): bool;
+    public function getValues(): array
+    {
+        // ...
+    }
 
-    public function init(array $data = []): void;
+    public function has(string $element): bool
+    {
+        // ...
+    }
 
-    public function isEmpty(): bool;
+    public function init(array $data = []): void
+    {
+        // ...
+    }
 
-    public function keys(bool $insensitive = true): array;
+    public function isEmpty(): bool
+    {
+        // ...
+    }
 
-    public function last(): mixed;
+    public function keys(bool $insensitive = true): array
+    {
+        // ...
+    }
 
-    public function map(callable $callback): static;
+    public function last(): mixed
+    {
+        // ...
+    }
 
-    public function reduce(callable $callback, mixed $initial = null): mixed;
+    public function map($callback): static
+    {
+        // ...
+    }
 
-    public function remove(string $element): void;
+    public function offsetExists(mixed $offset): bool
+    {
+        // ...
+    }
 
-    public function replace(array $data): void;
+    public function offsetGet(mixed $offset): mixed
+    {
+        // ...
+    }
 
-    public function set(string $element, mixed $value): void;
+    public function offsetSet(mixed $offset, mixed $value): void
+    {
+        // ...
+    }
 
-    public function sort(?callable $callback = null, int $order = SORT_ASC): static;
+    public function offsetUnset(mixed $offset): void
+    {
+        // ...
+    }
 
-    public function toArray(): array;
+    public function reduce($callback, mixed $initial = null): mixed
+    {
+        // ...
+    }
 
-    public function toJson(int $options = 4194383): string;
+    public function remove(string $element): void
+    {
+        // ...
+    }
 
-    public function values(): array;
+    public function replace(array $data): void
+    {
+        // ...
+    }
 
-    public function where(string $propertyOrMethod, mixed $value): static;
+    public function set(string $element, mixed $value): void
+    {
+        // ...
+    }
+
+    public function sort($callback = null, int $order = SORT_ASC): static
+    {
+        // ...
+    }
+
+    public function toArray(): array
+    {
+        // ...
+    }
+
+    public function toJson(int $options = 4194383): string
+    {
+        // ...
+    }
+
+    public function values(): array
+    {
+        // ...
+    }
+
+    public function where(string $propertyOrMethod, mixed $value): static
+    {
+        // ...
+    }
 }
 ```
 
@@ -967,6 +1076,8 @@ $invoices->set('bad', 'not an invoice'); // InvalidArgumentException
 ```
 
 ## Indexing by Object Property
+
+<Since v="5.13" />
 
 When the elements have a natural identifier (database id, slug, ISBN), looking them up by that identifier is faster and easier than searching the collection on every access. Override `set()` to derive the key from the value and the collection becomes a primary-key lookup table.
 

@@ -903,7 +903,7 @@ Each entry in `groups` builds a [`Phalcon\Mvc\Router\Group`][mvc-router-group] u
 |------------|---------------------|----------|----------------------------------------------------------------------------------------------|
 | `prefix`   | `string`            | No       | URI prefix applied to every route in the group (e.g. `/api/v1`).                             |
 | `hostname` | `string`            | No       | Hostname restriction applied to every route in the group through `Router::mount()`.          |
-| `paths`    | `array` or `string` | No       | Common paths merged into each child route's `paths` (same semantics as `new Group($paths)`). |
+| `paths`    | `array` or `string` | No       | Common paths merged into each child route's `paths` (same semantics as `new Group($paths)`). A string has no effect. |
 | `routes`   | `array`             | No       | List of route entries in the same shape described above, but without the key `hostname`.     |
 
 #### Quick Example
@@ -911,6 +911,7 @@ Each entry in `groups` builds a [`Phalcon\Mvc\Router\Group`][mvc-router-group] u
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router\RouterFactory;
 
 $config = [
@@ -956,6 +957,7 @@ $config = [
 
 $router = (new RouterFactory())->load($config);
 
+$router->setDI(new FactoryDefault());
 $router->handle($_SERVER['REQUEST_URI']);
 ```
 

@@ -79,7 +79,7 @@ Returns if priorities are enabled.
 public function clearSubscribers(): void
 ```
 
-<Since v="5.13" /> Removes every registered subscriber and detaches each listener they contributed. Listeners attached via `attach()` are untouched.
+<Since v="5.13" /> Removes every registered subscriber and detaches each listener they contributed. Listeners attached via `attach()` are untouched, with one exception: see [Subscribers](#subscribers).
 
 ```php
 public function collectResponses(bool $collect): void
@@ -565,10 +565,10 @@ $eventsManager->removeSubscriber($subscriber);
 $eventsManager->clearSubscribers();
 ```
 
-`addSubscriber()` reads `getSubscribedEvents()` once and caches the resulting map per class name, so registering several instances of the same subscriber class does not re-invoke the static method. `removeSubscriber()` is idempotent - removing an instance that was never added (or already removed) is a no-op. `clearSubscribers()` detaches every listener contributed by every registered subscriber; listeners attached via `attach()` are untouched.
+`addSubscriber()` reads `getSubscribedEvents()` once and caches the resulting map per class name, so registering several instances of the same subscriber class does not re-invoke the static method. `removeSubscriber()` is idempotent - removing an instance that was never added (or already removed) is a no-op. `clearSubscribers()` detaches every listener contributed by every registered subscriber; listeners attached via `attach()` are untouched. There is one exception: if you also attached a method of a subscriber object with `attach()`, for the same event, `clearSubscribers()` and `removeSubscriber()` detach it too.
 
 :::info[NOTE]
-Subscribers are keyed internally by `spl_object_id()`, so re-adding the same instance is a no-op. Registering two distinct instances of the same subscriber class is allowed and attaches the listeners twice.
+If you add the same instance again, its listeners are attached again, and each listener runs two times. `getSubscribers()` shows the instance only one time, and `removeSubscriber()` detaches all its listeners. Registering two distinct instances of the same subscriber class is allowed and attaches the listeners twice.
 :::
 
 ## Introspection
@@ -1351,7 +1351,7 @@ The canonical contracts for the Events component live under the `Phalcon\Contrac
 | [Phalcon\Contracts\Events\Stoppable][contracts-stoppable]     | _new - PSR-14-shaped mirror_          |
 | [Phalcon\Contracts\Events\Subscriber][events-subscriber]      | _new - Symfony-style subscribers_     |
 
-The legacy `Phalcon\Events\*Interface` types are kept as thin extensions of their canonical counterparts and are marked `@deprecated`. Existing implementors and typehints continue to work. Use the contracts in the type hints of new code. An events manager that you write must implement the legacy interface, see [Custom Manager](#custom-manager).
+The legacy `Phalcon\Events\*Interface` types are kept as thin extensions of their canonical counterparts and are marked `@deprecated`. Existing typehints continue to work, and also the classes that implement `EventInterface` or `EventsAwareInterface`. An events manager that you write must implement `ManagerInterface`, which has new methods: see [Custom Manager](#custom-manager). Use the contracts in the type hints of new code.
 
 ### Stoppable Events
 

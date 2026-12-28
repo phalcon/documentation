@@ -522,7 +522,7 @@ The available built-in filters are:
 {{ ''this is a string''|slashes }}
 
 {# stripslashes filter #}
-{{ '\'this is a string\''|stripslashes }}
+{{ '\"this is a string\"'|stripslashes }}
 
 {# capitalize filter #}
 {{ 'hello'|capitalize }}
@@ -565,8 +565,6 @@ The available built-in filters are:
 {{ 'désolé'|convert_encoding('utf8', 'latin1') }}
 
 ```
-
-<Since v="5.13" type="changed" /> The string of the `stripslashes` example contains escaped single quotes. Before 5.13, the PHP code of the compiled template had a parse error (see [Literals](#literals)): use double quotes, `"'this is a string'"`.
 
 ## Comments
 
@@ -949,7 +947,7 @@ The following literals are supported:
 
 | Filter               | Description                                                        |
 |----------------------|--------------------------------------------------------------------|
-| `'this is a string'` <Since v="5.13" type="changed" /> | Text between double quotes or single quotes are handled as strings. A string in single quotes can contain an escaped single quote (`\'`). Before 5.13, the PHP code of the compiled template then had a parse error |
+| `'this is a string'` <Since v="5.13" type="changed" /> | Text between double quotes or single quotes are handled as strings. A string in single quotes can contain an escaped single quote (`'it\'s'`). Before 5.13, the PHP code of the compiled template then had a parse error: use `"it's"`. <Since v="5.14" type="changed" /> A string in double quotes can contain a single quote (`"it's"`). Before 5.14 (5.13), this gave a parse error: use `'it\'s'` |
 | `100.25`             | Numbers with a decimal part are handled as doubles/floats          |
 | `100`                | Numbers without a decimal part are handled as integers             |
 | `false`              | Constant `false` is the boolean `false` value                      |

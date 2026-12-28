@@ -2281,7 +2281,7 @@ $invoices = Invoices::find(
 
 **`shared_lock`**
 
-With this option, [Phalcon\Mvc\Model][mvc-model] reads the latest available data, setting shared locks on each row it reads
+With this option, [Phalcon\Mvc\Model][mvc-model] reads the latest available data, setting shared locks on each row it reads. <Since v="5.13" type="changed" /> With PostgreSQL, the option adds `FOR SHARE` to the statement. Before 5.13, it had no effect with PostgreSQL, and there was no error.
 
 ```php
 <?php

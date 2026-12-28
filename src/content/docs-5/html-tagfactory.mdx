@@ -151,8 +151,8 @@ Several helpers accept a final `bool $raw = false` argument to skip escaping (us
 | `buttonRaw`  | `button($text, $attributes, true)`        |
 | `elementRaw` | `element($tag, $text, $attributes, true)` |
 | `labelRaw`   | `label($label, $attributes, true)`        |
-| `olRaw`      | `ol($text, $attributes, true)`            |
-| `ulRaw`      | `ul($text, $attributes, true)`            |
+| `olRaw`      | `ol($indent, $delimiter, $attributes)`, but `add()` does not escape the text |
+| `ulRaw`      | `ul($indent, $delimiter, $attributes)`, but `add()` does not escape the text |
 
 ```php
 <?php
@@ -391,9 +391,9 @@ public function meta(
 ): Meta
 
 public function ol(
-    string $text, 
-    array $attributes = [], 
-    bool $raw = false
+    string $indent = '    ', 
+    string $delimiter = null, 
+    array $attributes = []
 ): Ol
 
 public function script(
@@ -412,9 +412,9 @@ public function title(
 ): Title
 
 public function ul(
-    string $text, 
-    array $attributes = [], 
-    bool $raw = false
+    string $indent = '    ', 
+    string $delimiter = null, 
+    array $attributes = []
 ): Ul
 
 public function tag(
@@ -450,12 +450,14 @@ public function labelRaw(
 ): string
 
 public function olRaw(
-    string $text, 
+    string $indent = '    ', 
+    string $delimiter = null, 
     array $attributes = []
 ): Ol
 
 public function ulRaw(
-    string $text, 
+    string $indent = '    ', 
+    string $delimiter = null, 
     array $attributes = []
 ): Ul
 ```

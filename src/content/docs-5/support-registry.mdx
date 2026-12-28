@@ -323,7 +323,7 @@ echo $collection->count(); // 2
 
 The object has methods that allow you to serialize and unserialize it. `serialize()` and `unserialize()` use PHP's `serialize` and `unserialize` functions. `jsonSerialize()` returns an array which can be used with `json_encode` to serialize the object.
 
-<Since v="5.13" type="changed" /> The result of `serialize()` contains the data and the configuration of the object (`insensitive`, `strictNull` and `type`). Before 5.13, it contained only the data. `unserialize()` accepts the two formats.
+<Since v="5.13" type="changed" /> The result of `serialize()` contains the data and the configuration of the object (`insensitive`, `strictNull` and `type`). Before 5.13, it contained only the data. `unserialize()` accepts the two formats, with one exception: if the old data has an element `data` that is an array, only the elements of this array are read, and all the other elements are lost with no error.
 
 ```php
 <?php

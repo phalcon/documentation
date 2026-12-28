@@ -469,16 +469,39 @@ A model can supply its own key by implementing `Phalcon\Contracts\Mvc\Model\Rela
 use Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider;
 use Phalcon\Mvc\Model;
 
-class Customers extends Model implements CacheKeyProvider
+class Invoices extends Model implements CacheKeyProvider
 {
+    public function initialize()
+    {
+        $this->belongsTo(
+            'inv_cst_id',
+            Customers::class,
+            'cst_id',
+            [
+                'alias'    => 'customer',
+                'reusable' => true,
+            ]
+        );
+    }
+
     public function getUniqueKey(): string
     {
-        return 'customer:' . $this->cst_id;
+        return 'invoices.customer:' . $this->inv_cst_id;
     }
 }
 ```
 
-The return value of `getUniqueKey()` replaces the full default key when looking up the reusable cache. Thus, implement this contract only in a model with one reusable relation, and call this relation without parameters. See [Caching][db-models-cache] for further details.
+The return value of `getUniqueKey()` replaces the full default key when looking up the reusable cache.
+
+:::warning[WARNING]
+With a key that is not sufficient, the cache returns the wrong records, and there is no error. Obey these rules:
+
+- The keys of all the models are in the same cache. Thus the key must contain the name of the model and of the relation.
+- The key must contain the values of all the fields of the relation (`inv_cst_id` in the example). The primary key of the model is not sufficient: it has no value before you save the model, and the fields of the relation can change.
+- Implement this contract only in a model with one reusable relation. Call this relation without parameters, and do not call its `count` method (for example, `countCustomer()`).
+:::
+
+See [Caching][db-models-cache] for further details.
 
 ## Accessing
 

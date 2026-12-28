@@ -245,7 +245,7 @@ echo $url->get(
 
 #### Replacing query string arguments
 
-By default, when the supplied URI already contains a query string, any extra arguments passed via the `$args` parameter are appended with `&`. <Since v="5.13" /> `get()` accepts an opt-in `bool $replaceArgs = false` fifth parameter. When set to `true` and the URI already contains a query string, the existing query is parsed and merged with the supplied arguments so that user-supplied keys override colliding ones.
+By default, when the supplied URI already contains a query string, any extra arguments passed via the second parameter are appended with `&`. <Since v="5.13" /> `get()` accepts an opt-in `bool $replaceArgs = false` fifth parameter. When set to `true` and the URI already contains a query string, the existing query is parsed and merged with the supplied arguments so that user-supplied keys override colliding ones.
 
 ```php
 <?php
@@ -474,7 +474,7 @@ The trailing slash in the `setBasePath()` parameter is optional. If it is not sp
 
 ## Custom
 
-The [Phalcon\Mvc\Url\UrlInterface][url-interface] is available if you wish to implement your own `Url` component. Implementing this interface will ensure that your custom component will work with the Phalcon. <Since v="5.13" type="changed" /> `get()` of this interface has five parameters: `$uri`, `$args`, `$local`, `$baseUri` and `$replaceArgs`. Before 5.13, it had only the first three.
+The [Phalcon\Mvc\Url\UrlInterface][url-interface] is available if you wish to implement your own `Url` component. Implementing this interface will ensure that your custom component will work with the Phalcon. <Since v="5.13" type="changed" /> `get()` of this interface has five parameters. The fourth is `$baseUri = null` and the fifth is `bool $replaceArgs = false`. A class with only the first three parameters gives a fatal error. Before 5.13, the interface had only the first three.
 
 ## Dependency Injection
 

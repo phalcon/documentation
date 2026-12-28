@@ -1928,7 +1928,7 @@ Whether you create a [Phalcon\Mvc\Model\Query\Builder][mvc-model-query-builder] 
 | `models`      | `array`  | model classes used            |
 | `offset`      | `int`    | the offset                    |
 | `order`       | `array   | string`                       | order columns                                   |
-| `shared_lock` | `bool`   | issue shared lock or not      |
+| `shared_lock` <Since v="5.13" type="changed" /> | `bool`   | issue shared lock or not. Before 5.13, it had no effect with PostgreSQL |
 
 ```php
 <?php
