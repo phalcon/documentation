@@ -93,7 +93,7 @@ There are a few getters available that offer information about the component. Ex
 | `getRenderer()`   | `Renderer` | Returns the active renderer used to produce the output               |
 | `getVersion()`    | `string`   | Returns the link to the current version documentation                |
 
-The output CSS classes are based on [Bootstrap CSS][bootstrap]. To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below.
+The output has its own CSS classes. To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below.
 
 ## Setters
 
@@ -502,7 +502,6 @@ The component raises granular exceptions so callers can catch a specific failure
 | `Phalcon\Support\Debug\Exceptions\RequestHalted`  | `Phalcon\Support\Debug\Exception` | The debug handler aborts the current request after rendering the trace. |
 | `Phalcon\Support\Debug\Exceptions\RuntimeWarning` | `\ErrorException`                 | A non-fatal runtime warning is converted into a typed exception.        |
 
-[bootstrap]: https://getbootstrap.com/
 [debug]: /6/api/phalcon_support/#supportdebug
 [debug-exception]: /6/api/phalcon_support/#supportdebugexception
 [exception]: https://www.php.net/manual/en/language.exceptions.php

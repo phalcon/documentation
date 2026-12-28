@@ -633,6 +633,8 @@ class InvoicesController extends Controller
 
 In the above example, we access the `request`, `response`, and `view` services that are automatically injected into our controller.
 
+<Since v="5.14" type="changed" /> The property `eventsManager` also gives the service. Before 5.14 (5.12 and 5.13), it was `null`: use `$this->getDI()->getShared('eventsManager')`.
+
 ## Services as Controllers
 
 Services can act as controllers. Controllers are classes that are always requested from the DI container. As a result, any other class registered with the correct name can replace a controller:

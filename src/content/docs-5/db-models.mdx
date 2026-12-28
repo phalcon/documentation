@@ -4135,6 +4135,8 @@ class Invoices extends Model
 }
 ```
 
+<Since v="5.14" type="changed" /> `save()` and `update()` use the write connection to find if the record exists. Before 5.14, they used the read connection, and could fail for a record that this connection did not have yet.
+
 The ORM also provides Horizontal Sharding features, by allowing you to implement a `shard` selection according to the query conditions:
 
 ```php

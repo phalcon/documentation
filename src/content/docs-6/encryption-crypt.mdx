@@ -504,6 +504,8 @@ function encryptValue(Crypt $crypt, string $value): string
 
 Exceptions thrown in the [Phalcon\Encryption\Crypt][crypt] component will be of type [Phalcon\Encryption\Crypt\Exception\Exception][crypt-exception]. If however, you are using signing and the calculated hash for `decrypt()` does not match, [Phalcon\Encryption\Crypt\Exception\Mismatch][crypt-mismatch] will be thrown. You can use these exceptions to selectively catch exceptions thrown only from this component.
 
+With signing, which is the default, `decrypt()` also throws `Mismatch` when OpenSSL cannot decrypt the text, for example with an incorrect key and a `gcm` or `cbc` cipher.
+
 ```php
 <?php
 
@@ -530,7 +532,7 @@ The component raises granular subclasses under `Phalcon\Encryption\Crypt\Excepti
 
 | Class                                                            | Parent                                         | Thrown when                                                                           |
 |------------------------------------------------------------------|------------------------------------------------|---------------------------------------------------------------------------------------|
-| `Phalcon\Encryption\Crypt\Exception\DecryptionFailed`            | `Phalcon\Encryption\Crypt\Exception\Exception` | OpenSSL fails to decrypt the supplied ciphertext.                                     |
+| `Phalcon\Encryption\Crypt\Exception\DecryptionFailed`            | `Phalcon\Encryption\Crypt\Exception\Exception` | OpenSSL fails to decrypt the supplied ciphertext, and signing is not used.            |
 | `Phalcon\Encryption\Crypt\Exception\EmptyDecryptionKey`          | `Phalcon\Encryption\Crypt\Exception\Exception` | `decrypt()` is called without a key configured or supplied.                           |
 | `Phalcon\Encryption\Crypt\Exception\EmptyEncryptionKey`          | `Phalcon\Encryption\Crypt\Exception\Exception` | `encrypt()` is called without a key configured or supplied.                           |
 | `Phalcon\Encryption\Crypt\Exception\EncryptionFailed`            | `Phalcon\Encryption\Crypt\Exception\Exception` | OpenSSL fails to encrypt the supplied plaintext.                                      |

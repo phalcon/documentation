@@ -170,7 +170,7 @@ public function getMethodExistsCacheLimit(): int
 public function getResponses(): array
 ```
 
-Returns the responses collected by the last `fire()` call when `collectResponses(true)` is in effect.
+Returns the responses collected by the last `fire()` call when `collectResponses(true)` is in effect. <Since v="5.13" type="changed" /> A `fire()` call that finds no listener keeps the responses of the call before it. Before 5.13, it deleted them if the manager had listeners for other events.
 
 ```php
 public function getSubscribers(): array

@@ -95,7 +95,7 @@ There are a few getters available that offer information about the component. Ex
 | `getRenderer()` <Since v="5.16" /> | `Renderer` | Returns the active renderer used to produce the output               |
 | `getVersion()`    | `string`   | Returns the link to the current version documentation                |
 
-The output CSS classes are based on [Bootstrap CSS][bootstrap]. <Since v="5.16" type="changed" /> To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below. Before 5.16, extend the component and override `getCssSources()` and `getJsSources()`.
+The output has its own CSS classes. <Since v="5.16" type="changed" /> To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below. Before 5.16, extend the component and override `getCssSources()` and `getJsSources()`.
 
 Use `renderHtml()` to render an exception to an HTML string directly:
 
@@ -514,7 +514,6 @@ The component raises granular exceptions so callers can catch a specific failure
 | `Phalcon\Support\Debug\Exceptions\RequestHalted`  | `Phalcon\Support\Debug\Exception` | The debug handler aborts the current request after rendering the trace. |
 | `Phalcon\Support\Debug\Exceptions\RuntimeWarning` | `\ErrorException`                 | A non-fatal runtime warning is converted into a typed exception.        |
 
-[bootstrap]: https://getbootstrap.com/
 [debug]: /5/api/phalcon_support/#supportdebug
 [debug-exception]: /5/api/phalcon_support/#supportdebugexception
 [exception]: https://www.php.net/manual/en/language.exceptions.php

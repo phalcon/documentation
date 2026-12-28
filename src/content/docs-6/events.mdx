@@ -170,7 +170,7 @@ Returns the configured cap on the method-exists cache (`0` means unlimited) - se
 public function getResponses(): array
 ```
 
-Returns the responses collected by the last `fire()` call when `collectResponses(true)` is in effect.
+Returns the responses collected by the last `fire()` call when `collectResponses(true)` is in effect. A `fire()` call that finds no listener keeps the responses of the call before it.
 
 ```php
 public function getSubscribers(): array
