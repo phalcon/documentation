@@ -234,7 +234,7 @@ In order to catch exceptions and low severity errors, [Phalcon\Support\Debug][de
 
 These two methods are being set as exception handlers using PHP's [set_exception_handler][set_exception_handler]. When calling `listenExceptions()` the `onUncaughtException()` is registered, while when calling `listenLowSeverity()` the `onUncaughtLowSeverity` is registered.
 
-<Since v="5.9" type="changed" /> `onUncaughtLowSeverity()` has the four parameters `$severity`, `$message`, `$file` and `$line`. Before 5.9, it had also the fifth parameter `$context`.
+<Since v="5.9" type="changed" /> `onUncaughtLowSeverity()` has the four parameters `$severity`, `$message`, `$file` and `$line`. Before 5.9, it also had the fifth parameter `$context`. If your class overrides the method for all these versions, add a fifth parameter `$context = null`.
 
 ## Reflection and Introspection
 
@@ -390,39 +390,68 @@ The [Exception class][exception], exposes the following:
 ```php
 <?php
 
-class Exception
+class Exception implements Throwable
 {
-    protected int $code;
+    protected $code = 0;
 
-    protected string $file;
+    protected string $file = '';
 
-    protected int $line;
+    protected int $line = 0;
 
-    protected string $message;
+    protected $message = '';
 
     public function __construct(
-        string $message = ''
-        [, int $code = 0
-        [, Exception $previous = null ]]]
-    );
+        string $message = '',
+        int $code = 0,
+        ?Throwable $previous = null
+    ) {
+        // ...
+    }
 
-    public function __toString(): string;
+    public function __toString(): string
+    {
+        // ...
+    }
 
-    final public function getCode(): int;
+    final public function getCode()
+    {
+        // ...
+    }
 
-    final public function getFile(): string;
+    final public function getFile(): string
+    {
+        // ...
+    }
 
-    final public function getLine(): int;
+    final public function getLine(): int
+    {
+        // ...
+    }
 
-    final public function getMessage(): string;
+    final public function getMessage(): string
+    {
+        // ...
+    }
 
-    final public function getPrevious(): Exception;
+    final public function getPrevious(): ?Throwable
+    {
+        // ...
+    }
 
-    final public function getTrace(): array;
+    final public function getTrace(): array
+    {
+        // ...
+    }
 
-    final public function getTraceAsString(): string;
+    final public function getTraceAsString(): string
+    {
+        // ...
+    }
 
-    final private function __clone(): void;
+    private function __clone(): void
+    {
+        // ...
+    }
 }
 ```
 

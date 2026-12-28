@@ -708,7 +708,7 @@ $restored->unserialize($blob);
 echo $restored->getType(); // 'int' - guard preserved
 ```
 
-:::info[Backwards compatibility]
+:::info[Backward compatibility]
 <Since v="5.13" /> `__unserialize()` accepts both the structured format **and** the legacy flat-array format of the releases before 5.13, so it can read existing serialized blobs stored in caches, sessions, or databases. There is one exception: if the old data has an element `data` that is an array, only the elements of this array are read, and all the other elements are lost with no error. When a legacy blob is loaded, the missing fields default to `insensitive = true`, `strictNull = false`, `type = null`.
 :::
 
@@ -1145,7 +1145,9 @@ The `$element` parameter of the overridden `set()` is intentionally ignored so c
 
 ## Exceptions
 
-Most exceptions thrown in the `Phalcon\Support\Collection` namespace extend `Phalcon\Support\Exception`, so a `catch (Phalcon\Support\Exception $e)` block catches them. The type guard is different: a value of a wrong type gives the native `\InvalidArgumentException`. <Since v="5.14" type="changed" /> The guard throws the subclass `InvalidValueType` (see the table below). Before 5.14 (5.13), it threw `\InvalidArgumentException` itself.
+A write on a `ReadOnlyCollection` throws an exception of type `Phalcon\Support\Collection\Exception`. <Since v="5.14" type="changed" /> This class extends `Phalcon\Support\Exception`, so a `catch (Phalcon\Support\Exception $e)` block also catches it. Before 5.14, it extended `\Exception`.
+
+The type guard is different: a value of a wrong type gives the native `\InvalidArgumentException`. <Since v="5.14" type="changed" /> The guard throws the subclass `InvalidValueType` (see the table below). Before 5.14 (5.13), it threw `\InvalidArgumentException` itself.
 
 ### Granular Exceptions
 

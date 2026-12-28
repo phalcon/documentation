@@ -30,7 +30,7 @@ $eventsManager->attach(
 ```
 
 :::info[NOTE]
-The legacy string-based `fire()` method still works for backwards compatibility. You can gradually migrate to PSR-14 style events. See [Legacy Events Manager](/6/events/) for the old documentation.
+The legacy string-based `fire()` method still works for backward compatibility. You can gradually migrate to PSR-14 style events. See [Legacy Events Manager](/6/events/) for the old documentation.
 :::
 
 ## PSR-14 Compliance
@@ -391,7 +391,7 @@ $eventsManager->attach(
 );
 ```
 
-## Backwards Compatibility
+## Backward Compatibility
 The old `fire()` method and the new `dispatch()` method share the same underlying listener queue. This means:
 
 - Listeners registered with `attach()` are triggered by **both** `fire()` and `dispatch()`

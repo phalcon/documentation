@@ -1209,7 +1209,7 @@ try {
 
 <Since v="5.13" />
 
-The manager memoizes `method_exists()` results for the object-method dispatch path - a plain-object listener whose method name matches the event. The cache is keyed by handler class so a class that never gains methods at runtime stops paying the lookup cost from the second `fire()` onwards. The cache covers only the OBJECT_METHOD dispatch path (listener type `2`); closures, `[$obj, 'method']` callables, and generic callables are unaffected.
+The manager memoizes `method_exists()` results for the object-method dispatch path - a plain-object listener whose method name matches the event. The cache is keyed by handler class so a class that never gains methods at runtime stops paying the lookup cost from the second `fire()` onward. The cache covers only the OBJECT_METHOD dispatch path (listener type `2`); closures, `[$obj, 'method']` callables, and generic callables are unaffected.
 
 In long-running processes that load many distinct listener classes over time the cache grows alongside the class set. <Since v="5.14" /> Call `setMethodExistsCacheLimit()` to drop the cache when adding a new class would exceed the cap; the lookup re-warms on subsequent fires.
 
@@ -1453,7 +1453,9 @@ class EventsManager implements ManagerInterface
 
 <Since v="5.13" type="changed" /> The interface also has these methods: `addSubscriber()`, `arePrioritiesEnabled()`, `clearSubscribers()`, `collectResponses()`, `enablePriorities()`, `getResponses()`, `getSubscribers()`, `isCollecting()`, `isValidHandler()` and `removeSubscriber()`. Before 5.13, it had only the methods of the example.
 
-Instead of implementing the interface from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly, and override `fire()`. In 5.13, `fire()` is `final`, thus a subclass cannot override it.
+Instead of implementing the interface from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly, and override `fire()`. <Since v="5.14" type="changed" /> A subclass can override `fire()`. Before 5.14 (5.13), the method was `final`.
+
+<Since v="5.20" type="changed" /> The signature of your method must be `fire(string $eventType, $source, $data = null, bool $cancelable = true, $stopOnFalse = null)`. Before 5.20, `fire()` did not have the parameter `$stopOnFalse`, but a subclass with this parameter also works.
 
 ### Extending the Built-in Manager
 

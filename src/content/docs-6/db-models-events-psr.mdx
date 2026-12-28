@@ -143,7 +143,7 @@ When a model triggers a lifecycle event (e.g. during `save()`), the following ha
 3. For **each class** in the model's hierarchy (the model class, its parent classes, and its interfaces), the events manager dispatches:
    - A **wildcard** event keyed by the class name (e.g. `MyApp\Models\Invoices`)
    - A **specific** event keyed by class and event name (e.g. `MyApp\Models\Invoices:prepareSave`)
-4. The legacy `modelsManager->notifyEvent()` is also called for backwards compatibility
+4. The legacy `modelsManager->notifyEvent()` is also called for backward compatibility
 
 This hierarchy dispatch means a single listener attached to a parent class or interface will fire for **all** models in that hierarchy.
 

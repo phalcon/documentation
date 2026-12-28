@@ -2543,10 +2543,8 @@ class MyValidator extends AbstractValidator
 {
     public function validate(Validation $validation, $field): bool
     {
-        // If the field is `name` we must stop the chain
-        if ($field === 'name') {
-            $this->setOption('cancelOnFail', true);
-        }
+        // The chain must stop only for the field `name`
+        $this->setOption('cancelOnFail', $field === 'name');
 
         // ... for a value that is not valid, call `$validation->appendMessage()`
         // and return `false`
@@ -2555,6 +2553,8 @@ class MyValidator extends AbstractValidator
     }
 }
 ```
+
+The chain stops only if `validate()` returns `false`.
 
 ## Empty Values
 

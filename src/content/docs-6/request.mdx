@@ -193,7 +193,7 @@ $email = $request->getPost('userEmail', null, 'some@example.com');
 
 ### Put
 
-The request object parses the PUT stream that has been received internally. You can retrieve the data stored in the array by calling the `getPut()` method as follows:
+The request object parses the PUT stream that has been received internally. You can retrieve the data stored in the array by calling the `getPut()` method.
 
 `getPatch()` does the same for a `PATCH` request, with the same parameters.
 
@@ -262,20 +262,23 @@ To make the sanitization process easier, when retrieving such fields, [Phalcon\H
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Filter\Filter;
 use Phalcon\Http\Request;
 
-$container = new Di();
+$container = new FactoryDefault();
 
 $container->set(
     'request',
-    function () {
+    function () use ($container) {
         $request = new Request();
+        $request->setDI($container);
         $request
             ->setParameterFilters(
                 'id', 
-                Filter::FILTER_ABSINT, 
+                [
+                    Filter::FILTER_ABSINT
+                ], 
                 [
                     'post'
                 ]

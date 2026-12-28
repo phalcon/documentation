@@ -217,6 +217,8 @@ $image->save('liquidrescale-image.jpg');
 
 Creates a composite image from two images. Accepts the second image, the mask, as a parameter.
 
+The mask changes only the transparency of the image, thus save the result in a format with transparency, for example PNG. With the `Gd` adapter, use a black and white mask: the image stays below the white parts and becomes transparent below the black parts. With the `Imagick` adapter, the image becomes transparent below the transparent parts of the mask, and the colors of the mask have no effect.
+
 The mask is read through its `render()` output, so a mask produced by a different adapter (for example an Imagick mask applied to a GD image) composites correctly. Each call performs one encode/decode round trip.
 
 ```php
@@ -229,7 +231,7 @@ $back  = new Gd('back.jpg');
 
 $front->mask($back);
 
-$front->save('mask-image.jpg');
+$front->save('mask-image.png');
 ```
 
 ### `pixelate()`
@@ -827,7 +829,7 @@ class MyImageAdapter implements AdapterInterface
 
 ## Exceptions
 
-Any exceptions thrown in the Image components will be of type [Phalcon\Image\Exception][image-exception]. You can use this exception to selectively catch exceptions thrown only from this component.
+Most exceptions thrown in the Image components are of type [Phalcon\Image\Exception][image-exception]. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ```php
 <?php
@@ -861,7 +863,7 @@ The component raises granular subclasses of `Phalcon\Image\Exception` so callers
 | `Phalcon\Image\Exceptions\CompositeFailed`      | `Phalcon\Image\Exception` | A composite/overlay operation fails inside GD or Imagick.                  |
 | `Phalcon\Image\Exceptions\ExtensionNotLoaded`   | `Phalcon\Image\Exception` | The required PHP extension (`gd` or `imagick`) is not loaded.              |
 | `Phalcon\Image\Exceptions\ImageLoadFailed`      | `Phalcon\Image\Exception` | The image file cannot be opened or decoded. The `Gd` adapter also throws it for an existing file that is not an image. For such a file, the `Imagick` adapter does not throw it: the PHP extension throws an `ImagickException`, which is not a `Phalcon\Image\Exception`. |
-| `Phalcon\Image\Exceptions\ImageTooLarge`        | `Phalcon\Image\Exception` | The image has more pixels than the limit of the adapter.                   |
+| `Phalcon\Image\Exceptions\ImageTooLarge`        | `Phalcon\Image\Exception` | The image has more pixels than `$maxPixels`, the last parameter of the constructor of the adapter (default `50000000`). |
 | `Phalcon\Image\Exceptions\InvalidColor`         | `Phalcon\Image\Exception` | A hex color passed to `background()` or `text()` is not valid.             |
 | `Phalcon\Image\Exceptions\MissingDimensions`    | `Phalcon\Image\Exception` | An operation needs both width and height but neither has been computed.    |
 | `Phalcon\Image\Exceptions\MissingHeight`        | `Phalcon\Image\Exception` | An operation needs a height value and none has been supplied.              |

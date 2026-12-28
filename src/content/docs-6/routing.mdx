@@ -1234,7 +1234,7 @@ class RouterProvider implements ServiceProviderInterface
 
 #### Building a Router Without Routes
 
-The factory's `newInstance()` method returns a bare router without loading any configuration. This is occasionally useful when you want the factory's construction signature but plan to attach routes imperatively afterwards:
+The factory's `newInstance()` method returns a bare router without loading any configuration. This is occasionally useful when you want the factory's construction signature but plan to attach routes imperatively afterward:
 
 ```php
 <?php
@@ -1789,7 +1789,7 @@ $container['router'] = function () {
 
     $router->addModuleResource(
         'admin', 
-        'Invoices', 
+        'Admin\Controllers\Invoices', 
         '/admin/invoices'
     );
 

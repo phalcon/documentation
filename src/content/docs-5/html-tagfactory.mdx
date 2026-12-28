@@ -522,7 +522,12 @@ The code and output below have been formatted for readability
 
 **Calls of the same helper**
 
-The tag factory uses the same object for each call of a helper. <Since v="5.4" type="changed" /> The helpers `link`, `meta`, `script` and `style` keep their elements when you call them again. Thus a second `script()` in the same request also shows the elements of the first one. To remove the elements, call the method `reset()` of the helper. Before 5.4, each call of the helper removed its elements, and there was no method `reset()`.
+The tag factory uses the same object for each call of a helper. These helpers keep data from the earlier calls in the same request:
+
+- `inputSelect` keeps the value of `selected()`. Call `selected()` for each list, before `add()`. For a list with no selected option, use `selected('')`.
+- `breadcrumbs` <Since v="5.9" /> keeps its entries. To remove them, call `clear()`.
+- <Since v="5.13" /> `inputCheckbox`, `inputRadio` and `inputSelect` keep the value of `strict()`.
+- <Since v="5.4" type="changed" /> `link`, `meta`, `script` and `style` keep their elements. Thus a second `script()` also shows the elements of the first one. To remove the elements, call the method `reset()` of the helper. Before 5.4, each call of the helper removed its elements, and there was no method `reset()`.
 
 **Boolean HTML5 attributes**
 
@@ -933,6 +938,7 @@ $lastAttributes = [
 $breadcrumbs = $tagFactory->breadcrumbs();
 
 $breadcrumbs
+    ->setAttributes(['class' => 'flex items-center py-4 overflow-x-auto whitespace-nowrap'])
     ->setTemplate($mainTemplate, $lineTemplate, $lastTemplate)
     ->setSeparator($separator)
     ->add('', '#', $homeIcon, $homeAttributes)
@@ -1128,7 +1134,7 @@ $helper  = new Doctype($escaper);
 echo $helper(Doctype::XHTML11, '-:-');
 // <!DOCTYPE html
 //     PUBLIC "-//W3C//DTD XHTML 1.1//EN"-:-
-//     "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\">-:-
+//     "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">-:-
 ```
 
 ### `element`
@@ -1271,7 +1277,7 @@ echo $helper('/my-url', $options);
 //    src="/my-url" 
 //    id="my-id" 
 //    name="my-name" 
-//    class="my-class">
+//    class="my-class" />
 ```
 
 ### `inputCheckbox`
@@ -1369,7 +1375,7 @@ echo $helper('roles', $options, ['admin', 'editor'], ['class' => 'role-input']);
 // <label for="roles_admin">Administrator</label>
 // <input type="checkbox" id="roles_editor" name="roles" value="editor" class="role-input" checked="checked">
 // <label for="roles_editor">Editor</label>
-// <input type="checkbox" id="roles_viewer" name="roles" value="viewer" disabled="disabled" class="role-input">
+// <input type="checkbox" id="roles_viewer" name="roles" value="viewer" class="role-input" disabled="disabled">
 // <label for="roles_viewer">Viewer</label>
 ```
 
@@ -1434,9 +1440,9 @@ $options = [
 
 echo $helper('test-name', 'test-value', $options);
 // <input type="color"
-//    value="test-value"
 //    id="my-id"
 //    name="my-name"
+//    value="test-value"
 //    class="my-class">
 
 // Switch the rendered type at runtime

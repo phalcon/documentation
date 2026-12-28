@@ -815,7 +815,7 @@ The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now 
 The [Phalcon\Forms\Element\Select][forms-element-select] supports the `useEmpty` option to enable the use of a blank element within the list of available options. The options `emptyText` and `emptyValue` are optional, which allow you to customize, respectively, the text and the value of the empty element
 
 :::info[NOTE]
-`Phalcon\Forms\Element\Select::render()` delegates to `Phalcon\Tag\Select::selectField()` for backwards compatibility with multiselect (`array` values). The newer `Phalcon\Html\Helper\Input\Select` only supports a single selected value and is not used by `Forms\Element\Select` directly. An option whose value is an array makes an option group. If you need per-option attributes, use `TagFactory`'s `inputSelect` helper with `fromData()` and `SelectDataInterface` instead.
+`Phalcon\Forms\Element\Select::render()` delegates to `Phalcon\Tag\Select::selectField()` for backward compatibility with multiselect (`array` values). The newer `Phalcon\Html\Helper\Input\Select` only supports a single selected value and is not used by `Forms\Element\Select` directly. An option whose value is an array makes an option group. If you need per-option attributes, use `TagFactory`'s `inputSelect` helper with `fromData()` and a class that implements `Phalcon\Contracts\Html\Helper\Input\SelectData` instead.
 :::
 
 You can also create your own elements by extending the [Phalcon\Forms\Element\AbstractElement][forms-element-abstractelement] abstract class.
@@ -1062,8 +1062,11 @@ The injected value flows through the regular `bind()` pipeline: whitelist filter
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Forms\Element\CheckGroup;
 use Phalcon\Forms\Form;
+
+$container = new FactoryDefault();
 
 $form = new Form();
 $form->add(
@@ -1831,7 +1834,7 @@ The component raises granular exceptions so callers can catch a specific failure
 | `Phalcon\Forms\Exceptions\FormElementNameRequired` | `\InvalidArgumentException` | An element is added without a name.                                              |
 | `Phalcon\Forms\Exceptions\FormNotInLocator`        | `Phalcon\Forms\Exception` | A named form is requested from the locator but has not been registered.          |
 | `Phalcon\Forms\Exceptions\FormNotRegistered`       | `Phalcon\Forms\Exception` | A form name lookup fails after the locator is fully built.                       |
-| `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | `bind()` is given a value that is not an object.                                 |
+| `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | The entity that the constructor of the form gets is not an object.               |
 | `Phalcon\Forms\Exceptions\InvalidFilterType`       | `Phalcon\Forms\Exception` | A filter set on an element is not a string or array of strings.                  |
 | `Phalcon\Forms\Exceptions\InvalidJsonSchema`       | `Phalcon\Forms\Exception` | A JSON schema fed to the builder is not decodable.                               |
 | `Phalcon\Forms\Exceptions\JsonSchemaNotArray`      | `Phalcon\Forms\Exception` | A JSON schema decodes to a value that is not an array.                           |

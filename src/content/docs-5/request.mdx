@@ -270,20 +270,23 @@ To make the sanitization process easier, when retrieving such fields, [Phalcon\H
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Filter\Filter;
 use Phalcon\Http\Request;
 
-$container = new Di();
+$container = new FactoryDefault();
 
 $container->set(
     'request',
-    function () {
+    function () use ($container) {
         $request = new Request();
+        $request->setDI($container);
         $request
             ->setParameterFilters(
                 'id', 
-                Filter::FILTER_ABSINT, 
+                [
+                    Filter::FILTER_ABSINT
+                ], 
                 [
                     'post'
                 ]
@@ -646,7 +649,7 @@ The method returns an array of [Phalcon\Http\Request\File][http-request-file] ob
 
 | Name                                | Description                                                                                                         |
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| `getError(): int`                   | Returns any error that happened with this file                                                                      |
+| `getError(): int`                   | Returns the error code of the upload. <Since v="5.14" type="changed" /> The declared type is `int`. Before 5.14, it was `string \| null`, with the same value |
 | `getExtension(): string`            | Returns the extension of the file                                                                                   |
 | `getKey(): string`                  | Returns the internal key of the file                                                                                |
 | `getName(): string`                 | Returns the real name of the uploaded file                                                                          |

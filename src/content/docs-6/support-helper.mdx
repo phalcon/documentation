@@ -1663,7 +1663,7 @@ echo $result; // 'PHALCON FRAMEWORK'
 
 ## Exceptions
 
-Most exceptions thrown in the `Phalcon\Support\Helper` namespace are of type `Phalcon\Support\Exception`. You can use this exception to selectively catch exceptions thrown only from this component. The JSON helpers and `dynamic()` throw exceptions of native PHP types.
+`concat()` and `friendly()` throw exceptions of type `Phalcon\Support\Helper\Exception`, which extends `Phalcon\Support\Exception`. The JSON helpers and `dynamic()` throw exceptions of native PHP types.
 
 ### Granular Exceptions
 

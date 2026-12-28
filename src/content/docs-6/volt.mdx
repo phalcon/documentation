@@ -2276,7 +2276,7 @@ echo PHP_EOL . 'Templates compiled' . PHP_EOL;
 
 ## Exceptions
 
-Any exception thrown by Volt at compile time or render time will be of type `Phalcon\Mvc\View\Engine\Volt\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
+A syntax error in a template, and a call of a macro without a required parameter, give `Phalcon\Mvc\View\Exception`. The other exceptions of Volt are of type `Phalcon\Mvc\View\Engine\Volt\Exception`, which extends this class.
 
 ### Granular Exceptions
 
@@ -2285,30 +2285,29 @@ The engine raises granular subclasses of `Phalcon\Mvc\View\Engine\Volt\Exception
 | Class                                                                       | Parent                                   | Thrown when                                                                  |
 |-----------------------------------------------------------------------------|------------------------------------------|------------------------------------------------------------------------------|
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\CallNotSupported`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template contains a `{% call %}` statement.                                |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CannotOpenCompiledFile`            | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiled PHP file cannot be opened for writing.                          |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CannotOpenCompiledFile`            | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiled file of a layout (`{% extends %}`) cannot be read.                          |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\CorruptedStatement`                | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement is missing required AST keys.                             |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CorruptedStatementWithData`        | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement's `data` payload is malformed.                            |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidCompilationPrefix`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The `prefix` compiler option is not a string or callable returning a string. |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CorruptedStatementWithData`        | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement is missing required AST keys. `getStatement()` returns this statement.                            |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidCompilationPrefix`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | A subclass of the compiler uses a unique prefix that is not a string, or a closure that does not return a string. |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidExtension`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A registered Volt extension is not an object.                                |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidHaystack`                   | `Phalcon\Mvc\View\Engine\Volt\Exception` | A filter that needs an iterable haystack receives something else.            |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidIntermediateRepresentation` | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiler is fed an IR that is not an array.                              |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidHaystack`                   | `Phalcon\Mvc\View\Engine\Volt\Exception` | The value after the operator `in` is not an array and not a string.            |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidOptionType`                 | `Phalcon\Mvc\View\Engine\Volt\Exception` | A compiler option is given a value of the wrong type.                        |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidPathClosureReturn`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `compiledPath` callable returns a value that is not a string.              |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidPathType`                   | `Phalcon\Mvc\View\Engine\Volt\Exception` | `compiledPath` is not a string or callable.                                  |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidStatement`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement has a type the compiler does not recognize.               |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidUserFilterDefinition`       | `Phalcon\Mvc\View\Engine\Volt\Exception` | A user-supplied filter is not a string or callable.                          |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidUserFunctionDefinition`     | `Phalcon\Mvc\View\Engine\Volt\Exception` | A user-supplied function is not a string or callable.                        |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidPathClosureReturn`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The closure of the `path` option returns a value that is not a string.              |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidPathType`                   | `Phalcon\Mvc\View\Engine\Volt\Exception` | The `path` option is not a string and not a closure.                                  |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidStatement`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement has no type.                                              |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidUserFilterDefinition`       | `Phalcon\Mvc\View\Engine\Volt\Exception` | A user-supplied filter is not a string and not a closure.                          |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidUserFunctionDefinition`     | `Phalcon\Mvc\View\Engine\Volt\Exception` | A user-supplied function is not a string and not a closure.                        |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\MacroAlreadyDefined`               | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `{% macro %}` is declared with a name already used in the current scope.   |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\MacroNotFound`                     | `Phalcon\Mvc\View\Engine\Volt\Exception` | A macro call references a name that has not been defined.                    |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\MbstringRequired`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A filter that needs `mbstring` is used while the extension is not loaded.    |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotFound`              | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `{% include %}` references a template that cannot be located.              |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotFound`              | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template does not exist, for example in `{% include %}` or `{% extends %}`.              |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotOpenable`           | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template file exists but cannot be opened for reading.                     |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplatePathCollision`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template and its compiled output resolve to the same path.                 |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltExpression`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | An AST expression has an unrecognized node.                                  |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilter`                 | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `\|filter` reference does not match any built-in or registered filter.      |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilterType`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | A filter definition has an unrecognized type.                                |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilterType`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | The filter after `\|` is not a name, for example `{{ a\|5 }}`.                                |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltStatement`              | `Phalcon\Mvc\View\Engine\Volt\Exception` | A statement type returned by the parser is not handled by the compiler.      |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\VoltDirectoryNotWritable`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiled-templates directory cannot be created or is not writable.       |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\VoltDirectoryNotWritable`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The directory for the compiled files does not exist or is not writable.       |
 
 [abs]: https://php.net/manual/en/function.abs.php
 [addslashes]: https://php.net/manual/en/function.addslashes.php
