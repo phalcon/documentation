@@ -227,6 +227,10 @@ You can also set the padding used by the component by using `setPadding()`. By d
 * `PADDING_SPACE`
 * `PADDING_ZERO`
 
+The component adds and removes a padding only for a cipher with a name that ends with `cbc`. The default cipher `aes-256-cfb` does not use a padding. With `PADDING_DEFAULT`, the component adds no padding, and OpenSSL adds its own padding.
+
+<Since v="5.15" type="changed" /> With a `cbc` cipher, `decrypt()` removes the padding of each constant also from a text with multibyte characters. Before 5.15, bytes of the padding could stay at the end of such a text, with no exception: with `PADDING_PKCS7` and `PADDING_ZERO` in 5.0 to 5.14, with `PADDING_ISO_IEC_7816_4` and `PADDING_SPACE` in 5.0 to 5.13, and with `PADDING_ANSI_X_923` and `PADDING_ISO_10126` in 5.0 to 5.8. `PADDING_DEFAULT` is correct in all minors. For these older minors, encrypt new data with it.
+
 ## Dependency Injection
 
 As with most Phalcon components, you can store the [Phalcon\Encryption\Crypt][crypt] object in your [Phalcon\Di][di] container. By doing so, you will be able to access your configuration object from controllers, models, views, and any component that implements `Injectable`.

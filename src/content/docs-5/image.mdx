@@ -75,10 +75,7 @@ Each adapter offers getters to provide information about the component:
 
 ## Blank Images
 
-<Since v="5.15" /> Each adapter can create a blank, in-memory canvas instead of loading a file. Call the static `create()` method with the width and height in pixels. It returns a ready-to-use adapter that you can draw on, composite onto, and save.
-
-- `Phalcon\Image\Adapter\Gd::create()` creates a true-color canvas
-- `Phalcon\Image\Adapter\Imagick::create()` creates a transparent canvas
+<Since v="5.15" /> Each adapter can create a blank, in-memory canvas instead of loading a file. Call the static `create()` method with the width and height in pixels. It returns a ready-to-use adapter that you can draw on, composite onto, and save. `Phalcon\Image\Adapter\Gd::create()` creates a true-color canvas, and `Phalcon\Image\Adapter\Imagick::create()` creates a transparent canvas.
 
 ```php
 <?php
@@ -92,7 +89,7 @@ $image->background('#ffffff');
 $image->save('canvas.png');
 ```
 
-The constructor also creates a blank canvas when the supplied file does not exist and both a width and a height are given. That dual behavior is kept for backward compatibility but is slated for removal in a future major version; use `create()` for new code.
+The constructor also creates a blank canvas when the supplied file does not exist and both a width and a height are given. That dual behavior is kept for backward compatibility but is slated for removal in a future major version. <Since v="5.15" /> Use `create()` for new code.
 
 ```php
 <?php

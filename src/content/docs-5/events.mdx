@@ -1200,7 +1200,7 @@ $eventsManager = new EventsManager();
 $eventsManager->setMethodExistsCacheLimit(256);
 ```
 
-The default value `0` preserves the original unbounded behavior. `getMethodExistsCacheLimit()` returns the current cap.
+<Since v="5.14" /> The default value `0` preserves the original unbounded behavior. `getMethodExistsCacheLimit()` returns the current cap.
 
 ## Controllers
 
@@ -1410,8 +1410,8 @@ class EventsManager implements ManagerInterface
 
 Instead of implementing the contract from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly. `fire()` is not `final`, so a subclass can hook the dispatch lifecycle. Two protected extension seams are provided so common cases do not require reimplementing `fire()` itself:
 
-- `beforeFire(string $eventType, object $source, mixed $data = null, bool $cancelable = true): bool` runs before the event is dispatched. Returning `false` aborts the fire and `fire()` returns `null`. It runs before the no-listener short-circuit, so it observes every `fire()` call, including those with no attached listeners. The base implementation returns `true`.
-- `afterFire(mixed $status, string $eventType, object $source, mixed $data = null, bool $cancelable = true): mixed` runs after the event has been dispatched. It receives the computed dispatch result as `$status` and returns the value `fire()` hands back to its caller. The base implementation returns `$status` unchanged.
+- `beforeFire(string $eventType, $source, mixed $data = null, bool $cancelable = true): bool` runs before the event is dispatched. Returning `false` aborts the fire and `fire()` returns `null`. It runs before the no-listener short-circuit, so it observes every `fire()` call, including those with no attached listeners. The base implementation returns `true`.
+- `afterFire(mixed $status, string $eventType, $source, mixed $data = null, bool $cancelable = true): mixed` runs after the event has been dispatched. It receives the computed dispatch result as `$status` and returns the value `fire()` hands back to its caller. The base implementation returns `$status` unchanged.
 
 Within `fire()` the seams sit around the dispatch in this order:
 
@@ -1445,7 +1445,7 @@ class QueueAwareManager extends EventsManager
      */
     protected function beforeFire(
         string $eventType,
-        object $source,
+        $source,
         mixed $data = null,
         bool $cancelable = true
     ): bool {
@@ -1464,7 +1464,7 @@ class QueueAwareManager extends EventsManager
     protected function afterFire(
         mixed $status,
         string $eventType,
-        object $source,
+        $source,
         mixed $data = null,
         bool $cancelable = true
     ): mixed {

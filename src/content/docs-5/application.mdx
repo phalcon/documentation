@@ -759,7 +759,7 @@ The component raises granular subclasses so callers can catch a specific failure
 
 <Since v="5.15" type="changed" /> `Phalcon\Mvc\Application\Exceptions\InvalidModuleDefinition` reports which module was rejected and why. Before 5.15, the message was always `Invalid module definition`, and the constructor had no parameters.
 
-The constructor accepts an optional module name and reason, both folded into the exception message. Both parameters are optional, so `new InvalidModuleDefinition()` still produces the base `Invalid module definition` message.
+<Since v="5.15" /> The constructor accepts an optional module name and reason, both folded into the exception message. Both parameters are optional, so `new InvalidModuleDefinition()` still produces the base `Invalid module definition` message.
 
 ```php
 <?php

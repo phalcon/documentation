@@ -343,6 +343,8 @@ echo $garble->getData(); // "I came, I saw, I conquered."
 
 <Since v="5.14" type="changed" /> The interface does not extend the PHP interface [Serializable][serializable]. Before 5.14, it did, and PHP 8.1 or later gave a deprecation message for a custom class without `__serialize()` and `__unserialize()`.
 
+After `unserialize()`, the adapters call `isSuccess()`, if the serializer has this method. When it returns `false`, the entry resolves to the default value. <Since v="5.15" type="changed" /> A custom serializer that implements the interface directly (as above) is not required to declare `isSuccess()`. Before 5.15, the adapters always called the method, and a serializer without it gave a PHP `Error` when an entry was read.
+
 ## Serializer Factory
 
 Although all serializer classes can be instantiated using the `new` keyword, Phalcon offers the [Phalcon\Storage\SerializerFactory][storage-serializerfactory] class, so that developers can instantiate serializer classes. All the above serializers are registered in the factory and lazy loaded when called. The factory also allows you to register additional (custom) serializer classes. The only thing to consider is choosing the name of the serializer in comparison to the existing ones. If you define the same name, you will overwrite the built-in one. The objects are cached in the factory so if you call the `newInstance()` method with the same parameters during the same request, you will get the same object back.
@@ -414,7 +416,7 @@ A consequence of the stripping is that a key whose name happens to start with th
 :::
 
 :::info[NOTE]
-The adapters differ in counter atomicity and in how `getKeys()` is implemented - for example `Redis` enumerates keys with a non-blocking `SCAN`, while `Stream` walks the directory tree. See the [adapter capability matrix](/5/storage/#capability-matrix) in the Storage documentation for the per-adapter details.
+The adapters differ in counter atomicity and in how `getKeys()` is implemented - for example `Redis` enumerates keys with a non-blocking `SCAN`, while `Stream` walks the directory tree. See the [adapter capability matrix](/5/storage/#capability-matrix) in the Storage documentation for the per-adapter details. <Since v="5.15" type="changed" /> `getKeys()` of the `Redis` adapter uses `SCAN`. Before 5.15, it used the `KEYS` command, which blocks the server while it runs.
 :::
 
 To construct one of these objects, you will need to pass a [Phalcon\Storage\SerializerFactory][storage-serializerfactory] object in the constructor and optionally some parameters required for the adapter of your choice. The list of options is outlined below.
@@ -872,6 +874,8 @@ The two layers do not emit an identical set of events:
 * `cache:beforeDeleteMultiple` and `cache:afterDeleteMultiple` are emitted by both layers, since the facade delegates `deleteMultiple()` to the adapter method of the same name.
 
 The events `beforeGet`, `beforeHas` and `beforeSet` fire only after key validation passes, so an operation that throws on an invalid key does not emit its `before*` event. `getMultiple()` and `deleteMultiple()` validate each key after their `before*` event. <Since v="5.15" type="changed" /> `beforeDelete` and `beforeSetMultiple` also fire only after key validation passes. Before 5.15 (5.8 to 5.14), these two events fired before it.
+
+<Since v="5.15" type="changed" /> An adapter does not emit nested events from the steps that an operation performs internally, for example `beforeHas` from `get()`. Before 5.15 (5.8 to 5.14), some adapters emitted them. For the adapters and the exceptions, see [Events](/5/storage/#events) in the Storage documentation.
 
 ## Contracts
 

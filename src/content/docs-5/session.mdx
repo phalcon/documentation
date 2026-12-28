@@ -236,9 +236,9 @@ $session
 echo $session->getId(); // 'phalcon-id'
 ```
 
-<Since v="5.15" type="changed" /> An id containing any other character is rejected with `Phalcon\Session\Exceptions\InvalidSessionId`, matching the validation `start()` already performs on the session cookie. Before 5.15, `setId()` did not check the id.
+<Since v="5.15" type="changed" /> An empty id, or an id containing any other character, is rejected with `Phalcon\Session\Exceptions\InvalidSessionId`, matching the validation `start()` already performs on the session cookie. Before 5.15, `setId()` did not check the id.
 
-<Since v="5.14" type="changed" /> `start()` accepts a session cookie that has a `,` or a `-` in the id. Before 5.14, it accepted only letters and digits. It ignored all other cookies, and the visitor lost the session.
+<Since v="5.14" type="changed" /> `start()` accepts a session cookie that has a `,` or a `-` in the id. Before 5.14, it accepted only letters and digits. It ignored a session cookie with any other character, and the visitor lost the session.
 
 ### Name
 

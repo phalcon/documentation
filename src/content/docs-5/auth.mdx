@@ -290,7 +290,7 @@ Adapters load user rows and verify passwords. All three share password verificat
 ],
 ```
 
-The `memory` and `stream` adapters accept the same optional `model` key. <Since v="5.15" type="changed" /> In the three adapters, a configured `model` that does not implement `Phalcon\Contracts\Auth\AuthUser` throws `Phalcon\Auth\Exceptions\DoesNotImplement` when a user is hydrated. Before 5.15, there was no check when a user was hydrated, and `attempt()` or `validate()` gave a `TypeError`.
+The `memory` and `stream` adapters accept the same optional `model` key. <Since v="5.15" type="changed" /> In the three adapters, a configured `model` that does not implement `Phalcon\Contracts\Auth\AuthUser` throws `Phalcon\Auth\Exceptions\DoesNotImplement` when a user is hydrated. Before 5.15, there was no check when a user was hydrated. With the session guard, `attempt()` or `validate()` gave a `TypeError`. The token guard accepted the object.
 
 :::warning[SECURITY]
 The remember-me token is matched by your model's `getRememberToken()` implementation, which the framework calls with the token from the cookie. Store a hash of the token, not the plaintext value, and look it up in constant time, for example with an indexed exact-match query or `hash_equals()` when comparing in PHP. A plaintext token column turns a database or backup leak into account takeover.

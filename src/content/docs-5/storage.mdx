@@ -408,7 +408,7 @@ $adapter = new Memory(new SerializerFactory());
 $adapter->setMaxItems(10000);
 ```
 
-The default value `0` preserves the original unbounded behavior. `getMaxItems()` returns the current cap. Eviction is FIFO by insertion order; existing keys updated via `set()` are not promoted.
+<Since v="5.14" /> The default value `0` preserves the original unbounded behavior. `getMaxItems()` returns the current cap. Eviction is FIFO by insertion order; existing keys updated via `set()` are not promoted.
 
 ### `Redis`
 
@@ -828,9 +828,11 @@ The [Phalcon\Storage\AbstractAdapter][storage-adapter-abstractadapter] object im
 | `afterDecrement`       | Fires after the value has been decremented    |         No         |
 
 :::info[NOTE]
-<Since v="5.15" type="changed" /> A public operation fires its own `before`/`after` pair, and a `get()` or `increment()` does not emit nested `beforeHas`/`afterHas` (or `beforeGet`/`beforeSet`) events from the steps it performs internally. Before 5.15 (5.8 to 5.14), `increment()`, `decrement()` and `delete()` of the `Stream` adapter emitted these nested events. In 5.8 and in 5.12 to 5.14, `get()` of the `Apcu`, `Libmemcached`, `Memory` and `Redis` adapters also emitted `beforeHas` and `afterHas`.
+<Since v="5.15" type="changed" /> An operation in this table fires its own `before`/`after` pair, and a `get()` or `increment()` does not emit nested `beforeHas`/`afterHas` (or `beforeGet`/`beforeSet`) events from the steps it performs internally. Before 5.15 (5.8 to 5.14), `increment()`, `decrement()` and `delete()` of the `Stream` adapter emitted these nested events. In 5.8 and in 5.12 to 5.14, `get()` of the `Apcu`, `Libmemcached`, `Memory`, `Redis` and `RedisCluster` adapters also emitted `beforeHas` and `afterHas`.
 
-A `set()` with a lifetime of zero or less also emits `beforeDelete` and `afterDelete`, because the adapter deletes the entry. The `Weak` adapter does not use the lifetime.
+Two operations also emit `beforeDelete` and `afterDelete`, because the adapter deletes the entry: a `set()` with a lifetime of zero or less, and a `get()` of the `Weak` adapter for an object that does not exist anymore. The `Weak` adapter does not use the lifetime.
+
+`clear()` and `getKeys()` fire no events. `setForever()` fires the events of `set()` with the `Memory` and `Weak` adapters, and no events with the other adapters.
 :::
 
 ## Exceptions

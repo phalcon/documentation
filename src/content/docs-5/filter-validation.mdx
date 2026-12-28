@@ -940,6 +940,8 @@ $validator->add(
 );
 ```
 
+<Since v="5.14" /> The `File` validator has the `aspectRatio` and `messageAspectRatio` options, as in this example. They use the [AspectRatio](#file-resolution-aspectratio) validator.
+
 <Since v="5.17" /> The File validator forwards an `allowWildcards` option to the [File MimeType](#file-mimetype) check it builds from `allowedTypes`. Set it to `true` to treat each `allowedTypes` entry as an anchored regular expression:
 
 ```php
@@ -964,8 +966,6 @@ $validator->add(
     )
 );
 ```
-
-<Since v="5.14" /> The `File` validator has the `aspectRatio` and `messageAspectRatio` options, as in this example. They use the [AspectRatio](#file-resolution-aspectratio) validator.
 
 Each file validator checks the upload before it checks the file:
 

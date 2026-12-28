@@ -91,7 +91,7 @@ echo $breadcrumbs->render();
 
 <Since v="5.20" type="changed" /> `render()` escapes the text and the links. Before 5.20, it did not: escape a value that comes from a user before you add it.
 
-<Since v="5.15" type="changed" /> When no crumbs have been added, `render()` returns an empty string. Before 5.15, PHP gave a warning, and `render()` returned a `<dl>` with one empty crumb.
+<Since v="5.15" type="changed" /> When no crumbs have been added, `render()` returns an empty string. Before 5.15, PHP gave a notice, and `render()` returned a `<dl>` with one empty crumb.
 
 ```php
 public function setSeparator(string $separator)

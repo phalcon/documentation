@@ -408,6 +408,8 @@ The action has no `dry-run` parameter. Thus, the dispatcher does not send that o
 
 ## Previous Dispatch Accessors
 
+<Since v="5.15" />
+
 The [Phalcon\Cli\Dispatcher][cli-dispatcher] exposes the same previous-dispatch getters as `Phalcon\Mvc\Dispatcher`. After a `forward()`, they return the task, action, and namespace that were active before the forward took place.
 
 ```php
@@ -596,7 +598,7 @@ $console->registerModules(
 );
 ```
 
-For array definitions, the class named by `className` is resolved from the container and its `registerAutoloaders()` and `registerServices()` methods are called automatically. For closure definitions, the closure body is responsible for any service registration; `registerAutoloaders()` and `registerServices()` are not called.
+For array definitions, the class named by `className` is resolved from the container and its `registerAutoloaders()` and `registerServices()` methods are called automatically. <Since v="5.14" /> For closure definitions, the closure body is responsible for any service registration; `registerAutoloaders()` and `registerServices()` are not called.
 
 <Since v="5.14" type="changed" /> A module name that was never registered raises `Phalcon\Application\Exceptions\ModuleNotRegistered`. A definition that is neither an array nor a `Closure` raises `Phalcon\Cli\Console\Exceptions\InvalidModuleDefinition`. Before 5.14, the two cases raised `Phalcon\Cli\Console\Exception`. <Since v="5.15" type="changed" /> The message of that exception names the offending module and the reason it was rejected. Before 5.15, the message did not have this information.
 
@@ -676,7 +678,7 @@ For more details about routes and route classes, you can refer to the [Routing][
 
 Several behaviors are specific to [Phalcon\Cli\Router][cli-router] and its routes:
 
-- <Since v="5.15" type="changed" /> `beforeMatch()` validates its callback at registration. Passing a non-callable throws `Phalcon\Cli\Router\Exceptions\BeforeMatchNotCallable` at the registration line. Before 5.15, `handle()` did this check and threw the exception.
+- <Since v="5.15" type="changed" /> `beforeMatch()` validates its callback at registration. Passing a non-callable throws `Phalcon\Cli\Router\Exceptions\BeforeMatchNotCallable` at the registration line. Before 5.15, `handle()` did this check and threw the exception (before 5.14, it threw the parent class `Phalcon\Cli\Router\Exception`).
 - `handle()` matches a string argument (or none) against the registered routes; an array argument bypasses matching and is used as the already-resolved `module`/`task`/`action`/`params`, so `wasMatched()` stays `false` and `getMatchedRoute()` returns `null`. <Since v="5.15" type="changed" /> `handle()` always returns the router instance. Before 5.15, it returned the instance only when no route matched, and `null` in all other cases.
 - `getParameters()` returns the processed parameters. The older `getParams()` is deprecated in its favor.
 - [Phalcon\Cli\Router\Route][cli-router-route] `::delimiter()` sets a process-global delimiter that each route captures at construction. Set it once during bootstrap, before any routes are created. `Route::reset()` rewinds the internal route-id sequence and is intended for test isolation only.
@@ -748,7 +750,7 @@ Module processing is aligned with `Phalcon\Mvc\Application`. An unregistered mod
 
 <Since v="5.15" type="changed" /> `Phalcon\Cli\Console\Exceptions\InvalidModuleDefinition` reports which module was rejected and why. Before 5.15, the message did not have this information, and the constructor had no parameters.
 
-The constructor accepts an optional module name and reason, both folded into the exception message. Both parameters are optional, so `new InvalidModuleDefinition()` still produces the base `Invalid module definition` message.
+<Since v="5.15" /> The constructor accepts an optional module name and reason, both folded into the exception message. Both parameters are optional, so `new InvalidModuleDefinition()` still produces the base `Invalid module definition` message.
 
 ```php
 <?php

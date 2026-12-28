@@ -137,7 +137,7 @@ $factory  = new ConfigFactory();
 $config = $factory->load($fileName);
 ```
 
-The alias applies to `load()` only. `newInstance()` requires the registered adapter name `yaml`.
+`newInstance()` requires the registered adapter name `yaml`. <Since v="5.14" /> The alias applies to `load()` only.
 
 ## Native Array
 
@@ -198,7 +198,7 @@ var_dump($config->get('app')->get('name', 'PHALCON')); // NULL
 
 <Since v="5.14" type="changed" /> When `$type` is set, every value stored in the object is validated against it. The accepted tokens are `int`, `string`, `bool`, `float`, `array`, and `object`; any other string is treated as a class or interface name and checked with `instanceof`. A value that fails the check raises `Phalcon\Support\Collection\Exceptions\InvalidValueType`. This exception belongs to the `Phalcon\Support` hierarchy and does not extend [Phalcon\Config\Exception][config-exception]. Before 5.14 (5.13), `$type` had no effect in a configuration object.
 
-The guard applies to leaf values at every nesting depth. Array values are not themselves validated: they become nested [Phalcon\Config\Config][config] objects, and the guard is applied to the values inside them.
+<Since v="5.14" /> The guard applies to leaf values at every nesting depth. Array values are not themselves validated: they become nested [Phalcon\Config\Config][config] objects, and the guard is applied to the values inside them.
 
 ```php
 <?php

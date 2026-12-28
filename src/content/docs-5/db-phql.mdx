@@ -2514,7 +2514,7 @@ $builder->orderBy(
 );
 ```
 
-<Since v="5.14" type="changed" /> An array item can also be an expression with spaces, such as `CASE WHEN inv_status_flag = 1 THEN 0 ELSE 1 END ASC`. Before 5.14, the builder kept only the first two words of such an item. For these minors, set the full clause as a string.
+<Since v="5.14" type="changed" /> An array item can also be an expression with spaces, such as `CASE inv_status_flag WHEN 1 THEN 0 ELSE 1 END ASC`. Before 5.14, the builder kept only the first two words of such an item. For these minors, set the full clause as a string.
 
 ```php
 public function orHaving(

@@ -69,7 +69,7 @@ Every adapter requires options to operate properly. These options are passed as 
 | `repository`    | [Phalcon\Paginator\RepositoryInterface][paginator-repositoryinterface] - A repository object setting up the resultset. For more about repositories see below.              |
 
 :::info[NOTE]
-Every adapter requires the `limit` option, and the [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] adapter requires the `model` option. <Since v="5.15" type="changed" /> A missing option throws `Phalcon\Paginator\Exceptions\MissingRequiredParameter` from the constructor. Before 5.15, only the query builder adapters did this check. The [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] and [Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray] adapters accepted the array, and then `paginate()` gave PHP warnings and not a correct page.
+Every adapter requires the `limit` option, and the [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] adapter requires the `model` option. <Since v="5.15" type="changed" /> A missing option throws `Phalcon\Paginator\Exceptions\MissingRequiredParameter` from the constructor. Before 5.15, only the query builder adapters did this check. The [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] and [Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray] adapters accepted the array. For a missing `limit`, `paginate()` gave PHP warnings and not a correct page. For a missing `model`, it gave a `TypeError`. Before 5.14, the query builder adapters threw the parent class `Phalcon\Paginator\Exception`.
 :::
 
 The methods exposed are:
@@ -180,7 +180,7 @@ Unlike offset-based pagination, this adapter does not use `LIMIT n OFFSET k`. In
 **Requirements and limitations:**
 
 - `cursorColumn` must be a unique, indexed column (typically the primary key).
-- The cursor column must hold numeric values. <Since v="5.15" type="changed" /> When there is a next page, a non-numeric value (for example a UUID) throws `Phalcon\Paginator\Exceptions\InvalidCursorColumn`. Before 5.15 (5.13 and 5.14), the value was cast to an integer, and `getNext()` returned an incorrect cursor.
+- The cursor column must hold numeric values. <Since v="5.15" type="changed" /> When there is a next page, a non-numeric value (for example a UUID) throws `Phalcon\Paginator\Exceptions\InvalidCursorColumn`. Before 5.15 (5.13 and 5.14), the value was cast to an integer, and `getNext()` returned an incorrect cursor. For a UUID that starts with a letter, this cursor was `0`, which means that there are no more pages. Thus the pagination stopped too early, with no error.
 - Pages must be traversed sequentially; random access is not supported.
 - `getTotalItems()` and `getLast()` always return `0` - no `COUNT(*)` query is issued.
 - Items are returned as an array of associative arrays, not as model objects.

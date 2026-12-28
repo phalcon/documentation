@@ -197,7 +197,7 @@ $adminFlash->error('Admin error');
 $shopFlash->success('Order placed');
 ```
 
-Each flasher reads and writes only its own key, so the two message sets stay independent across the redirect.
+<Since v="5.15" /> Each flasher reads and writes only its own key, so the two message sets stay independent across the redirect.
 
 ## Styling
 
@@ -502,7 +502,10 @@ When using the [Phalcon\Flash\Direct][flash-direct] component, to directly show 
 :::
 
 :::info[NOTE]
-`output()` is an echo API and relies on implicit flush being enabled (the default). With implicit flush disabled it does not echo; capture the rendered output instead from the value returned by `message()` (or `error()`, `notice()`, `success()`, `warning()`). <Since v="5.15" type="changed" /> In this mode, `output()` of the [Phalcon\Flash\Session][flash-session] adapter keeps the messages that it rendered. Before 5.15, it discarded them.
+With implicit flush disabled, the two adapters work differently:
+
+- [Phalcon\Flash\Direct][flash-direct]: `message()` (or `error()`, `notice()`, `success()`, `warning()`) returns the rendered output. The adapter also keeps this output, and `output()` shows it.
+- [Phalcon\Flash\Session][flash-session]: `message()` stores the message in the session and returns `null`. `output()` shows nothing, but it still removes the messages from the session. Do not call it in this mode: read the messages with `getMessages()`, which returns the text without HTML and without escaping.
 :::
 
 ## Escaping
