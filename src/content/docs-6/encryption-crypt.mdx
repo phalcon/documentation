@@ -211,7 +211,7 @@ If the cipher selected is of type `gcm` or `ccm` (what the cipher name ends with
 The tag is what authenticates a GCM/CCM ciphertext. A 4-byte tag gives only 32 bits of forgery resistance, so an attacker who can submit ciphertexts to a decrypting endpoint can forge one after about 2^32 attempts. NIST SP 800-38D recommends 12 to 16 bytes for general use. Keep the default of `16`; do not go below `12` unless a protocol you must interoperate with requires it. A future major version raises the minimum to `12`.
 :::
 
-The auth data, auth tag, and auth tag length are stored on the instance and shared by every `encrypt()` and `decrypt()` call. A `Crypt` instance shared through the [Phalcon\Di][di] container is therefore not safe for interleaved AEAD operations; use a dedicated instance per operation in that case.
+The auth data, auth tag, and auth tag length are stored on the instance and shared by every `encrypt()` and `decrypt()` call. A `Crypt` instance shared through the [Phalcon\Di\Di][di] container is therefore not safe for interleaved AEAD operations; use a dedicated instance per operation in that case.
 
 For reference, a signed payload produced by `encrypt()` has the layout `iv ‖ hmac ‖ ciphertext ‖ tag`, where `hmac` is present only when signing is enabled and `tag` is present only for `gcm` / `ccm` ciphers.
 
@@ -229,7 +229,7 @@ You can also set the padding used by the component by using `setPadding()`. By d
 
 ## Dependency Injection
 
-As with most Phalcon components, you can store the [Phalcon\Encryption\Crypt][crypt] object in your [Phalcon\Di][di] container. By doing so, you will be able to access your configuration object from controllers, models, views, and any component that implements `Injectable`.
+As with most Phalcon components, you can store the [Phalcon\Encryption\Crypt][crypt] object in your [Phalcon\Di\Di][di] container. By doing so, you will be able to access your configuration object from controllers, models, views, and any component that implements `Injectable`.
 
 An example of the registration of the service as well as accessing it is below:
 

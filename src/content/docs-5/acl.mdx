@@ -38,7 +38,7 @@ In this example, a [Role][acl-role] indicates who needs access to a specific [Co
 
 [Phalcon\Acl][acl-acl] uses adapters to manage roles and components. Two adapters are built in: [Phalcon\Acl\Adapter\Memory][acl-adapter-memory] and [Phalcon\Acl\Adapter\Storage](#storage-adapter). The memory adapter is fast but non-persistent, so you should persist the ACL (cache or file) in production to avoid rebuilding it on every request. <Since v="5.17" /> The [storage adapter](#storage-adapter) does this for you by saving the whole policy to a [Phalcon\Storage][storage] backend.
 
-The [Phalcon\Acl][acl-acl] constructor takes an adapter as its first parameter for retrieving information related to the control list.
+Create an object of one of the adapters to work with the control list.
 
 ```php
 <?php
