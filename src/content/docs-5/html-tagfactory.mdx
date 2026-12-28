@@ -26,7 +26,7 @@ use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
 
-$helper = $container->tag->newInstance('a');
+$helper = $container->get('tag')->newInstance('a');
 ```
 
 The registered names for respective helpers are:
@@ -352,8 +352,8 @@ public function inputSearch(
 ): Generic
 
 public function inputSelect(
-    string $name, 
-    string $value = null, 
+    string $indent = '    ',
+    string $delimiter = null,
     array $attributes = []
 ): Select
 
@@ -499,22 +499,17 @@ public function ulRaw(
 use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
+$tag       = $container->get('tag');
 
-$result = $container->tag->a('https://phalcon.io', 'Phalcon Website');
+$result = $tag->a('https://phalcon.io', 'Phalcon Website');
+$image  = $tag->img('https://phalcon.io/img/phalcon.png');
 
-$image  = $container
-    ->tag
-    ->img('https://phalcon.io/img/phalcon.png')
-;
-
-$result = $container
-    ->tag
-    ->a(
-        'https://phalcon.io', 
-        $image,
-        true
-    )
-;
+$result = $tag->a(
+    'https://phalcon.io', 
+    $image,
+    [],
+    true
+);
 ```
 
 ### Helpers
@@ -548,6 +543,8 @@ $result->add('/app.js', ['type' => 'text/javascript', 'async' => true]);
 echo $result;
 // <script type="text/javascript" src="/app.js" async></script>
 ```
+
+The value `false` gives an attribute with an empty value (`async=""`), which a browser also reads as `true`. To remove the attribute, use `null`.
 
 ### `a`
 
@@ -624,9 +621,9 @@ A common piece of HTML that is present in many web applications is the breadcrum
 
 An example is an application that has an `admin` module, an `invoices` area, and a `view invoice` page. Usually, you would select the `admin` module, then from the links you will choose `invoices` (list), and then clicking on one of the invoices in the list, you can view it. To represent this tree-like structure, the breadcrumbs displayed could be:
 
-```php
+```text
 Home / Admin / Invoices / Viewing Invoice [1234]
-``` 
+```
 
 Each of the words above (apart from the last one) are links to the respective pages. This way the user can quickly navigate back to a different area without having to click the back button or use another menu.
 
@@ -660,8 +657,8 @@ Adds a new crumb.
 // Adding a crumb with a link
 $breadcrumbs->add("Home", "/");
 
-// Adding a crumb with added attributes
-$breadcrumbs->add("Home", "/", ["class" => "main"]);
+// Adding a crumb with added attributes (the third argument is the icon)
+$breadcrumbs->add("Home", "/", "", ["class" => "main"]);
 
 // Adding a crumb without a link (normally the last one)
 $breadcrumbs->add("Users");
@@ -676,7 +673,7 @@ public function clear(): void
 Clears the crumbs
 
 ```php
-$breadcrumbs->clear()
+$breadcrumbs->clear();
 ```
 
 ```php
@@ -932,6 +929,8 @@ $lineAttributes = [
 $lastAttributes = [
     'class' => 'text-blue-600 dark:text-blue-400 hover:underline',
 ];
+
+$breadcrumbs = $tagFactory->breadcrumbs();
 
 $breadcrumbs
     ->setTemplate($mainTemplate, $lineTemplate, $lastTemplate)
@@ -1277,7 +1276,7 @@ echo $helper('/my-url', $options);
 
 ### `inputCheckbox`
 
-[Phalcon\Html\Helper\Checkbox][html-helper-input-checkbox] creates a `<input type="checkbox">` tag.
+[Phalcon\Html\Helper\Input\Checkbox][html-helper-input-checkbox] creates a `<input type="checkbox">` tag.
 
 <Since v="5.13" type="changed" /> `Checkbox` and `Radio` both extend the shared [Phalcon\Html\Helper\Input\AbstractChecked][html-helper-input-abstractchecked] base. The `checked` attribute matches the `value` using a loose comparison (`==`) by default, so mixed `int`/`string` form input still round-trips correctly. Call `strict(true)` to opt back into strict (`===`) matching. Before 5.13, the comparison was always strict (`===`), and `Radio` extended `Checkbox`.
 
@@ -1399,9 +1398,9 @@ To collect checked values into an array on submission, suffix the name with `[]`
 
 ### Generic input
 
-<Since v="5.13" />
+<Since v="5.13" /> [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] backs every type-only `<input>` (color, date, email, file, etc.). Pass the HTML5 `type` either as the third constructor argument, or after construction via `setType()`.
 
-[Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] backs every type-only `<input>` (color, date, email, file, etc.). Pass the HTML5 `type` either as the third constructor argument, or after construction via `setType()`.
+These are the parameters of each type-only input:
 
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|
@@ -1415,7 +1414,7 @@ To collect checked values into an array on submission, suffix the name with `[]`
 public function setType(string $type): Generic
 ```
 
-Changes the rendered `type=` attribute.
+<Since v="5.13" /> Changes the rendered `type=` attribute.
 
 <Since v="5.19" type="changed" /> The second parameter of the constructor, a `Phalcon\Html\Helper\Doctype` object, can be `null`. Before 5.19 (5.13 to 5.18), the helper gave an error without it: use `new Generic($escaper, new Doctype(), 'color')` in the example.
 
@@ -1446,7 +1445,7 @@ echo $helper('email-name', 'me@phalcon.io');
 // <input type="email" id="email-name" name="email-name" value="me@phalcon.io">
 ```
 
-When called via the factory, the `type` is baked into the recipe so you do not need to pass it yourself:
+With the factory, you do not need to give the `type`:
 
 ```php
 <?php
@@ -1480,11 +1479,11 @@ $options   = [
     'id'    => 'my-id',
 ];
 
-echo $container->tag->inputColor('test-name', 'test-value', $options);
+echo $container->get('tag')->inputColor('test-name', 'test-value', $options);
 // <input type="color"
-//    value="test-value"
 //    id="my-id"
 //    name="my-name"
+//    value="test-value"
 //    class="my-class">
 ```
 
@@ -1534,7 +1533,7 @@ The `inputPassword` factory name creates an `<input type="password">` tag. See [
 
 ### `inputRadio`
 
-[Phalcon\Html\Helper\Radio][html-helper-input-radio] creates a `<input type="radio">` tag.
+[Phalcon\Html\Helper\Input\Radio][html-helper-input-radio] creates a `<input type="radio">` tag.
 
 <Since v="5.13" type="changed" /> `Radio` does not extend `Checkbox`; both share the [Phalcon\Html\Helper\Input\AbstractChecked][html-helper-input-abstractchecked] base. The `checked` attribute matches `value` loosely (`==`) by default - call `strict(true)` to opt into strict (`===`) matching. Before 5.13, `Radio` extended `Checkbox`, and the comparison was always strict (`===`).
 
@@ -1652,12 +1651,12 @@ The `inputSearch` factory name creates an `<input type="search">` tag. See [Gene
 
 ### `inputSelect`
 
-[Phalcon\Html\Helper\Select][html-helper-input-select] creates a `<select>` tag.
+[Phalcon\Html\Helper\Input\Select][html-helper-input-select] creates a `<select>` tag.
 
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|
-| `string $name`           | The name                          |
-| `string $value`          | The value                         |
+| `string $indent`         | The indent                        |
+| `string $delimiter`      | The delimiter                     |
 | `array $attributes = []` | Additional attributes (key/value) |
 
 **Methods**
@@ -1732,10 +1731,7 @@ $options = [
  
 $result = $helper('    ', PHP_EOL, $options);
 $result
-    ->add("Ferrari", "1", ["class" => "active"])
-    ->add("Ford", "2")
-    ->add("Dodge", "3")
-    ->add("Toyota", "4")
+    ->selected("3") // before the calls of `add()`
     ->optGroup(
         'oneLabel',
         [
@@ -1748,7 +1744,11 @@ $result
         [],
         true,
     )
-    ->selected("3")
+    ->add("Ferrari", "1", ["class" => "active"])
+    ->add("Ford", "2")
+    ->add("Dodge", "3")
+    ->add("Toyota", "4")
+    ->optGroup() // closes the group
 ;
 
 echo $result;
@@ -1761,7 +1761,7 @@ echo $result;
 //            <option value="3" selected="selected">Dodge</option>
 //            <option value="4">Toyota</option>
 //        </optgroup>
-//    </select>"
+//    </select>
 ```
 
 **Data providers**
@@ -1844,7 +1844,7 @@ The `inputText` factory name creates an `<input type="text">` tag. See [Generic 
 
 ### `inputTextarea`
 
-[Phalcon\Html\Helper\TextArea][html-helper-input-textarea] creates a `<textarea>` tags
+[Phalcon\Html\Helper\Input\Textarea][html-helper-input-textarea] creates a `<textarea>` tag.
 
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|
@@ -1856,17 +1856,17 @@ The `inputText` factory name creates an `<input type="text">` tag. See [Generic 
 <?php
 
 use Phalcon\Html\Escaper;
-use Phalcon\Html\Helper\Input\TextArea;
+use Phalcon\Html\Helper\Input\Textarea;
 
 $escaper = new Escaper();
-$helper  = new TextArea($escaper);
+$helper  = new Textarea($escaper);
 $options = [
     'class' => 'my-class',
     'name'  => 'my-name',
     'id'    => 'my-id',
 ];
 
-echo $helper('click<>me', $options);
+echo $helper('test-name', 'click<>me', $options);
 // <textarea 
 //    id="my-id" 
 //    name="my-name" 
@@ -1911,16 +1911,14 @@ $options = [
     'id'    => 'my-id',
 ];
 
-echo $helper($options);
+echo $helper('click<>me', $options);
 // <label 
 //    id="my-id" 
 //    name="my-name" 
 //    class="my-class">
+//     click&lt;&gt;me
+// </label>
 ```
-
-:::info[NOTE]
-This helper creates only the opening `<label>` tag. You will need to use the `Close` helper to generate the closing `</label>` tag.
-:::
 
 ### `link`
 
@@ -2051,18 +2049,18 @@ $options = [
 $result = $helper('    ', PHP_EOL, $options);
 
 $result
-    ->add("Ferrari", "1", ["class" => "active"])
-    ->add("Ford", "2")
-    ->add("Dodge", "3")
-    ->add("Toyota", "4")
+    ->add("Ferrari", ["class" => "active"])
+    ->add("Ford")
+    ->add("Dodge")
+    ->add("Toyota")
 ;
 
 echo $result;
 // <ol id="carsList">
 //     <li class="active">Ferrari</li>
-//     <li>>Ford</li>
-//     <li>>Dodge</li>
-//     <li>>Toyota</li>
+//     <li>Ford</li>
+//     <li>Dodge</li>
+//     <li>Toyota</li>
 // </ol>
 ```
 
@@ -2431,7 +2429,7 @@ echo $result;
 
 ### `ul`
 
-[Phalcon\Html\Helper\Ul][html-helper-ol] creates a `<ul>` tag.
+[Phalcon\Html\Helper\Ul][html-helper-ul] creates a `<ul>` tag.
 
 | Parameter           | Description   |
 |---------------------|---------------|
@@ -2465,18 +2463,18 @@ $options = [
 $result = $helper('    ', PHP_EOL, $options);
 
 $result
-    ->add("Ferrari", "1", ["class" => "active"])
-    ->add("Ford", "2")
-    ->add("Dodge", "3")
-    ->add("Toyota", "4")
+    ->add("Ferrari", ["class" => "active"])
+    ->add("Ford")
+    ->add("Dodge")
+    ->add("Toyota")
 ;
 
 echo $result;
 // <ul id="carsList">
 //     <li class="active">Ferrari</li>
-//     <li>>Ford</li>
-//     <li>>Dodge</li>
-//     <li>>Toyota</li>
+//     <li>Ford</li>
+//     <li>Dodge</li>
+//     <li>Toyota</li>
 // </ul>
 ```
 

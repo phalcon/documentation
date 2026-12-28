@@ -120,13 +120,16 @@ public function fire(
     string $eventType, 
     object $source, 
     mixed $data = null, 
-    bool $cancelable = true
+    bool $cancelable = true,
+    mixed $stopOnFalse = null
 ): mixed
 ```
 
 Fires an event causing the active listeners to be notified. <Since v="5.13" type="changed" /> Returns the last non-`null` listener return value (or the stopping listener's return value when `$event->stop()` is called). Before 5.13, it returned the value of the last listener that ran, also when this value was `null`.
 
 The listeners of the type (`db`) run before the listeners of the full event name (`db:beforeQuery`), and each kind has its own result. If the event goes to listeners of the two kinds, `fire()` returns the result of the second kind, also when it is `null`.
+
+<Since v="5.20" /> The parameter `$stopOnFalse` replaces the setting of [Stop on False](#stop-on-false) for this call: `true` makes a `false` from a listener final, `false` does not, and `null` uses the setting of the manager. `ManagerInterface` does not have this parameter.
 
 ```php
 public function fireAll(
@@ -366,7 +369,7 @@ namespace MyApp\Listeners;
 
 use Phalcon\Logger\Logger;
 use Phalcon\Config\Config;
-use Phalcon\Db\AdapterInterface;
+use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Di\Injectable;
 use Phalcon\Events\Event;
 
@@ -800,7 +803,7 @@ class NotificationsAware extends Injectable implements EventsAwareInterface
     {
         $this->eventsManager->fire('notifications:beforeSend', $this);
 
-        $this->logger->info('Processing.... ');
+        $this->logger->info('Processing...');
 
         $this->eventsManager->fire('notifications:afterSend', $this);
     }
@@ -820,6 +823,7 @@ Now we need to create a listener for this component:
 
 namespace MyApp\Listeners;
 
+use MyApp\Components\NotificationsAware;
 use Phalcon\Events\Event;
 use Phalcon\Logger\Logger;
 
@@ -863,6 +867,8 @@ use MyApp\Components\NotificationsAware;
 use MyApp\Listeners\NotificationsListener;
 use Phalcon\Events\Manager as EventsManager;
 
+// The container has a `logger` service
+$logger        = $container->get('logger');
 $eventsManager = new EventsManager();
 $component     = new NotificationsAware();
 
@@ -870,7 +876,7 @@ $component->setEventsManager($eventsManager);
 
 $eventsManager->attach(
     'notifications',
-    new NotificationsListener()
+    new NotificationsListener($logger)
 );
 
 $component->process();
@@ -1447,11 +1453,13 @@ class EventsManager implements ManagerInterface
 
 <Since v="5.13" type="changed" /> The interface also has these methods: `addSubscriber()`, `arePrioritiesEnabled()`, `clearSubscribers()`, `collectResponses()`, `enablePriorities()`, `getResponses()`, `getSubscribers()`, `isCollecting()`, `isValidHandler()` and `removeSubscriber()`. Before 5.13, it had only the methods of the example.
 
+Instead of implementing the interface from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly, and override `fire()`. In 5.13, `fire()` is `final`, thus a subclass cannot override it.
+
 ### Extending the Built-in Manager
 
 <Since v="5.14" />
 
-Instead of implementing the contract from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly. `fire()` is not `final`, so a subclass can hook the dispatch lifecycle. Two protected extension seams are provided so common cases do not require reimplementing `fire()` itself:
+[Phalcon\Events\Manager][events-manager] has two protected extension seams, so common cases do not require reimplementing `fire()` itself:
 
 - `beforeFire(string $eventType, $source, mixed $data = null, bool $cancelable = true): bool` runs before the event is dispatched. Returning `false` aborts the fire and `fire()` returns `null`. It runs before the no-listener short-circuit, so it observes every `fire()` call, including those with no attached listeners. The base implementation returns `true`.
 - `afterFire(mixed $status, string $eventType, $source, mixed $data = null, bool $cancelable = true): mixed` runs after the event has been dispatched. It receives the computed dispatch result as `$status` and returns the value `fire()` hands back to its caller. The base implementation returns `$status` unchanged.

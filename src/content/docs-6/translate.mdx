@@ -364,6 +364,7 @@ If your translation strings are stored in a `.csv` file. The [Phalcon\Translate\
 | `content`   | The location of the CSV file on the file system                    |
 | `delimiter` | The delimiter the CSV file uses (optional - defaults to `;`)       |
 | `enclosure` | The character that surrounds the text (optional - defaults to `"`) | 
+| `escape`    | The escape character (optional - defaults to a backslash)          |
 
 ```php
 <?php
@@ -527,7 +528,10 @@ class MyTranslateAdapter implements AdapterInterface
     /**
      * @param array $options
      */
-    public function __construct(array $options);
+    public function __construct(array $options)
+    {
+        // ...
+    }
 
     /**
      * @param  string $translateKey
@@ -535,8 +539,11 @@ class MyTranslateAdapter implements AdapterInterface
      * 
      * @return string
      */
-    public function t(string $translateKey, array $placeholders = []);
-    
+    public function t(string $translateKey, array $placeholders = []): string
+    {
+        // ...
+    }
+
     /**
      * @param   string $translateKey
      * @param   array  $placeholders
@@ -546,7 +553,9 @@ class MyTranslateAdapter implements AdapterInterface
     public function _(
         string $translateKey, 
         array $placeholders = []
-    ): string;
+    ): string {
+        // ...
+    }
 
     /**
      * @param   string $index
@@ -554,13 +563,19 @@ class MyTranslateAdapter implements AdapterInterface
      * 
      * @return  string
      */
-    public function query(string $index, array $placeholders = []): string;
+    public function query(string $index, array $placeholders = []): string
+    {
+        // ...
+    }
 
     /**
      * @param   string $index
      * @return  bool
      */
-    public function exists(string $index): bool;
+    public function has(string $index): bool
+    {
+        // ...
+    }
 }
 ```
 
@@ -676,6 +691,28 @@ $translator->_(
 ### Custom Interpolators
 
 The [Phalcon\Translate\Interpolator\InterpolatorInterface][interpolatorinterface] interface must be implemented in order to create your own interpolators or extend the existing ones:
+
+```php
+<?php
+
+use Phalcon\Translate\Interpolator\InterpolatorInterface;
+
+class MyInterpolator implements InterpolatorInterface
+{
+    /**
+     * @param  string $translation
+     * @param  array  $placeholders
+     *
+     * @return string
+     */
+    public function replacePlaceholders(
+        string $translation,
+        array $placeholders = []
+    ): string {
+        // ...
+    }
+}
+```
 
 ### Interpolator Factory
 

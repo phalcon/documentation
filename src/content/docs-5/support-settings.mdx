@@ -28,7 +28,7 @@ Settings::reset();                            // void
 
 1. PHP-level override stored by a prior `Settings::set($key, $value)` call.
 2. The C-level value returned by `globals_get($key)` - honoring `php.ini`, `.htaccess`, and per-virtualhost configuration.
-3. `null` if the key is not recognised.
+3. `null` if the key is not recognized.
 
 `Settings::set()` stores the value in the PHP-level override array only. It **does not** call `globals_set()`, so the underlying C struct is never modified. This keeps an override scoped to the current request (and the PHP process state) without leaking into other projects that share the same PHP worker.
 
@@ -40,7 +40,7 @@ In non-ZTS (non-thread-safe) PHP builds, `globals_get()` reads from a process-le
 
 ## Recognised keys
 
-Only the keys listed below are recognised. Calls to `set()` for any other key are silently ignored, and `get()` returns `null` for unknown keys.
+Only the keys listed below are recognized. Calls to `set()` for any other key are silently ignored, and `get()` returns `null` for unknown keys.
 
 | Key                                     | Type   | Notes                                                                                                                  |
 |-----------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------|

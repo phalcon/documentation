@@ -904,7 +904,7 @@ echo $result; // 'ελληνικά.txt'
 
 ### `decode`
 
-`decode(string $data, bool $associative = false, int $depth = 512, int $options = 0): string`
+`decode(string $data, bool $associative = false, int $depth = 512, int $options = 79): mixed`
 
 Decodes a string using `json_decode` and throws an exception if the JSON data cannot be decoded
 
@@ -917,7 +917,7 @@ $helper = new HelperFactory();
 
 $source = '{"one":"two","0":"three"}';
 
-$result = $helper->decode($source);
+$result = $helper->decode($source, true);
 
 var_dump($result);
 // [
@@ -928,7 +928,7 @@ var_dump($result);
 
 ### `encode`
 
-`encode($data, int $options = 0, int $depth = 512): string`
+`encode($data, int $options = 79, int $depth = 512): string`
 
 Encodes a string using `json_encode` and throws an exception if the JSON data cannot be encoded
 
@@ -939,7 +939,6 @@ The following options are used if none are specified for `json_encode`
 - JSON_HEX_AMP
 - JSON_HEX_QUOT
 - JSON_UNESCAPED_SLASHES
-- JSON_THROW_ON_ERROR
 
 ```php
 <?php
@@ -1016,8 +1015,6 @@ $result = $helper->concat(
     '.test',
     '.34'
 );
-
-$result = $helper->concat($source);
 
 echo $result; // '@test.test2.test.34'
 ```
@@ -1666,18 +1663,18 @@ echo $result; // 'PHALCON FRAMEWORK'
 
 ## Exceptions
 
-Any exception thrown in the `Phalcon\Support\Helper` namespace will be of type `Phalcon\Support\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
+Most exceptions thrown in the `Phalcon\Support\Helper` namespace are of type `Phalcon\Support\Exception`. You can use this exception to selectively catch exceptions thrown only from this component. The JSON helpers and `dynamic()` throw exceptions of native PHP types.
 
 ### Granular Exceptions
 
-The component raises granular subclasses of `Phalcon\Support\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Support\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\Support\Exception $e)` blocks continue to catch `InsufficientArguments` and `InvalidReplaceFormat`. They do not catch the other classes of the table, which extend the native exceptions of PHP.
 
-| Class                                                         | Parent                      | Thrown when                                                                        |
-|---------------------------------------------------------------|-----------------------------|------------------------------------------------------------------------------------|
-| `Phalcon\Support\Helper\Json\Exceptions\JsonDecodeError`      | `Phalcon\Support\Exception` | `json_decode()` returns an error code on the supplied input.                       |
-| `Phalcon\Support\Helper\Json\Exceptions\JsonEncodeError`      | `Phalcon\Support\Exception` | `json_encode()` returns an error code on the supplied input.                       |
-| `Phalcon\Support\Helper\Str\Exceptions\InsufficientArguments` | `Phalcon\Support\Exception` | A `Str` helper that requires N parameters receives fewer than N.                   |
-| `Phalcon\Support\Helper\Str\Exceptions\InvalidReplaceFormat`  | `Phalcon\Support\Exception` | A `Str::interpolate()` placeholder does not match a key in the replacements array. |
-| `Phalcon\Support\Helper\Str\Exceptions\SyntaxError`           | `Phalcon\Support\Exception` | A regex-based helper is given a pattern that PCRE cannot compile.                  |
+| Class                                                         | Parent                             | Thrown when                                                                        |
+|---------------------------------------------------------------|------------------------------------|------------------------------------------------------------------------------------|
+| `Phalcon\Support\Helper\Json\Exceptions\JsonDecodeError`      | `\InvalidArgumentException`        | `json_decode()` returns an error code on the supplied input.                       |
+| `Phalcon\Support\Helper\Json\Exceptions\JsonEncodeError`      | `\InvalidArgumentException`        | `json_encode()` returns an error code on the supplied input.                       |
+| `Phalcon\Support\Helper\Str\Exceptions\InsufficientArguments` | `Phalcon\Support\Helper\Exception` | A `Str` helper that requires N parameters receives fewer than N.                   |
+| `Phalcon\Support\Helper\Str\Exceptions\InvalidReplaceFormat`  | `Phalcon\Support\Helper\Exception` | `friendly()` is given a `$replace` that is not a string and not an array.          |
+| `Phalcon\Support\Helper\Str\Exceptions\SyntaxError`           | `\RuntimeException`                | `dynamic()` is given a text with a delimiter that has no pair.                     |
 
 [support-helper]: /6/api/phalcon_support/#supporthelperfactory

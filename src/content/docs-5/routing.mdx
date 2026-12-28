@@ -253,6 +253,12 @@ public function getParams(): array
 Returns the processed parameters
 
 ```php
+public function getRewriteUri(): string
+```
+
+<Since v="5.9" /> Returns the URI of the request without the query string, or `/` if there is no URI. The source of the URI is `$_GET['_url']`, or the source that you set with `setUriSource()`
+
+```php
 public function getRouteById(
     mixed $id
 ): RouteInterface | bool
@@ -368,6 +374,18 @@ public function getDefaults(): array
 ```
 
 Returns an array of default parameters
+
+```php
+public function setUriSource(int $uriSource): Router
+```
+
+<Since v="5.9" /> Sets the source of the URI for `getRewriteUri()`: `Router::URI_SOURCE_GET_URL` (default) for `$_GET['_url']`, or `Router::URI_SOURCE_SERVER_REQUEST_URI` for `$_SERVER['REQUEST_URI']`
+
+```php
+$router->setUriSource(Router::URI_SOURCE_SERVER_REQUEST_URI);
+
+$router->handle($router->getRewriteUri());
+```
 
 ```php
 public function wasMatched(): bool
@@ -1242,7 +1260,7 @@ Both `loadFromConfig()` and `RouterFactory::load()` validate their input and thr
 
 | Condition                                               | Exception message                                                                 |
 |---------------------------------------------------------|-----------------------------------------------------------------------------------|
-| Top-level argument is not an array or `ConfigInterface` | `loadFromConfig requires an array or Phalcon\Config\ConfigInterface instance`     |
+| Top-level argument is not an array or `ConfigInterface` | `loadFromConfig requires an array or Phalcon\Config\ConfigInterface instance`. For `RouterFactory::load()`, the message starts with `RouterFactory::load` |
 | `defaults` is not an array                              | `'defaults' must be an array`                                                     |
 | `routes` is not an array                                | `'routes' must be an array`                                                       |
 | `groups` is not an array                                | `'groups' must be an array`                                                       |
@@ -1471,7 +1489,7 @@ class AjaxFilter
 {
     public function check()
     {
-        return $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+        return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
     }
 }
 ```
@@ -1767,6 +1785,40 @@ For annotations that add routes, the following parameters are supported:
 | `name`       | The name for the route                         | `@Route('/api/products', name='get-products')`                      |
 | `paths`      | Paths array for the route                      | `@Route('/invoices/view/{id}/{slug}', paths={module='backend'})`    |
 
+If you are using modules in your application, it is better to use the `addModuleResource()` method:
+
+```php
+<?php
+
+use Phalcon\Mvc\Router\Annotations;
+
+$container['router'] = function () {
+    $router = new Annotations(false);
+
+    $router->addModuleResource(
+        'admin', 
+        'Invoices', 
+        '/admin/invoices'
+    );
+
+    return $router;
+};
+```
+
+In the above, we will read the annotations from `Admin\Controllers\InvoicesController` if the URI starts with `/admin/invoices`.
+
+<Since v="5.12" type="changed" /> The `controllerSuffix` (default `Controller`) is stripped from the resolved class name before the annotated routes are emitted. If the registered handler is already a fully-qualified class name that ends in the suffix (e.g. `App\Controllers\InvoicesController`), the suffix is not appended a second time, so the route handler is registered as `Invoices` rather than `InvoicesController`. Before 5.12, the router always appended the suffix, thus it searched for the class `App\Controllers\InvoicesControllerController`.
+
+The router also understands prefixes to ensure that the routes are resolved as fast as possible. For instance for the following routes:
+
+```
+/clients/{clientId:[0-9]+}/
+/clients/{clientId:[0-9]+}/robots
+/clients/{clientId:[0-9]+}/parts
+```
+
+only the `/clients` prefix can be used in all controllers, thus speeding up the lookup.
+
 ### PHP Attributes
 
 <Since v="5.22" />
@@ -1859,40 +1911,6 @@ class InvoicesController
 ```
 
 A class carries the docblock form or the attribute form. A reader reads one of the two, so a class that carries both gives its routes once, from the reader in use. For the naming rule that applies to an attribute outside the `Phalcon\Annotations` namespace, see the [annotations][annotations] page.
-
-If you are using modules in your application, it is better to use the `addModuleResource()` method:
-
-```php
-<?php
-
-use Phalcon\Mvc\Router\Annotations;
-
-$container['router'] = function () {
-    $router = new Annotations(false);
-
-    $router->addModuleResource(
-        'admin', 
-        'Invoices', 
-        '/admin/invoices'
-    );
-
-    return $router;
-};
-```
-
-In the above, we will read the annotations from `Admin\Controllers\InvoicesController` if the URI starts with `/admin/invoices`.
-
-<Since v="5.12" type="changed" /> The `controllerSuffix` (default `Controller`) is stripped from the resolved class name before the annotated routes are emitted. If the registered handler is already a fully-qualified class name that ends in the suffix (e.g. `App\Controllers\InvoicesController`), the suffix is not appended a second time, so the route handler is registered as `Invoices` rather than `InvoicesController`. Before 5.12, the router always appended the suffix, thus it searched for the class `App\Controllers\InvoicesControllerController`.
-
-The router also understands prefixes to ensure that the routes are resolved as fast as possible. For instance for the following routes:
-
-```
-/clients/{clientId:[0-9]+}/
-/clients/{clientId:[0-9]+}/robots
-/clients/{clientId:[0-9]+}/parts
-```
-
-only the `/clients` prefix can be used in all controllers, thus speeding up the lookup.
 
 ## Dependency Injection
 

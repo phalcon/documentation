@@ -313,6 +313,12 @@ public function addClaim(string $name, mixed $value): Builder
 Adds a custom claim in the claims collection
 
 ```php
+public function addHeader(string $name, mixed $value): Builder
+```
+
+<Since v="5.3" /> Adds a custom header to the headers of the token
+
+```php
 public function getAudience(): array
 ```
 
@@ -835,7 +841,7 @@ The component raises granular subclasses so callers can catch a specific failure
 |-----------------------------------------------------------------------|----------------------------------------------------------------------------|--------------------------------------------------------------------------------|
 | `Phalcon\Encryption\Security\JWT\Exceptions\EmptyPassphrase`          | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | `getToken()` of the builder is called without a passphrase.                    |
 | `Phalcon\Encryption\Security\JWT\Exceptions\InvalidAudience`          | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The audience supplied to the builder is not a string or an array.              |
-| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidAudienceType`      | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The audience supplied to the validator is not a string or array of strings.    |
+| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidAudienceType`      | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The audience supplied to the validator is not a string or an array.            |
 | `Phalcon\Encryption\Security\JWT\Exceptions\InvalidClaims`            | `InvalidArgumentException`                                                 | The decoded claims segment is not a JSON object.                               |
 | `Phalcon\Encryption\Security\JWT\Exceptions\InvalidExpirationTime`    | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The expiration time supplied to the builder is in the past.                    |
 | `Phalcon\Encryption\Security\JWT\Exceptions\InvalidHeader`            | `InvalidArgumentException`                                                 | The decoded header segment is not a JSON object.                               |

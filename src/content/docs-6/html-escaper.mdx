@@ -137,7 +137,7 @@ HTML syntax:
 
 CSS identifiers/values can be escaped by using `css()`. This method has been renamed. The old method `escapeCss()` will be removed in the future and emits a `@deprecated` warning.
 
-When the input is an empty string, or contains only the null codepoint, `css()` returns an empty string instead of `false`.
+When the input is an empty string or `"0"`, or contains only the null codepoint, `css()` returns an empty string.
 
 ```php
 <?php
@@ -167,7 +167,9 @@ Volt syntax:
 
 Content printed into javascript code must be properly escaped. `js()` helps with this task. This method has been renamed. The old method `escapeJs()` will be removed in the future and emits a `@deprecated` warning.
 
-When the input is an empty string, or contains only the null codepoint, `js()` returns an empty string instead of `false`.
+When the input is an empty string or `"0"`, or contains only the null codepoint, `js()` returns an empty string. Thus do not use the method for a number: use `(int)` or `(float)`.
+
+`js()` also escapes the backslash.
 
 ```php
 <?php
@@ -332,7 +334,7 @@ use Phalcon\Html\Escaper\HtmlEscaper as PhalconHtmlEscaper;
 
 class LoggingHtmlEscaper extends PhalconHtmlEscaper
 {
-    public function escape(string $input): string
+    public function escape(?string $input = null): string
     {
         error_log('Escaping HTML: ' . $input);
 
@@ -493,21 +495,45 @@ use Phalcon\Html\Escaper\EscaperInterface;
 
 class Custom implements EscaperInterface
 {
-    public function css(string $css): string;
+    public function css(string $css): string
+    {
+        // ...
+    }
 
-    public function html(string $text): string;
+    public function html(string $text): string
+    {
+        // ...
+    }
 
-    public function attributes(string $text): string;
+    public function attributes(string $text): string
+    {
+        // ...
+    }
 
-    public function js(string $js): string;
+    public function js(string $js): string
+    {
+        // ...
+    }
 
-    public function url(string $url): string;
+    public function url(string $url): string
+    {
+        // ...
+    }
 
-    public function getEncoding(): string;
+    public function getEncoding(): string
+    {
+        // ...
+    }
 
-    public function setEncoding(string $encoding): void;
+    public function setEncoding(string $encoding): EscaperInterface
+    {
+        // ...
+    }
 
-    public function setHtmlQuoteType(int $quoteType): void;
+    public function setFlags(int $flags): EscaperInterface
+    {
+        // ...
+    }
 }
 ```
 

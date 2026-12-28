@@ -28,12 +28,13 @@ PHP automatically fills the superglobal arrays [$_GET][get], [$_POST][post] and 
 
 [Phalcon\Http\Request][http-request] allows you to access the values stored in the [$_GET][get], [$_POST][post] and [$_REQUEST][request] arrays and sanitize or filter them with the [filter][filter-filter] service.
 
-There are 5 methods that allow you to retrieve submitted data from a request:
+These methods allow you to retrieve submitted data from a request:
 
 - `get()`
 - `getQuery()`
 - `getPost()`
 - `getPut()`
+- `getPatch()`
 - `getServer()`
 
 All (except `getServer()`) accept the following parameters:
@@ -194,6 +195,8 @@ $email = $request->getPost('userEmail', null, 'some@example.com');
 
 The request object parses the PUT stream that has been received internally. You can retrieve the data stored in the array by calling the `getPut()` method as follows:
 
+`getPatch()` does the same for a `PATCH` request, with the same parameters.
+
 **Examples**
 
 Get the `userEmail` field from the `PUT` stream:
@@ -299,9 +302,10 @@ The above will automatically sanitize any parameter that is POSTed from a form t
 
 - `getFilteredPost()`
 - `getFilteredPut()`
+- `getFilteredPatch()`
 - `getFilteredQuery()`
 
-These methods accept the same parameters as the `getPost()`, `getPut()`, and `getQuery()` but without the `$filter` parameter.
+These methods accept the same parameters as the `getPost()`, `getPut()`, `getPatch()`, and `getQuery()` but without the `$filter` parameter.
 
 ## Controllers
 
@@ -367,6 +371,7 @@ There are a number of methods available that allow you to check the existence of
 | `has()`       | Checks whether the $_REQUEST superglobal has a certain element |
 | `hasFiles()`  | Checks whether the request has any uploaded files              |
 | `hasHeader()` | Checks whether the headers have a certain element              |
+| `hasPatch()`  | Checks whether the PATCH data has a certain element            |
 | `hasPost()`   | Checks whether $_POST superglobal has a certain element        |
 | `hasPut()`    | Checks whether the PUT data has a certain element              |
 | `hasQuery()`  | Checks whether $_GET superglobal has a certain element         |
@@ -620,7 +625,7 @@ The method returns an array of [Phalcon\Http\Request\File][http-request-file] ob
 
 | Name                                | Description                                                                                                         |
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| `getError(): string`                | Returns any error that happened with this file                                                                      |
+| `getError(): int`                   | Returns any error that happened with this file                                                                      |
 | `getExtension(): string`            | Returns the extension of the file                                                                                   |
 | `getKey(): string`                  | Returns the internal key of the file                                                                                |
 | `getName(): string`                 | Returns the real name of the uploaded file                                                                          |

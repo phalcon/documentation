@@ -465,11 +465,11 @@ This change affects your application only if one of your classes extends the Vol
 
 #### Volt Output
 
-The output of [Volt][phalcon-volt] can change. When one compiler compiles more than one template, a template no longer gets the blocks or the `{% extends %}` state of an earlier template. The Volt engine of `Phalcon\Mvc\View` uses one compiler for all the templates.
+The output of [Volt][phalcon-volt] can change if your code calls `compileFile()` or `compileString()`. When one compiler compiles more than one template with these methods, a template no longer gets the blocks or the `{% extends %}` state of an earlier template. The output of `Phalcon\Mvc\View` does not change: the Volt engine calls `compile()`, which also reset the state in v5.22.
 
-For example, `login.volt` extends `base.volt` and makes the `header` block empty. `main.volt` extends `base.volt` and does not change the `header` block. In v5.22, `main.volt` compiled after `login.volt` had an empty `header` block. In v5.23, it has the `header` block of `base.volt`.
+For example, `login.volt` extends `base.volt` and makes the `header` block empty. `main.volt` extends `base.volt` and does not change the `header` block. In v5.22, `main.volt` compiled with `compileFile()` after `login.volt` had an empty `header` block. In v5.23, it has the `header` block of `base.volt`.
 
-Compiled templates made before the upgrade can have the old output. Remove the compiled templates after the upgrade, so that the compiler makes them again.
+Templates that your code compiled with these methods before the upgrade can have the old output. Remove these compiled templates after the upgrade, so that the compiler makes them again.
 
 #### Template Paths
 

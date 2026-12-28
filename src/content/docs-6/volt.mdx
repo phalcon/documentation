@@ -517,7 +517,7 @@ The available built-in filters are:
 {{ '<h1>Hello<h1>'|striptags }}
 
 {# slashes filter #}
-{{ ''this is a string''|slashes }}
+{{ '"this is a string"'|slashes }}
 
 {# stripslashes filter #}
 {{ '\'this is a string\''|stripslashes }}
@@ -545,7 +545,7 @@ The available built-in filters are:
 {% set keys = ['first': 1, 'second': 2, 'third': 3]|keys %}
 
 {# join filter #}
-{% set joined = 'a'..'z'|join(',') %}
+{% set joined = ('a'..'z')|join(',') %}
 
 {# format filter #}
 {{ 'My real name is %s'|format(name) }}
@@ -554,7 +554,7 @@ The available built-in filters are:
 {% set encoded = invoices|json_encode %}
 
 {# json_decode filter #}
-{% set decoded = '{'one':1,'two':2,'three':3}'|json_decode %}
+{% set decoded = '{"one":1,"two":2,"three":3}'|json_decode %}
 
 {# url_encode filter #}
 {{ post.permanent_link|url_encode }}
@@ -1023,7 +1023,7 @@ Additional operators seen the following operators are available:
 | Operator          | Description                                                                     |
 |-------------------|---------------------------------------------------------------------------------|
 | `~`               | Concatenates both operands `{{ 'hello ' ~ 'world' }}`                |
-| `                 | `                                                                               | Applies a filter in the right operand to the left `{{ 'hello' | uppercase }}` |
+| `\|`              | Applies a filter in the right operand to the left `{{ 'hello' \| uppercase }}`    |
 | `..`              | Creates a range `{{ 'a'..'z' }}` `{{ 1..10 }}`            |
 | `is`              | Same as == (equals), also performs tests                                        |
 | `in`              | To check if an expression is contained into other expressions `if 'a' in 'abc'` |
@@ -1828,22 +1828,10 @@ public function compileAutoEscape(
 Compiles an "autoescape" statement returning PHP code
 
 ```php
-/**
- * @deprecated Will be removed in a future major version
- */
-public function compileCache(
-    array $statement, 
-    bool $extendsMode = false
-): string
-```
-
-(DEPRECATED) Compiles a `cache` statement returning PHP code
-
-```php
 public function compileCall(array $statement, bool $extendsMode)
 ```
 
-Compiles calls to macros
+Throws `Phalcon\Mvc\View\Engine\Volt\Exceptions\CallNotSupported`: Volt does not support the `{% call %}` statement.
 
 ```php
 public function compileCase(
@@ -2018,7 +2006,7 @@ Resolves an expression node in an AST volt tree
 ```php
 final public function fireExtensionEvent(
     string $name, 
-    array $arguments = null
+    array $arguments = []
 )
 ```
 
@@ -2292,6 +2280,7 @@ The engine raises granular subclasses of `Phalcon\Mvc\View\Engine\Volt\Exception
 
 | Class                                                                       | Parent                                   | Thrown when                                                                  |
 |-----------------------------------------------------------------------------|------------------------------------------|------------------------------------------------------------------------------|
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CallNotSupported`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template contains a `{% call %}` statement.                                |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\CannotOpenCompiledFile`            | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiled PHP file cannot be opened for writing.                          |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\CorruptedStatement`                | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement is missing required AST keys.                             |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\CorruptedStatementWithData`        | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement's `data` payload is malformed.                            |
@@ -2312,7 +2301,7 @@ The engine raises granular subclasses of `Phalcon\Mvc\View\Engine\Volt\Exception
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotOpenable`           | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template file exists but cannot be opened for reading.                     |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplatePathCollision`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template and its compiled output resolve to the same path.                 |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltExpression`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | An AST expression has an unrecognized node.                                  |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilter`                 | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `                                                                          |filter` reference does not match any built-in or registered filter.                |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilter`                 | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `\|filter` reference does not match any built-in or registered filter.      |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilterType`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | A filter definition has an unrecognized type.                                |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltStatement`              | `Phalcon\Mvc\View\Engine\Volt\Exception` | A statement type returned by the parser is not handled by the compiler.      |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\VoltDirectoryNotWritable`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiled-templates directory cannot be created or is not writable.       |

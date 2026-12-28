@@ -499,21 +499,45 @@ use Phalcon\Html\Escaper\EscaperInterface;
 
 class Custom implements EscaperInterface
 {
-    public function css(string $css): string;
+    public function css(string $css): string
+    {
+        // ...
+    }
 
-    public function html(string $text): string;
+    public function html(string $text): string
+    {
+        // ...
+    }
 
-    public function attributes(string $text): string;
+    public function attributes(string $text): string
+    {
+        // ...
+    }
 
-    public function js(string $js): string;
+    public function js(string $js): string
+    {
+        // ...
+    }
 
-    public function url(string $url): string;
+    public function url(string $url): string
+    {
+        // ...
+    }
 
-    public function getEncoding(): string;
+    public function getEncoding(): string
+    {
+        // ...
+    }
 
-    public function setEncoding(string $encoding): void;
+    public function setEncoding(string $encoding): EscaperInterface
+    {
+        // ...
+    }
 
-    public function setHtmlQuoteType(int $quoteType): void;
+    public function setFlags(int $flags): EscaperInterface
+    {
+        // ...
+    }
 }
 ```
 

@@ -334,7 +334,7 @@ $app->get(
         ;
 
         $response = new Response();
-        if ($robot === false) {
+        if ($robot === null) {
             $response->setJsonContent(
                 [
                     'status' => 'NOT-FOUND'

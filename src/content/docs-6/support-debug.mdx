@@ -168,7 +168,7 @@ $debug = new Debug();
 
 $time = time();
 $debug
-    ->debugVar('time', $time)
+    ->debugVar($time)
     ->listen();
 ```
 
@@ -466,12 +466,12 @@ As demonstrated above, the exception information contains parameters and method 
 
 ### Granular Exceptions
 
-The component raises granular subclasses of `Phalcon\Support\Debug\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Support\Debug\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\Support\Debug\Exception $e)` blocks continue to catch `RequestHalted`. They do not catch `RuntimeWarning`, which extends the native `\ErrorException`.
 
 | Class                                             | Parent                            | Thrown when                                                             |
 |---------------------------------------------------|-----------------------------------|-------------------------------------------------------------------------|
 | `Phalcon\Support\Debug\Exceptions\RequestHalted`  | `Phalcon\Support\Debug\Exception` | The debug handler aborts the current request after rendering the trace. |
-| `Phalcon\Support\Debug\Exceptions\RuntimeWarning` | `Phalcon\Support\Debug\Exception` | A non-fatal runtime warning is converted into a typed exception.        |
+| `Phalcon\Support\Debug\Exceptions\RuntimeWarning` | `\ErrorException`                 | A non-fatal runtime warning is converted into a typed exception.        |
 
 [bootstrap]: https://getbootstrap.com/
 [debug]: /6/api/phalcon_support/#supportdebug

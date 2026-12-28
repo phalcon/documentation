@@ -2237,7 +2237,7 @@ class IpValidator extends AbstractValidator
      *
      * @return boolean
      */
-    public function validate(Validation $validation, $field)
+    public function validate(Validation $validation, $field): bool
     {
         $value = $validation->getValue($field);
 
@@ -2311,6 +2311,13 @@ if (count($messages)) {
 }
 ```
 
+The message for a validator is resolved in the following order, from highest priority to lowest:
+
+1. A per-field template set on the validator through `setTemplates()`.
+2. A message set on the validator instance - the `message` or `template` option, or `setTemplate()`.
+3. <Since v="5.17" /> A default registered for the validator class through `setDefaultMessages()`.
+4. The validator's built-in class default message.
+
 ### Default Messages
 
 <Since v="5.17" />
@@ -2339,14 +2346,7 @@ $messages = $validation->validate([]);
 echo $messages[0]->getMessage(); // "Default message name is required"
 ```
 
-The message for a validator is resolved in the following order, from highest priority to lowest:
-
-1. A per-field template set on the validator through `setTemplates()`.
-2. A message set on the validator instance - the `message` or `template` option, or `setTemplate()`.
-3. A default registered for the validator class through `setDefaultMessages()`.
-4. The validator's built-in class default message.
-
-A message set on the validator instance therefore always takes precedence over a registered default:
+A message set on the validator instance always takes precedence over a registered default:
 
 ```php
 <?php
@@ -2597,19 +2597,21 @@ If you are creating custom validators you can dynamically stop the validation ch
 <?php
 
 use Phalcon\Filter\Validation;
-use Phalcon\Filter\Validation\Validator;
-use Phalcon\Messages\Message;
+use Phalcon\Filter\Validation\AbstractValidator;
 
-class MyValidator extends Validator
+class MyValidator extends AbstractValidator
 {
-    public function validate(Validation $validator, $attribute)
+    public function validate(Validation $validation, $field): bool
     {
-        // If the attribute value is `name` we must stop the chain
-        if ($attribute === 'name') {
-            $validator->setOption('cancelOnFail', true);
+        // If the field is `name` we must stop the chain
+        if ($field === 'name') {
+            $this->setOption('cancelOnFail', true);
         }
 
-        // ...
+        // ... for a value that is not valid, call `$validation->appendMessage()`
+        // and return `false`
+
+        return true;
     }
 }
 ```

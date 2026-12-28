@@ -26,7 +26,7 @@ use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
 
-$helper = $container->tag->newInstance('a');
+$helper = $container->get('tag')->newInstance('a');
 ```
 
 The registered names for respective helpers are:
@@ -149,8 +149,8 @@ Several helpers accept a final `bool $raw = false` argument to skip escaping (us
 | `buttonRaw`  | `button($text, $attributes, true)`        |
 | `elementRaw` | `element($tag, $text, $attributes, true)` |
 | `labelRaw`   | `label($label, $attributes, true)`        |
-| `olRaw`      | `ol($text, $attributes, true)`            |
-| `ulRaw`      | `ul($text, $attributes, true)`            |
+| `olRaw`      | `ol($indent, $delimiter, $attributes)`, but `add()` does not escape the text |
+| `ulRaw`      | `ul($indent, $delimiter, $attributes)`, but `add()` does not escape the text |
 
 ```php
 <?php
@@ -158,13 +158,14 @@ Several helpers accept a final `bool $raw = false` argument to skip escaping (us
 use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
-$image     = $container->tag->img('https://phalcon.io/img/phalcon.png');
+$tag       = $container->get('tag');
+$image     = $tag->img('https://phalcon.io/img/phalcon.png');
 
 // Without Raw (passing true as 4th arg)
-echo $container->tag->a('https://phalcon.io', $image, [], true);
+echo $tag->a('https://phalcon.io', $image, [], true);
 
 // Same result with the Raw variant - no need for the trailing true
-echo $container->tag->aRaw('https://phalcon.io', $image);
+echo $tag->aRaw('https://phalcon.io', $image);
 ```
 
 ### Method call
@@ -220,6 +221,13 @@ public function form(
     array $attributes = []
 ): string
 
+public function friendlyTitle(
+    string $text, 
+    string $separator = '-', 
+    bool $lowercase = true, 
+    mixed $replace = null
+): string
+
 public function img(
     string $src, 
     array $attributes = []
@@ -230,6 +238,13 @@ public function inputCheckbox(
     string $value = null, 
     array $attributes = []
 ): Checkbox
+
+public function inputCheckboxGroup(
+    string $name, 
+    array $options, 
+    mixed $checked = null, 
+    array $attributes = []
+): CheckboxGroup
 
 public function inputColor(
     string $name, 
@@ -309,6 +324,13 @@ public function inputRadio(
     array $attributes = []
 ): Radio
 
+public function inputRadioGroup(
+    string $name, 
+    array $options, 
+    mixed $checked = null, 
+    array $attributes = []
+): RadioGroup
+
 public function inputRange(
     string $name, 
     string $value = null, 
@@ -322,8 +344,8 @@ public function inputSearch(
 ): Generic
 
 public function inputSelect(
-    string $name, 
-    string $value = null, 
+    string $indent = '    ',
+    string $delimiter = null,
     array $attributes = []
 ): Select
 
@@ -386,10 +408,16 @@ public function meta(
 ): Meta
 
 public function ol(
-    string $text, 
-    array $attributes = [], 
-    bool $raw = false
+    string $indent = '    ', 
+    string $delimiter = null, 
+    array $attributes = []
 ): Ol
+
+public function preload(
+    string $href, 
+    string $type = 'style', 
+    array $attributes = []
+): string
 
 public function script(
     string $indent = '    ', 
@@ -407,9 +435,9 @@ public function title(
 ): Title
 
 public function ul(
-    string $text, 
-    array $attributes = [], 
-    bool $raw = false
+    string $indent = '    ', 
+    string $delimiter = null, 
+    array $attributes = []
 ): Ul
 
 public function tag(
@@ -445,12 +473,14 @@ public function labelRaw(
 ): string
 
 public function olRaw(
-    string $text, 
+    string $indent = '    ', 
+    string $delimiter = null, 
     array $attributes = []
 ): Ol
 
 public function ulRaw(
-    string $text, 
+    string $indent = '    ', 
+    string $delimiter = null, 
     array $attributes = []
 ): Ul
 ```
@@ -461,22 +491,17 @@ public function ulRaw(
 use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
+$tag       = $container->get('tag');
 
-$result = $container->tag->a('https://phalcon.io', 'Phalcon Website');
+$result = $tag->a('https://phalcon.io', 'Phalcon Website');
+$image  = $tag->img('https://phalcon.io/img/phalcon.png');
 
-$image  = $container
-    ->tag
-    ->img('https://phalcon.io/img/phalcon.png')
-;
-
-$result = $container
-    ->tag
-    ->a(
-        'https://phalcon.io', 
-        $image,
-        true
-    )
-;
+$result = $tag->a(
+    'https://phalcon.io', 
+    $image,
+    [],
+    true
+);
 ```
 
 ### Helpers
@@ -487,9 +512,13 @@ All helpers that are used by the [Phalcon\Html\TagFactory][html-tagfactory] are 
 The code and output below have been formatted for readability
 :::
 
+**Calls of the same helper**
+
+The tag factory uses the same object for each call of a helper. The helpers `link`, `meta`, `script` and `style` keep their elements when you call them again. Thus a second `script()` in the same request also shows the elements of the first one. To remove the elements, call the method `reset()` of the helper.
+
 **Boolean HTML5 attributes**
 
-When an attribute value is set to `true`, the helper renders it as a standalone attribute name (e.g. `async`, `defer`) instead of `async="1"`. This follows the [HTML5 boolean attribute][html5-boolean] specification.
+When an attribute value is set to `true`, the helper renders it as a standalone attribute name (e.g. `async`, `defer`). The standalone name follows the [HTML5 boolean attribute][html5-boolean] specification:
 
 ```php
 <?php
@@ -500,9 +529,14 @@ use Phalcon\Html\Helper\Script;
 $escaper = new Escaper();
 $helper  = new Script($escaper);
 
-echo $helper('/app.js', ['type' => 'text/javascript', 'async' => true]);
-// <script type="text/javascript" async src="/app.js"></script>
+$result = $helper();
+$result->add('/app.js', ['type' => 'text/javascript', 'async' => true]);
+
+echo $result;
+// <script type="text/javascript" src="/app.js" async></script>
 ```
+
+The value `false` gives an attribute with an empty value (`async=""`), which a browser also reads as `true`. To remove the attribute, use `null`.
 
 ### `a`
 
@@ -577,9 +611,9 @@ A common piece of HTML that is present in many web applications is the breadcrum
 
 An example is an application that has an `admin` module, an `invoices` area, and a `view invoice` page. Usually, you would select the `admin` module, then from the links you will choose `invoices` (list), and then clicking on one of the invoices in the list, you can view it. To represent this tree-like structure, the breadcrumbs displayed could be:
 
-```php
+```text
 Home / Admin / Invoices / Viewing Invoice [1234]
-``` 
+```
 
 Each of the words above (apart from the last one) are links to the respective pages. This way the user can quickly navigate back to a different area without having to click the back button or use another menu.
 
@@ -611,12 +645,14 @@ Adds a new crumb.
 // Adding a crumb with a link
 $breadcrumbs->add("Home", "/");
 
-// Adding a crumb with added attributes
-$breadcrumbs->add("Home", "/", ["class" => "main"]);
+// Adding a crumb with added attributes (the third argument is the icon)
+$breadcrumbs->add("Home", "/", "", ["class" => "main"]);
 
 // Adding a crumb without a link (normally the last one)
 $breadcrumbs->add("Users");
 ```
+
+The helper escapes the text and the link.
 
 ```php
 public function clear(): void
@@ -625,7 +661,7 @@ public function clear(): void
 Clears the crumbs
 
 ```php
-$breadcrumbs->clear()
+$breadcrumbs->clear();
 ```
 
 ```php
@@ -874,6 +910,8 @@ $lastAttributes = [
     'class' => 'text-blue-600 dark:text-blue-400 hover:underline',
 ];
 
+$breadcrumbs = $tagFactory->breadcrumbs();
+
 $breadcrumbs
     ->setTemplate($mainTemplate, $lineTemplate, $lastTemplate)
     ->setSeparator($separator)
@@ -1051,10 +1089,12 @@ echo $helper('form');
 
 [Phalcon\Html\Helper\Doctype][html-helper-doctype] creates a `<doctype>` tag.
 
-| Parameter           | Description                       |
-|---------------------|-----------------------------------|
-| `int $flag`         | The text to display               |
-| `string $delimiter` | Whether to escape or not the text |
+The tag factory gives the doctype to the input helpers. They end the tag with `/>` for an XHTML doctype, and with `>` for the other doctypes.
+
+| Parameter           | Description                                            |
+|---------------------|--------------------------------------------------------|
+| `int $type`         | The document type, a constant of `Doctype`             |
+| `string $delimiter` | The text at the end of the tag and between its parts   |
 
 ```php
 <?php
@@ -1146,12 +1186,12 @@ This helper creates only the opening `<form>` tag. You will need to use the `Clo
 
 [Phalcon\Html\Helper\FriendlyTitle][html-helper-friendlytitle] converts text to a URL-friendly slug.
 
-| Parameter                     | Description                                |
-|-------------------------------|--------------------------------------------|
-| `string $text`                | The text to convert                        |
-| `string $separator = '-'`     | The separator character                    |
-| `bool $lowercase = true`      | Convert the result to lowercase            |
-| `array\|string $replace = []` | Characters/strings to replace with a space |
+| Parameter                 | Description                                                             |
+|---------------------------|-------------------------------------------------------------------------|
+| `string $text`            | The text to convert                                                     |
+| `string $separator = '-'` | The separator character                                                 |
+| `bool $lowercase = true`  | Convert the result to lowercase                                         |
+| `mixed $replace = null`   | A string, or an array of strings, that the helper replaces with a space |
 
 ```php
 <?php
@@ -1214,7 +1254,7 @@ echo $helper('/my-url', $options);
 
 ### `inputCheckbox`
 
-[Phalcon\Html\Helper\Checkbox][html-helper-input-checkbox] creates a `<input type="checkbox">` tag.
+[Phalcon\Html\Helper\Input\Checkbox][html-helper-input-checkbox] creates a `<input type="checkbox">` tag.
 
 `Checkbox` and `Radio` both extend the shared [Phalcon\Html\Helper\Input\AbstractChecked][html-helper-input-abstractchecked] base. The `checked` attribute matches the `value` using a loose comparison (`==`) by default, so mixed `int`/`string` form input still round-trips correctly. Call `strict(true)` to opt back into strict (`===`) matching.
 
@@ -1230,7 +1270,7 @@ echo $helper('/my-url', $options);
 public function label(array $attributes)
 ```
 
-Sets the label for the checkbox
+Sets the label for the checkbox. The `text` key contains the text of the label, and the other keys are attributes. The helper escapes the text.
 
 ```php
 public function strict(bool $flag = true): Checkbox
@@ -1255,15 +1295,12 @@ $options = [
 $result = $helper('my-name', 'yes', $options);
 
 echo $result;
-// <hidden name="my_name" value="no">
-// <label for="my_id">
-//     <input type="checkbox"
-//         id="my_id"
-//         name="my_name"
-//         value="yes"
-//         checked="checked" />
-//     some text
-// </label>
+// <hidden name="my-name" value="no">
+// <input type="checkbox"
+//     id="my-id"
+//     name="my-name"
+//     value="yes"
+//     checked="checked">
 ```
 
 ### `inputCheckboxGroup`
@@ -1317,7 +1354,7 @@ use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
 
-echo $container->tag->inputCheckboxGroup(
+echo $container->get('tag')->inputCheckboxGroup(
     'roles[]',
     [
         'admin'  => 'Administrator',
@@ -1373,10 +1410,10 @@ echo $helper('test-name', 'test-value', $options);
 // Switch the rendered type at runtime
 $helper->setType('email');
 echo $helper('email-name', 'me@phalcon.io');
-// <input type="email" value="me@phalcon.io" name="email-name">
+// <input type="email" id="email-name" name="email-name" value="me@phalcon.io">
 ```
 
-When called via the factory, the `type` is baked into the recipe so you do not need to pass it yourself:
+With the factory, you do not need to give the `type`:
 
 ```php
 <?php
@@ -1385,16 +1422,18 @@ use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
 
-echo $container->tag->inputColor('test-name', 'test-value');
-// <input type="color" value="test-value" name="test-name">
+$tag = $container->get('tag');
 
-echo $container->tag->inputDate('start', '2026-01-01');
-// <input type="date" value="2026-01-01" name="start">
+echo $tag->inputColor('test-name', 'test-value');
+// <input type="color" id="test-name" name="test-name" value="test-value">
+
+echo $tag->inputDate('start', '2026-01-01');
+// <input type="date" id="start" name="start" value="2026-01-01">
 ```
 
 ### `inputColor`
 
-The `inputColor` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=color` baked in. See [Generic input](#generic-input).
+The `inputColor` factory name creates an `<input type="color">` tag. See [Generic input](#generic-input).
 
 ```php
 <?php
@@ -1408,61 +1447,61 @@ $options   = [
     'id'    => 'my-id',
 ];
 
-echo $container->tag->inputColor('test-name', 'test-value', $options);
+echo $container->get('tag')->inputColor('test-name', 'test-value', $options);
 // <input type="color"
-//    value="test-value"
 //    id="my-id"
 //    name="my-name"
+//    value="test-value"
 //    class="my-class">
 ```
 
 ### `inputDate`
 
-The `inputDate` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=date` baked in. See [Generic input](#generic-input).
+The `inputDate` factory name creates an `<input type="date">` tag. See [Generic input](#generic-input).
 
 ### `inputDatetime`
 
-The `inputDateTime` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=datetime` baked in. See [Generic input](#generic-input).
+The `inputDateTime` factory name creates an `<input type="datetime">` tag. See [Generic input](#generic-input).
 
 ### `inputDatetimeLocal`
 
-The `inputDateTimeLocal` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=datetime-local` baked in. See [Generic input](#generic-input).
+The `inputDateTimeLocal` factory name creates an `<input type="datetime-local">` tag. See [Generic input](#generic-input).
 
 ### `inputEmail`
 
-The `inputEmail` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=email` baked in. See [Generic input](#generic-input).
+The `inputEmail` factory name creates an `<input type="email">` tag. See [Generic input](#generic-input).
 
 ### `inputFile`
 
-The `inputFile` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=file` baked in. See [Generic input](#generic-input).
+The `inputFile` factory name creates an `<input type="file">` tag. See [Generic input](#generic-input).
 
 ### `inputHidden`
 
-The `inputHidden` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=hidden` baked in. See [Generic input](#generic-input).
+The `inputHidden` factory name creates an `<input type="hidden">` tag. See [Generic input](#generic-input).
 
 ### `inputImage`
 
-The `inputImage` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=image` baked in. See [Generic input](#generic-input).
+The `inputImage` factory name creates an `<input type="image">` tag. See [Generic input](#generic-input).
 
 ### `inputMonth`
 
-The `inputMonth` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=month` baked in. See [Generic input](#generic-input).
+The `inputMonth` factory name creates an `<input type="month">` tag. See [Generic input](#generic-input).
 
 ### `input`
 
-The `inputInput` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with the default `type=text`. Call `setType()` on the returned helper to render any other HTML5 type. See [Generic input](#generic-input).
+The `inputInput` factory name creates an `<input>` tag with the default `type=text`. Call `setType()` on the returned helper to render any other HTML5 type. See [Generic input](#generic-input).
 
 ### `inputNumeric`
 
-The `inputNumeric` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=number` baked in. See [Generic input](#generic-input).
+The `inputNumeric` factory name creates an `<input type="number">` tag. See [Generic input](#generic-input).
 
 ### `inputPassword`
 
-The `inputPassword` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=password` baked in. See [Generic input](#generic-input).
+The `inputPassword` factory name creates an `<input type="password">` tag. See [Generic input](#generic-input).
 
 ### `inputRadio`
 
-[Phalcon\Html\Helper\Radio][html-helper-input-radio] creates a `<input type="radio">` tag. `Radio` does not extend `Checkbox`; both share the [Phalcon\Html\Helper\Input\AbstractChecked][html-helper-input-abstractchecked] base. The `checked` attribute matches `value` loosely (`==`) by default - call `strict(true)` to opt into strict (`===`) matching.
+[Phalcon\Html\Helper\Input\Radio][html-helper-input-radio] creates a `<input type="radio">` tag. `Radio` does not extend `Checkbox`; both share the [Phalcon\Html\Helper\Input\AbstractChecked][html-helper-input-abstractchecked] base. The `checked` attribute matches `value` loosely (`==`) by default - call `strict(true)` to opt into strict (`===`) matching.
 
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|
@@ -1476,7 +1515,7 @@ The `inputPassword` factory name resolves to [Phalcon\Html\Helper\Input\Generic]
 public function label(array $attributes)
 ```
 
-Sets the label for the radio
+Sets the label for the radio. The `text` key contains the text of the label, and the other keys are attributes. The helper escapes the text.
 
 ```php
 public function strict(bool $flag = true): Radio
@@ -1501,15 +1540,12 @@ $options = [
 $result = $helper('my-name', 'yes', $options);
 
 echo $result;
-// <hidden name="my_name" value="no">
-// <label for="my_id">
-//     <input type="radio"
-//         id="my_id"
-//         name="my_name"
-//         value="yes"
-//         checked="checked" />
-//     some text
-// </label>
+// <hidden name="my-name" value="no">
+// <input type="radio"
+//     id="my-id"
+//     name="my-name"
+//     value="yes"
+//     checked="checked">
 ```
 
 ### `inputRadioGroup`
@@ -1557,7 +1593,7 @@ use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
 
-echo $container->tag->inputRadioGroup(
+echo $container->get('tag')->inputRadioGroup(
     'plan',
     [
         'free' => 'Free',
@@ -1569,20 +1605,20 @@ echo $container->tag->inputRadioGroup(
 
 ### `inputRange`
 
-The `inputRange` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=range` baked in. See [Generic input](#generic-input).
+The `inputRange` factory name creates an `<input type="range">` tag. See [Generic input](#generic-input).
 
 ### `inputSearch`
 
-The `inputSearch` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=search` baked in. See [Generic input](#generic-input).
+The `inputSearch` factory name creates an `<input type="search">` tag. See [Generic input](#generic-input).
 
 ### `inputSelect`
 
-[Phalcon\Html\Helper\Select][html-helper-input-select] creates a `<select>` tag.
+[Phalcon\Html\Helper\Input\Select][html-helper-input-select] creates a `<select>` tag.
 
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|
-| `string $name`           | The name                          |
-| `string $value`          | The value                         |
+| `string $indent`         | The indent                        |
+| `string $delimiter`      | The delimiter                     |
 | `array $attributes = []` | Additional attributes (key/value) |
 
 **Methods**
@@ -1619,22 +1655,22 @@ public function optGroup(
 Create an option group
 
 ```php
-public function fromData(SelectDataInterface $data): Select
+public function fromData(SelectData $data): Select
 ```
 
-Populates the select options from a `SelectDataInterface` provider. Flat entries use `value => label` format; nested arrays produce `<optgroup>` sections.
+Populates the select options from a data provider (see "Data providers" below). Flat entries use `value => label` format; nested arrays produce `<optgroup>` sections.
 
 ```php
 public function placeholder(string $text): Select
 ```
 
-Injects `<option value="" disabled selected>$text</option>` as the first entry. Useful as a non-selectable hint in the dropdown.
+Injects `<option value="" disabled selected>$text</option>` as an entry of the list. Call it before the other methods to make it the first entry. Useful as a non-selectable hint in the dropdown.
 
 ```php
 public function selected(string $selected): Select
 ```
 
-Set the selected option
+Set the selected option. The comparison with the value of each option is loose (`==`) by default.
 
 ```php
 public function strict(bool $flag = true): Select
@@ -1657,10 +1693,7 @@ $options = [
  
 $result = $helper('    ', PHP_EOL, $options);
 $result
-    ->add("Ferrari", "1", ["class" => "active"])
-    ->add("Ford", "2")
-    ->add("Dodge", "3")
-    ->add("Toyota", "4")
+    ->selected("3") // before the calls of `add()`
     ->optGroup(
         'oneLabel',
         [
@@ -1673,7 +1706,11 @@ $result
         [],
         true,
     )
-    ->selected("3")
+    ->add("Ferrari", "1", ["class" => "active"])
+    ->add("Ford", "2")
+    ->add("Dodge", "3")
+    ->add("Toyota", "4")
+    ->optGroup() // closes the group
 ;
 
 echo $result;
@@ -1686,12 +1723,12 @@ echo $result;
 //            <option value="3" selected="selected">Dodge</option>
 //            <option value="4">Toyota</option>
 //        </optgroup>
-//    </select>"
+//    </select>
 ```
 
 **Data providers**
 
-`fromData()` accepts any class implementing `Phalcon\Html\Helper\Input\Select\SelectDataInterface`. Two built-in providers are available.
+`fromData()` accepts any class implementing `Phalcon\Contracts\Html\Helper\Input\SelectData`. Two built-in providers are available.
 
 `Phalcon\Html\Helper\Input\Select\ArrayData` wraps a plain PHP array. Flat entries (`value => label`) produce plain options; nested arrays (`groupLabel => [value => label, ...]`) produce `<optgroup>` sections.
 
@@ -1713,7 +1750,7 @@ $data = new ArrayData([
     '3' => 'Dodge',
 ]);
 
-$result->fromData($data)->selected('2');
+$result->selected('2')->fromData($data);
 
 echo $result;
 
@@ -1728,15 +1765,22 @@ $result->fromData(new ArrayData($grouped->getOptions()));
 echo $result;
 ```
 
-You can implement `SelectDataInterface` yourself to pull options from any data source (database resultset, configuration, etc.):
+You can implement `SelectData` yourself to pull options from any data source (database resultset, configuration, etc.). `getAttributes()` returns the HTML attributes of the options, with the value of the option as the key:
 
 ```php
 <?php
 
-use Phalcon\Html\Helper\Input\Select\SelectDataInterface;
+use Phalcon\Contracts\Html\Helper\Input\SelectData;
 
-class StatusData implements SelectDataInterface
+class StatusData implements SelectData
 {
+    public function getAttributes(): array
+    {
+        return [
+            'pending' => ['class' => 'muted'],
+        ];
+    }
+
     public function getOptions(): array
     {
         return [
@@ -1750,19 +1794,19 @@ class StatusData implements SelectDataInterface
 
 ### `inputSubmit`
 
-The `inputSubmit` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=submit` baked in. See [Generic input](#generic-input).
+The `inputSubmit` factory name creates an `<input type="submit">` tag. See [Generic input](#generic-input).
 
 ### `inputTel`
 
-The `inputTel` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=tel` baked in. See [Generic input](#generic-input).
+The `inputTel` factory name creates an `<input type="tel">` tag. See [Generic input](#generic-input).
 
 ### `inputText`
 
-The `inputText` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=text` baked in. See [Generic input](#generic-input).
+The `inputText` factory name creates an `<input type="text">` tag. See [Generic input](#generic-input).
 
 ### `inputTextarea`
 
-[Phalcon\Html\Helper\TextArea][html-helper-input-textarea] creates a `<textarea>` tags
+[Phalcon\Html\Helper\Input\Textarea][html-helper-input-textarea] creates a `<textarea>` tag.
 
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|
@@ -1774,17 +1818,17 @@ The `inputText` factory name resolves to [Phalcon\Html\Helper\Input\Generic][htm
 <?php
 
 use Phalcon\Html\Escaper;
-use Phalcon\Html\Helper\Input\TextArea;
+use Phalcon\Html\Helper\Input\Textarea;
 
 $escaper = new Escaper();
-$helper  = new TextArea($escaper);
+$helper  = new Textarea($escaper);
 $options = [
     'class' => 'my-class',
     'name'  => 'my-name',
     'id'    => 'my-id',
 ];
 
-echo $helper('click<>me', $options);
+echo $helper('test-name', 'click<>me', $options);
 // <textarea 
 //    id="my-id" 
 //    name="my-name" 
@@ -1795,15 +1839,15 @@ echo $helper('click<>me', $options);
 
 ### `inputTime`
 
-The `inputTime` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=time` baked in. See [Generic input](#generic-input).
+The `inputTime` factory name creates an `<input type="time">` tag. See [Generic input](#generic-input).
 
 ### `inputUrl`
 
-The `inputUrl` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=url` baked in. See [Generic input](#generic-input).
+The `inputUrl` factory name creates an `<input type="url">` tag. See [Generic input](#generic-input).
 
 ### `inputWeek`
 
-The `inputWeek` factory name resolves to [Phalcon\Html\Helper\Input\Generic][html-helper-input-generic] with `type=week` baked in. See [Generic input](#generic-input).
+The `inputWeek` factory name creates an `<input type="week">` tag. See [Generic input](#generic-input).
 
 ### `label`
 
@@ -1829,16 +1873,14 @@ $options = [
     'id'    => 'my-id',
 ];
 
-echo $helper($options);
+echo $helper('click<>me', $options);
 // <label 
 //    id="my-id" 
 //    name="my-name" 
 //    class="my-class">
+//     click&lt;&gt;me
+// </label>
 ```
-
-:::info[NOTE]
-This helper creates only the opening `<label>` tag. You will need to use the `Close` helper to generate the closing `</label>` tag.
-:::
 
 ### `link`
 
@@ -1969,18 +2011,18 @@ $options = [
 $result = $helper('    ', PHP_EOL, $options);
 
 $result
-    ->add("Ferrari", "1", ["class" => "active"])
-    ->add("Ford", "2")
-    ->add("Dodge", "3")
-    ->add("Toyota", "4")
+    ->add("Ferrari", ["class" => "active"])
+    ->add("Ford")
+    ->add("Dodge")
+    ->add("Toyota")
 ;
 
 echo $result;
 // <ol id="carsList">
 //     <li class="active">Ferrari</li>
-//     <li>>Ford</li>
-//     <li>>Dodge</li>
-//     <li>>Toyota</li>
+//     <li>Ford</li>
+//     <li>Dodge</li>
+//     <li>Toyota</li>
 // </ol>
 ```
 
@@ -2018,12 +2060,14 @@ To also set the HTTP `Link:` response header (for HTTP/2 server push), pass a `R
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Html\Escaper;
 use Phalcon\Html\TagFactory;
 
-$escaper  = new Escaper();
-$response = $container->get('response');
-$factory  = new TagFactory($escaper, [], $response);
+$container = new FactoryDefault();
+$escaper   = new Escaper();
+$response  = $container->get('response');
+$factory   = new TagFactory($escaper, [], $response);
 
 echo $factory->preload('/my-font.woff2', 'font');
 // <link rel="preload" href="/my-font.woff2" as="font" />
@@ -2105,7 +2149,7 @@ $result = $helper();
 $result
     ->add('/js/a.js')                          // slot 0
     ->add('/js/c.js', [], 5)                   // slot 5
-    ->add('/js/b.js')                          // slot 1 (next auto-increment)
+    ->add('/js/b.js', [], 1)                   // slot 1
 ;
 
 echo $result;
@@ -2183,6 +2227,8 @@ echo $result;
 
 **Positional inserts**
 
+The third argument of `add()` sets the position of the entry:
+
 ```php
 <?php
 
@@ -2195,7 +2241,7 @@ $result = $helper();
 $result
     ->add('reset.css')                       // slot 0
     ->add('theme.css', [], 10)               // slot 10
-    ->add('layout.css')                      // slot 1
+    ->add('layout.css', [], 1)               // slot 1
 ;
 
 echo $result;
@@ -2220,10 +2266,12 @@ use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
 
-echo $container->tag->tag('section', ['class' => 'hero', 'id' => 'top']);
+$tag = $container->get('tag');
+
+echo $tag->tag('section', ['class' => 'hero', 'id' => 'top']);
 // <section id="top" class="hero">
 
-echo $container->tag->close('section');
+echo $tag->close('section');
 // </section>
 ```
 
@@ -2243,11 +2291,13 @@ use Phalcon\Di\FactoryDefault;
 
 $container = new FactoryDefault();
 
-echo $container->tag->voidTag('hr', ['class' => 'divider']);
-// <hr class="divider" />
+$tag = $container->get('tag');
 
-echo $container->tag->voidTag('my-custom-element', ['data-id' => '42']);
-// <my-custom-element data-id="42" />
+echo $tag->voidTag('hr', ['class' => 'divider']);
+// <hr class="divider">
+
+echo $tag->voidTag('my-custom-element', ['data-id' => '42']);
+// <my-custom-element data-id="42">
 ```
 
 ### `title`
@@ -2301,7 +2351,7 @@ public function prepend(
 ): Title
 ```
 
-Prepends text to the current document title
+Prepends text to the current document title. The text of the last call is the first one in the title.
 
 ```php
 <?php
@@ -2325,15 +2375,15 @@ $result
 ;
 
 echo $result->get();
-// &lt; Dodge &gt;
+// &lt;Dodge&gt;
 
 echo $result;
-// <title>Ford > | &lt; Dodge &gt; | < Ferrari</title>
+// <title>Ford &lt; | &lt;Dodge&gt; | < Ferrari</title>
 ```
 
 ### `ul`
 
-[Phalcon\Html\Helper\Ul][html-helper-ol] creates a `<ul>` tag.
+[Phalcon\Html\Helper\Ul][html-helper-ul] creates a `<ul>` tag.
 
 | Parameter           | Description   |
 |---------------------|---------------|
@@ -2367,18 +2417,18 @@ $options = [
 $result = $helper('    ', PHP_EOL, $options);
 
 $result
-    ->add("Ferrari", "1", ["class" => "active"])
-    ->add("Ford", "2")
-    ->add("Dodge", "3")
-    ->add("Toyota", "4")
+    ->add("Ferrari", ["class" => "active"])
+    ->add("Ford")
+    ->add("Dodge")
+    ->add("Toyota")
 ;
 
 echo $result;
 // <ul id="carsList">
 //     <li class="active">Ferrari</li>
-//     <li>>Ford</li>
-//     <li>>Dodge</li>
-//     <li>>Toyota</li>
+//     <li>Ford</li>
+//     <li>Dodge</li>
+//     <li>Toyota</li>
 // </ul>
 ```
 

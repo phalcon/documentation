@@ -176,7 +176,7 @@ You can always get an array of all the available ciphers for your system by call
 
 ### Hash Algorithm
 
-The getter `getHashAlgorithm()` returns the hashing algorithm used by the component. If none has been explicitly defined by the setter `setHashAlgorithm()` the `sha256` will be used. If the hash algorithm defined is not available in the system or is wrong, a [Phalcon\Encryption\Crypt\Exception][crypt-exception] will be thrown.
+The getter `getHashAlgorithm()` returns the hashing algorithm used by the component. If none has been explicitly defined by the setter `setHashAlgorithm()` the `sha256` will be used. If the hash algorithm defined is not available in the system or is wrong, a [Phalcon\Encryption\Crypt\Exception\Exception][crypt-exception] will be thrown.
 
 You can always get an array of all the available hashing algorithms for your system by calling `getAvailableHashAlgorithms()`.
 
@@ -502,12 +502,12 @@ function encryptValue(Crypt $crypt, string $value): string
 
 ## Exceptions
 
-Exceptions thrown in the [Phalcon\Encryption\Crypt][crypt] component will be of type [Phalcon\Encryption\Crypt\Exception][crypt-exception]. If however, you are using signing and the calculated hash for `decrypt()` does not match, [Phalcon\Encryption\Crypt\Mismatch][crypt-mismatch] will be thrown. You can use these exceptions to selectively catch exceptions thrown only from this component.
+Exceptions thrown in the [Phalcon\Encryption\Crypt][crypt] component will be of type [Phalcon\Encryption\Crypt\Exception\Exception][crypt-exception]. If however, you are using signing and the calculated hash for `decrypt()` does not match, [Phalcon\Encryption\Crypt\Exception\Mismatch][crypt-mismatch] will be thrown. You can use these exceptions to selectively catch exceptions thrown only from this component.
 
 ```php
 <?php
 
-use Phalcon\Encryption\Crypt\Mismatch;
+use Phalcon\Encryption\Crypt\Exception\Exception;
 use Phalcon\Mvc\Controller;
 
 class IndexController extends Controller
@@ -517,7 +517,7 @@ class IndexController extends Controller
         try {
             // Get some configuration values
             $this->crypt->decrypt('hello');
-        } catch (Mismatch $ex) {
+        } catch (Exception $ex) {
             echo $ex->getMessage();
         }
     }
@@ -526,22 +526,22 @@ class IndexController extends Controller
 
 ### Granular Exceptions
 
-The component raises granular subclasses under `Phalcon\Encryption\Crypt\Exception\` so callers can catch a specific failure mode. Existing `catch (Phalcon\Encryption\Crypt\Exception $e)` blocks continue to work unchanged.
+The component raises granular subclasses under `Phalcon\Encryption\Crypt\Exception\` so callers can catch a specific failure mode. Existing `catch (Phalcon\Encryption\Crypt\Exception\Exception $e)` blocks continue to work unchanged.
 
-| Class                                                            | Parent                               | Thrown when                                                                           |
-|------------------------------------------------------------------|--------------------------------------|---------------------------------------------------------------------------------------|
-| `Phalcon\Encryption\Crypt\Exception\DecryptionFailed`            | `Phalcon\Encryption\Crypt\Exception` | OpenSSL fails to decrypt the supplied ciphertext.                                     |
-| `Phalcon\Encryption\Crypt\Exception\EmptyDecryptionKey`          | `Phalcon\Encryption\Crypt\Exception` | `decrypt()` is called without a key configured or supplied.                           |
-| `Phalcon\Encryption\Crypt\Exception\EmptyEncryptionKey`          | `Phalcon\Encryption\Crypt\Exception` | `encrypt()` is called without a key configured or supplied.                           |
-| `Phalcon\Encryption\Crypt\Exception\EncryptionFailed`            | `Phalcon\Encryption\Crypt\Exception` | OpenSSL fails to encrypt the supplied plaintext.                                      |
-| `Phalcon\Encryption\Crypt\Exception\InvalidAuthTagLength`        | `Phalcon\Encryption\Crypt\Exception` | `setAuthTagLength()` is given a length outside the 4 to 16 byte range.                |
-| `Phalcon\Encryption\Crypt\Exception\InvalidDecryptLength`        | `Phalcon\Encryption\Crypt\Exception` | `decrypt()` is given input shorter than the selected cipher requires.                 |
-| `Phalcon\Encryption\Crypt\Exception\InvalidPaddingSize`          | `Phalcon\Encryption\Crypt\Exception` | A padded plaintext has a size the configured padding scheme cannot strip.             |
-| `Phalcon\Encryption\Crypt\Exception\IvLengthCalculationFailed`   | `Phalcon\Encryption\Crypt\Exception` | OpenSSL cannot determine the IV length for the configured cipher.                     |
-| `Phalcon\Encryption\Crypt\Exception\MissingAuthData`             | `Phalcon\Encryption\Crypt\Exception` | An authenticated cipher (e.g. GCM) is used without supplying auth data.               |
-| `Phalcon\Encryption\Crypt\Exception\MissingOpensslExtension`     | `Phalcon\Encryption\Crypt\Exception` | The `openssl` PHP extension is not loaded.                                            |
-| `Phalcon\Encryption\Crypt\Exception\RandomBytesGenerationFailed` | `Phalcon\Encryption\Crypt\Exception` | `random_bytes()` cannot produce enough entropy for the IV/key.                        |
-| `Phalcon\Encryption\Crypt\Exception\UnsupportedAlgorithm`        | `Phalcon\Encryption\Crypt\Exception` | The configured cipher or hashing algorithm is not available in the current PHP build. |
+| Class                                                            | Parent                                         | Thrown when                                                                           |
+|------------------------------------------------------------------|------------------------------------------------|---------------------------------------------------------------------------------------|
+| `Phalcon\Encryption\Crypt\Exception\DecryptionFailed`            | `Phalcon\Encryption\Crypt\Exception\Exception` | OpenSSL fails to decrypt the supplied ciphertext.                                     |
+| `Phalcon\Encryption\Crypt\Exception\EmptyDecryptionKey`          | `Phalcon\Encryption\Crypt\Exception\Exception` | `decrypt()` is called without a key configured or supplied.                           |
+| `Phalcon\Encryption\Crypt\Exception\EmptyEncryptionKey`          | `Phalcon\Encryption\Crypt\Exception\Exception` | `encrypt()` is called without a key configured or supplied.                           |
+| `Phalcon\Encryption\Crypt\Exception\EncryptionFailed`            | `Phalcon\Encryption\Crypt\Exception\Exception` | OpenSSL fails to encrypt the supplied plaintext.                                      |
+| `Phalcon\Encryption\Crypt\Exception\InvalidAuthTagLength`        | `Phalcon\Encryption\Crypt\Exception\Exception` | `setAuthTagLength()` is given a length outside the 4 to 16 byte range.                |
+| `Phalcon\Encryption\Crypt\Exception\InvalidDecryptLength`        | `Phalcon\Encryption\Crypt\Exception\Exception` | `decrypt()` is given input shorter than the selected cipher requires.                 |
+| `Phalcon\Encryption\Crypt\Exception\InvalidPaddingSize`          | `Phalcon\Encryption\Crypt\Exception\Exception` | A padded plaintext has a size the configured padding scheme cannot strip.             |
+| `Phalcon\Encryption\Crypt\Exception\IvLengthCalculationFailed`   | `Phalcon\Encryption\Crypt\Exception\Exception` | OpenSSL cannot determine the IV length for the configured cipher.                     |
+| `Phalcon\Encryption\Crypt\Exception\MissingAuthData`             | `Phalcon\Encryption\Crypt\Exception\Exception` | An authenticated cipher (e.g. GCM) is used without supplying auth data.               |
+| `Phalcon\Encryption\Crypt\Exception\MissingOpensslExtension`     | `Phalcon\Encryption\Crypt\Exception\Exception` | The `openssl` PHP extension is not loaded.                                            |
+| `Phalcon\Encryption\Crypt\Exception\RandomBytesGenerationFailed` | `Phalcon\Encryption\Crypt\Exception\Exception` | `random_bytes()` cannot produce enough entropy for the IV/key.                        |
+| `Phalcon\Encryption\Crypt\Exception\UnsupportedAlgorithm`        | `Phalcon\Encryption\Crypt\Exception\Exception` | The configured cipher or hashing algorithm is not available in the current PHP build. |
 
 [base64]: https://www.php.net/manual/en/function.base64-encode.php
 [cipher_methods]: https://www.php.net/manual/en/function.openssl-get-cipher-methods.php

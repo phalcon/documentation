@@ -824,7 +824,7 @@ The [Phalcon\Forms\Element\Select][forms-element-select] supports the `useEmpty`
 <Since v="5.13" type="changed" /> The element escapes the text of the options that come from an array. Before 5.13, it did not escape this text: do not give it text from a user without your own escaping.
 
 :::info[NOTE]
-`Phalcon\Forms\Element\Select::render()` delegates to `Phalcon\Tag\Select::selectField()` for backwards compatibility with multiselect (`array` values). The newer `Phalcon\Html\Helper\Input\Select` only supports a single selected value and is not used by `Forms\Element\Select` directly. If you need optgroup support or per-option attributes, use `TagFactory`'s `inputSelect` helper instead. <Since v="5.13" /> A `SelectData` provider for `fromData()` can give both.
+`Phalcon\Forms\Element\Select::render()` delegates to `Phalcon\Tag\Select::selectField()` for backwards compatibility with multiselect (`array` values). The newer `Phalcon\Html\Helper\Input\Select` only supports a single selected value and is not used by `Forms\Element\Select` directly. An option whose value is an array makes an option group. If you need per-option attributes, use `TagFactory`'s `inputSelect` helper instead. <Since v="5.13" /> A `SelectData` provider for `fromData()` can give the groups and the attributes.
 :::
 
 You can also create your own elements by extending the [Phalcon\Forms\Element\AbstractElement][forms-element-abstractelement] abstract class.
@@ -836,7 +836,7 @@ use Phalcon\Forms\Element\AbstractElement;
 
 class MyElement extends AbstractElement
 {
-    public function render($attributes = null)
+    public function render(array $attributes = []): string
     {
         $html = '';// HTML
 
@@ -1099,7 +1099,7 @@ echo $form->render('roles[]');
 // <label for="roles_viewer">Viewer</label>
 ```
 
-Selected values are passed as an array (or scalar coerced into one) via the default value of the element (`setDefault()`). Per-option attributes follow the same `[label, ...attrs]` map as `RadioGroup`:
+Selected values are passed as an array (or scalar coerced into one) via the default value of the element (`setDefault()`). The form does not read the property `roles` of the entity for this element, and `bind()` does not write it: do this in your code. Per-option attributes follow the same `[label, ...attrs]` map as `RadioGroup`:
 
 ```php
 $form->add(
@@ -1731,7 +1731,7 @@ Using the unique name, forms can be accessed in any part of the application:
 
 $loginForm = $this->forms->get('login');
 
-echo $loginForm->render();
+echo $loginForm->render('email');
 ```
 
 If a form is not found in the manager, a [Phalcon\Forms\Exception][forms-exception] will be thrown.
@@ -1815,7 +1815,7 @@ class ContactForm extends Form
 
 ## Exceptions
 
-Any exceptions thrown in the `Phalcon\Forms` namespace will be [Phalcon\Forms\Exception][forms-exception]. You can use these exceptions to selectively catch exceptions thrown only from this component.
+Most exceptions thrown in the `Phalcon\Forms` namespace are of type [Phalcon\Forms\Exception][forms-exception]. You can use these exceptions to selectively catch exceptions thrown only from this component. An element without a name throws an exception of the native type `\InvalidArgumentException`.
 
 ```php
 <?php
@@ -1844,12 +1844,12 @@ class IndexController extends Controller
 
 <Since v="5.14" />
 
-The component raises granular subclasses of `Phalcon\Forms\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Forms\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\Forms\Exception $e)` blocks continue to catch the subclasses of `Phalcon\Forms\Exception`. They do not catch `FormElementNameRequired`, which extends the native `\InvalidArgumentException`.
 
 | Class                                              | Parent                    | Thrown when                                                                      |
 |----------------------------------------------------|---------------------------|----------------------------------------------------------------------------------|
 | `Phalcon\Forms\Exceptions\ElementNotInForm`        | `Phalcon\Forms\Exception` | A named element is requested from a form but has not been added.                 |
-| `Phalcon\Forms\Exceptions\FormElementNameRequired` | `Phalcon\Forms\Exception` | An element is added without a name.                                              |
+| `Phalcon\Forms\Exceptions\FormElementNameRequired` | `\InvalidArgumentException` | An element is added without a name.                                              |
 | `Phalcon\Forms\Exceptions\FormNotInLocator`        | `Phalcon\Forms\Exception` | A named form is requested from the locator but has not been registered.          |
 | `Phalcon\Forms\Exceptions\FormNotRegistered`       | `Phalcon\Forms\Exception` | A form name lookup fails after the locator is fully built.                       |
 | `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | `bind()` is given a value that is not an object.                                 |

@@ -1368,9 +1368,10 @@ class CustomEngine extends AbstractEngine
 
     /**
      * @param string $path
-     * @param array $params
+     * @param array  $params
+     * @param bool   $mustClean
      */
-    public function render(string $path, $params)
+    public function render(string $path, $params, bool $mustClean = false)
     {
         // Access view
         $view = $this->view;

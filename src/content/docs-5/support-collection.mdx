@@ -1002,7 +1002,7 @@ class MyCollection implements CollectionContract
 }
 ```
 
-<Since v="5.14" type="changed" /> `each()`, `filter()`, `map()`, `sort()` and `where()` must have the return type `static`, which you can use in all versions with PHP 8.0 or later. Before 5.14 (5.13), a class with the return type `Phalcon\Contracts\Support\Collection` was also accepted.
+<Since v="5.14" type="changed" /> `each()`, `filter()`, `map()`, `sort()` and `where()` must have the return type `static`. Before 5.14 (5.13), a class with the return type `Phalcon\Contracts\Support\Collection` was also accepted.
 
 :::info[Interface location]
 <Since v="5.13" /> `Phalcon\Support\Collection\CollectionInterface` is retained as a deprecated alias that extends `Phalcon\Contracts\Support\Collection`. A class that implements it must also have the new methods of the contract. New code should reference `Phalcon\Contracts\Support\Collection` directly.

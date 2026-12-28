@@ -1237,9 +1237,8 @@ $validator->add(
     "file",
     new Equal(
         [
-            "size"     => "2M",
-            "included" => true,
-            "message"  => ":field exceeds the size (:size)",
+            "size"    => "2M",
+            "message" => ":field does not have the size :size",
         ]
     )
 );
@@ -1254,10 +1253,6 @@ $validator->add(
             "size" => [
                 "file"        => "2M",
                 "anotherFile" => "4M",
-            ],
-            "included" => [
-                "file"        => false,
-                "anotherFile" => true,
             ],
             "message" => [
                 "file"        => "file does not have the correct size",
@@ -1317,7 +1312,9 @@ $validator->add(
 
 ### File Size Min
 
-Checks if a value has a correct file
+Checks that a file is not smaller than `size`. With `included` set to `true`, a file with exactly this size is also not valid.
+
+To accept only the files that are larger than the size:
 
 ```php
 <?php
@@ -1333,7 +1330,7 @@ $validator->add(
         [
             "size"     => "2M",
             "included" => true,
-            "message"  => ":field exceeds the min size (:size)",
+            "message"  => ":field must be larger than :size",
         ]
     )
 );
@@ -1354,8 +1351,8 @@ $validator->add(
                 "anotherFile" => true,
             ],
             "message" => [
-                "file"        => "file exceeds the min size 2M",
-                "anotherFile" => "anotherFile exceeds the min size 4M",
+                "file"        => "file must have a minimum size of 2M",
+                "anotherFile" => "anotherFile must be larger than 4M",
             ],
         ]
     )
@@ -2191,7 +2188,7 @@ class IpValidator extends AbstractValidator
      *
      * @return boolean
      */
-    public function validate(Validation $validation, $field)
+    public function validate(Validation $validation, $field): bool
     {
         $value = $validation->getValue($field);
 
@@ -2540,19 +2537,21 @@ If you are creating custom validators you can dynamically stop the validation ch
 <?php
 
 use Phalcon\Filter\Validation;
-use Phalcon\Filter\Validation\Validator;
-use Phalcon\Messages\Message;
+use Phalcon\Filter\Validation\AbstractValidator;
 
-class MyValidator extends Validator
+class MyValidator extends AbstractValidator
 {
-    public function validate(Validation $validator, $attribute)
+    public function validate(Validation $validation, $field): bool
     {
-        // If the attribute value is `name` we must stop the chain
-        if ($attribute === 'name') {
-            $validator->setOption('cancelOnFail', true);
+        // If the field is `name` we must stop the chain
+        if ($field === 'name') {
+            $this->setOption('cancelOnFail', true);
         }
 
-        // ...
+        // ... for a value that is not valid, call `$validation->appendMessage()`
+        // and return `false`
+
+        return true;
     }
 }
 ```

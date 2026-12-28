@@ -28,12 +28,13 @@ PHP automatically fills the superglobal arrays [$_GET][get], [$_POST][post] and 
 
 [Phalcon\Http\Request][http-request] allows you to access the values stored in the [$_GET][get], [$_POST][post] and [$_REQUEST][request] arrays and sanitize or filter them with the [filter][filter-filter] service.
 
-There are 5 methods that allow you to retrieve submitted data from a request:
+These methods allow you to retrieve submitted data from a request:
 
 - `get()`
 - `getQuery()`
 - `getPost()`
 - `getPut()`
+- `getPatch()` <Since v="5.1" />
 - `getServer()`
 
 All (except `getServer()`) accept the following parameters:
@@ -202,6 +203,8 @@ The method reads these types of body:
 - `application/x-www-form-urlencoded`. <Since v="5.6" type="changed" /> The method gives the values of this body. Before 5.6 (5.3 to 5.5), it gave no values.
 - `multipart/form-data`. <Since v="5.3" type="changed" /> The method gives the values of this body. Before 5.3, their names and their contents were not correct.
 
+<Since v="5.1" /> `getPatch()` does the same for a `PATCH` request, with the same parameters.
+
 **Examples**
 
 Get the `userEmail` field from the `PUT` stream:
@@ -307,9 +310,10 @@ The above will automatically sanitize any parameter that is POSTed from a form t
 
 - `getFilteredPost()`
 - `getFilteredPut()`
+- `getFilteredPatch()` <Since v="5.1" />
 - `getFilteredQuery()`
 
-These methods accept the same parameters as the `getPost()`, `getPut()`, and `getQuery()` but without the `$filter` parameter.
+These methods accept the same parameters as the `getPost()`, `getPut()`, `getPatch()`, and `getQuery()` but without the `$filter` parameter.
 
 ## Controllers
 
@@ -375,13 +379,14 @@ There are a number of methods available that allow you to check the existence of
 | `has()`       | Checks whether the $_REQUEST superglobal has a certain element |
 | `hasFiles()`  | Checks whether the request has any uploaded files              |
 | `hasHeader()` | Checks whether the headers have a certain element              |
+| `hasPatch()` <Since v="5.1" /> | Checks whether the PATCH data has a certain element            |
 | `hasPost()`   | Checks whether $_POST superglobal has a certain element        |
 | `hasPut()`    | Checks whether the PUT data has a certain element              |
 | `hasQuery()`  | Checks whether $_GET superglobal has a certain element         |
 | `hasServer()` | Checks whether $_SERVER superglobal has a certain element      |
 | `numFiles()`  | Returns the number of files present in the request             |
 
-<Since v="5.14" type="changed" /> An element with the value `null`, for example in a JSON body, is present: `has()`, `hasPost()`, `hasPut()`, `hasQuery()` and `hasServer()` return `true` for it. Before 5.14 (5.13), they returned `false`.
+<Since v="5.14" type="changed" /> An element with the value `null`, for example in a JSON body, is present: `has()`, `hasPatch()`, `hasPost()`, `hasPut()`, `hasQuery()` and `hasServer()` return `true` for it. Before 5.14 (5.13), they returned `false`.
 
 ## Request Information
 
@@ -641,7 +646,7 @@ The method returns an array of [Phalcon\Http\Request\File][http-request-file] ob
 
 | Name                                | Description                                                                                                         |
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| `getError(): string`                | Returns any error that happened with this file                                                                      |
+| `getError(): int`                   | Returns any error that happened with this file                                                                      |
 | `getExtension(): string`            | Returns the extension of the file                                                                                   |
 | `getKey(): string`                  | Returns the internal key of the file                                                                                |
 | `getName(): string`                 | Returns the real name of the uploaded file                                                                          |

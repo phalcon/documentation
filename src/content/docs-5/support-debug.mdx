@@ -172,7 +172,7 @@ $debug = new Debug();
 
 $time = time();
 $debug
-    ->debugVar('time', $time)
+    ->debugVar($time)
     ->listen();
 ```
 
@@ -233,6 +233,8 @@ The keys of the array elements to be hidden are case-insensitive
 In order to catch exceptions and low severity errors, [Phalcon\Support\Debug][debug] makes use of `onUncaughtException()` and `onUncaughtLowSeverity()`. Most developers that use this component will never need to extend these methods. However, if you wish you can do so by extending the component and overriding these methods to manipulate the exception and return the output you require.
 
 These two methods are being set as exception handlers using PHP's [set_exception_handler][set_exception_handler]. When calling `listenExceptions()` the `onUncaughtException()` is registered, while when calling `listenLowSeverity()` the `onUncaughtLowSeverity` is registered.
+
+<Since v="5.9" type="changed" /> `onUncaughtLowSeverity()` has the four parameters `$severity`, `$message`, `$file` and `$line`. Before 5.9, it had also the fifth parameter `$context`.
 
 ## Reflection and Introspection
 
@@ -476,12 +478,12 @@ As demonstrated above, the exception information contains parameters and method 
 
 <Since v="5.14" />
 
-The component raises granular subclasses of `Phalcon\Support\Debug\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Support\Debug\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\Support\Debug\Exception $e)` blocks continue to catch `RequestHalted`. They do not catch `RuntimeWarning`, which extends the native `\ErrorException`.
 
 | Class                                             | Parent                            | Thrown when                                                             |
 |---------------------------------------------------|-----------------------------------|-------------------------------------------------------------------------|
 | `Phalcon\Support\Debug\Exceptions\RequestHalted`  | `Phalcon\Support\Debug\Exception` | The debug handler aborts the current request after rendering the trace. |
-| `Phalcon\Support\Debug\Exceptions\RuntimeWarning` | `Phalcon\Support\Debug\Exception` | A non-fatal runtime warning is converted into a typed exception.        |
+| `Phalcon\Support\Debug\Exceptions\RuntimeWarning` | `\ErrorException`                 | A non-fatal runtime warning is converted into a typed exception.        |
 
 [bootstrap]: https://getbootstrap.com/
 [debug]: /5/api/phalcon_support/#supportdebug

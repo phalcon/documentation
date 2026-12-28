@@ -166,15 +166,15 @@ $logger->warning("This is a warning message");
 The log generated is as follows:
 
 ```bash
-[Tue, 25 Dec 18 12:13:14 -0400][alert] This is an alert message
-[Tue, 25 Dec 18 12:13:14 -0400][critical] This is a critical message
-[Tue, 25 Dec 18 12:13:14 -0400][debug] This is a debug message
-[Tue, 25 Dec 18 12:13:14 -0400][error] This is an error message
-[Tue, 25 Dec 18 12:13:14 -0400][emergency] This is an emergency message
-[Tue, 25 Dec 18 12:13:14 -0400][info] This is an info message
-[Tue, 25 Dec 18 12:13:14 -0400][critical] This is a log message
-[Tue, 25 Dec 18 12:13:14 -0400][notice] This is a notice message
-[Tue, 25 Dec 18 12:13:14 -0400][warning] This is a warning message
+[2018-12-25T12:13:14-04:00][alert] This is an alert message
+[2018-12-25T12:13:14-04:00][critical] This is a critical message
+[2018-12-25T12:13:14-04:00][debug] This is a debug message
+[2018-12-25T12:13:14-04:00][error] This is an error message
+[2018-12-25T12:13:14-04:00][emergency] This is an emergency message
+[2018-12-25T12:13:14-04:00][info] This is an info message
+[2018-12-25T12:13:14-04:00][critical] This is a log message
+[2018-12-25T12:13:14-04:00][notice] This is a notice message
+[2018-12-25T12:13:14-04:00][warning] This is a warning message
 ```
 
 ## Multiple Adapters
@@ -313,10 +313,10 @@ $logger->warning("This is a warning message");
 The log generated is as follows:
 
 ```bash
-[Tue, 25 Dec 18 12:13:14 -0400][alert] This is an alert message
-[Tue, 25 Dec 18 12:13:14 -0400][critical] This is a critical message
-[Tue, 25 Dec 18 12:13:14 -0400][emergency] This is an emergency message
-[Tue, 25 Dec 18 12:13:14 -0400][critical] This is a log message
+[2018-12-25T12:13:14-04:00][alert] This is an alert message
+[2018-12-25T12:13:14-04:00][critical] This is a critical message
+[2018-12-25T12:13:14-04:00][emergency] This is an emergency message
+[2018-12-25T12:13:14-04:00][critical] This is a log message
 ```
 
 The above can be used in situations where you want to log messages above a certain severity based on conditions in your application such as development mode vs. production.
@@ -358,7 +358,7 @@ $logger->log('warnning', 'Disk space is low');
 The log generated is as follows:
 
 ```bash
-[Tue, 25 Dec 18 12:13:14 -0400][custom] Disk space is low
+[2018-12-25T12:13:14-04:00][custom] Disk space is low
 ```
 
 `setLogLevel()` follows the same rule: an unrecognized integer is stored as `CUSTOM` rather than throwing. The resulting threshold emits every level from `EMERGENCY` (`0`) to `CUSTOM` (`8`). <Since v="5.14" /> It does not emit `TRACE` (`9`).
@@ -399,7 +399,7 @@ $logger->trace('Raw response body: {"status":"ok"}');
 The log generated is as follows:
 
 ```bash
-[Tue, 25 Dec 18 12:13:14 -0400][trace] Raw response body: {"status":"ok"}
+[2018-12-25T12:13:14-04:00][trace] Raw response body: {"status":"ok"}
 ```
 
 The level name is emitted in lowercase as `trace`. When the [Syslog][logger-adapter-syslog] adapter receives a `trace` message, it maps the level to `LOG_DEBUG`.
@@ -581,7 +581,7 @@ $logger->error('Something went wrong');
 which produces:
 
 ```bash
-[alert] - [Tue, 25 Dec 18 12:13:14 -0400] - Something went wrong
+[error] - [2018-12-25T12:13:14-04:00] - Something went wrong
 ```
 
 If you do not want to use the constructor to change the message, you can always use the `setFormat()` on the formatter:
@@ -612,13 +612,9 @@ $logger->error('Something went wrong');
 
 #### Date Format
 
-The default date format is:
+The default date format is `c` (ISO 8601).
 
-```bash
-"D, d M y H:i:s O"
-```
-
-If the default format of the message does not fit the needs of your application you can change it using the `setDateFormat()` method. The method accepts a string with characters that correspond to date formats. For all available formats, please consult [this page][date-formats].
+If the default format of the date does not fit the needs of your application you can change it using the `setDateFormat()` method. The method accepts a string with characters that correspond to date formats. For all available formats, please consult [this page][date-formats].
 
 ```php
 <?php
@@ -647,7 +643,7 @@ $logger->error('Something went wrong');
 which produces:
 
 ```bash
-[error] - [20181225-121314] - Something went wrong
+[20181225-121314][error] Something went wrong
 ```
 
 ### JSON Formatter
@@ -663,7 +659,7 @@ Formats the messages returning a JSON string:
 ```
 
 :::info[NOTE]
-The `format()` method encodes JSON with the following options by default (79):
+The `format()` method encodes JSON with the following options:
 - `JSON_HEX_TAG`
 - `JSON_HEX_APOS`
 - `JSON_HEX_AMP`
@@ -674,22 +670,18 @@ The `format()` method encodes JSON with the following options by default (79):
 
 #### Date Format
 
-The default date format is:
+The default date format is `c` (ISO 8601).
 
-```bash
-"D, d M y H:i:s O"
-```
-
-If the default format of the message does not fit the needs of your application you can change it using the `setDateFormat()` method. The method accepts a string with characters that correspond to date formats. For all available formats, please consult [this page][date-formats].
+If the default format of the date does not fit the needs of your application you can change it using the `setDateFormat()` method. The method accepts a string with characters that correspond to date formats. For all available formats, please consult [this page][date-formats].
 
 ```php
 <?php
 
 use Phalcon\Logger\Logger;
 use Phalcon\Logger\Adapter\Stream;
-use Phalcon\Logger\Formatter\Line;
+use Phalcon\Logger\Formatter\Json;
 
-$formatter = new Line();
+$formatter = new Json();
 $formatter->setDateFormat('Ymd-His');
 
 $adapter = new Stream('/storage/logs/main.log');
@@ -993,7 +985,7 @@ Phalcon level names map to the matching PSR-3 levels. The Phalcon-only level `CU
 
 <Since v="5.15" />
 
-The canonical interfaces for this component live in the `Phalcon\Contracts\Logger` namespace, with the `Interface` suffix dropped. `Phalcon\Logger\LoggerInterface`, `Phalcon\Logger\Adapter\AdapterInterface`, and `Phalcon\Logger\Formatter\FormatterInterface` remain available: each now extends its contract and is deprecated. Existing implementations and type hints keep working unchanged.
+The canonical interfaces for this component live in the `Phalcon\Contracts\Logger` namespace, with the `Interface` suffix dropped. `Phalcon\Logger\LoggerInterface`, `Phalcon\Logger\Adapter\AdapterInterface`, and `Phalcon\Logger\Formatter\FormatterInterface` remain available: each now extends its contract and is deprecated. Existing type hints keep working unchanged. A class that implements `LoggerInterface` must also have the method `trace()`, which the interface has from 5.14.1.
 
 Use the contracts below only in the type hints of new code. A class that you write must implement the deprecated interface: `addAdapter()`, `setFormatter()` and the constructor of `Phalcon\DataMapper\Pdo\Profiler\Profiler` throw a `TypeError` for a class that implements only the contract.
 

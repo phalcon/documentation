@@ -10,7 +10,8 @@ title: "Collection"
 - [Countable](https://php.net/manual/en/class.countable.php)
 - [IteratorAggregate](https://php.net/manual/en/class.iteratoraggregate.php)
 - [JsonSerializable](https://php.net/manual/en/class.jsonserializable.php)
-- [Serializable](https://php.net/manual/en/class.serializable.php)
+
+`Collection` has the methods `serialize()` and `unserialize()`, but it does not implement the interface [Serializable](https://php.net/manual/en/class.serializable.php).
 
 In addition to the interfaces, `Collection` exposes a rich method set for inspecting, transforming, and filtering the data it holds. The component is meant to be used wherever the application needs an object-flavored array that supports both property/array access and higher-order operations like `filter()`, `map()`, `reduce()`, and `sort()`.
 
@@ -680,7 +681,7 @@ echo count($collection);   // 2 (same value, via Countable)
 
 ## Serialization
 
-The `\Serializable` and `\JsonSerializable` interfaces expose methods that allow you to serialize and unserialize the object. `serialize()` and `unserialize()` use PHP's `serialize` / `unserialize` functions; `jsonSerialize()` returns an array which can be used with `json_encode` to serialize the object.
+The object has methods that allow you to serialize and unserialize it. `serialize()` and `unserialize()` use PHP's `serialize` / `unserialize` functions; `jsonSerialize()` returns an array which can be used with `json_encode` to serialize the object.
 
 `__serialize()` returns a **structured** array that captures the full collection configuration - `data`, `insensitive`, `strictNull`, and `type` - so that round-tripping through `serialize()`/`unserialize()` faithfully restores the case-sensitivity setting, the strict-null mode, and the type guard, not only the data.
 
@@ -689,19 +690,10 @@ The `\Serializable` and `\JsonSerializable` interfaces expose methods that allow
 
 use Phalcon\Support\Collection;
 
-$data = [
-    'colors' => [
-        'red',
-        'green',
-        'blue',
-    ],
-    'year'   => 1987,
-];
-
-$collection = new Collection($data, false, true, 'int');
+$collection = new Collection(['year' => 1987], false, true, 'int');
 
 $blob = $collection->serialize();
-// O:31:"Phalcon\Support\Collection":4:{...}
+// a:4:{...}
 // Contains data + insensitive=false + strictNull=true + type=int
 
 $restored = new Collection();
@@ -711,7 +703,7 @@ echo $restored->getType(); // 'int' - guard preserved
 ```
 
 :::info[Backwards compatibility]
-`__unserialize()` accepts both the new structured format **and** the legacy flat-array format produced by earlier releases, so existing serialized blobs stored in caches, sessions, or databases keep deserializing without intervention. When a legacy blob is loaded, the missing fields default to `insensitive = true`, `strictNull = false`, `type = null`.
+`__unserialize()` accepts both the new structured format **and** the legacy flat-array format produced by earlier releases, so it can read existing serialized blobs stored in caches, sessions, or databases. There is one exception: if the old data has an element `data` that is an array, only the elements of this array are read, and all the other elements are lost with no error. When a legacy blob is loaded, the missing fields default to `insensitive = true`, `strictNull = false`, `type = null`.
 :::
 
 ## Transformations
@@ -816,7 +808,7 @@ Methods that would otherwise mutate state (`clear`, `init`, `remove`, `replace`,
 
 ## Custom Objects
 
-Phalcon allows developers to define their own collection objects. These objects must implement the canonical contract [Phalcon\Contracts\Support\Collection][contracts-support-collection]. The expanded interface mirrors every public method exposed by `Phalcon\Support\Collection`:
+Phalcon allows developers to define their own collection objects. These objects must implement the canonical contract [Phalcon\Contracts\Support\Collection][contracts-support-collection]. The contract extends `ArrayAccess` and `IteratorAggregate`. It has the methods of `Phalcon\Support\Collection`, but not `count()`, `jsonSerialize()` and the methods for the serialization.
 
 ```php
 <?php
@@ -824,73 +816,182 @@ Phalcon allows developers to define their own collection objects. These objects 
 namespace MyApp;
 
 use Phalcon\Contracts\Support\Collection as CollectionContract;
+use Traversable;
 
 class MyCollection implements CollectionContract
 {
-    public function __get(string $element): mixed;
+    public function __get(string $element): mixed
+    {
+        // ...
+    }
 
-    public function __isset(string $element): bool;
+    public function __isset(string $element): bool
+    {
+        // ...
+    }
 
-    public function __set(string $element, mixed $value): void;
+    public function __set(string $element, mixed $value): void
+    {
+        // ...
+    }
 
-    public function __unset(string $element): void;
+    public function __unset(string $element): void
+    {
+        // ...
+    }
 
-    public function clear(): void;
+    public function clear(): void
+    {
+        // ...
+    }
 
-    public function column(string $propertyOrMethod): array;
+    public function column(string $propertyOrMethod): array
+    {
+        // ...
+    }
 
-    public function each(callable $callback): static;
+    public function each(callable $callback): static
+    {
+        // ...
+    }
 
-    public function filter(callable $callback): static;
+    public function filter(callable $callback): static
+    {
+        // ...
+    }
 
-    public function first(): mixed;
+    public function first(): mixed
+    {
+        // ...
+    }
 
     public function get(
         string $element,
         mixed $defaultValue = null,
         ?string $cast = null
-    ): mixed;
+    ): mixed {
+        // ...
+    }
 
-    public function getKeys(bool $insensitive = true): array;
+    public function getIterator(): Traversable
+    {
+        // ...
+    }
 
-    public function getType(): ?string;
+    public function getKeys(bool $insensitive = true): array
+    {
+        // ...
+    }
 
-    public function getValues(): array;
+    public function getType(): ?string
+    {
+        // ...
+    }
 
-    public function has(string $element): bool;
+    public function getValues(): array
+    {
+        // ...
+    }
 
-    public function init(array $data = []): void;
+    public function has(string $element): bool
+    {
+        // ...
+    }
 
-    public function isEmpty(): bool;
+    public function init(array $data = []): void
+    {
+        // ...
+    }
 
-    public function keys(bool $insensitive = true): array;
+    public function isEmpty(): bool
+    {
+        // ...
+    }
 
-    public function last(): mixed;
+    public function keys(bool $insensitive = true): array
+    {
+        // ...
+    }
 
-    public function map(callable $callback): static;
+    public function last(): mixed
+    {
+        // ...
+    }
 
-    public function reduce(callable $callback, mixed $initial = null): mixed;
+    public function map(callable $callback): static
+    {
+        // ...
+    }
 
-    public function remove(string $element): void;
+    public function offsetExists(mixed $offset): bool
+    {
+        // ...
+    }
 
-    public function replace(array $data): void;
+    public function offsetGet(mixed $offset): mixed
+    {
+        // ...
+    }
 
-    public function set(string $element, mixed $value): void;
+    public function offsetSet(mixed $offset, mixed $value): void
+    {
+        // ...
+    }
 
-    public function sort(?callable $callback = null, int $order = SORT_ASC): static;
+    public function offsetUnset(mixed $offset): void
+    {
+        // ...
+    }
 
-    public function toArray(): array;
+    public function reduce(callable $callback, mixed $initial = null): mixed
+    {
+        // ...
+    }
 
-    public function toJson(int $options = 4194383): string;
+    public function remove(string $element): void
+    {
+        // ...
+    }
 
-    public function values(): array;
+    public function replace(array $data): void
+    {
+        // ...
+    }
 
-    public function where(string $propertyOrMethod, mixed $value): static;
+    public function set(string $element, mixed $value): void
+    {
+        // ...
+    }
+
+    public function sort(?callable $callback = null, int $order = SORT_ASC): static
+    {
+        // ...
+    }
+
+    public function toArray(): array
+    {
+        // ...
+    }
+
+    public function toJson(int $options = 4194383): string
+    {
+        // ...
+    }
+
+    public function values(): array
+    {
+        // ...
+    }
+
+    public function where(string $propertyOrMethod, mixed $value): static
+    {
+        // ...
+    }
 }
 ```
 
 :::info[Interface location]
-The interface previously lived at `Phalcon\Support\Collection\CollectionInterface`. That symbol is retained as a deprecated alias that extends `Phalcon\Contracts\Support\Collection`, so existing implementations keep working without modification. New code should reference `Phalcon\Contracts\Support\Collection` directly.
+`Phalcon\Support\Collection\CollectionInterface` is retained as a deprecated alias that extends `Phalcon\Contracts\Support\Collection`. A class that implements it must have all the methods of the contract. New code should reference `Phalcon\Contracts\Support\Collection` directly.
 :::
 
 ## Typed Object Collections
