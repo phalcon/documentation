@@ -1952,7 +1952,7 @@ You can create your own components by implementing the supplied interfaces:
 These interfaces are different in older versions:
 
 - <Since v="5.14" type="changed" /> `RouteInterface` declares the method `setRouteId()`, and your route must have it. Before 5.14, the interface did not have this method.
-- <Since v="5.14" type="changed" /> `getHttpMethods()` of `RouteInterface` and `getPaths()` of `GroupInterface` must have the return type `array | string | null`. `getRouteById()` and `getRouteByName()` of `RouterInterface` must have the return type `RouteInterface | bool`. You can use these types in all versions. Before 5.14, a class without these return types was also accepted.
+- <Since v="5.14" type="changed" /> `getHttpMethods()` of `RouteInterface` and `getPaths()` of `GroupInterface` must have the return type `array | string | null`. `getRouteById()` and `getRouteByName()` of `RouterInterface` must have the return type `RouteInterface | bool`. You can use these types in all versions with PHP 8.0 or later. Before 5.14, a class without these return types was also accepted.
 - <Since v="5.13" type="changed" /> `RouterInterface` declares the method `loadFromConfig()`, and your router must have it. Before 5.13, the interface did not have this method.
 - <Since v="5.13" type="changed" /> `getPrefix()` of `GroupInterface` has the return type `string | null`. Before 5.13, the return type was `string`, which you can use in all versions.
 - <Since v="5.8" type="changed" /> `getHostname()` of `GroupInterface` has the return type `string | null`. Before 5.8, the return type was `string`, which you can use in all versions.

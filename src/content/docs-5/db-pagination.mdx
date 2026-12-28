@@ -828,13 +828,13 @@ $page = $paginator->paginate();
 
 ## Custom
 
-The [Phalcon\Paginator\AdapterInterface][paginator-adapter-adapterinterface] interface must be implemented in order to create your own paginator adapters or extend the existing ones. <Since v="5.14" type="changed" /> `setCurrentPage()` and `setLimit()` must have this interface as the return type, which you can use in all versions. Before 5.14, a class without this return type was also accepted.
+The [Phalcon\Paginator\Adapter\AdapterInterface][paginator-adapter-adapterinterface] interface must be implemented in order to create your own paginator adapters or extend the existing ones.
 
 ```php
 <?php
 declare(strict_types=1);
 
-use Phalcon\Paginator\AdapterInterface as PaginatorInterface;
+use Phalcon\Paginator\Adapter\AdapterInterface as PaginatorInterface;
 use Phalcon\Paginator\RepositoryInterface;
 
 class MyPaginator implements PaginatorInterface
@@ -860,6 +860,8 @@ class MyPaginator implements PaginatorInterface
     public function setLimit(int $limit): PaginatorInterface;
 }
 ```
+
+<Since v="5.14" type="changed" /> `setCurrentPage()` and `setLimit()` must have `Phalcon\Paginator\Adapter\AdapterInterface` as the return type, which you can use in all versions. Before 5.14, a class without this return type was also accepted.
 
 ## Exceptions
 

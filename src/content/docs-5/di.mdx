@@ -1761,7 +1761,7 @@ The [Phalcon\Di\DiInterface][di-diinterface] interface must be implemented to cr
 
 <Since v="5.13" type="changed" /> `DiInterface` declares the methods `hasShared()` and `removeShared()`, and your container must have them. Before 5.13, the interface did not have these methods.
 
-<Since v="5.14" type="changed" /> `attempt()` of `DiInterface` must have the return type `ServiceInterface | bool`, which you can use in all versions. Before 5.14, a class without this return type was also accepted.
+<Since v="5.14" type="changed" /> `attempt()` of `DiInterface` must have the return type `ServiceInterface | bool`, which you can use in all versions with PHP 8.0 or later. Before 5.14, a class without this return type was also accepted.
 
 ## Exceptions
 

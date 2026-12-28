@@ -657,10 +657,6 @@ When you change `dirChunkLength` or `dirDepth` for a store that has data, the ad
 
 Phalcon also offers the [Phalcon\Storage\Adapter\AdapterInterface][storage-adapter-adapterinterface] which can be implemented in a custom class. The class can offer the storage adapter functionality you require.
 
-<Since v="5.12" type="changed" /> The interface declares the method `deleteMultiple()`, and your class must have it. Before 5.12, the interface did not have this method.
-
-<Since v="5.14" type="changed" /> `decrement()` and `increment()` must have the return type `int | false`, which you can use in all versions. Before 5.14, a class without this return type was also accepted.
-
 ```php
 <?php
 
@@ -782,6 +778,12 @@ $custom = new Custom();
 
 $custom->set('my-key', $data);
 ``` 
+
+<Since v="5.12" type="changed" /> The interface declares the method `deleteMultiple()`, and your class must have it. Before 5.12, the interface did not have this method.
+
+<Since v="5.14" type="changed" /> `decrement()` and `increment()` must have the return type `int | false`, which you can use in all versions with PHP 8.0 or later. Before 5.14, a class without this return type was also accepted.
+
+<Since v="5.19" type="changed" /> The return type `int | bool` of `decrement()` and `increment()` gives a fatal error. Before 5.19, a class with this return type was also accepted.
 
 ## Adapter Factory
 
