@@ -459,16 +459,27 @@ A user that is authenticated but does not implement `Phalcon\Acl\RoleAwareInterf
 
 ### Enforcing Gates
 
-Gates are enforced per dispatch by a listener. `Phalcon\Auth\Mvc\AuthDispatcherListener` guards MVC dispatch, `Phalcon\Auth\Cli\AuthDispatcherListener` guards CLI tasks, and `Phalcon\Auth\Micro\AuthMicroListener` guards [`Phalcon\Mvc\Micro`][micro] applications. Attach the dispatcher listener to the dispatcher events manager:
+Gates are enforced per dispatch by a listener. `Phalcon\Auth\Mvc\AuthDispatcherListener` guards MVC dispatch, `Phalcon\Auth\Cli\AuthDispatcherListener` guards CLI tasks, and `Phalcon\Auth\Micro\AuthMicroListener` guards [`Phalcon\Mvc\Micro`][micro] applications.
+
+Call the listener from a function, and do not attach the object itself. The events manager calls the method `beforeExecuteRoute()` with three arguments, but the method of these three classes accepts only two. Thus each request stops with an `ArgumentCountError`. Attach the function to the dispatcher events manager:
 
 ```php
 <?php
 
 use Phalcon\Auth\Mvc\AuthDispatcherListener;
+use Phalcon\Events\Event;
 use Phalcon\Events\Manager as EventsManager;
+use Phalcon\Mvc\Dispatcher;
 
+$listener      = new AuthDispatcherListener($manager);
 $eventsManager = new EventsManager();
-$eventsManager->attach('dispatch', new AuthDispatcherListener($manager));
+
+$eventsManager->attach(
+    'dispatch:beforeExecuteRoute',
+    function (Event $event, Dispatcher $dispatcher) use ($listener) {
+        return $listener->beforeExecuteRoute($event, $dispatcher);
+    }
+);
 
 $dispatcher->setEventsManager($eventsManager);
 ```
@@ -489,16 +500,25 @@ class RedirectToLogin extends Auth
 }
 ```
 
-`Phalcon\Auth\Micro\AuthMicroListener` enforces the active gate on a [`Phalcon\Mvc\Micro`][micro] application. Attach it to the `micro` event space:
+`Phalcon\Auth\Micro\AuthMicroListener` enforces the active gate on a [`Phalcon\Mvc\Micro`][micro] application. Attach it to the `micro:beforeExecuteRoute` event, also with a function:
 
 ```php
 <?php
 
 use Phalcon\Auth\Micro\AuthMicroListener;
+use Phalcon\Events\Event;
 use Phalcon\Events\Manager as EventsManager;
+use Phalcon\Mvc\Micro;
 
+$listener      = new AuthMicroListener($manager, 'Api');
 $eventsManager = new EventsManager();
-$eventsManager->attach('micro', new AuthMicroListener($manager, 'Api'));
+
+$eventsManager->attach(
+    'micro:beforeExecuteRoute',
+    function (Event $event, Micro $app) use ($listener) {
+        return $listener->beforeExecuteRoute($event, $app);
+    }
+);
 
 $app->setEventsManager($eventsManager);
 ```

@@ -751,6 +751,8 @@ The [Phalcon\Http\Response][http-response] object implements the [Phalcon\Events
 | `afterSendHeaders`  | Fires after the headers have been sent  |         No         |
 | `beforeSendHeaders` | Fires before the headers have been sent |        Yes         |
 
+If a listener of `beforeSendHeaders` returns `false`, the headers are not sent. If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the headers are sent.
+
 [di-factorydefault]: /6/api/phalcon_di/#difactorydefault
 [di-injectionawareinterface]: /6/api/phalcon_di/#diinjectionawareinterface
 [events-eventsawareinterface]: /6/api/phalcon_events/#eventseventsawareinterface

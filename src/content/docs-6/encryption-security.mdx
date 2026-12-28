@@ -70,8 +70,8 @@ class SessionController extends Controller
 {
     public function loginAction()
     {
-        $login    = $this->request->getPost('login');
-        $password = $this->request->getPost('password');
+        $login    = $this->request->getPost('login', 'string');
+        $password = $this->request->getPost('password', null, '');
 
         $user = Users::findFirst(
             [
@@ -82,7 +82,7 @@ class SessionController extends Controller
             ]
         );
 
-        if (false !== $user) {
+        if (null !== $user) {
             $check = $this
                 ->security
                 ->checkHash($password, $user->password);
@@ -100,7 +100,12 @@ class SessionController extends Controller
     public function registerAction()
     {
         $login    = $this->request->getPost('login', 'string');
-        $password = $this->request->getPost('password', 'string');
+        $password = $this->request->getPost('password', null, '');
+
+        if ('' === $password) {
+            // ERROR
+            return;
+        }
 
         $user = new Users();
 
@@ -117,9 +122,9 @@ class SessionController extends Controller
 The code snippet above is incomplete and **must not be used as is for production applications**
 :::
 
-The `registerAction()` above accepts posted data from the UI. It sanitizes it with the `string` filter and then creates a new `User` model object. It then assigns the passed data to the relevant properties before saving it. Notice that for the password, we use the `hash()` method of the [Phalcon\Encryption\Security][security] component so that we do not save it as plain text in our database.
+The `registerAction()` above accepts posted data from the UI. It sanitizes the login with the `string` filter and then creates a new `User` model object. It does not sanitize the password, because the filter changes characters such as `<` and `"`. It stops if the password is empty. It then assigns the passed data to the relevant properties before saving it. Notice that for the password, we use the `hash()` method of the [Phalcon\Encryption\Security][security] component so that we do not save it as plain text in our database.
 
-The `loginAction()` accepts posted data from the UI and then tries to find the user in the database based on the `login` field. If the user does exist, it will use the `checkHash()` method of the [Phalcon\Encryption\Security][security] component, to assess whether the supplied password hashed is the same as the one stored in the database.
+The `loginAction()` accepts posted data from the UI and then tries to find the user in the database based on the `login` field, with the same filter. If the user does exist, it will use the `checkHash()` method of the [Phalcon\Encryption\Security][security] component, to assess whether the supplied password hashed is the same as the one stored in the database.
 
 :::info[NOTE]
 You do not need to hash the supplied password (first parameter) when using `checkHash()` - the component will do that for you.
@@ -241,7 +246,7 @@ Adding a [captcha][captcha] to the form is also recommended to completely avoid 
 
 ### Disabling Automatic Token Rotation
 
-By default the CSRF token is regenerated on every call to `getToken()` / `getTokenKey()` - a fresh random value is produced and persisted to the session each time a form is rendered. This implements the strict "synchronizer-token" pattern (single-use tokens are more resistant to replay attacks), but it also means that **every form render triggers a session write**.
+By default the CSRF token is regenerated on the first call to `getToken()` / `getTokenKey()` in each request - a fresh random value is produced and persisted to the session. More calls in the same request return the same value. This implements the strict "synchronizer-token" pattern (single-use tokens are more resistant to replay attacks), but it also means that **every form render triggers a session write**.
 
 For applications backed by paid or rate-limited session stores - DynamoDB, Redis-Cluster with per-write billing, remote network sessions - this per-request write can become a non-trivial cost on read-only pages that render a form. To address this, the `Security` component exposes an opt-in mode that suspends automatic regeneration while keeping the protection in place.
 
@@ -253,7 +258,7 @@ use Phalcon\Encryption\Security;
 $security = new Security();
 $security->setDI($di);
 
-// Opt out of per-call rotation. Existing session values are reused;
+// Opt out of the rotation in each request. Existing session values are reused;
 // when none exists yet, one fresh pair is minted on the first call.
 $security->setAutoRefresh(false);
 
@@ -280,7 +285,7 @@ public function loginAction()
 ```
 
 :::note[Note]
-The default (`autoRefresh = true`) is unchanged. If you do not call `setAutoRefresh(false)`, the historical one-time-use behavior is preserved exactly. The new behavior is opt-in.
+The default is `autoRefresh = true`: each request that calls `getToken()` makes a new token. In the two modes, `checkToken()` deletes the token after a successful check.
 :::
 
 ## Functionality
@@ -367,7 +372,7 @@ Removes the value of the CSRF token and key from the session
 
 **`setAutoRefresh()`**
 
-Toggles automatic regeneration of the CSRF token on every call to `getToken()` / `getTokenKey()`. Defaults to `true` ( rotate on every call - the historical behavior). When set to `false`, existing session values are reused without writing, and a new token is only minted when none is present in the session or when `refreshToken()` is called explicitly. See [Disabling Automatic Token Rotation](#disabling-automatic-token-rotation).
+Toggles automatic regeneration of the CSRF token on the first call to `getToken()` / `getTokenKey()` in each request. Defaults to `true` (rotate in each request). When set to `false`, existing session values are reused without writing, and a new token is only minted when none is present in the session or when `refreshToken()` is called explicitly. See [Disabling Automatic Token Rotation](#disabling-automatic-token-rotation).
 
 **`refreshToken()`**
 

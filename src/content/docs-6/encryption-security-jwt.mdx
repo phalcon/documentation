@@ -697,8 +697,8 @@ Verify the signature of the token
 ```php
 <?php
 
-use Phalcon\Encryption\Security\JWT\Enum;
 use Phalcon\Encryption\Security\JWT\Signer\Hmac;
+use Phalcon\Encryption\Security\JWT\Token\Enum;
 use Phalcon\Encryption\Security\JWT\Token\Parser;
 use Phalcon\Encryption\Security\JWT\Validator;
 
@@ -742,9 +742,13 @@ $validator
     ->set(Enum::SUBJECT, $subject)
 ;
 
-$tokenObject->verify($signer, $passphrase);
 $errors = $tokenObject->validate($validator);
 
+if (true !== $tokenObject->verify($signer, $passphrase)) {
+    $errors[] = 'The signature is not correct';
+}
+
+// Accept the token only if there are no errors
 var_dump($errors);
 ```
 
@@ -771,7 +775,7 @@ function signerAlgorithm(Signer $signer): string
 
 Any exceptions thrown in the Security component will be of the namespace `Phalcon\Encryption\Security\JWT\*`. You can use this exception to selectively catch exceptions thrown only from this component. There are two exceptions raised. First, if you supply the wrong algorithm string when instantiating the [Phalcon\Encryption\Security\JWT\Signer\Hmac][security-jwt-signer-hmac] component. This exception is [Phalcon\Encryption\Security\JWT\Exceptions\UnsupportedAlgorithmException][security-jwt-exceptions-unsupportedalgorithmexception].
 
-The second exception is thrown when validating a JWT. This exception is [Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException][security-jwt-exceptions-validatorexception].
+The second exception is thrown when you build a JWT with an incorrect value, for example a weak passphrase. This exception is [Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException][security-jwt-exceptions-validatorexception]. The `Validator` does not throw an exception for a token that is not valid: read the errors with `getErrors()`.
 
 ```php
 <?php
@@ -794,7 +798,7 @@ class IndexController extends Controller
             $notBefore  = strtotime('-1 day');
             $passphrase = '&vsJBETaizP3A3VX&TPMJUqi48fJEgN7';
             
-            return $builder
+            $token = $builder
                 ->setAudience('my-audience')
                 ->setExpirationTime($expires)
                 ->setIssuer('Phalcon JWT')
@@ -808,8 +812,10 @@ class IndexController extends Controller
             
             $validator = new Validator($token);
             $validator->validateAudience("unknown");
-        } catch (Exception $ex) {
-            echo $ex->getMessage(); // Validation: audience not allowed
+
+            var_dump($validator->getErrors()); // Validation: audience not allowed
+        } catch (ValidatorException $ex) {
+            echo $ex->getMessage(); // For example: Invalid passphrase (too weak)
         }
     }
 }
@@ -821,12 +827,13 @@ The component raises granular subclasses so callers can catch a specific failure
 
 | Class                                                                 | Parent                                                                     | Thrown when                                                                    |
 |-----------------------------------------------------------------------|----------------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| `Phalcon\Encryption\Security\JWT\Exceptions\EmptyPassphrase`          | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | A signing or validation call is made without a passphrase.                     |
-| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidAudience`          | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The token's `aud` claim does not match the audience supplied to the validator. |
+| `Phalcon\Encryption\Security\JWT\Exceptions\EmptyPassphrase`          | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | `getToken()` of the builder is called without a passphrase.                    |
+| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidAudience`          | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The audience supplied to the builder is not a string or an array.              |
+| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidAudienceType`      | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The audience supplied to the validator is not a string or array of strings.    |
 | `Phalcon\Encryption\Security\JWT\Exceptions\InvalidClaims`            | `InvalidArgumentException`                                                 | The decoded claims segment is not a JSON object.                               |
-| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidExpirationTime`    | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The token has expired (`exp` claim is in the past).                            |
+| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidExpirationTime`    | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The expiration time supplied to the builder is in the past.                    |
 | `Phalcon\Encryption\Security\JWT\Exceptions\InvalidHeader`            | `InvalidArgumentException`                                                 | The decoded header segment is not a JSON object.                               |
-| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidNotBefore`         | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The token is presented before its `nbf` claim.                                 |
+| `Phalcon\Encryption\Security\JWT\Exceptions\InvalidNotBefore`         | `Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException`            | The not-before time supplied to the builder is in the future.                  |
 | `Phalcon\Encryption\Security\JWT\Exceptions\MalformedJwtString`       | `InvalidArgumentException`                                                 | The supplied JWT string does not have three dot-separated segments.            |
 | `Phalcon\Encryption\Security\JWT\Exceptions\MissingJwtTypHeader`      | `InvalidArgumentException`                                                 | The decoded header is missing the `typ` field.                                 |
 | `Phalcon\Encryption\Security\JWT\Exceptions\UnsupportedHmacAlgorithm` | `Phalcon\Encryption\Security\JWT\Exceptions\UnsupportedAlgorithmException` | The HMAC signer is constructed with an algorithm not in the supported list.    |

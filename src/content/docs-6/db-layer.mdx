@@ -1917,7 +1917,9 @@ $manager->attach(
     function (Event $event, $connection) {
         $sql = $connection->getSQLStatement();
 
-        if (true === preg_match('/DROP|ALTER/i', $sql)) {
+        if (1 === preg_match('/DROP|ALTER/i', $sql)) {
+            $event->stop();
+
             return false;
         }
 
@@ -1925,6 +1927,8 @@ $manager->attach(
     }
 );
 ```
+
+`$event->stop()` prevents a subsequent listener from replacing the `false`. If a listener replaces it, the query runs.
 
 ## Profiling
 

@@ -1968,7 +1968,7 @@ Suppose we have implemented an API with the Micro application. Different Middlew
 * Request
 * Response
 
-If a class refuses a request in an event method, it calls `$event->stop()` and then returns `false`. `stop()` prevents a subsequent listener from replacing the `false`: see [Propagation](/5/events/#propagation). If a listener replaces it, the application continues after the refusal, and the handler can run. For `beforeNotFound`, `stop()` is always necessary. <Since v="5.20" type="changed" /> For `beforeHandleRoute` and `beforeExecuteRoute`, the `false` is final also without `stop()`. Before 5.20, `stop()` was necessary for these events also.
+If a class refuses a request in an event method, it calls `$event->stop()` and then returns `false`. `stop()` prevents a subsequent listener from replacing the `false`: see [Propagation](/5/events/#propagation). If a listener replaces it, the application continues after the refusal, and the handler can run. For `beforeNotFound`, `stop()` is necessary in all versions. <Since v="5.20" type="changed" /> For `beforeHandleRoute` and `beforeExecuteRoute`, the `false` is final also without `stop()`. Before 5.20, `stop()` was necessary for these events also.
 
 ##### Firewall
 

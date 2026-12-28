@@ -261,7 +261,6 @@ Settings::set('orm.disable_assign_setters', true);
 
 $invoice->assign(
     $_POST,
-    null,
     [
         'inv_status_flag',
         'inv_title',
@@ -3264,7 +3263,7 @@ $invoice = Invoices::findFirst(
     ]
 );
 
-if (false !== $invoice) {
+if (null !== $invoice) {
     if (false === $invoice->delete()) {
         $messages = $invoice->getMessages();
     

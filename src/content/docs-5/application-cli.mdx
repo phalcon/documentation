@@ -718,13 +718,15 @@ The following events are available:
 
 | Event               | Stop | Description                                                                                                            |
 |---------------------|:----:|------------------------------------------------------------------------------------------------------------------------|
-| `afterHandleTask`   | Yes  | Called after the task is handled. It allows you to perform actions after the task execution.                           |
+| `afterHandleTask`   |  No  | Called after the task is handled. It allows you to perform actions after the task execution.                           |
 | `afterStartModule`  | Yes  | Called after processing a module (if modules are used). Useful for post-processing tasks after a module is executed.   |
-| `beforeHandleTask`  |  No  | Called before the task is handled. It provides an opportunity to perform actions before the task execution.            |
+| `beforeHandleTask`  | Yes  | Called before the task is handled. It provides an opportunity to perform actions before the task execution.            |
 | `beforeStartModule` | Yes  | Called before processing a module (if modules are used). Useful for pre-processing tasks before a module is executed.  |
 | `boot`              | Yes  | Called when the application boots. It is useful for performing actions during the application's bootstrapping process. |
 
 Unlike [Phalcon\Mvc\Application][mvc-application], where `afterStartModule` is a notification whose return value is ignored, the console honors a `false` return from `afterStartModule` and aborts handling (shown as `Stop = Yes` above).
+
+If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the operation continues.
 
 If you are using the [Phalcon\Cli\Dispatcher][cli-dispatcher], you can also leverage the `beforeException` event, which can stop operations and is fired from the dispatcher object.
 
