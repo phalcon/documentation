@@ -7,8 +7,8 @@
  * The deploy workflow runs it before the build. The pages are committed: to change a page, change the changelog of
  * cphalcon or phalcon, not the page.
  *
- * `releases()`, `folderOf()`, `changelogPage()` and `changelogPages()` are the same as in the docs of crest
- * (crest/docs/scripts/changelog.mjs), so a fix can go to both sites. Each file fills only the folders of its major:
+ * `releases()`, `folderOf()`, `changelogPage()` and `changelogPages()` are the same as in the docs kit of
+ * phalcon/assets (docs-kit/scripts/changelog.mjs): make a fix in both. Each file fills only the folders of its major:
  * a 5.x release goes to the newest 5.x folder that is not newer than the release, else to the oldest 5.x folder.
  */
 

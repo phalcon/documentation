@@ -49,4 +49,4 @@ docker run --rm -v "$PWD":/docs phalcon-docs-converter resources/nimbus/convert.
 
 echo "Version ${TO} created from ${FROM}: src/content/docs-${TO}, src/sidebar/${TO}.mjs, src/redirects/${TO}.mjs, src/pages/${TO}"
 echo "Don't forget to update STABLE_VERSIONS or PRERELEASES in src/lib/site.mjs"
-echo "Run 'pnpm run update-changelog' to write src/content/docs-${TO}/changelog.md"
+echo "When the changelog of ${TO} has a release, add ${TO} to CHANGELOG in src/lib/site.mjs, then run 'pnpm run update-changelog' to write src/content/docs-${TO}/changelog.md"
