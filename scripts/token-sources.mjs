@@ -11,7 +11,7 @@ const root = new URL("../", import.meta.url);
 /** The files of src/ that are not sources: the tokens file. */
 const OUTSIDE = new Set(["src/styles/tokens.css"]);
 
-/** The files that resources/nimbus/convert.py writes (AGENT.md). Their link anchors (#add) are not colors. */
+/** The files that resources/nimbus/convert.py writes (AGENTS.md). Their link anchors (#add) are not colors. */
 const GENERATED = /^src\/(?:content\.config\.ts|versions\.generated\.mjs|sidebar\/|redirects\/|pages\/\d+(?:\.\d+)?\/)/;
 
 /**

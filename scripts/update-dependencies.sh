@@ -15,7 +15,7 @@
 #
 # @cloudflare/nimbus-docs is not updated: a new version needs the reviews of
 # `nimbus-docs migrate`, and the build stops until nimbus.json records them.
-# See "Upgrade nimbus" in AGENT.md.
+# See "Upgrade nimbus" in AGENTS.md.
 
 set -e
 

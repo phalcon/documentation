@@ -1,6 +1,6 @@
 # The Phalcon documentation site
 
-Astro + [nimbus-docs](https://nimbus-docs.com). The `nimbus-docs` package supplies the content schemas, the sidebar/TOC/breadcrumb helpers, the MDX→markdown route, the build hooks and the `nimbus-docs` CLI. Everything in `src/` belongs to this repository.
+Astro + [nimbus-docs](https://nimbus-docs.com). The `@cloudflare/nimbus-docs` package supplies the content schemas, the sidebar/TOC/breadcrumb helpers, the MDX→markdown route, the build hooks and the `nimbus-docs` CLI. Everything in `src/` belongs to this repository.
 
 This site replaces a MkDocs site. Two properties of that site are kept and must stay kept:
 
@@ -27,7 +27,7 @@ Stop `./serve` before a build: both use the `.astro/` cache. After renaming or d
 
 ## One collection per version
 
-There is no shared content. Each documentation version is a content collection of its own, and a correction applies only to the version whose file you edit. v6 has one collection for all its minors, `docs-6`, with [version markers](#version-markers). Each minor of v5 has a collection of its own. The primary `docs` collection stays empty (one `draft: true` placeholder) so that no page lives at an unversioned URL.
+There is no shared content. Each documentation version is a content collection of its own, and a correction applies only to the version whose file you edit. v5 and v6 have one collection each for all their minors, `docs-5` and `docs-6`, with [version markers](#version-markers). The primary `docs` collection stays empty (one `draft: true` placeholder) so that no page lives at an unversioned URL.
 
 ```
 src/
@@ -35,7 +35,7 @@ src/
 ├── components/                 # AgentDirective, Header (the shared nav), Footer (the shared footer), SiteLinks (the links of the nav in the drawer), Render + ui/<slug>/ (registry components)
 ├── content/
 │   ├── docs/index.mdx          # placeholder only - the primary collection is empty on purpose
-│   ├── docs-<version>/*.mdx    # the pages of a version (6, 5.25 … 5.11, 5.9 … 5.4, 4.2, 3.4)
+│   ├── docs-<version>/*.mdx    # the pages of a version (6, 5, 4.2, 3.4)
 │   └── partials/*.mdx          # referenced with <Render file="..." />
 ├── content.config.ts           # GENERATED - registers docs-<version> collections
 ├── versions.generated.mjs      # GENERATED - the sidebar/redirect registry
@@ -78,7 +78,7 @@ docker run --rm -v "$PWD":/docs phalcon-docs-converter resources/nimbus/convert.
 
 ## Writing docs
 
-Frontmatter validates against `docsSchema` from `nimbus-docs/schemas`. Only `title` is required.
+Frontmatter validates against `docsSchema` from `@cloudflare/nimbus-docs/schemas`. Only `title` is required.
 
 ```mdx
 ---
@@ -98,42 +98,48 @@ Rules:
 - **Escape a bare `<`.** In MDX, `<` before an uppercase letter or a word that is not an HTML tag starts a component: write `&lt;`.
 - **Partials go through `<Render file="<slug>" />`** and live in `src/content/partials/`. Never import an `.mdx` file directly.
 - **Icons come from nimbus**: `<Icon name="ph:<glyph>" class="w-4 h-4" />`, imported from `@cloudflare/nimbus-docs/components/Icon.astro`. The set is Phosphor (`@iconify-json/ph`); glyphs: [phosphoricons.com](https://phosphoricons.com). `astro-icon` is not installed here.
-- **Link inside the same version.** `/5.20/di/` from a 5.20 page. A link to another version is almost always a mistake; the linter suggests them, so read its suggestions before you apply one.
+- **Link inside the same version.** `/5/di/` from a v5 page. A link to another version is almost always a mistake; the linter suggests them, so read its suggestions before you apply one.
 - **Keep `<AgentDirective />` in `BaseLayout.astro`.** It points agents at the markdown twin and at `/llms.txt`.
 
 ## Version markers
 
-`docs-6` covers all the minors of v6. A text with no marker is correct for all of them. When a text needs a minor, start it with a marker:
+`docs-5` covers all the minors of v5, from 5.0, and `docs-6` all the minors of v6. A text with no marker is correct for all of them. When a text needs a minor, start it with a marker:
 
 | Marker | Shows | Use it for |
 |---|---|---|
 | `<Since v="6.1" />` | `6.1+` | A new class, method, option or section |
 | `<Since v="6.1" type="changed" />` | `Changed in 6.1` | A behavior that gives a different result from the earlier minors |
 
-- **A marker applies to the text that it starts.** Put it alone on a line below a heading (the full section), at the start of a paragraph or a sentence, or in a table row after the name.
+- **A marker applies to the text that it starts.** Put it alone on the first line of a page (the full page), alone on a line below a heading (the full section), at the start of a paragraph or a sentence, or in a table row after the name.
+- **Use one marker for the largest text that needs it,** with no second marker inside for the same minor. A page or a section gets one marker only if all its contents need that minor. Do not put more than two markers in one paragraph.
 - **Do not put a marker in a heading.** The anchor comes from the text of the heading.
-- **A "changed" text gives both behaviors:** first the new one, then one sentence for the old one, for example "In 6.0, only the first field decided." Run the code of both versions before you write it.
+- **A "changed" text gives both behaviors:** first the new one, then one sentence for the old one. The sentence starts with "Before 5.21," in v5, and with "In 6.0," in v6, for example "In 6.0, only the first field decided." Before you write it, run the code of the newest release, and run or read the code of the old one.
+- **"Before 5.21," is a statement about all the minors from 5.0 to 5.20.** If the old behavior is only in some of them, give the range: "Before 5.21 (5.4 to 5.20), ...".
+- **The changelog and the source of the release tags decide the minor.** The source decides when the two do not agree. The marker names the minor also for a change in a patch release: 5.14.2 gives `5.14`. In cphalcon, the Zephir source of a tag (`phalcon/`), its C code (`ext/phalcon/`) and the published package can be different, for example for 5.7.0.
+- **An interface that a reader implements can change its signature in a minor without a line in the changelog.** Compare the interface in the two tags: a class with the old signature can stop with a fatal error.
+- **Search all the guides for the same class, method, option or event.** A change is often on more than one page, for example on `cache` and `storage`.
+- **Run a changed example on the newest release as it is on the page.** If the example protects something (a login, a role, a token, an upload), run it also with the case that must be refused.
 - **A marker is not a changelog.** Do not write when or why the change was made, and do not link the issue or the pull request.
 - **A bug fix gets a marker only when the reader gets a different result** from code that worked before, or when the old behavior can surprise a reader of the older version.
-- **The API pages have no markers.**
+- **The API pages, `upgrade.mdx` and `changelog.md` have no markers.**
 - **A text for a minor that is not released stays off `master`:** a push to `master` publishes it. `pnpm test` fails for a marker with a version that is not in `src/data/releases.ts`.
 
 The text of the marker, its Markdown form for `/<version>/<slug>/index.md` and the check are in `src/lib/since.mjs`. The component is `src/components/Since.astro`.
 
-`CONSOLIDATED` in `src/lib/site.mjs` lists the old minors of `docs-6`, and `consolidatedRedirects()` sends their addresses to `/6/`. The git tag `docs-all-minors` has the pages of 6.0 and 6.1.
+`CONSOLIDATED` in `src/lib/site.mjs` lists the old minors of `docs-5` and `docs-6`, and `consolidatedRedirects()` sends their addresses to `/5/` and `/6/`. The git tag `docs-all-minors` has the old folders of the minors.
 
 ## Doing things
 
 | Goal | Action |
 |---|---|
-| Correct a page | Edit `src/content/docs-<version>/<slug>.mdx`. Repeat for each version of v5 - nothing is shared. For v6, edit `docs-6` once. |
+| Correct a page | Edit `src/content/docs-<version>/<slug>.mdx`. Nothing is shared: if v5 and v6 have the same error, edit `docs-5` and `docs-6`. |
 | Add a page | Create `src/content/docs-<version>/<slug>.mdx` **and** add it to `src/sidebar/<version>.mjs`. A page that no sidebar lists is built but never linked. |
 | Add an image | Put it in `public/assets/images/content/` and reference `/assets/images/content/<file>`. |
 | Add a partial | Create `src/content/partials/<slug>.mdx`, use `<Render file="<slug>" />`. |
-| Cut a new version | For a minor of v5: `scripts/new-version.sh 5.20 5.21`, then set `STABLE_VERSIONS` or `PRERELEASES` in `src/lib/site.mjs` when it is published. A minor of v6 has no folder: add the text to `docs-6` with [version markers](#version-markers), and follow "Publish a release" in `README.md`. For a new major: `scripts/new-version.sh 6 7`, then delete the v6 markers from `docs-7`. |
+| Cut a new version | A minor has no folder: add the text to `docs-5` or `docs-6` with [version markers](#version-markers), and follow "Publish a release" in `README.md`. For a new major: `scripts/new-version.sh 6 7`, then delete the v6 markers from `docs-7`, and set `STABLE_VERSIONS` or `PRERELEASES` in `src/lib/site.mjs` when it is published. |
 | Publish a version | `STABLE_VERSIONS[0]` in `src/lib/site.mjs` is where `/` and `/latest/` lead and carries the "latest" tag. Stable versions show no banner; a version in `DEPRECATED` gets nimbus's deprecation banner and the Pagefind `status:deprecated` facet; every other version gets the caution banner from `versionBanner()`. |
 | Refresh the NFR page | `docker run --rm -v "$PWD":/docs phalcon-docs pnpm run update-nfr` (writes it in every version). |
-| Refresh the changelog pages | `docker run --rm -v "$PWD":/docs phalcon-docs pnpm run update-changelog` (writes `changelog.md` in every 5.x version and in 6). See [The changelog pages](#the-changelog-pages). |
+| Refresh the changelog pages | `docker run --rm -v "$PWD":/docs phalcon-docs pnpm run update-changelog` (writes `changelog.md` in `docs-5` and `docs-6`). See [The changelog pages](#the-changelog-pages). |
 | Convert a MkDocs version | `convert.py --version <v> --source <checkout>/docs --nav <checkout>/mkdocs.yml --skip-locale-redirects`, then `convert.py --register`. Every version is converted already; the converter stays for a branch still in MkDocs form. Replace a converted page by hand from `resources/nimbus/overrides/` (see its README). |
 | Compare with the old site | `resources/nimbus/parity.sh <version>` - URLs and heading ids of `dist/<version>` against `gh-pages/<version>`. |
 | Install a registry component | `pnpm exec nimbus-docs add <slug>`, then register it in `src/components.ts` if `.mdx` uses it. |
@@ -147,17 +153,17 @@ The text of the marker, its Markdown form for `/<version>/<slug>/index.md` and t
 docker run --rm -v "$PWD":/docs phalcon-docs pnpm lint:docs
 ```
 
-To compile-check MDX without a full build, run `@mdx-js/mdx`'s `compile()` over the files you touched (strip the frontmatter first) - it reports every error at once in seconds. `@mdx-js/mdx` is a transitive dependency, so import it from `node_modules/.pnpm/@mdx-js+mdx@<version>/...`.
+The site compiles MDX with `satteri` (through `@astrojs/mdx`), not with `@mdx-js/mdx`. `lint:docs` parses each page with `satteri` in seconds: a page that does not parse gives the error `nimbus/mdx-syntax`, with the line and the column in the message. It shows only the first error of a page, so run it again after a correction.
 
 `pnpm exec nimbus-docs check --json` runs the environment, structural, authoring and type checks build-free and returns findings with fixes. Its notes about `head`, `versions` and `sidebar` are expected here: those config fields are computed, so only a build validates them.
 
 ## The changelog pages
 
-`scripts/changelog.mjs` writes `src/content/docs-<version>/changelog.md` for each 5.x version and for 6. The sources are in `CHANGELOG` in `src/lib/site.mjs`: `CHANGELOG-5.0.md` of cphalcon (branch `master`, which has only released versions) for 5.x, and `CHANGELOG.md` of phalcon (branch `v6.0.x`) for 6. The script gets them from GitHub. When it cannot get one file, or a file has no release, it stops and changes no page. A release that is not out is not shown: a release named `Unreleased`, or a heading with no date, for example `(2026-xx-xx)`. 4.2 and 3.4 have no changelog page.
+`scripts/changelog.mjs` writes `changelog.md` in `src/content/docs-5` and `src/content/docs-6`. The sources are in `CHANGELOG` in `src/lib/site.mjs`: `CHANGELOG-5.0.md` of cphalcon (branch `master`, which has only released versions) for 5, and `CHANGELOG.md` of phalcon (branch `v6.0.x`) for 6. The script gets them from GitHub. When it cannot get one file, or a file has no release, it stops and changes no page. A release that is not out is not shown: a release named `Unreleased`, or a heading with no date, for example `(2026-xx-xx)`. 4.2 and 3.4 have no changelog page.
 
-Each release goes to one folder of its major: the newest folder that is not newer than the release, else the oldest folder of that major. So 5.0.0-5.3.x go to 5.4, 5.10.x goes to 5.9, and a 5.x release with no folder yet goes to the newest 5.x folder. `docs-6` is the only folder of v6, so it gets all the 6.x releases. The parser and the page functions are the same as in the docs of crest (`crest/docs/scripts/changelog.mjs`): make a fix in both. The tests are in `scripts/changelog.test.mjs`.
+Each release goes to the folder of its major: `docs-5` gets all the 5.x releases, and `docs-6` all the 6.x releases. The parser and the page functions are the same as in the docs kit of phalcon/assets (`docs-kit/scripts/changelog.mjs`): make a fix in both. The tests are in `scripts/changelog.test.mjs`.
 
-The pages are `.md`, not `.mdx`: a `<` or a `{` in an entry cannot break the build, and the nimbus lint does not read them. Do not edit a page: change the changelog of cphalcon or phalcon. The deploy workflow writes the pages again before each build, from the files on GitHub, and publishes them. It does not commit them. So the push to `master` after a release (for example the push that changes the versions in `src/lib/site.mjs`) publishes the new release. The pages in git can be older than the live site: run the script (see [Doing things](#doing-things)) to see the new pages with `./serve`. `scripts/new-version.sh` deletes the page that it copies: run `pnpm run update-changelog` to write the page of the new version. The sidebar item "Home → Changelog → Current Version" links `/<version>/changelog/`; the sidebar shows it only when the page exists.
+The pages are `.md`, not `.mdx`: a `<` or a `{` in an entry cannot break the build, and the nimbus lint does not read them. Do not edit a page: change the changelog of cphalcon or phalcon. The deploy workflow writes the pages again before each build, from the files on GitHub, and publishes them. It does not commit them. So the push to `master` after a release (for example the push that adds it to `src/data/releases.ts`) publishes the new release. The pages in git can be older than the live site: run the script (see [Doing things](#doing-things)) to see the new pages with `./serve`. `scripts/new-version.sh` deletes the page that it copies: run `pnpm run update-changelog` to write the page of the new version. The sidebar item "Home → Changelog → Current Version" links `/<version>/changelog/`; the sidebar shows it only when the page exists.
 
 ## Deployment
 
