@@ -819,7 +819,7 @@ A listener on a `before*` event cancels the operation by stopping the event and 
 
 Together they cancel the operation whichever mode the manager is in.
 
-A cancelled operation throws [Phalcon\DataMapper\Pdo\Exception\OperationCancelled][datamapper-pdo-exception-operationcancelled]. The operation does not run. The exception is a deliberate cancellation and not a database failure, so catching it separately tells the two apart.
+A canceled operation throws [Phalcon\DataMapper\Pdo\Exception\OperationCancelled][datamapper-pdo-exception-operationcancelled]. The operation does not run. The exception is a deliberate cancellation and not a database failure, so catching it separately tells the two apart.
 
 ```php
 <?php
@@ -2995,7 +2995,7 @@ The component raises granular subclasses under `Phalcon\DataMapper\Pdo\Exception
 | `Phalcon\DataMapper\Pdo\Exception\CannotDisconnect`    | `Phalcon\DataMapper\Pdo\Exception\Exception` | A connection cannot disconnect because its PDO instance was created outside and then injected.    |
 | `Phalcon\DataMapper\Pdo\Exception\ConnectionNotFound`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | The connection locator is asked for a connection under a name that is not registered.             |
 | `Phalcon\DataMapper\Pdo\Exception\DriverNotSupported` <Since v="5.14" />  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A DSN names a PDO driver that has not been compiled into the running PHP binary.                  |
-| `Phalcon\DataMapper\Pdo\Exception\OperationCancelled` <Since v="5.19" />  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A listener cancelled one of the cancellable `before*` events, so the operation did not run.       |
+| `Phalcon\DataMapper\Pdo\Exception\OperationCancelled` <Since v="5.19" />  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A listener canceled one of the cancellable `before*` events, so the operation did not run.       |
 | `Phalcon\DataMapper\Pdo\Exception\UnknownDriverMethod` <Since v="5.14" /> | `Phalcon\DataMapper\Pdo\Exception\Exception` | A magic method call targets a driver method that does not exist on the PDO connection.            |
 | `Phalcon\DataMapper\Pdo\Exception\UnknownQueryMethod` <Since v="5.14" />  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A `Query\Select` magic call routes to a method that the underlying query builder does not expose. |
 
