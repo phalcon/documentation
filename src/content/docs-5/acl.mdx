@@ -282,7 +282,7 @@ In the above example, the `isAllowed()` method checks whether a role has permiss
 
 ## Function-Based Access
 
-Depending on the needs of your application, you might require an additional layer of calculations to allow or deny access to users through the ACL. The `isAllowed()` method in Phalcon's ACL accepts a fourth parameter, which is a `callable` such as an anonymous function. To take advantage of this functionality, you need to define your function when calling the `allow()` method for the role and component you need. For example, assume you need to allow access to all `manager` roles to the `admin` component except if their name is 'Bob.' To achieve this, you register an anonymous function that checks this condition.
+Depending on the needs of your application, you might require an additional layer of calculations to allow or deny access to users through the ACL. The `allow()` and `deny()` methods in Phalcon's ACL accept a fourth parameter, which is a `callable` such as an anonymous function. To take advantage of this functionality, you need to define your function when calling the `allow()` method for the role and component you need. For example, assume you need to allow access to all `manager` roles to the `admin` component except if their name is 'Bob.' To achieve this, you register an anonymous function that checks this condition.
 
 **Example:**
 
@@ -851,6 +851,7 @@ The component raises granular subclasses of `Phalcon\Acl\Exception` so callers c
 | `Phalcon\Acl\Exceptions\AccessRuleNotFound`             | `Phalcon\Acl\Exception` | An access entry cannot be located while resolving permissions.       |
 | `Phalcon\Acl\Exceptions\CircularInheritanceError`       | `Phalcon\Acl\Exception` | A role inherits from itself directly or transitively.                |
 | `Phalcon\Acl\Exceptions\ElementNotFound`                | `Phalcon\Acl\Exception` | A referenced role or component is missing from the ACL.              |
+| `Phalcon\Acl\Exceptions\ForbiddenDelimiter` <Since v="5.20" /> | `Phalcon\Acl\Exception` | A role, component or access name contains `!`.                |
 | `Phalcon\Acl\Exceptions\ForbiddenWildcard`              | `Phalcon\Acl\Exception` | A role or component is named `*` (the wildcard is reserved).         |
 | `Phalcon\Acl\Exceptions\InvalidAccessList`              | `Phalcon\Acl\Exception` | The supplied access list value is not an array or string.            |
 | `Phalcon\Acl\Exceptions\InvalidComponentImplementation` | `Phalcon\Acl\Exception` | A component-aware object does not implement the expected interface.  |
@@ -872,7 +873,7 @@ The component raises granular subclasses of `Phalcon\Acl\Exception` so callers c
 [acl-exception]: /5/api/phalcon_acl/#aclexception
 [acl-role]: /5/api/phalcon_acl/#aclrole
 [acl-roleaware]: /5/api/phalcon_acl/#aclroleawareinterface
-[acl-roleinterface]: /5/api/phalcon_acl/#aclroleawareinterface
+[acl-roleinterface]: /5/api/phalcon_acl/#aclroleinterface
 [codeception]: https://codeception.com
 [events]: /5/events/
 [storage]: /5/storage/

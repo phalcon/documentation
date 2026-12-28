@@ -1238,7 +1238,7 @@ protected function allowEmptyStringValues(
 ): void
 ```
 
-Sets a list of attributes that must be skipped from the generated `UPDATE` statement
+Sets a list of attributes that can have an empty string. Without this method, the model does not save an empty string in a column that is not `null`: `save()` returns `false`, and the message is, for example, `inv_title is required`.
 
 ```php
 <?php 
@@ -1251,7 +1251,7 @@ class Invoices extends Model
     {
         $this->allowEmptyStringValues(
             [
-                'inv_created_at',
+                'inv_title',
             ]
         );
     }
@@ -4272,11 +4272,9 @@ The available options are:
 | `castOnHydrate`                 | `false` | Automatic cast to original types on hydration                          |
 | `columnRenaming`                | `true`  | Column renaming                                                        |
 | `disableAssignSetters`          | `false` | Disable setters                                                        |
-| `enableImplicitJoins`           | `true`  | Enable implicit joins                                                  |
 | `events`                        | `true`  | Callbacks, hooks, and event notifications from all the models          |
 | `exceptionOnFailedMetaDataSave` | `true`  | Throw an exception when there is a failed meta-data save               |
 | `exceptionOnFailedSave`         | `false` | Throw an exception when there is a failed `save()`                     |
-| `forceCasting`                  | `false` | Force casting bound parameters to their native types                   |
 | `ignoreUnknownColumns`          | `false` | Ignore unknown columns on the model                                    |
 | `lateStateBinding`              | `false` | Late state binding of the `Phalcon\Mvc\Model::cloneResultMap()` method |
 | `notNullValidations`            | `true`  | Automatically validate the not `null` columns present                  |
@@ -4284,6 +4282,8 @@ The available options are:
 | `prefetchRecords`               |   `0`   | Largest resultset, in rows, held in memory (`0` = read row by row)     |                       
 | `updateSnapshotOnSave`          | `true`  | Update snapshots on `save()`                                           |
 | `virtualForeignKeys`            | `true`  | Virtual foreign keys                                                   |
+
+There is no option for the implicit joins of PHQL: use `Settings::set('orm.enable_implicit_joins', false)`. The option `forceCasting` is for the `setup()` method of the database adapter.
 
 **Using `Phalcon\Support\Settings`**
 

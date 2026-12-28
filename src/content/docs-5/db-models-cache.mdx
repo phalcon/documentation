@@ -535,30 +535,30 @@ class Invoices extends Model
             Customers::class,
             'cst_id',
             [
+                'alias'    => 'customer',
                 'reusable' => true,
             ]
         );
     }
 
-    public static function find($parameters = null)
+    public static function findWithCustomers(array $parameters = []): array
     {
         $cacheKey = self::generateCacheKey($parameters);
         $results  = self::cacheGet($cacheKey);
 
-        if (true === is_object($results)) {
+        if (true === is_array($results)) {
             return $results;
         }
 
         $results = [];
 
-        $invoices = parent::find($parameters);
+        $invoices = self::find($parameters);
 
         foreach ($invoices as $invoice) {
-            $customer = $invoice->getRelated('customer');
-
-            $invoice->customer = $customer;
-
-            $results[] = $invoice;
+            $results[] = [
+                'invoice'  => $invoice,
+                'customer' => $invoice->getRelated('customer'),
+            ];
         }
 
         self::cacheSet($cacheKey, $results);
@@ -568,40 +568,28 @@ class Invoices extends Model
 
     protected static function cacheGet($cacheKey)
     {
-        $cache = Di::getDefault()->get('cache');
+        $cache = Di::getDefault()->get('modelsCache');
         
         return $cache->get($cacheKey);
     }
 
     protected static function cacheSet($cacheKey, $results)
     {
-        $cache = Di::getDefault()->get('cache');
+        $cache = Di::getDefault()->get('modelsCache');
         
         return $cache->set($cacheKey, $results);
     }
 
-    protected static function generateCacheKey(array $parameters)
+    protected static function generateCacheKey(array $parameters): string
     {
-        $uniqueKey = [];
-
-        foreach ($parameters as $key => $value) {
-            if (true === is_scalar($value)) {
-                $uniqueKey[] = $key . ':' . $value;
-            } elseif (true === is_array($value)) {
-                $uniqueKey[] = sprintf(
-                    '%s:[%s]',
-                    $key,
-                    self::generateCacheKey($value)
-                );
-            }
-        }
-
-        return join(',', $uniqueKey);
+        return sha1(
+            serialize([static::class, $parameters])
+        );
     }
 }
 ```
 
-Getting all the invoices will also loop through the resultset and get all related `Customer` records, storing them in the resultset using the `customer` property. Once the operation is completed, the whole resultset is stored in the cache. Any subsequent call to `find` in `Invoices` will use the cached resultset without hitting the database.
+The example has a new method, because `find()` can only return a resultset. The method loops through the resultset and gets the related `Customers` record of each invoice. The array keeps the two records together, because the cache does not store the related records of a model. Once the operation is completed, the whole array is stored in the cache. Any subsequent call to `findWithCustomers()` with the same parameters will use the cached array without hitting the database.
 
 :::warning[WARNING]
 You need to ensure that you have a strategy to invalidate the cache when the underlying records in the database change so that you always get the correct data with your queries.
@@ -629,7 +617,7 @@ class Invoices extends Model
         );
     }
 
-    public function getInvoicesCustomers($conditions, $params = null)
+    public function getInvoicesCustomers(string $conditions, array $params = [])
     {
         $phql = 'SELECT Invoices.*, Customers.* '
               . 'FROM Invoices '
@@ -638,7 +626,7 @@ class Invoices extends Model
 
         $query = $this
             ->getModelsManager()
-            ->executeQuery($phql)
+            ->createQuery($phql)
         ;
 
         $query->cache(
@@ -654,23 +642,13 @@ class Invoices extends Model
         return $query->execute($params);
     }
 
-    protected static function generateCacheKey(array $parameters)
-    {
-        $uniqueKey = [];
-
-        foreach ($parameters as $key => $value) {
-            if (true === is_scalar($value)) {
-                $uniqueKey[] = $key . ':' . $value;
-            } elseif (true === is_array($value)) {
-                $uniqueKey[] = sprintf(
-                    '%s:[%s]',
-                    $key,
-                    self::generateCacheKey($value)
-                );
-            }
-        }
-
-        return join(',', $uniqueKey);
+    protected static function generateCacheKey(
+        string $conditions,
+        array $params
+    ): string {
+        return sha1(
+            serialize([static::class, $conditions, $params])
+        );
     }
 }
 ```
@@ -708,6 +686,7 @@ class Invoices extends Model
             [
                 'id >= ' . $initial . ' AND id <= ' . $final,
                 'cache' => [
+                    'key'     => 'invoices-' . $initial . '-' . $final,
                     'service' => $service,
                 ],
             ]
@@ -743,10 +722,11 @@ The first task is to create a custom builder, so we can generate a totally custo
 namespace MyApp\Components;
 
 use Phalcon\Mvc\Model\Query\Builder as QueryBuilder;
+use Phalcon\Mvc\Model\QueryInterface;
 
 class CustomQueryBuilder extends QueryBuilder
 {
-    public function getQuery()
+    public function getQuery(): QueryInterface
     {
         $query = new CustomQuery(
             $this->getPhql()
@@ -768,7 +748,7 @@ class CustomQueryBuilder extends QueryBuilder
             );
         }
 
-        if (true === is_array($this->sharedLock)) {
+        if (true === is_bool($this->sharedLock)) {
             $query->setSharedLock(
                 $this->sharedLock
             );
@@ -791,65 +771,76 @@ use Phalcon\Mvc\Model\Query as ModelQuery;
 
 class CustomQuery extends ModelQuery
 {
-    public function execute($params = null, $types = null)
+    public function execute(array $bindParams = [], array $bindTypes = [])
     {
-        $ir = $this->parse();
-
-        if (true === is_array($this->bindParams)) {
-            $params = array_merge(
-                $this->bindParams,
-                (array) $params
-            );
-        }
-
-        if (true === is_array($this->bindTypes)) {
-            $types = array_merge(
-                $this->bindTypes,
-                (array) $types
-            );
-        }
+        $ir     = $this->parse();
+        $params = $this->getBindParams() + $bindParams;
 
         if (true === isset($ir['where'])) {
-            $visitor = new CustomNodeVisitor();
+            $visitor = new CustomNodeVisitor($params);
             $visitor->visit(
                 $ir['where']
             );
 
-            $initial = $visitor->getInitial();
-            $final   = $visitor->getFinal();
-            $key     = $this->queryCache($initial, $final);
-            $result  = $this->getDI()->get('cache')->get($key);
-
-            if (true === is_object($result)) {
-                return $result;
-            }   
+            $this->cache(
+                [
+                    'key'      => sha1(
+                        serialize([$this->phql, $params])
+                    ),
+                    'lifetime' => 300,
+                    'service'  => $this->getCacheService(
+                        $visitor->getInitial(),
+                        $visitor->getFinal()
+                    ),
+                ]
+            );
         }
 
-        $result   = $this->executeSelect($ir, $params, $types);
-        $result   = $this->uniqueRow ? $result->getFirst(): $result;
-        $cacheKey = $this->calculateKey();
+        return parent::execute($bindParams, $bindTypes);
+    }
 
-        $this->getDI()->get('cache')->set($cacheKey, $result);
+    protected function getCacheService(int $initial, int $final): string
+    {
+        if ($initial >= 1 && $final < 10000) {
+            return 'redis1';
+        }
 
-        return $result;
+        if ($initial >= 10000 && $final <= 20000) {
+            return 'redis2';
+        }
+
+        return 'redis3';
     }
 }
 ```
 
-In the above code snippet, we call the `parse()` method from the [Phalcon\Mvc\Model\Query][mvc-model-query] in order to get the intermediate representation of the PHQL query itself. We then ensure that we process all the parameters and types (if passed). Then we check if there are any conditions supplied in the `where` element of the intermediate representation. The fields in the conditions can have an `order` also. We will need to recursively check the conditions tree to find the information that we are looking for.
+In the above code snippet, we call the `parse()` method from the [Phalcon\Mvc\Model\Query][mvc-model-query] in order to get the intermediate representation of the PHQL query itself. We then ensure that we process all the parameters (if passed). Then we check if there are any conditions supplied in the `where` element of the intermediate representation. The fields in the conditions can have an `order` also. We will need to recursively check the conditions tree to find the information that we are looking for.
 
-We are using the `CustomNodeVisitor` helper that recursively checks the conditions looking for fields that will return the range to be used in the cache.
+We are using the `CustomNodeVisitor` helper that recursively checks the conditions looking for fields that will return the range to be used in the cache. The helper reads the conditions from left to right, and keeps the last field and the last operator. For each value that follows, it changes the range if the field is `id`.
 
-Lastly, we will check if the cache has data and return it. Alternatively, we will execute the query and then store the results in the cache prior to returning it back.
+Lastly, `cache()` receives the key and the service of the selected cache. The method `execute()` of the parent class checks if this cache has data and returns it. Alternatively, it executes the query and then stores the results in the cache prior to returning it back.
 
 ```php
 <?php
 
+namespace MyApp\Components;
+
 class CustomNodeVisitor
 {
-    protected $initial = 0;
+    protected $field = '';
 
     protected $final = 25000;
+
+    protected $initial = 1;
+
+    protected $operator = '';
+
+    protected $params = [];
+
+    public function __construct(array $params)
+    {
+        $this->params = $params;
+    }
 
     public function getInitial(): int
     {
@@ -861,53 +852,54 @@ class CustomNodeVisitor
         return $this->final;
     }
 
-    public function visit(array $node)
+    public function visit(array $node): void
     {
         switch ($node['type']) {
             case 'binary-op':
-                $left  = $this->visit($node['left']);
-                $right = $this->visit($node['right']);
+                $this->visit($node['left']);
 
-                if (!$left || !$right) {
-                    return false;
-                }
+                $this->operator = $node['op'];
 
-                if ($left === 'id') {
-                    if ($node['op'] === '>') {
-                        $this->initial = $right;
-                    }
+                $this->visit($node['right']);
 
-                    if ($node['op'] === '=') {
-                        $this->initial = $right;
-                    }
+                break;
 
-                    if ($node['op'] === '>=') {
-                        $this->initial = $right;
-                    }
-
-                    if ($node['op'] === '<') {
-                        $this->final = $right;
-                    }
-
-                    if ($node['op'] === '<=') {
-                        $this->final = $right;
-                    }
-                }
+            case 'parentheses':
+                $this->visit($node['left']);
 
                 break;
 
             case 'qualified':
-                if ($node['name'] === 'id') {
-                    return 'id';
-                }
+                $this->field = $node['name'];
 
                 break;
 
             case 'literal':
-                return $node['value'];
+                $this->setRange($node['value']);
 
-            default:
-                return false;
+                break;
+
+            case 'placeholder':
+                $this->setRange(
+                    $this->params[substr($node['value'], 1)] ?? null
+                );
+
+                break;
+        }
+    }
+
+    protected function setRange($value): void
+    {
+        if ($this->field !== 'id' || true !== is_numeric($value)) {
+            return;
+        }
+
+        if (true === in_array($this->operator, ['>', '>=', '='], true)) {
+            $this->initial = (int) $value;
+        }
+
+        if (true === in_array($this->operator, ['<', '<=', '='], true)) {
+            $this->final = (int) $value;
         }
     }
 }

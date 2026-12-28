@@ -521,16 +521,16 @@ Initialize the metadata for certain table
 Retrieving the metadata is an expensive database operation, and we certainly do not want to perform it every time we run a query. We can however use one of many adapters available in order to cache the metadata.
 
 :::info[NOTE]
-For local development, the [Phalcon\Mvc\Models\MetaData\Memory][mvc-model-metadata-memory] adapter is recommended so that any changes to the database can be reflected immediately.
+For local development, the [Phalcon\Mvc\Model\MetaData\Memory][mvc-model-metadata-memory] adapter is recommended so that any changes to the database can be reflected immediately.
 :::
 
 | Adapter                                                                     | Description                                                                                         |
 |-----------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| [Phalcon\Mvc\Models\MetaData\Apcu][mvc-model-metadata-apcu]                 | This adapter uses the [Alternative PHP Cache (APC)][apcu] to store the table metadata. (production) |
-| [Phalcon\Mvc\Models\MetaData\Libmemcached][mvc-model-metadata-libmemcached] | This adapter uses the [Memcached Server][memcached] to store the table metadata. (production)       | 
-| [Phalcon\Mvc\Models\MetaData\Memory][mvc-model-metadata-memory]             | This adapter uses memory. The metadata is cached only during the request. (development)             |   
-| [Phalcon\Mvc\Models\MetaData\Redis][mvc-model-metadata-redis]               | This adapter uses [Redis][redis] to store the table metadata. (production)                          |
-| [Phalcon\Mvc\Models\MetaData\Stream][mvc-model-metadata-stream]             | This adapter uses plain files to store metadata. (not for production)                               | 
+| [Phalcon\Mvc\Model\MetaData\Apcu][mvc-model-metadata-apcu]                 | This adapter uses the [Alternative PHP Cache (APC)][apcu] to store the table metadata. (production) |
+| [Phalcon\Mvc\Model\MetaData\Libmemcached][mvc-model-metadata-libmemcached] | This adapter uses the [Memcached Server][memcached] to store the table metadata. (production)       | 
+| [Phalcon\Mvc\Model\MetaData\Memory][mvc-model-metadata-memory]             | This adapter uses memory. The metadata is cached only during the request. (development)             |   
+| [Phalcon\Mvc\Model\MetaData\Redis][mvc-model-metadata-redis]               | This adapter uses [Redis][redis] to store the table metadata. (production)                          |
+| [Phalcon\Mvc\Model\MetaData\Stream][mvc-model-metadata-stream]             | This adapter uses plain files to store metadata. (not for production)                               | 
 
 ### APCu
 
@@ -538,7 +538,7 @@ This adapter uses the [Alternative PHP Cache (APC)][apcu] to store the table met
 
 The adapter receives a [Phalcon\Cache\AdapterFactory][cache-adapter-factory] class in order to instantiate the relevant cache object. You can also pass an array with additional options for the cache to operate.
 
-The default prefix is `ph-mm-apcu-` and the lifetime is `172,000` (48 hours).
+The default prefix is `ph-mm-apcu-` and the lifetime is `172800` seconds (48 hours).
 
 ```php
 <?php
@@ -570,7 +570,7 @@ This adapter uses the [Memcached Server][memcached] to store the table metadata.
 
 The adapter receives a [Phalcon\Cache\AdapterFactory][cache-adapter-factory] class in order to instantiate the relevant cache object. You can also pass an array with additional options for the cache to operate.
 
-The default prefix is `ph-mm-memc-` and the lifetime is `172,000` (48 hours). The `persistenId` is preset to `php-mm-mcid-`.
+The default prefix is `ph-mm-memc-` and the lifetime is `172800` seconds (48 hours). The `persistentId` is preset to `ph-mm-mcid-`.
 
 ```php
 <?php
@@ -628,7 +628,7 @@ This adapter uses the [Redis][redis] to store the table metadata. The extension 
 
 The adapter receives a [Phalcon\Cache\AdapterFactory][cache-adapter-factory] class in order to instantiate the relevant cache object. You can also pass an array with additional options for the cache to operate.
 
-The default prefix is `ph-mm-reds-` and the lifetime is `172,000` (48 hours).
+The default prefix is `ph-mm-reds-` and the lifetime is `172800` seconds (48 hours).
 
 ```php
 <?php
@@ -661,7 +661,7 @@ $container->set(
 
 This adapter uses the file system to store the table metadata. This adapter is suitable for production applications but not recommended since it introduces an increase in I/O.
 
-The adapter can accept a `metaDadaDir` option with a directory where the metadata will be stored. The default directory is the current directory.
+The adapter can accept a `metaDataDir` option with a directory where the metadata will be stored. The default directory is the current directory.
 
 ```php
 <?php
@@ -686,10 +686,10 @@ $container->set(
 The adapter writes one file per model, named after the model class, containing the metadata as PHP arrays. Point `metaDataDir` to a directory outside the document root (for example `/app/storage/cache/metaData`), never to `./` or a public path, and do not make it writable by other users.
 :::
 
-You can use the `orm.exception_on_failed_metadata_save` option in your `php.ini` file to force the component to throw an exception if there is an error storing the metadata or if the target directory is not writeable.
+The `phalcon.orm.exception_on_failed_metadata_save` setting makes the component throw an exception if there is an error storing the metadata or if the target directory is not writeable. It is enabled by default. To disable it, use your `php.ini` file:
 
 ```ini
-orm.exception_on_failed_metadata_save = true
+phalcon.orm.exception_on_failed_metadata_save = 0
 ```
 
 ## Strategies
@@ -786,6 +786,36 @@ The annotation `@Column` supports the following parameters:
 | `allow_empty_string` <Since v="5.4" type="changed" /> | The column allows empty strings. Before 5.4, this parameter had no effect |
 | `default`            | Default value                                                                                                                                                                                                  |
 
+The annotations strategy could be set up as follows:
+
+```php
+<?php
+
+use Phalcon\Cache\AdapterFactory;
+use Phalcon\Di\FactoryDefault;
+use Phalcon\Mvc\Model\MetaData\Apcu;
+use Phalcon\Mvc\Model\MetaData\Strategy\Annotations;
+use Phalcon\Storage\SerializerFactory;
+
+$container = new FactoryDefault();
+$container->set(
+    'modelsMetadata',
+    function () {
+        $serializerFactory = new SerializerFactory();
+        $adapterFactory    = new AdapterFactory($serializerFactory);
+        $options = [
+            'lifetime' => 86400,
+            'prefix'   => 'my-prefix',
+        ];
+
+        $metadata = new Apcu($adapterFactory, $options);
+        $metadata->setStrategy(new Annotations());
+
+        return $metadata;
+    }
+);
+```
+
 #### PHP Attributes
 
 <Since v="5.22" />
@@ -864,36 +894,6 @@ class Invoices extends Model
 Use one spelling for each concept in one model. The two spellings exist so that the reader can change without a change to the models, and not so that they can be mixed.
 
 The two readers give different types for the same literal. The parser stores every docblock literal as a string, and PHP resolves an attribute argument to its own type. `@Column(default=1900)` gives the string `'1900'` to the `defaultValues` metadata index, and `#[Column(defaultValue: 1900)]` gives the integer `1900`. Code that compares a default value with `===` must account for this.
-
-The annotations strategy could be set up as follows:
-
-```php
-<?php
-
-use Phalcon\Cache\AdapterFactory;
-use Phalcon\Di\FactoryDefault;
-use Phalcon\Mvc\Model\MetaData\Apcu;
-use Phalcon\Mvc\Model\MetaData\Strategy\Annotations;
-use Phalcon\Storage\SerializerFactory;
-
-$container = new FactoryDefault();
-$container->set(
-    'modelsMetadata',
-    function () {
-        $serializerFactory = new SerializerFactory();
-        $adapterFactory    = new AdapterFactory($serializerFactory);
-        $options = [
-            'lifetime' => 86400,
-            'prefix'   => 'my-prefix',
-        ];
-
-        $metadata = new Apcu($adapterFactory, $options);
-        $metadata->setStrategy(new Annotations());
-
-        return $metadata;
-    }
-);
-```
 
 ### Manual
 
@@ -1023,6 +1023,7 @@ Phalcon offers the [Phalcon\Mvc\Model\MetaData\Strategy\StrategyInterface][mvc-m
 
 namespace MyApp\Components\Strategy;
 
+use Phalcon\Mvc\Model\MetaData\Strategy\StrategyInterface;
 use Phalcon\Mvc\ModelInterface;
 use Phalcon\Di\DiInterface;
 
@@ -1031,12 +1032,16 @@ class MyStrategy implements StrategyInterface
     public function getColumnMaps(
         ModelInterface $model, 
         DiInterface $container
-    ): array;
+    ): array {
+        // Custom implementation
+    }
 
     public function getMetaData(
         ModelInterface $model, 
         DiInterface $container
-    ): array;
+    ): array {
+        // Custom implementation
+    }
 }
 
 ```

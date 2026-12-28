@@ -280,7 +280,7 @@ In the above example, the `isAllowed()` method checks whether a role has permiss
 
 ## Function-Based Access
 
-Depending on the needs of your application, you might require an additional layer of calculations to allow or deny access to users through the ACL. The `isAllowed()` method in Phalcon's ACL accepts a fourth parameter, which is a `callable` such as an anonymous function. To take advantage of this functionality, you need to define your function when calling the `allow()` method for the role and component you need. For example, assume you need to allow access to all `manager` roles to the `admin` component except if their name is 'Bob.' To achieve this, you register an anonymous function that checks this condition.
+Depending on the needs of your application, you might require an additional layer of calculations to allow or deny access to users through the ACL. The `allow()` and `deny()` methods in Phalcon's ACL accept a fourth parameter, which is a `callable` such as an anonymous function. To take advantage of this functionality, you need to define your function when calling the `allow()` method for the role and component you need. For example, assume you need to allow access to all `manager` roles to the `admin` component except if their name is 'Bob.' To achieve this, you register an anonymous function that checks this condition.
 
 **Example:**
 
@@ -434,7 +434,7 @@ Phalcon allows developers to define their own role and component objects. These 
 * [Phalcon\Acl\ComponentAwareInterface][acl-componentaware] for Component
 
 :::info
-These two interfaces are deprecated bridges to `Phalcon\Contracts\Acl\RoleAware` and `Phalcon\Contracts\Acl\ComponentAware`. The examples below still work unchanged; new code should implement the contracts. See [Contracts](#contracts).
+`Phalcon\Contracts\Acl\RoleAware` and `Phalcon\Contracts\Acl\ComponentAware` are the new names of these two interfaces, which are deprecated bridges to them. Your classes must still implement the two interfaces above: `isAllowed()` throws an exception for a class that implements only the contract. See [Contracts](#contracts).
 :::
 
 ### Role
@@ -465,7 +465,7 @@ class ManagerRole implements RoleAwareInterface
     }
 
     // Implemented function from RoleAware Interface
-    public function getRoleName()
+    public function getRoleName(): string
     {
         return $this->roleName;
     }
@@ -508,7 +508,7 @@ class ReportsComponent implements ComponentAwareInterface
     }
 
     // Implemented function from ComponentAware Interface
-    public function getComponentName()
+    public function getComponentName(): string
     {
         return $this->componentName;
     }
@@ -785,13 +785,15 @@ $acl->setEventsManager($eventsManager);
 
 ## Custom
 
-Implement the `Phalcon\Contracts\Acl\Adapter\Adapter` contract to create your own ACL adapter or extend an existing one. The legacy [Phalcon\Acl\Adapter\AdapterInterface][acl-adapter-adapterinterface] interface still works - it now extends that contract - but it is deprecated. See [Contracts](#contracts).
+Implement the [Phalcon\Acl\Adapter\AdapterInterface][acl-adapter-adapterinterface] interface to create your own ACL adapter or extend an existing one. `Phalcon\Contracts\Acl\Adapter\Adapter` is the new name of this interface, which is a deprecated bridge to it. Your adapter must still implement the interface: `Phalcon\Auth\Access\Acl` does not accept an adapter that implements only the contract. See [Contracts](#contracts).
 
 ## Contracts
 
 The ACL interfaces now live in the `Phalcon\Contracts\Acl` namespace, which is their canonical home. The new `Phalcon\Contracts\Acl\Adapter\Persistable` contract used by the [storage adapter](#storage-adapter) is defined there as well.
 
-The legacy interfaces remain as deprecated bridges that extend the new contracts, so existing type hints and `instanceof` checks keep working without any change. New code should use the replacements below.
+The legacy interfaces remain as deprecated bridges that extend the new contracts, so existing type hints and `instanceof` checks keep working without any change.
+
+Use the contracts below only in the type hints of new code. A class that you write must implement the legacy interface, because `Phalcon\Acl\Adapter\Memory` and `Phalcon\Auth\Access\Acl` test for the legacy interfaces. With a class that implements only the contract, `isAllowed()` and `addRole()` throw an exception, and the constructor of `Phalcon\Auth\Access\Acl` throws a `TypeError`.
 
 | Deprecated interface                   | Replacement contract                    |
 |----------------------------------------|-----------------------------------------|
@@ -833,6 +835,7 @@ The component raises granular subclasses of `Phalcon\Acl\Exception` so callers c
 | `Phalcon\Acl\Exceptions\AccessRuleNotFound`             | `Phalcon\Acl\Exception` | An access entry cannot be located while resolving permissions.       |
 | `Phalcon\Acl\Exceptions\CircularInheritanceError`       | `Phalcon\Acl\Exception` | A role inherits from itself directly or transitively.                |
 | `Phalcon\Acl\Exceptions\ElementNotFound`                | `Phalcon\Acl\Exception` | A referenced role or component is missing from the ACL.              |
+| `Phalcon\Acl\Exceptions\ForbiddenDelimiter`             | `Phalcon\Acl\Exception` | A role, component or access name contains `!`.                       |
 | `Phalcon\Acl\Exceptions\ForbiddenWildcard`              | `Phalcon\Acl\Exception` | A role or component is named `*` (the wildcard is reserved).         |
 | `Phalcon\Acl\Exceptions\InvalidAccessList`              | `Phalcon\Acl\Exception` | The supplied access list value is not an array or string.            |
 | `Phalcon\Acl\Exceptions\InvalidComponentImplementation` | `Phalcon\Acl\Exception` | A component-aware object does not implement the expected interface.  |
@@ -854,7 +857,7 @@ The component raises granular subclasses of `Phalcon\Acl\Exception` so callers c
 [acl-exception]: /6/api/phalcon_acl/#aclexception
 [acl-role]: /6/api/phalcon_acl/#aclrole
 [acl-roleaware]: /6/api/phalcon_acl/#aclroleawareinterface
-[acl-roleinterface]: /6/api/phalcon_acl/#aclroleawareinterface
+[acl-roleinterface]: /6/api/phalcon_acl/#aclroleinterface
 [codeception]: https://codeception.com
 [events]: /6/events/
 [storage]: /6/storage/

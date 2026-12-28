@@ -132,11 +132,11 @@ use Phalcon\Mvc\Model;
 
 class Invoices extends Model
 {
-    public function getMessages()
+    public function getMessages($filter = null): array
     {
         $messages = [];
 
-        foreach (parent::getMessages() as $message) {
+        foreach (parent::getMessages($filter) as $message) {
             switch ($message->getType()) {
                 case 'InvalidCreateAttempt':
                     $messages[] = 'The record cannot be created '
@@ -162,7 +162,7 @@ class Invoices extends Model
 ```
 
 ### Iteration and Type Enforcement
-The collection returned by `getMessages()` is a [Phalcon\Messages\Messages][messages-messages] instance. It is iterated by integer position. A message stored under a string key through the array-access interface stays reachable by that offset but is not visited during a `foreach` loop.
+The method `getMessages()` of a model returns an array. The methods `validate()` and `getMessages()` of `Phalcon\Filter\Validation` return a [Phalcon\Messages\Messages][messages-messages] collection. It is iterated by integer position. A message stored under a string key through the array-access interface stays reachable by that offset but is not visited during a `foreach` loop.
 
 ```php
 <?php
@@ -180,7 +180,7 @@ foreach ($messages as $message) {
 }
 ```
 
-Every entry must implement `Phalcon\Messages\MessageInterface`. Assigning any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject`. The `appendMessages()` method throws `Phalcon\Messages\Exceptions\MessagesNotIterable` when its argument is neither an array nor a `Traversable`.
+Every entry must implement `Phalcon\Messages\MessageInterface`. Assigning any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject`. The `appendMessages()` method throws `Phalcon\Messages\Exceptions\MessagesNotIterable` when its argument is neither an array nor a `Traversable`. Do not use an `IteratorAggregate` object, such as `ArrayObject`: it gives a PHP `Error`. Give an array or an `Iterator`, for example the result of its `getIterator()` method.
 
 <Since v="5.15" type="changed" /> The first exception is also thrown for an object that does not implement `MessageInterface`, with the message `The message must be an instance of MessageInterface`, and the second one for an object that is not a `Traversable`. Before 5.15, the collection accepted each object as an entry, and `appendMessages()` gave a PHP `Error` for such an object.
 

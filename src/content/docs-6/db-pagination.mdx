@@ -826,13 +826,13 @@ $page = $paginator->paginate();
 
 ## Custom
 
-The [Phalcon\Paginator\AdapterInterface][paginator-adapter-adapterinterface] interface must be implemented in order to create your own paginator adapters or extend the existing ones:
+The [Phalcon\Paginator\Adapter\AdapterInterface][paginator-adapter-adapterinterface] interface must be implemented in order to create your own paginator adapters or extend the existing ones.
 
 ```php
 <?php
 declare(strict_types=1);
 
-use Phalcon\Paginator\AdapterInterface as PaginatorInterface;
+use Phalcon\Paginator\Adapter\AdapterInterface as PaginatorInterface;
 use Phalcon\Paginator\RepositoryInterface;
 
 class MyPaginator implements PaginatorInterface
@@ -840,22 +840,34 @@ class MyPaginator implements PaginatorInterface
     /**
      * Get current rows limit
      */
-    public function getLimit(): int;
+    public function getLimit(): int
+    {
+        // Custom implementation
+    }
 
     /**
      * Returns a slice of the resultset to show in the pagination
      */
-    public function paginate(): RepositoryInterface;
+    public function paginate(): RepositoryInterface
+    {
+        // Custom implementation
+    }
 
     /**
      * Set the current page number
      */
-    public function setCurrentPage(int $page);
+    public function setCurrentPage(int $page): PaginatorInterface
+    {
+        // Custom implementation
+    }
 
     /**
      * Set current rows limit
      */
-    public function setLimit(int $limit);
+    public function setLimit(int $limit): PaginatorInterface
+    {
+        // Custom implementation
+    }
 }
 ```
 

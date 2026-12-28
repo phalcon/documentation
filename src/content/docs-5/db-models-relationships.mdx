@@ -316,7 +316,7 @@ Depending on the needs of our application we might want to store data in one tab
 
 Using relationships, you can get only those `Customers` that relate to our `Invoices` that have a certain `cst_status_flag`. Defining that constraint in the relationship allows you to let the model do all the work.
 
-It also accepts a closure, which is evaluated before the related records are read. This enables the conditions to be automatically updated between queries. <Since v="5.12" type="changed" /> The model instance keeps the related records, thus the closure is not evaluated again for the next access from the same instance. It is evaluated again if you give arguments, for example `getRelated('customersNearby', [])`. Before 5.12, it was evaluated for each access.
+It also accepts a closure, which is evaluated before the related records are read. This enables the conditions to be automatically updated between queries. <Since v="5.12" type="changed" /> The model instance keeps the related records, thus the closure is not evaluated again for the next access from the same instance. It is evaluated again if you give arguments, for example `getRelated('customersNearby', [])`. Do not use a closure with a `reusable` relationship of the type `hasOneThrough()` or `hasManyToMany()`: the cache does not use the values of the closure, and returns the records of the first query. Before 5.12, the closure was evaluated for each access.
 
 ```php
 <?php
@@ -1658,7 +1658,9 @@ $customer->save();
 
 The code above gets a customer from our database. Two invoices are created and assigned to the `invoices` relationship of the customer as an array. The customer record is then saved, which also saves the two invoices in the database and links them to the customer.
 
-Although the syntax above is very handy, it is not always ideal to use it, especially when updating related records. Phalcon does not know which records need to be added or removed using an __update__, and as a result, it will perform a replacement. In update situations, it is better to control the data yourself vs. leaving it to the framework to do that.
+Although the syntax above is very handy, it is not always ideal to use it, especially when updating related records. `save()` does not remove related records: a record that is not in the array stays linked. In update situations, it is better to control the data yourself vs. leaving it to the framework to do that.
+
+<Since v="5.12" type="changed" /> With a many-to-many relationship, `save()` does not add a link that exists. Before 5.12, a second save of the same related record added the link again, if the intermediate table had its own auto increment primary key.
 
 Saving data with the above syntax will implicitly create a transaction and commit it if all goes well. Messages generated during the save process of the whole transaction will be passed back to the user for more information.
 

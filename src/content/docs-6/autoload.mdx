@@ -396,7 +396,7 @@ $loader->register();
 
 The above example merges the second declaration of `setDirectories()` with the previous one.
 
-If you need to check what directories are registered in the autoloader, you can use the `getDirs()` getter, which returns the array of the registered directories. For the example above, `getDirs()` returns:
+If you need to check what directories are registered in the autoloader, you can use the `getDirectories()` getter, which returns the array of the registered directories. For the example above, the values of the array are:
 
 ```php
 [
@@ -516,9 +516,9 @@ The following events are available:
 | Event              | Description                                                                     | Can stop operation? |
 |--------------------|---------------------------------------------------------------------------------|---------------------|
 | `afterCheckClass`  | Fires at the end of the auto-load process when the class has not been found.    | No                  |
-| `beforeCheckClass` | Fires at the beginning of the auto-load process, before checking for the class. | Yes                 |
-| `beforeCheckPath`  | Fires before checking a path (class map, namespace or directory) for a class.   | Yes                 |
-| `pathFound`        | Fires once when the loader locates a class file or a registered file.           | Yes                 |
+| `beforeCheckClass` | Fires at the beginning of the auto-load process, before checking for the class. | No                  |
+| `beforeCheckPath`  | Fires before checking a path (class map, namespace or directory) for a class.   | No                  |
+| `pathFound`        | Fires once when the loader locates a class file or a registered file.           | No                  |
 
 In the following example, the `EventsManager` is working with the class loader, offering additional information on the operation flow:
 
@@ -558,43 +558,7 @@ In the above example, we create a new Events Manager object, attach a method to 
 
 The `getCheckedPath()` holds the path that is scanned during each iteration of the internal loop. You can also use the `getFoundPath()` method, which holds the path of the file that was loaded. `getFoundPath()` is populated for every lookup strategy - class map, namespace and directory - not only for registered files. The `loader:pathFound` event also fires once per loaded file, from the point where the file is required.
 
-For events that can stop operation, all you will need to do is return `false` in the method that is attached to the particular event:
-
-```php
-<?php
-
-use Phalcon\Events\Event;
-use Phalcon\Events\Manager;
-use Phalcon\Autoload\Loader;
-
-$eventsManager = new Manager();
-$loader        = new Loader();
-
-$loader->setNamespaces(
-    [
-       'MyApp'        => 'app/library',
-       'MyApp\Models' => 'app/models',
-    ]
-);
-
-$eventsManager->attach(
-    'loader:beforeCheckPath',
-    function (
-        Event $event, 
-        Loader $loader
-    ) {
-        if ('app/models' === $loader->getCheckedPath()) {
-            return false;
-        }
-    }
-);
-
-$loader->setEventsManager($eventsManager);
-
-$loader->register();
-```
-
-In the above example, when the autoloader starts scanning the `app/models` folder for the `MyApp\Models` namespace, it will stop the operation.
+The loader ignores the value that a listener returns. Thus a listener cannot stop the operation.
 
 ## Troubleshooting
 

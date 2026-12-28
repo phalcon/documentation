@@ -197,6 +197,10 @@ The `Phalcon\Storage\Serializer` namespace offers classes that implement the [Ph
 The default serializer for all adapters is `Phalcon\Storage\Serializer\Php` which uses PHP's `serialize` and `unserialize` methods. These methods can suit most applications. However, the developer might want to use something more efficient such as [igbinary][igbinary] which is faster and achieves better compression.
 :::
 
+:::danger[WARNING]
+The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If a person or a program that you do not trust can write to the cache backend, use the `Json` serializer. <Since v="5.20" /> The `allowedClasses` adapter option restricts the classes that the `Php` serializer can instantiate. For more information, see [Serializers](/5/storage/#serializers) in the Storage component.
+:::
+
 The cache adapter can be configured to use a different serializer. The available serializers are:
 
 ### `Base64`
@@ -290,22 +294,16 @@ class Garble implements SerializerInterface
      */
     public function serialize(): string
     {
-        return rot13($this->data);
+        return str_rot13($this->data);
     }
 
     /**
      * Set the data
-     * 
-     * @var Garble
-     *
-     * @return Garble
      */
-    public function setData($data): Garble
+    public function setData($data): void
     {
         $this->data = (string) $data;
-        
-        return $this;
-    }       
+    }
 
     /**
      * Unserializes data
@@ -329,12 +327,9 @@ use MyApp\Storage\Serializer\Garble;
 $data = 'I came, I saw, I conquered.';
 $garble = new Garble();
 
-$garble
-    ->setData($data)
-    ->serialize()  
-;
+$garble->setData($data);
 
-echo $garble->getData(); // "V pnzr, V fnj, V pbadhrerq."
+echo $garble->serialize(); // "V pnzr, V fnj, V pbadhrerq."
 
 $encrypted = 'V pnzr, V fnj, V pbadhrerq.';
 
@@ -581,10 +576,11 @@ This adapter utilizes PHP's [redis][redis] extension to connect to a Redis serve
 | `stripPrefix` <Since v="5.14" /> | `true`      |
 | `host`              | `127.0.0.1` |
 | `port`              | `6379`      |
-| `index`             | `1`         |
+| `index`             | `0`         |
 | `persistent`        | `false`     |
 | `auth`              |             |
 | `socket`            |             |
+| `ssl` <Since v="5.9" /> |             |
 
 If `auth` data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options, or the server cannot connect or authenticate, a `Phalcon\Storage\Exception` will be thrown. <Since v="5.9" type="changed" /> This is also the exception for a server that does not answer. Before 5.9, the adapter did not catch the `\RedisException` of the connection.
 
@@ -637,8 +633,14 @@ $cache->delete('my-key');
 $cache->increment('my-key', 2);
 echo $cache->get('my-key');      // 2
 $cache->increment('my-key', 3);
-echo $cache->get('my-key');      // 3
+echo $cache->get('my-key');      // 5
 ```
+
+### `RedisCluster`
+
+<Since v="5.11" />
+
+This adapter connects to a Redis Cluster. The options and the serializers are the same as for the storage adapter: see [RedisCluster](/5/storage/#rediscluster).
 
 ### `Stream`
 
@@ -683,6 +685,32 @@ $adapter = new Stream($serializerFactory, $options);
 ```
 
 The above example used a [Phalcon\Storage\SerializerFactory][storage-serializerfactory] object and the `defaultSerializer` option to tell the adapter to instantiate the relevant serializer.
+
+### `Weak`
+
+<Since v="5.2" />
+
+This adapter keeps only weak references to objects (the PHP class `WeakReference`). An entry exists while a different part of the application keeps the object. After that, `get()` returns `null`. The adapter does not use a serializer, a prefix or a lifetime.
+
+The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an object, `set()` does not replace it.
+
+```php
+<?php
+
+use Phalcon\Cache\Adapter\Weak;
+use Phalcon\Storage\SerializerFactory;
+
+$adapter = new Weak(new SerializerFactory());
+$invoice = new stdClass();
+
+$adapter->set('invoice-1', $invoice);
+
+var_dump($invoice === $adapter->get('invoice-1')); // true
+
+unset($invoice);
+
+var_dump($adapter->get('invoice-1')); // null
+```
 
 ### Custom
 
@@ -810,7 +838,7 @@ $custom = new Custom();
 $custom->set('my-key', $data);
 ``` 
 
-<Since v="5.12" type="changed" /> The interface declares the method `deleteMultiple()`, and your class must have it. Before 5.12, the interface did not have this method.
+<Since v="5.12" type="changed" /> `Phalcon\Cache\Adapter\AdapterInterface` has the method `deleteMultiple()`, and your class must have it. Before 5.12, the interface did not have this method.
 
 <Since v="5.14" type="changed" /> `decrement()` and `increment()` must have the return type `int | false`, which you can use in all versions with PHP 8.0 or later. Before 5.14, a class without this return type was also accepted.
 
@@ -864,7 +892,9 @@ The parameters you can use for the factory are:
 | `libmemcached` | [Phalcon\Cache\Adapter\Libmemcached][cache-adapter-libmemcached] |
 | `memory`       | [Phalcon\Cache\Adapter\Memory][cache-adapter-memory]             |
 | `redis`        | [Phalcon\Cache\Adapter\Redis][cache-adapter-redis]               |
+| `rediscluster` <Since v="5.11" /> | [Phalcon\Cache\Adapter\RedisCluster][cache-adapter-rediscluster] |
 | `stream`       | [Phalcon\Cache\Adapter\Stream][cache-adapter-stream]             |
+| `weak` <Since v="5.2" /> | [Phalcon\Cache\Adapter\Weak][cache-adapter-weak] |
 
 ## Events
 
@@ -1013,7 +1043,9 @@ PSR-16 has no atomic counters or key enumeration, so `increment()` / `decrement(
 [cache-adapter-libmemcached]: /5/api/phalcon_cache/#cacheadapterlibmemcached
 [cache-adapter-memory]: /5/api/phalcon_cache/#cacheadaptermemory
 [cache-adapter-redis]: /5/api/phalcon_cache/#cacheadapterredis
+[cache-adapter-rediscluster]: /5/api/phalcon_cache/#cacheadapterrediscluster
 [cache-adapter-stream]: /5/api/phalcon_cache/#cacheadapterstream
+[cache-adapter-weak]: /5/api/phalcon_cache/#cacheadapterweak
 [cache-adapterfactory]: /5/api/phalcon_cache/#cacheadapterfactory
 [cache-cache]: /5/api/phalcon_cache/#cachecache
 [cache-cachefactory]: /5/api/phalcon_cache/#cachecachefactory

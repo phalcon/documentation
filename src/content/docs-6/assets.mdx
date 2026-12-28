@@ -194,7 +194,7 @@ $asset = new Js(
 
 ### Custom
 
-Implementing the [Phalcon\Assets\AssetInterface][asset-interface] - or, preferably, the canonical `Phalcon\Contracts\Assets\Asset` contract it now extends - enables you to create asset classes that the [Assets Manager][assets-manager] can hold in a collection. The contract covers collection membership only (key, type, attributes, and filter flag); rendering an asset through `Manager::output()` requires the concrete [Phalcon\Assets\Asset][asset] class. See [Contracts](#contracts).
+Implementing the [Phalcon\Assets\AssetInterface][asset-interface] enables you to create asset classes that the [Assets Manager][assets-manager] can hold in a collection. The interface covers collection membership only (key, type, attributes, and filter flag); rendering an asset through `Manager::output()` requires the concrete [Phalcon\Assets\Asset][asset] class. The interface extends the `Phalcon\Contracts\Assets\Asset` contract, which you can use in type hints. See [Contracts](#contracts).
 
 ## Adding Assets
 
@@ -395,7 +395,7 @@ $headerCollection = $this
     ->assets
     ->collection('header')
     ->setPrefix('https://cdn.example.com/')
-    ->setLocal(false)
+    ->setIsLocal(false)
     ->addJs('js/jquery.js')
     ->addJs('js/bootstrap.min.js');
 ```
@@ -424,7 +424,7 @@ If no `url` service is available, the previous behavior (bare `/` prefix) is ret
 
 Assets can be filtered, i.e., manipulated before their output to the view. Although Phalcon v3 offered minifiers for JavaScript and CSS, license limitations do not allow us to continue using those libraries. We offer only the [Phalcon\Assets\Filters\None][filter-none] filter (which does not change the asset contents) and the [Phalcon\Assets\FilterInterface][filter-interface] interface, offering the ability to create custom filters.
 
-The `Phalcon\Assets\Filters\Cssmin` and `Phalcon\Assets\Filters\Jsmin` classes are retained as no-op stubs that return the content unchanged, and are deprecated. Use `None`, or a custom filter implementing the `Phalcon\Contracts\Assets\Filter` contract (see [Contracts](#contracts)).
+The `Phalcon\Assets\Filters\Cssmin` and `Phalcon\Assets\Filters\Jsmin` classes are retained as no-op stubs that return the content unchanged, and are deprecated. Use `None`, or a custom filter implementing `Phalcon\Assets\FilterInterface` (see [Custom Filters](#custom-filters)).
 
 ### Custom Filters
 
@@ -460,9 +460,9 @@ class CssYUICompressor implements FilterInterface
      *
      * @return string
      */
-    public function filter($contents)
+    public function filter(string $contents): string
     {
-        file_put_contents('temp/my-temp-1.css', $contents);
+        file_put_contents('temp/my-temp-file-1.css', $contents);
 
         system(
             $this->options['java-bin'] .
@@ -517,7 +517,7 @@ class LicenseStamper implements FilterInterface
      * @param string $contents
      * @return string
      */
-    public function filter($contents)
+    public function filter(string $contents): string
     {
         $license = '/* (c) 2019 Your Name Here */';
 
@@ -898,7 +898,9 @@ In most cases, your web server, [CDN][cdn], or services such as [Varnish HTTP Ca
 
 ## Contracts
 
-The canonical interfaces for this component live in the `Phalcon\Contracts\Assets` namespace, with the `Interface` suffix dropped. `Phalcon\Assets\AssetInterface` and `Phalcon\Assets\FilterInterface` remain available: each now extends its contract and is deprecated. Existing implementations and type hints keep working unchanged; new code should target the contracts.
+The canonical interfaces for this component live in the `Phalcon\Contracts\Assets` namespace, with the `Interface` suffix dropped. `Phalcon\Assets\AssetInterface` and `Phalcon\Assets\FilterInterface` remain available: each now extends its contract and is deprecated. Existing implementations and type hints keep working unchanged.
+
+Use the contracts below only in the type hints of new code. A class that you write must implement the deprecated interface, because `Phalcon\Assets\Collection` accepts only the deprecated types: `add()` and `addFilter()` throw a `TypeError` for a class that implements only the contract.
 
 | Deprecated interface             | Canonical contract                |
 |----------------------------------|-----------------------------------|
@@ -907,19 +909,25 @@ The canonical interfaces for this component live in the `Phalcon\Contracts\Asset
 
 `Phalcon\Contracts\Assets\Asset` covers collection membership only - an asset's key, type, attributes, and filter flag. The file-output pipeline (`Phalcon\Assets\Manager::output()`) requires the concrete [Phalcon\Assets\Asset][asset] class.
 
-A custom filter implemented against the contract:
+A custom filter that implements the deprecated interface, and a function that uses the contract as a type hint:
 
 ```php
 <?php
 
+use Phalcon\Assets\FilterInterface;
 use Phalcon\Contracts\Assets\Filter;
 
-class LicenseStamper implements Filter
+class LicenseStamper implements FilterInterface
 {
     public function filter(string $content): string
     {
         return '/* (c) 2026 ACME Corp */' . PHP_EOL . PHP_EOL . $content;
     }
+}
+
+function applyFilter(Filter $filter, string $content): string
+{
+    return $filter->filter($content);
 }
 ```
 
@@ -962,7 +970,7 @@ The component raises granular subclasses of `Phalcon\Assets\Exception` so caller
 | `Phalcon\Assets\Exceptions\InvalidTargetPath`          | `Phalcon\Assets\Exception` | A target path configured on a collection is empty or not writable.   |
 | `Phalcon\Assets\Exceptions\TargetPathIsDirectory`      | `Phalcon\Assets\Exception` | The configured target path points at a directory rather than a file. |
 
-`CollectionNotFound` includes the requested collection name in its message, and any collection filter that is not a `Phalcon\Contracts\Assets\Filter` raises `InvalidFilter` instead of producing a fatal error.
+`CollectionNotFound` includes the requested collection name in its message, and any collection filter that does not implement `Phalcon\Assets\FilterInterface` raises `InvalidFilter`.
 
 [asset]: /6/api/phalcon_assets/#assetsasset
 [asset-css]: /6/api/phalcon_assets/#assetsassetcss

@@ -11,7 +11,7 @@ title: "Container"
 `Container` is the recommended choice for new projects. `Phalcon\Di\Di` remains fully supported and is not being removed.
 
 :::warning[WARNING]
-`Container` cannot be used with components that use the Inversion of Control methodology in Phalcon. That is, the container is available in the component, and it is used to retrieve a different service to be used in that component. An example is the `Response` object which internally retrieves the `Filter` service for filtering. For this to happen, we need to widen the `getDI()` and `setDI()` which will affect backwards compatibility. As such, Container cannot be used out of the box for this version. This refers to the `Registering as the Framework Default` section below. In the next major version we will change the interfaces to offer this functionality.
+`Container` cannot be used with components that use the Inversion of Control methodology in Phalcon. That is, the container is available in the component, and it is used to retrieve a different service to be used in that component. An example is the `Response` object which internally retrieves the `Filter` service for filtering. For this to happen, we need to widen the `getDI()` and `setDI()` which will affect backwards compatibility. As such, Container cannot be used out of the box for this version. Refer to the [MVC Applications](#mvc-applications) section below. In the next major version we will change the interfaces to offer this functionality.
 :::
 
 :::info[NOTE]
@@ -539,95 +539,55 @@ $container = (new ContainerFactory())
 
 ## Using Container Without Di
 
-`Container` can be used as the primary - or sole - dependency injection mechanism in your application. `Phalcon\Di\Di` is not required.
+`Container` can be the only container of the classes that you write. `Phalcon\Di\Di` is not required for them.
 
 ### Standalone Bootstrap
 
-Use `ContainerFactory` with service providers to build a fully configured container, then pass it directly to `Phalcon\Mvc\Application` in place of `Di`.
+Use `ContainerFactory` with service providers to build a fully configured container, then get the services from it.
 
 ```php
 <?php
 
 use Phalcon\Container\ContainerFactory;
-use Phalcon\Mvc\Application;
-use Phalcon\Mvc\View;
-use Phalcon\Mvc\Url;
 
 $container = (new ContainerFactory())
-    ->addProvider(new RouterProvider())
-    ->addProvider(new ViewProvider())
     ->addProvider(new DatabaseProvider())
     ->addProvider(new MailProvider())
     ->newContainer();
 
-$application = new Application($container);
-
-$response = $application->handle($_SERVER['REQUEST_URI']);
-$response->send();
+$mailer = $container->get('mailer');
 ```
 
-### Registering as the Framework Default
+### MVC Applications
 
-Passing `Container` to `Di::setDefault()` makes it available to any component extending `Phalcon\Di\Injectable` - including controllers. Magic property access (`$this->serviceName`) resolves services from `Container` automatically.
+`Phalcon\Mvc\Application`, `Phalcon\Di\Di::setDefault()` and the classes that extend `Phalcon\Di\Injectable`, such as the controllers, accept only a `Phalcon\Di\DiInterface` object. `Container` does not implement this interface: `new Application($container)` and `Di::setDefault($container)` throw a `TypeError`.
+
+To use the services of a `Container` in an MVC application, register them in `Phalcon\Di\Di`:
 
 ```php
 <?php
 
 use Phalcon\Container\ContainerFactory;
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
+use Phalcon\Mvc\Application;
 
 $container = (new ContainerFactory())
-    ->addProvider(new AppServiceProvider())
+    ->addProvider(new MailProvider())
     ->newContainer();
 
-Di::setDefault($container);
-```
+$di = new FactoryDefault();
 
-With this in place, a controller accessing `$this->logger` or `$this->db` will resolve those services from `Container` rather than `Di`.
-
-### Service Provider Example for MVC Services
-
-When using `Container` as the sole container, all services that `Phalcon\Mvc\Application` depends on must be registered - the same services that `FactoryDefault` would otherwise pre-register.
-
-```php
-<?php
-
-use Phalcon\Contracts\Container\Service\Collection;
-use Phalcon\Contracts\Container\Service\Provider;
-use Phalcon\Mvc\Router;
-use Phalcon\Mvc\Dispatcher;
-use Phalcon\Mvc\View;
-use Phalcon\Mvc\Url;
-use Phalcon\Http\Request;
-use Phalcon\Http\Response;
-
-class MvcProvider implements Provider
-{
-    public function provide(Collection $services): void
-    {
-        $services->set('router', Router::class);
-        $services->set('dispatcher', Dispatcher::class);
-        $services->set('request', Request::class);
-        $services->set('response', Response::class);
-
-        $services->set('view', function (object $c) {
-            $view = new View();
-            $view->setViewsDir(APP_PATH . '/views/');
-            return $view;
-        });
-
-        $services->set('url', function (object $c) {
-            $url = new Url();
-            $url->setBaseUri('/');
-            return $url;
-        });
+$di->setShared(
+    'mailer',
+    function () use ($container) {
+        return $container->get('mailer');
     }
-}
+);
+
+$application = new Application($di);
 ```
 
-:::info[NOTE]
-`FactoryDefault` pre-registers all standard Phalcon services for convenience. When using `Container` directly, register only the services your application actually uses - which also means you start with no unnecessary overhead.
-:::
+With this in place, `$this->mailer` in a controller is the service of the `Container`.
 
 ---
 

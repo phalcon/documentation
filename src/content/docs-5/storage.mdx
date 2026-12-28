@@ -15,7 +15,7 @@ The default serializer for all adapters is `Phalcon\Storage\Serializer\Php` whic
 :::
 
 :::danger[WARNING]
-The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If an attacker can influence those bytes (for example a shared or writable cache backend), this allows PHP object injection and possibly remote code execution. For data that can be attacker-influenced, use the `Json` or `Msgpack` serializer instead of `Php`.
+The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If an attacker can influence those bytes (for example a shared or writable cache backend), this allows PHP object injection and possibly remote code execution. For data that can be attacker-influenced, use the `Json` serializer instead of `Php`.
 
 <Since v="5.20" /> If you must keep the `Php` serializer, restrict the classes it may instantiate with the `allowedClasses` adapter option (`false` for none, or a list of class names) - it is passed to `Phalcon\Storage\Serializer\Php::setAllowedClasses()` and also covers the nested content of the `Stream` adapter. A stored object of a class outside the list is reported as a failed read. An object of such a class inside an array or inside another object becomes a `__PHP_Incomplete_Class` object, and the read does not fail.
 
@@ -115,22 +115,16 @@ class Garble implements SerializerInterface
      */
     public function serialize(): string
     {
-        return rot13($this->data);
+        return str_rot13($this->data);
     }
 
     /**
      * Set the data
-     * 
-     * @var Garble
-     *
-     * @return Garble
      */
-    public function setData($data): Garble
+    public function setData($data): void
     {
         $this->data = (string) $data;
-        
-        return $this;
-    }       
+    }
 
     /**
      * Unserializes data
@@ -154,12 +148,9 @@ use MyApp\Storage\Serializer\Garble;
 $data = 'I came, I saw, I conquered.';
 $garble = new Garble();
 
-$garble
-    ->setData($data)
-    ->serialize()  
-;
+$garble->setData($data);
 
-echo $garble->getData(); // "V pnzr, V fnj, V pbadhrerq."
+echo $garble->serialize(); // "V pnzr, V fnj, V pbadhrerq."
 
 $encrypted = 'V pnzr, V fnj, V pbadhrerq.';
 
@@ -272,6 +263,7 @@ The adapters share one interface but differ in how some operations behave. These
 | `Redis`        | Native, atomic                       | Non-blocking `SCAN` iteration       | Phalcon-side or backend-native (`OPT_SERIALIZER`) serializers |
 | `RedisCluster` <Since v="5.11" /> | Native, atomic                       | Blocking `KEYS` across master nodes | Per-node `SCAN` not yet implemented                          |
 | `Stream`       | Read-modify-write (not atomic)       | Recursive directory traversal       | Counter updates are racy across concurrent processes         |
+| `Weak` <Since v="5.2" /> | Not available (`false`)              | In-memory array (cheap)             | Weak references to objects; no serializer, prefix or lifetime |
 
 <Since v="5.15" type="changed" /> `getKeys()` of the `Redis` adapter uses `SCAN`. Before 5.15, it used the `KEYS` command, which blocks the server while it runs.
 
@@ -437,7 +429,7 @@ This adapter utilizes PHP's [redis][redis] extension to connect to a Redis serve
 | `stripPrefix` <Since v="5.14" /> | `true`      |
 | `host`              | `127.0.0.1` |
 | `port`              | `6379`      |
-| `index`             | `1`         |
+| `index`             | `0`         |
 | `persistent`        | `false`     |
 | `auth`              |             |
 | `socket`            |             |
@@ -494,7 +486,7 @@ $storage->delete('my-key');
 $storage->increment('my-key', 2);
 echo $storage->get('my-key');      // 2
 $storage->increment('my-key', 3);
-echo $storage->get('my-key');      // 3
+echo $storage->get('my-key');      // 5
 ```
 
 ### `RedisCluster`
@@ -653,6 +645,32 @@ $adapter->set('user-profile-12345', ['name' => 'Ada Lovelace']);
 When you change `dirChunkLength` or `dirDepth` for a store that has data, the adapter looks for the existing entries in other folders. Thus, `has()` returns `false` and `get()` returns the default value for these entries. `getKeys()` still returns their keys, and `clear()` deletes their files. Call `clear()` when you change these options.
 :::
 
+### `Weak`
+
+<Since v="5.2" />
+
+This adapter keeps only weak references to objects (the PHP class `WeakReference`). An entry exists while a different part of the application keeps the object. After that, `get()` returns `null`. The adapter does not use a serializer, a prefix or a lifetime.
+
+The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an object, `set()` does not replace it.
+
+```php
+<?php
+
+use Phalcon\Storage\Adapter\Weak;
+use Phalcon\Storage\SerializerFactory;
+
+$adapter = new Weak(new SerializerFactory());
+$invoice = new stdClass();
+
+$adapter->set('invoice-1', $invoice);
+
+var_dump($invoice === $adapter->get('invoice-1')); // true
+
+unset($invoice);
+
+var_dump($adapter->get('invoice-1')); // null
+```
+
 ### Custom
 
 Phalcon also offers the [Phalcon\Storage\Adapter\AdapterInterface][storage-adapter-adapterinterface] which can be implemented in a custom class. The class can offer the storage adapter functionality you require.
@@ -779,7 +797,7 @@ $custom = new Custom();
 $custom->set('my-key', $data);
 ``` 
 
-<Since v="5.12" type="changed" /> The interface declares the method `deleteMultiple()`, and your class must have it. Before 5.12, the interface did not have this method.
+<Since v="5.12" type="changed" /> `Phalcon\Storage\Adapter\AdapterInterface` declares the method `deleteMultiple()`, and your class must have it. Before 5.12, the interface did not have this method.
 
 <Since v="5.14" type="changed" /> `decrement()` and `increment()` must have the return type `int | false`, which you can use in all versions with PHP 8.0 or later. Before 5.14, a class without this return type was also accepted.
 
@@ -835,6 +853,7 @@ The parameters you can use for the factory are:
 | `redis`        | [Phalcon\Storage\Adapter\Redis][storage-adapter-redis]               |
 | `rediscluster` <Since v="5.11" /> | [Phalcon\Storage\Adapter\RedisCluster][storage-adapter-rediscluster] |
 | `stream`       | [Phalcon\Storage\Adapter\Stream][storage-adapter-stream]             |
+| `weak` <Since v="5.2" /> | [Phalcon\Storage\Adapter\Weak][storage-adapter-weak]                 |
 
 ## Events
 
@@ -905,6 +924,7 @@ The component raises granular subclasses of `Phalcon\Storage\Exception` so calle
 [storage-adapter-redis]: /5/api/phalcon_storage/#storageadapterredis
 [storage-adapter-rediscluster]: /5/api/phalcon_storage/#storageadapterrediscluster
 [storage-adapter-stream]: /5/api/phalcon_storage/#storageadapterstream
+[storage-adapter-weak]: /5/api/phalcon_storage/#storageadapterweak
 [storage-adapterfactory]: /5/api/phalcon_storage/#storageadapterfactory
 [storage-exception]: /5/api/phalcon_storage/#storageexception
 [storage-serializer-abstractserializer]: /5/api/phalcon_storage/#storageserializerabstractserializer

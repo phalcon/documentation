@@ -1236,7 +1236,7 @@ protected function allowEmptyStringValues(
 ): void
 ```
 
-Sets a list of attributes that must be skipped from the generated `UPDATE` statement
+Sets a list of attributes that can have an empty string. Without this method, the model does not save an empty string in a column that is not `null`: `save()` returns `false`, and the message is, for example, `inv_title is required`.
 
 ```php
 <?php 
@@ -1249,7 +1249,7 @@ class Invoices extends Model
     {
         $this->allowEmptyStringValues(
             [
-                'inv_created_at',
+                'inv_title',
             ]
         );
     }
@@ -4300,11 +4300,9 @@ The available options are:
 | `castOnHydrate`                 | `false` | Automatic cast to original types on hydration                          |
 | `columnRenaming`                | `true`  | Column renaming                                                        |
 | `disableAssignSetters`          | `false` | Disable setters                                                        |
-| `enableImplicitJoins`           | `true`  | Enable implicit joins                                                  |
 | `events`                        | `true`  | Callbacks, hooks, and event notifications from all the models          |
-| `exceptionOnFailedMetaDataSave` | `false` | Throw an exception when there is a failed meta-data save               |
+| `exceptionOnFailedMetaDataSave` | `true`  | Throw an exception when there is a failed meta-data save               |
 | `exceptionOnFailedSave`         | `false` | Throw an exception when there is a failed `save()`                     |
-| `forceCasting`                  | `false` | Force casting bound parameters to their native types                   |
 | `ignoreUnknownColumns`          | `false` | Ignore unknown columns on the model                                    |
 | `lateStateBinding`              | `false` | Late state binding of the `Phalcon\Mvc\Model::cloneResultMap()` method |
 | `notNullValidations`            | `true`  | Automatically validate the not `null` columns present                  |
@@ -4313,6 +4311,8 @@ The available options are:
 | `updateSnapshotOnSave`          | `true`  | Update snapshots on `save()`                                           |
 | `virtualForeignKeys`            | `true`  | Virtual foreign keys                                                   |
 
+There is no option for the implicit joins of PHQL: use the `ini` value `phalcon.orm.enable_implicit_joins`. The option `forceCasting` is for the `setup()` method of the database adapter.
+
 <Since v="5.24" type="changed" /> `phqlLiterals` changes the PHQL parser. Before 5.24 (5.12 to 5.23), the parser used only the `ini` value `phalcon.orm.enable_literals`: a value from `setup()` or `Settings::set()` had no effect, and PHQL continued to accept literals with no error.
 
 <Since v="5.12" type="changed" /> `prefetchRecords` changes the number of rows held in memory. Before 5.12, this option had no effect.
@@ -4320,30 +4320,43 @@ The available options are:
 `ini` options:
 
 ```
+; phalcon.form.strict_entity_property_check = false
 ; phalcon.orm.cache_level = 3
+; phalcon.orm.call_setters_on_hydration = false
 ; phalcon.orm.case_insensitive_column_map = false
 ; phalcon.orm.cast_last_insert_id_to_int = false
 ; phalcon.orm.cast_on_hydrate = false
 ; phalcon.orm.column_renaming = true
 ; phalcon.orm.disable_assign_setters = false
+; phalcon.orm.dynamic_update = true
 ; phalcon.orm.enable_implicit_joins = true
 ; phalcon.orm.enable_literals = true
 ; phalcon.orm.events = true
 ; phalcon.orm.exception_on_failed_metadata_save = true
 ; phalcon.orm.exception_on_failed_save = false
-; phalcon.orm.force_casting = false
 ; phalcon.orm.ignore_unknown_columns = false
 ; phalcon.orm.late_state_binding = false
 ; phalcon.orm.not_null_validations = true
+; phalcon.orm.resultset_empty_left_join_model = true
 ; phalcon.orm.resultset_prefetch_records = "0"
 ; phalcon.orm.unique_cache_id = 3
 ; phalcon.orm.update_snapshot_on_save = true
 ; phalcon.orm.virtual_foreign_keys = true
 ; phalcon.db.escape_identifiers = On
 ; phalcon.db.force_casting = Off
+; phalcon.warning.enable = On
 ```
 
-<Since v="5.23" /> `phalcon.orm.cache_level` and `phalcon.orm.unique_cache_id` are available as `ini` options.
+These options are not in all the versions:
+
+| Option                                                           | Default |
+|------------------------------------------------------------------|:-------:|
+| `phalcon.form.strict_entity_property_check` <Since v="5.7" />    | `false` |
+| `phalcon.orm.cache_level` <Since v="5.23" />                     | `3`     |
+| `phalcon.orm.call_setters_on_hydration` <Since v="5.16" />       | `false` |
+| `phalcon.orm.dynamic_update` <Since v="5.3" />                   | `true`  |
+| `phalcon.orm.resultset_empty_left_join_model` <Since v="5.13" /> | `true`  |
+| `phalcon.orm.unique_cache_id` <Since v="5.23" />                 | `3`     |
 
 <Since v="5.24" type="changed" /> Phalcon uses the `ini` value of `phalcon.orm.resultset_prefetch_records`. Before 5.24, this value had no effect.
 

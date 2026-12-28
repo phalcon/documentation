@@ -643,9 +643,9 @@ You can retrieve a specific read or write connection by passing its name (as it 
 
 ### Profiler
 
-The [Phalcon\DataMapper\Profiler\Profiler][datamapper-pdo-profiler-profiler] is a component that allows you to profile database connections. That entails logging which queries have been executed and where they came from in the codebase, as well as what their execution time is. The [Phalcon\DataMapper\Profiler\Profiler][datamapper-pdo-profiler-profiler] accepts a [Phalcon\Logger\Logger][logger] object to log all the information collected to a file. By default, the [Phalcon\DataMapper\Profiler\MemoryLogger][datamapper-pdo-profiler-memorylogger] is used.
+The [Phalcon\DataMapper\Pdo\Profiler\Profiler][datamapper-pdo-profiler-profiler] is a component that allows you to profile database connections. That entails logging which queries have been executed and where they came from in the codebase, as well as what their execution time is. The [Phalcon\DataMapper\Pdo\Profiler\Profiler][datamapper-pdo-profiler-profiler] accepts a [Phalcon\Logger\Logger][logger] object to log all the information collected to a file. By default, the [Phalcon\DataMapper\Pdo\Profiler\MemoryLogger][datamapper-pdo-profiler-memorylogger] is used.
 
-The [Phalcon\DataMapper\Profiler\Profiler][datamapper-pdo-profiler-profiler] can be activated by calling the `setActive()` method. The method accepts a boolean flag, which serves also as the deactivation method. Data is only logged when the profiler is active.
+The [Phalcon\DataMapper\Pdo\Profiler\Profiler][datamapper-pdo-profiler-profiler] can be activated by calling the `setActive()` method. The method accepts a boolean flag, which serves also as the deactivation method. Data is only logged when the profiler is active.
 
 :::warning[Bound values are logged]
 When the profiler is active, every statement is logged together with its bound values in the `values` context entry (JSON encoded). Passwords, tokens and personal data that your queries bind end up in whatever the configured logger persists. The default `MemoryLogger` keeps them in memory for the request only and its default format does not print `{values}`; before enabling the profiler with a file or remote logger, use a log format that omits `{values}` or do not enable it in production at all.
@@ -655,8 +655,8 @@ When the profiler is active, every statement is logged together with its bound v
 <?php
 
 use Phalcon\DataMapper\Pdo\Connection;
-use Phalcon\DataMapper\Profiler\MemoryLogger;
-use Phalcon\DataMapper\Profiler\Profiler;
+use Phalcon\DataMapper\Pdo\Profiler\MemoryLogger;
+use Phalcon\DataMapper\Pdo\Profiler\Profiler;
 
 $host     = '127.0.0.1';
 $database = 'phalon_test';
@@ -1098,7 +1098,7 @@ public function quoteIdentifier(
 Quotes the identifier
 
 ```php
-public function reset(): Delete
+public function reset(): void
 ```
 
 Resets the internal array
@@ -1491,7 +1491,7 @@ public function quoteIdentifier(string $name, int $type = \PDO::PARAM_STR): stri
 Quotes the identifier
 
 ```php
-public function reset(): Insert
+public function reset(): void
 ```
 
 Resets the internal array
@@ -1859,8 +1859,8 @@ $records = $select
 
 var_dump($records);
 // [
-//      ['inv_id' => 1, 'inv_title' => 'Invoice 1'],
-//      ['inv_id' => 2, 'inv_title' => 'Invoice 2'],
+//      1 => ['inv_id' => 1, 'inv_title' => 'Invoice 1'],
+//      2 => ['inv_id' => 2, 'inv_title' => 'Invoice 2'],
 // ]
 ```
 
@@ -2216,19 +2216,22 @@ $select
 
 **Pagination**
 
-Alternatively, you can limit by "pages" using the `page()` and `perPage()` methods:
+To limit by "pages", calculate the offset from the number of the page:
 
 ```php
 <?php
 
+$page    = 5;
+$perPage = 10;
+
 $select
     ->from('co_invoices')
-    ->page(5)
-    ->perPage(10)
+    ->limit($perPage)
+    ->offset(($page - 1) * $perPage)
 ;
 
-// SELECT * FROM co_invoices 
-//  LIMIT 10 OFFSET 5
+// SELECT * FROM co_invoices
+//  LIMIT 10 OFFSET 40
 ```
 
 ##### `DISTINCT`
@@ -2406,14 +2409,19 @@ Subselects can be used also in `JOIN` and `WHERE` conditions as follows:
 $select
     ->from('co_invoices')
     ->join(
-        'LEFT'
+        'LEFT',
         $select
             ->subSelect()
-            ...
+            ->from('co_customers')
             ->asAlias('subAlias')
-            ->getStatement()
+            ->getStatement(),
+        'subAlias.cst_id = co_invoices.inv_cst_id'
     )
 ;
+
+// SELECT * FROM co_invoices
+//  LEFT JOIN (SELECT * FROM co_customers) AS subAlias
+//  ON subAlias.cst_id = co_invoices.inv_cst_id
 ```
 
 For `WHERE` in particular, you do not need to convert it to a string using `getStatement()`
@@ -2422,7 +2430,7 @@ For `WHERE` in particular, you do not need to convert it to a string using `getS
 <?php
 
 $customerId = 1;
-$total      = 100.0
+$total      = 100.0;
 $select
     ->columns(
         [
@@ -2432,7 +2440,7 @@ $select
     )
     ->from('co_invoices')
     ->where(
-        'inv_id IN '
+        'inv_id IN ',
         $select
             ->subSelect()
             ->columns(

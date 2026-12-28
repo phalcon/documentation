@@ -395,7 +395,7 @@ $headerCollection = $this
     ->assets
     ->collection('header')
     ->setPrefix('https://cdn.example.com/')
-    ->setLocal(false)
+    ->setIsLocal(false)
     ->addJs('js/jquery.js')
     ->addJs('js/bootstrap.min.js');
 ```
@@ -462,9 +462,9 @@ class CssYUICompressor implements FilterInterface
      *
      * @return string
      */
-    public function filter($contents)
+    public function filter(string $contents): string
     {
-        file_put_contents('temp/my-temp-1.css', $contents);
+        file_put_contents('temp/my-temp-file-1.css', $contents);
 
         system(
             $this->options['java-bin'] .
@@ -519,7 +519,7 @@ class LicenseStamper implements FilterInterface
      * @param string $contents
      * @return string
      */
-    public function filter($contents)
+    public function filter(string $contents): string
     {
         $license = '/* (c) 2019 Your Name Here */';
 

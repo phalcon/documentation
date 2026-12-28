@@ -8,16 +8,16 @@ The `Phalcon\Storage` namespace contains components that help with storing data 
 
 ## Serializers
 
-The `Phalcon\Storage\Serializer` namespace offers classes that implement the [Serializable][serializable] interface and thus expose the `serialize` and `unserialize` methods. The purpose of these classes is to transform the data before saving it to the storage and after retrieving it from the storage.
+The `Phalcon\Storage\Serializer` namespace offers classes that implement the [Phalcon\Storage\Serializer\SerializerInterface][storage-serializer-serializerinterface] interface and thus expose the `serialize` and `unserialize` methods. The purpose of these classes is to transform the data before saving it to the storage and after retrieving it from the storage.
 
 :::info[NOTE]
 The default serializer for all adapters is `Phalcon\Storage\Serializer\Php` which uses PHP's `serialize` and `unserialize` methods. These methods can suit most applications. However, the developer might want to use something more efficient such as [igbinary][igbinary] which is faster and achieves better compression.
 :::
 
 :::danger[WARNING]
-The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If an attacker can influence those bytes (for example a shared or writable cache backend), this allows PHP object injection and possibly remote code execution. For data that can be attacker-influenced, use the `Json` or `Msgpack` serializer instead of `Php`.
+The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If an attacker can influence those bytes (for example a shared or writable cache backend), this allows PHP object injection and possibly remote code execution. For data that can be attacker-influenced, use the `Json` serializer instead of `Php`.
 
-If you must keep the `Php` serializer, restrict the classes it may instantiate with the `allowedClasses` adapter option (`false` for none, or a list of class names) - it is passed to `Phalcon\Storage\Serializer\Php::setAllowedClasses()` and also covers the nested content of the `Stream` adapter. Anything outside the list is reported as a failed read. The `Igbinary` serializer has no such option: it instantiates whatever class the stored bytes name, so use it only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
+If you must keep the `Php` serializer, restrict the classes it may instantiate with the `allowedClasses` adapter option (`false` for none, or a list of class names) - it is passed to `Phalcon\Storage\Serializer\Php::setAllowedClasses()` and also covers the nested content of the `Stream` adapter. A stored object of a class outside the list is reported as a failed read. An object of such a class inside an array or inside another object becomes a `__PHP_Incomplete_Class` object, and the read does not fail. The `Igbinary` serializer has no such option: it instantiates whatever class the stored bytes name, so use it only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
 :::
 
 The storage adapter can be configured to use a different serializer. The available serializers are:
@@ -113,22 +113,16 @@ class Garble implements SerializerInterface
      */
     public function serialize(): string
     {
-        return rot13($this->data);
+        return str_rot13($this->data);
     }
 
     /**
      * Set the data
-     * 
-     * @var Garble
-     *
-     * @return Garble
      */
-    public function setData($data): Garble
+    public function setData($data): void
     {
         $this->data = (string) $data;
-        
-        return $this;
-    }       
+    }
 
     /**
      * Unserializes data
@@ -152,12 +146,9 @@ use MyApp\Storage\Serializer\Garble;
 $data = 'I came, I saw, I conquered.';
 $garble = new Garble();
 
-$garble
-    ->setData($data)
-    ->serialize()  
-;
+$garble->setData($data);
 
-echo $garble->getData(); // "V pnzr, V fnj, V pbadhrerq."
+echo $garble->serialize(); // "V pnzr, V fnj, V pbadhrerq."
 
 $encrypted = 'V pnzr, V fnj, V pbadhrerq.';
 
@@ -256,6 +247,7 @@ The adapters share one interface but differ in how some operations behave. These
 | `Redis`        | Native, atomic                       | Non-blocking `SCAN` iteration       | Phalcon-side or backend-native (`OPT_SERIALIZER`) serializers |
 | `RedisCluster` | Native, atomic                       | Blocking `KEYS` across master nodes | Per-node `SCAN` not yet implemented                          |
 | `Stream`       | Read-modify-write (not atomic)       | Recursive directory traversal       | Counter updates are racy across concurrent processes         |
+| `Weak`         | Not available (`false`)              | In-memory array (cheap)             | Weak references to objects; no serializer, prefix or lifetime |
 
 :::info[NOTE]
 Backend-native serializers (the `Redis` `OPT_SERIALIZER` mappings such as `RedisPhp` or `RedisJson`) change the bytes stored on the server compared to the Phalcon-side serializers. Data written through one is not readable through the other.
@@ -310,7 +302,7 @@ This adapter utilizes PHP's [memcached][memcached] extension to connect to Memca
 | `persistentId`                                  | `ph-mcid-`                            |
 | `saslAuthData['user']`                          |                                       |
 | `saslAuthData['pass']`                          |                                       |
-| `client[\Memcached::OPT_CONNECT_TIMEOUT]`       | `10`                                  |
+| `client[\Memcached::OPT_CONNECT_TIMEOUT]`       | `50`                                  |
 | `client[\Memcached::OPT_DISTRIBUTION]`          | `\Memcached::DISTRIBUTION_CONSISTENT` |
 | `client[\Memcached::OPT_SERVER_FAILURE_LIMIT]`  | `2`                                   |
 | `client[\Memcached::OPT_REMOVE_FAILED_SERVERS]` | `true`                                |
@@ -417,7 +409,7 @@ This adapter utilizes PHP's [redis][redis] extension to connect to a Redis serve
 | `stripPrefix`       | `true`      |
 | `host`              | `127.0.0.1` |
 | `port`              | `6379`      |
-| `index`             | `1`         |
+| `index`             | `0`         |
 | `persistent`        | `false`     |
 | `auth`              |             |
 | `socket`            |             |
@@ -474,7 +466,7 @@ $storage->delete('my-key');
 $storage->increment('my-key', 2);
 echo $storage->get('my-key');      // 2
 $storage->increment('my-key', 3);
-echo $storage->get('my-key');      // 3
+echo $storage->get('my-key');      // 5
 ```
 
 ### `RedisCluster`
@@ -631,6 +623,30 @@ $adapter->set('user-profile-12345', ['name' => 'Ada Lovelace']);
 <Since v="6.1" type="changed" /> The adapter changes the dots of a key to dashes in the folder names. In 6.0, it kept the dots. After an upgrade from 6.0, the adapter does not find the entries of the keys that have dots. Call `clear()` after the upgrade.
 :::
 
+### `Weak`
+
+This adapter keeps only weak references to objects (the PHP class `WeakReference`). An entry exists while a different part of the application keeps the object. After that, `get()` returns `null`. The adapter does not use a serializer, a prefix or a lifetime.
+
+The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an object, `set()` does not replace it.
+
+```php
+<?php
+
+use Phalcon\Storage\Adapter\Weak;
+use Phalcon\Storage\SerializerFactory;
+
+$adapter = new Weak(new SerializerFactory());
+$invoice = new stdClass();
+
+$adapter->set('invoice-1', $invoice);
+
+var_dump($invoice === $adapter->get('invoice-1')); // true
+
+unset($invoice);
+
+var_dump($adapter->get('invoice-1')); // null
+```
+
 ### Custom
 
 Phalcon also offers the [Phalcon\Storage\Adapter\AdapterInterface][storage-adapter-adapterinterface] which can be implemented in a custom class. The class can offer the storage adapter functionality you require.
@@ -655,7 +671,7 @@ class Custom implements AdapterInterface
     /**
      * Decrements a stored number
      */
-    public function decrement(string $key, int $value = 1)
+    public function decrement(string $key, int $value = 1): int | false
     {
         // Custom implementation
     }
@@ -679,7 +695,7 @@ class Custom implements AdapterInterface
     /**
      * Reads data from the adapter
      */
-    public function get(string $key)
+    public function get(string $key, $defaultValue = null): mixed
     {
         // Custom implementation
     }
@@ -687,7 +703,7 @@ class Custom implements AdapterInterface
     /**
      * Returns the already connected adapter or connects to the backend server(s)
      */
-    public function getAdapter()
+    public function getAdapter(): mixed
     {
         // Custom implementation
     }
@@ -720,7 +736,7 @@ class Custom implements AdapterInterface
     /**
      * Increments a stored number
      */
-    public function increment(string $key, int $value = 1)
+    public function increment(string $key, int $value = 1): int | false
     {
         // Custom implementation
     }
@@ -729,6 +745,14 @@ class Custom implements AdapterInterface
      * Stores data in the adapter
      */
     public function set(string $key, $value, $ttl = null): bool
+    {
+        // Custom implementation
+    }
+
+    /**
+     * Stores data in the adapter without a time limit
+     */
+    public function setForever(string $key, $value): bool
     {
         // Custom implementation
     }
@@ -797,8 +821,9 @@ The parameters you can use for the factory are:
 | `libmemcached` | [Phalcon\Storage\Adapter\Libmemcached][storage-adapter-libmemcached] |
 | `memory`       | [Phalcon\Storage\Adapter\Memory][storage-adapter-memory]             |
 | `redis`        | [Phalcon\Storage\Adapter\Redis][storage-adapter-redis]               |
-| `redisCluster` | [Phalcon\Storage\Adapter\RedisCluster][storage-adapter-rediscluster] |
+| `rediscluster` | [Phalcon\Storage\Adapter\RedisCluster][storage-adapter-rediscluster] |
 | `stream`       | [Phalcon\Storage\Adapter\Stream][storage-adapter-stream]             |
+| `weak`         | [Phalcon\Storage\Adapter\Weak][storage-adapter-weak]                 |
 
 ## Events
 
@@ -861,6 +886,7 @@ The component raises granular subclasses of `Phalcon\Storage\Exception` so calle
 [storage-adapter-redis]: /6/api/phalcon_storage/#storageadapterredis
 [storage-adapter-rediscluster]: /6/api/phalcon_storage/#storageadapterrediscluster
 [storage-adapter-stream]: /6/api/phalcon_storage/#storageadapterstream
+[storage-adapter-weak]: /6/api/phalcon_storage/#storageadapterweak
 [storage-adapterfactory]: /6/api/phalcon_storage/#storageadapterfactory
 [storage-exception]: /6/api/phalcon_storage/#storageexception
 [storage-serializer-abstractserializer]: /6/api/phalcon_storage/#storageserializerabstractserializer

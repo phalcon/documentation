@@ -593,6 +593,7 @@ The component raises granular subclasses of `Phalcon\Auth\Exception` so callers 
 | `Phalcon\Auth\Exceptions\FileDoesNotExist`            | `Phalcon\Auth\Exception` | The `stream` adapter file is missing.                                       |
 | `Phalcon\Auth\Exceptions\FileNotValidJson`            | `Phalcon\Auth\Exception` | The `stream` adapter file is not valid JSON.                                |
 | `Phalcon\Auth\Exceptions\GuardNotDefined` <Since v="5.17" /> | `Phalcon\Auth\Exception` | A guard is requested by a name that is not registered on the manager.       |
+| `Phalcon\Auth\Exceptions\InvalidCredentialKey` <Since v="5.20" /> | `Phalcon\Auth\Exception` | A credential key of the `model` adapter is not a plain name: only letters, digits and `_` are permitted, with no digit at the start. |
 | `Phalcon\Auth\Exceptions\MissingHandlerContext` <Since v="5.17" /> | `Phalcon\Auth\Exception` | The ACL access gate is invoked without a `handler` context key.             |
 | `Phalcon\Auth\Exceptions\OptionRequiresArray` <Since v="5.17" /> | `Phalcon\Auth\Exception` | A factory option that must be a non-empty array is missing or not an array. |
 | `Phalcon\Auth\Exceptions\OptionRequiresString` <Since v="5.17" /> | `Phalcon\Auth\Exception` | A factory option that must be a non-empty string is missing or empty.       |

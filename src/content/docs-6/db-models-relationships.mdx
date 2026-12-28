@@ -316,7 +316,7 @@ Depending on the needs of our application we might want to store data in one tab
 
 Using relationships, you can get only those `Customers` that relate to our `Invoices` that have a certain `cst_status_flag`. Defining that constraint in the relationship allows you to let the model do all the work.
 
-It also accepts a closure, which is evaluated every time before the related records are accessed. This enables the conditions to be automatically updated between queries.
+It also accepts a closure, which is evaluated before the related records are read. This enables the conditions to be automatically updated between queries. The model instance keeps the related records, thus the closure is not evaluated again for the next access from the same instance. It is evaluated again if you give arguments, for example `getRelated('customersNearby', [])`. Do not use a closure with a `reusable` relationship of the type `hasOneThrough()` or `hasManyToMany()`: the cache does not use the values of the closure, and returns the records of the first query.
 
 ```php
 <?php
@@ -457,9 +457,9 @@ The field mappings in the relationship are one for one i.e. the first field of t
 
 ### Reusable Cache Key Override
 
-When a relation is marked `'reusable' => true`, the Model Manager memoises the resolved related record so that repeated traversals of the same association inside one request return the cached object. By default, the cache key is derived from object identity, which means two PHP instances representing the same row do not share the entry.
+When a relation is marked `'reusable' => true`, the Model Manager memoises the resolved related record so that repeated traversals of the same association inside one request return the cached object. A successful `save()` or `delete()` of any model clears this cache. By default, the cache key contains the related model, the values of the fields of the relation, and the parameters of the call.
 
-A model can supply a stable key by implementing `Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider`:
+A model can supply its own key by implementing `Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider`:
 
 ```php
 <?php
@@ -467,16 +467,39 @@ A model can supply a stable key by implementing `Phalcon\Contracts\Mvc\Model\Rel
 use Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider;
 use Phalcon\Mvc\Model;
 
-class Customers extends Model implements CacheKeyProvider
+class Invoices extends Model implements CacheKeyProvider
 {
+    public function initialize()
+    {
+        $this->belongsTo(
+            'inv_cst_id',
+            Customers::class,
+            'cst_id',
+            [
+                'alias'    => 'customer',
+                'reusable' => true,
+            ]
+        );
+    }
+
     public function getUniqueKey(): string
     {
-        return 'customer:' . $this->cst_id;
+        return 'invoices.customer:' . $this->inv_cst_id;
     }
 }
 ```
 
-The return value of `getUniqueKey()` replaces the object-identity key when looking up the reusable cache, so different PHP instances of the same logical row will hit the same entry. See [Caching][db-models-cache] for further details.
+The return value of `getUniqueKey()` replaces the full default key when looking up the reusable cache.
+
+:::warning[WARNING]
+With a key that is not sufficient, the cache returns the wrong records, and there is no error. Obey these rules:
+
+- The keys of all the models are in the same cache. Thus the key must contain the name of the model and of the relation.
+- The key must contain the values of all the fields of the relation (`inv_cst_id` in the example). The primary key of the model is not sufficient: it has no value before you save the model, and the fields of the relation can change.
+- Implement this contract only in a model with one reusable relation, and only if the `params` option of this relation is not a closure. Call this relation without parameters, and do not call its `count` method (for example, `countCustomer()`).
+:::
+
+See [Caching][db-models-cache] for further details.
 
 ## Accessing
 
@@ -986,7 +1009,9 @@ echo $phone->getParent();
 
 ## Caching
 
-Accessing related data can significantly increase the number of queries in your database. You can reduce this load as much as possible, by utilizing the `reusable` option in your relationship. Setting this option to `true` will instruct Phalcon to cache the results of the relationship the first time it is accessed, so that subsequent calls to the same relationship can use the cached resultset and not request the data again from the database. This cache is active during the same request.
+Accessing related data can significantly increase the number of queries in your database. You can reduce this load as much as possible, by utilizing the `reusable` option in your relationship. Setting this option to `true` will instruct Phalcon to cache the results of the relationship the first time it is accessed, so that subsequent calls to the same relationship can use the cached resultset and not request the data again from the database. This cache is active during the same request. A successful `save()` or `delete()` of any model clears it.
+
+A model instance also keeps the related records that you read from it, with and without this option. It keeps them until a successful `save()` or `delete()` of the same instance. Thus it does not show a record that you save with a different instance, or the record for a new value of the foreign key, and `refresh()` does not change this. For a relationship without the option, `getRelated('customers', [])` reads the records again.
 
 :::info[NOTE]
 You are encouraged to use the `reusable` option as often as possible in your relationships
@@ -1593,7 +1618,7 @@ $customer->save();
 
 The code above gets a customer from our database. Two invoices are created and assigned to the `invoices` relationship of the customer as an array. The customer record is then saved, which also saves the two invoices in the database and links them to the customer.
 
-Although the syntax above is very handy, it is not always ideal to use it, especially when updating related records. Phalcon does not know which records need to be added or removed using an __update__, and as a result, it will perform a replacement. In update situations, it is better to control the data yourself vs. leaving it to the framework to do that.
+Although the syntax above is very handy, it is not always ideal to use it, especially when updating related records. `save()` does not remove related records: a record that is not in the array stays linked. In update situations, it is better to control the data yourself vs. leaving it to the framework to do that.
 
 Saving data with the above syntax will implicitly create a transaction and commit it if all goes well. Messages generated during the save process of the whole transaction will be passed back to the user for more information.
 
@@ -1839,7 +1864,7 @@ $customer->getInvoices()->delete(
 
 ### Messages
 
-You can append messages from another model.
+You can append messages from another model with `appendMessagesFrom()`. The `model` element of the metadata of these messages is the other model.
 
 ```php
 <?php
@@ -1856,12 +1881,12 @@ foreach ($messages as $message) {
     echo $message;
     $metaData = $message->getMetadata();
     if ( true === isset($metaData['model']) ) {
-        echo $metaData['model'];
+        echo get_class($metaData['model']);
     }
 }
 ```
 
-For better error reporting you can retrieve the name of the Model and Reference Model from the Message MetaData:
+When you save a model and a related record cannot be saved, the `model` element of the metadata of the message is that record and not a name. For better error reporting you can also retrieve the name of the Model and Reference Model from the Message MetaData:
 
 ```php
 <?php
@@ -1873,7 +1898,8 @@ if ( false === $customer->save() ) {
         echo $message;
         $metaData = $message->getMetadata();
         if ( true === isset($metaData['model']) ) {
-            echo $metaData['model'];
+            $model = $metaData['model'];
+            echo is_object($model) ? get_class($model) : $model;
         }
         if ( true === isset($metaData['referenceModel']) ) {
             echo $metaData['referenceModel'];

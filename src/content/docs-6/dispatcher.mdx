@@ -916,7 +916,7 @@ use Phalcon\Mvc\Model\Binder\BindableInterface;
 
 class InvoicesController extends CrudController implements BindableInterface
 {
-    public function getModelName()
+    public function getModelName(): string
     {
         return Invoices::class;
     }
@@ -1091,10 +1091,10 @@ Only exceptions produced by the dispatcher and exceptions produced in the execut
 |------------------------|------------------------------------------------------------------------------------------------------------------------------|:--------:|
 | `afterBinding`         | After models are bound but before executing route                                                                            |   Yes    |
 | `afterCallAction`      | After executing the action method; the action result is set on the observer.                                                 |    No    |
-| `afterDispatch`        | After executing the controller/action method.                                                                                |   Yes    |
+| `afterDispatch`        | After executing the controller/action method.                                                                                |    No    |
 | `afterDispatchLoop`    | After exiting the dispatch loop                                                                                              |    No    |
-| `afterExecuteRoute`    | After executing the controller/action method.                                                                                |    No    |
-| `afterInitialize`      | Allow to globally initialize the controller in the request                                                                   |    No    |
+| `afterExecuteRoute`    | After executing the controller/action method.                                                                                |   Yes    |
+| `afterInitialize`      | Allow to globally initialize the controller in the request                                                                   |   Yes    |
 | `beforeCallAction`     | Before executing the action method. Listeners may rewrite the handler, action, and params.                                   |    No    |
 | `beforeDispatch`       | After entering in the dispatch loop. The Dispatcher only knows the information passed by the Router.                         |   Yes    |
 | `beforeDispatchLoop`   | Before entering in the dispatch loop. The Dispatcher only knows the information passed by the Router.                        |   Yes    |
@@ -1306,6 +1306,7 @@ Prefer implementing the canonical `Phalcon\Contracts\Mvc\Dispatcher` contract. `
 
 namespace MyApp\Mvc;
 
+use Phalcon\Mvc\ControllerInterface;
 use Phalcon\Mvc\DispatcherInterface;
 
 class MyDispatcher implements DispatcherInterface
@@ -1313,132 +1314,225 @@ class MyDispatcher implements DispatcherInterface
     /**
      * Dispatches a handle action taking into account the routing parameters
      */
-    public function dispatch(): object | bool;
+    public function dispatch(): object | bool
+    {
+        // Custom implementation
+    }
 
     /**
      * Forwards the execution flow to another controller/action
      */
-    public function forward(array $forward): void;
+    public function forward(array $forward): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Gets last dispatched action name
      */
-    public function getActionName(): string;
+    public function getActionName(): string
+    {
+        // Custom implementation
+    }
 
     /**
      * Gets the default action suffix
      */
-    public function getActionSuffix(): string;
+    public function getActionSuffix(): string
+    {
+        // Custom implementation
+    }
 
     /**
      * Returns the active controller in the dispatcher
      */
-    public function getActiveController(): ControllerInterface;
+    public function getActiveController(): ControllerInterface
+    {
+        // Custom implementation
+    }
 
     /**
      * Gets last dispatched controller name
      */
-    public function getControllerName(): string;
+    public function getControllerName(): string
+    {
+        // Custom implementation
+    }
 
     /**
      * Gets the default handler suffix
      */
-    public function getHandlerSuffix(): string;
+    public function getHandlerSuffix(): string
+    {
+        // Custom implementation
+    }
 
     /**
      * Returns the latest dispatched controller
      */
-    public function getLastController(): ControllerInterface;
+    public function getLastController(): ControllerInterface
+    {
+        // Custom implementation
+    }
 
     /**
      * Gets a param by its name or numeric index
      *
      * @param string|array filters
      */
-    public function getParam($param, $filters = null);
+    public function getParam($param, $filters = null): mixed
+    {
+        // Custom implementation
+    }
+
+    /**
+     * Gets a parameter by its name or numeric index
+     *
+     * @param string|array filters
+     */
+    public function getParameter($param, $filters = null): mixed
+    {
+        // Custom implementation
+    }
+
+    /**
+     * Gets action parameters
+     */
+    public function getParameters(): array
+    {
+        // Custom implementation
+    }
 
     /**
      * Gets action params
      */
-    public function getParams(): array;
+    public function getParams(): array
+    {
+        // Custom implementation
+    }
 
     /**
      * Returns value returned by the latest dispatched action
      */
-    public function getReturnedValue();
+    public function getReturnedValue(): mixed
+    {
+        // Custom implementation
+    }
 
     /**
      * Check if a param exists
      */
-    public function hasParam($param): bool;
+    public function hasParam($param): bool
+    {
+        // Custom implementation
+    }
 
     /**
      * Checks if the dispatch loop is finished or has more pending
      * controllers/tasks to dispatch
      */
-    public function isFinished(): bool;
+    public function isFinished(): bool
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the action name to be dispatched
      */
-    public function setActionName(string $actionName): void;
+    public function setActionName(string $actionName): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the default action suffix
      */
-    public function setActionSuffix(string $actionSuffix): void;
+    public function setActionSuffix(string $actionSuffix): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the default controller suffix
      */
-    public function setControllerSuffix(string $controllerSuffix);
+    public function setControllerSuffix(string $controllerSuffix): DispatcherInterface
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the controller name to be dispatched
      */
-    public function setControllerName(string $controllerName);
+    public function setControllerName(string $controllerName): DispatcherInterface
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the default action name
      */
-    public function setDefaultAction(string $actionName): void;
+    public function setDefaultAction(string $actionName): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the default controller name
      */
-    public function setDefaultController(string $controllerName);
+    public function setDefaultController(string $controllerName): DispatcherInterface
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the default namespace
      */
-    public function setDefaultNamespace(string $defaultNamespace): void;
+    public function setDefaultNamespace(string $defaultNamespace): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the default suffix for the handler
      */
-    public function setHandlerSuffix(string $handlerSuffix): void;
+    public function setHandlerSuffix(string $handlerSuffix): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the module name which the application belongs to
      */
-    public function setModuleName(string $moduleName): void;
+    public function setModuleName(?string $moduleName = null): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets the namespace to which the controller belongs to
      */
-    public function setNamespaceName(string $namespaceName): void;
+    public function setNamespaceName(string $namespaceName): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Set a param by its name or numeric index
      *
      * @param  mixed value
      */
-    public function setParam($param, $value): void;
+    public function setParam($param, $value): void
+    {
+        // Custom implementation
+    }
 
     /**
      * Sets action params to be dispatched
      */
-    public function setParams(array $params): void;
+    public function setParams(array $params): void
+    {
+        // Custom implementation
+    }
 }
 ```
 

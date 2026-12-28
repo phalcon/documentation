@@ -32,10 +32,10 @@ To initialize a Micro application, use the [Phalcon\Mvc\Micro][mvc-micro] class.
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Micro;
 
-$container = new Di();
+$container = new FactoryDefault();
 $app       = new Micro($container);
 ```
 
@@ -390,29 +390,30 @@ $app->get(
 
 **Router object**
 
-Alternatively, you can create a [Phalcon\Mvc\Router][mvc-router] object, define the routes, and then inject it into the dependency injection container.
+Alternatively, you can create a [Phalcon\Mvc\Router][mvc-router] object, or an object of your own router class, and inject it into the dependency injection container before you define the routes.
 
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Micro;
 use Phalcon\Mvc\Router;
 
-
-$router = new Router();
-$router->addGet(
-    '/invoices/view/{id}',
-    'InvoicesClass::view'
-);
-
-$container   = new Di();
+$router      = new Router(false);
+$container   = new FactoryDefault();
 $application = new Micro($container);
 
 $application->setService('router', $router, true);
+
+$application->get(
+    '/invoices/view/{id}',
+    function ($id) {
+        echo "<h1>#{$id}!</h1>";
+    }
+);
 ```
 
-Setting up routes using the [Phalcon\Mvc\Micro][mvc-micro] application's HTTP methods (`get`, `post`, etc.) is simpler than configuring a router object with relevant routes and injecting it into the application. The choice between the two approaches depends on the design and requirements of your application.
+Define the routes with the methods of the [Phalcon\Mvc\Micro][mvc-micro] application (`get`, `post`, etc.). A route that you add to the router object has no handler, thus the application throws a `Phalcon\Mvc\Micro\Exception` for it. The application also deletes the routes of the router object when you define the first route.
 
 ### Rewrite Rules
 
@@ -1405,11 +1406,11 @@ You can also create a DI container yourself and assign it to the micro applicati
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Micro;
 use Phalcon\Config\Adapter\Ini;
 
-$container = new Di();
+$container = new FactoryDefault();
 
 $container->set(
     'config',

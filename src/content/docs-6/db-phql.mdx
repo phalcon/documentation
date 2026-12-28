@@ -93,6 +93,7 @@ PHQL queries can be created by instantiating the class [Phalcon\Mvc\Model\Query]
 ```php
 <?php
 
+use Phalcon\Di\Di;
 use Phalcon\Mvc\Model\Query;
 
 $container = Di::getDefault();
@@ -410,7 +411,7 @@ $invoices = Invoices::find(
 );
 
 foreach ($invoices as $invoice) {
-    echo $invoice->inv_id, ' - ', $invoice->inv_name, PHP_EOL;
+    echo $invoice->inv_id, ' - ', $invoice->inv_title, PHP_EOL;
 }
 ```
 
@@ -432,7 +433,7 @@ $invoices  = $this
 ;
 
 foreach ($invoices as $invoice) {
-    echo $invoice->inv_id, ' - ', $invoice->inv_name, PHP_EOL;
+    echo $invoice->inv_id, ' - ', $invoice->inv_title, PHP_EOL;
 }
 ```
 
@@ -454,7 +455,7 @@ $invoices  = $this
 ;
 
 foreach ($invoices as $invoice) {
-    echo $invoice->inv_id, ' - ', $invoice->inv_name, PHP_EOL;
+    echo $invoice->inv_id, ' - ', $invoice->inv_title, PHP_EOL;
 }
 ```
 
@@ -509,13 +510,13 @@ The result in this case is a [Phalcon\Mvc\Model\Resultset\Complex][mvc-model-res
 foreach ($invoices as $invoice) {
     echo $invoice->status, 
          $invoice->i->inv_id, 
-         $invoice->i->inv_name, 
+         $invoice->i->inv_title, 
          PHP_EOL
     ;
 }
 ```
 
-Scalars are mapped as properties of each 'row', while complete objects are mapped as properties with the name of their related model. In the above example, the scalar `status` is accessed directly from the object, while the database row can be accessed by the `invoices` property, which is the same name as the name of the model.
+Each 'row' is a `Phalcon\Mvc\Model\Row` object. Scalars are mapped as properties of each 'row', while complete objects are mapped as properties too. With `i.*`, the property has the alias of the model. In the above example, the scalar `status` is accessed directly from the object, while the database row can be accessed by the `i` property. With `*`, or for a model without an alias, the property has the name of the model with a lowercase first letter (`invoices`). For a model in a namespace, with `*` or without an alias, the property has the full class name, for example `$invoice->{'MyApp\Models\Invoices'}`.
 
 If you mix `*` selections from one model with columns from another, you will end up with both scalars and objects.
 
@@ -525,7 +526,7 @@ If you mix `*` selections from one model with columns from another, you will end
 $phql = "
     SELECT 
         i.*, 
-        IF(i.inv_status_flag = 1, 'Paid', 'Unpaid') AS status
+        IF(i.inv_status_flag = 1, 'Paid', 'Unpaid') AS status,
         c.* 
     FROM 
         Invoices i
@@ -549,7 +550,7 @@ The above will produce:
 foreach ($invoices as $invoice) {
     echo $invoice->status, 
          $invoice->i->inv_id, 
-         $invoice->i->inv_name, 
+         $invoice->i->inv_title, 
          $invoice->c->cst_id, 
          $invoice->c->cst_name_last, 
          PHP_EOL
@@ -588,7 +589,7 @@ The above will produce:
 foreach ($invoices as $invoice) {
     echo $invoice->name_last, 
          $invoice->i->inv_id, 
-         $invoice->i->inv_name, 
+         $invoice->i->inv_title, 
          PHP_EOL
     ;
 }
@@ -802,7 +803,7 @@ What is the average amount of invoices for a customer with `inv_cst_id = 1`
 
 $phql = "
     SELECT 
-        AVERAGE(inv_total) AS invoice_average
+        AVG(inv_total) AS invoice_average
     FROM 
         Invoices
     WHERE 
@@ -813,7 +814,7 @@ $results  = $this
     ->executeQuery($phql)
 ;
 
-echo $results['invoice_average'], PHP_EOL;
+echo $results->getFirst()->invoice_average, PHP_EOL;
 ```
 
 **Count**
@@ -849,18 +850,16 @@ foreach ($records as $record) {
 
 **Count Distinct**
 
-How many invoices does each customer have
+How many customers have invoices
 
 ```php
 <?php
 
 $phql = "
     SELECT 
-        COUNT(DISTINCT inv_cst_id) AS customer_id
+        COUNT(DISTINCT inv_cst_id) AS customer_count
     FROM 
-        Invoices
-    ORDER BY 
-        Invoices.inv_cst_id";
+        Invoices";
 
 $records  = $this
     ->modelsManager
@@ -868,7 +867,7 @@ $records  = $this
 ;
 
 foreach ($records as $record) {
-    echo $record->inv_cst_id, 
+    echo $record->customer_count, 
          PHP_EOL
     ;
 }
@@ -894,7 +893,7 @@ $results  = $this
     ->executeQuery($phql)
 ;
 
-echo $results['invoice_max'], PHP_EOL;
+echo $results->getFirst()->invoice_max, PHP_EOL;
 ```
 
 **Min**
@@ -917,7 +916,7 @@ $results  = $this
     ->executeQuery($phql)
 ;
 
-echo $results['invoice_min'], PHP_EOL;
+echo $results->getFirst()->invoice_min, PHP_EOL;
 ```
 
 **Sum**
@@ -940,7 +939,7 @@ $results  = $this
     ->executeQuery($phql)
 ;
 
-echo $results['invoice_total'], PHP_EOL;
+echo $results->getFirst()->invoice_total, PHP_EOL;
 ```
 
 ### Conditions
@@ -1895,19 +1894,19 @@ $builder = new Builder($params);
 | `autoescape(string $identifier): string` | Automatically escapes identifiers but only if they need to be escaped. |
 | `getBindParams(): array`                 | Returns default bind params                                            |
 | `getBindTypes(): array`                  | Returns default [bind types][pdo-constants]                            |
-| `getColumns(): string                    | array`                                                                 | Return the columns to be queried                                         |
+| `getColumns(): string \| array`          | Return the columns to be queried                                       |
 | `getDistinct(): bool`                    | Returns the `SELECT DISTINCT` / `SELECT ALL` clause                    | 
-| `getFrom(): string                       | array`                                                                 | Return the models for the query                                          |
+| `getFrom(): string \| array`             | Return the models for the query                                        |
 | `getGroupBy(): array`                    | Returns the `GROUP BY` clause                                          |
-| `getHaving(): string`                    | Returns the `HAVING` clause                                            |
+| `getHaving(): string \| null`            | Returns the `HAVING` clause                                            |
 | `getJoins(): array`                      | Returns `JOIN` join parts of the query                                 |
-| `getLimit(): string                      | array`                                                                 | Returns the current `LIMIT` clause                                       |
-| `getModels(): string                     | array                                                                  |null` | Returns the models involved in the query                                 |
+| `getLimit(): string \| array`            | Returns the current `LIMIT` clause                                     |
+| `getModels(): string \| array \| null`   | Returns the models involved in the query                               |
 | `getOffset(): int`                       | Returns the current `OFFSET` clause                                    |
-| `getOrderBy(): string                    | array`                                                                 | Returns the `ORDER BY` clause                                            |
+| `getOrderBy(): string \| array`          | Returns the `ORDER BY` clause                                          |
 | `getPhql(): string`                      | Returns the generated PHQL statement                                   |
 | `getQuery(): QueryInterface`             | Returns the query built                                                |
-| `getWhere(): string                      | array`                                                                 | Return the conditions for the query                                      |
+| `getWhere(): string \| array`            | Return the conditions for the query                                    |
 
 ### Methods
 
@@ -3087,6 +3086,8 @@ Model::setup(
 );
 ```
 
+Disallow literals in the bootstrap of the application, before the first query. The parser keeps the statements that it read in the memory of the process: a statement with literals that ran before gives no exception.
+
 You can (and should) use bound parameters whether literals are disabled or not.
 
 ## Reserved Words
@@ -3380,7 +3381,6 @@ The PHQL `Query` raises these classes (namespace `Phalcon\Mvc\Model\Query\Except
 | `MultipleSqlStatementsNotSupported` | `Phalcon\Mvc\Model\Exception` | A raw PHQL string contains more than one statement separated by `;`.                |
 | `NoModelForAlias`                   | `Phalcon\Mvc\Model\Exception` | A model alias used in the query is not defined.                                     |
 | `PhqlColumnNotInMap`                | `Phalcon\Mvc\Model\Exception` | A column returned by the underlying SQL cannot be mapped to a model attribute.      |
-| `QueryOperationNotSupported`        | `Phalcon\Mvc\Model\Exception` | A PHQL operation is requested that the adapter does not implement.                  |
 | `ReadConnectionMissing`             | `Phalcon\Mvc\Model\Exception` | The query cannot acquire a read connection from the model manager.                  |
 | `RelationshipNotFound`              | `Phalcon\Mvc\Model\Exception` | A join references a relation that is not defined on the joined model.               |
 | `ResultsetClassNotFound`            | `Phalcon\Mvc\Model\Exception` | A configured custom resultset class cannot be autoloaded.                           |
