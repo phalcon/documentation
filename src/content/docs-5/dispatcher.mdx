@@ -234,13 +234,13 @@ public function getParameter(
 ): mixed
 ```
 
-Gets a parameter by its name or numeric index
+<Since v="5.1" /> Gets a parameter by its name or numeric index
 
 ```php
 public function getParameters(): array
 ```
 
-Gets action params
+<Since v="5.1" /> Gets action params
 
 ```php
 public function getParams(): array
@@ -292,7 +292,7 @@ public function hasParameter(
 ): bool
 ```
 
-Check if a param exists
+<Since v="5.1" /> Check if a param exists
 
 ```php
 public function isFinished(): bool
@@ -421,7 +421,7 @@ public function setParameter(
 ): void
 ```
 
-Set a param by its name or numeric index
+<Since v="5.1" /> Set a param by its name or numeric index
 
 ```php
 public function setParams(
@@ -437,7 +437,7 @@ public function setParameters(
 ): void
 ```
 
-Sets action params to be dispatched
+<Since v="5.1" /> Sets action params to be dispatched
 
 ```php
 public function setReturnedValue(
@@ -685,7 +685,7 @@ In the example above, we get the `invoiceId` as the first parameter passed and a
 <Since v="5.9" type="changed" /> The dispatcher gives the parameters to the action in their order, and not by name. Thus the action can have no parameters, or other names for them. Before 5.9, with PHP 8, it gave a named parameter by name: an action without a parameter of this name, as in this example, stopped with the error `Unknown named parameter`.
 
 :::info[NOTE]
-The `getParameter()`, `getParameters()`, `hasParameter()`, `setParameter()`, and `setParameters()` methods are the canonical parameter accessors. The shorter `getParam()`, `getParams()`, `hasParam()`, `setParam()`, and `setParams()` spellings are deprecated and will be removed in a future major release. Both spellings behave identically today, so existing code continues to work.
+<Since v="5.1" /> The `getParameter()`, `getParameters()`, `hasParameter()`, `setParameter()`, and `setParameters()` methods are the canonical parameter accessors. The shorter `getParam()`, `getParams()`, `hasParam()`, `setParam()`, and `setParams()` spellings are deprecated and will be removed in a future major release. Both spellings behave identically today, so existing code continues to work.
 :::
 
 ## Actions
@@ -1299,7 +1299,7 @@ function configure(DispatcherContract $dispatcher): void
 
 ## Custom
 
-The [Phalcon\Mvc\DispatcherInterface][mvc-dispatcherinterface] interface must be implemented to create your own dispatcher.
+The [Phalcon\Mvc\DispatcherInterface][mvc-dispatcherinterface] interface must be implemented to create your own dispatcher. <Since v="5.1" type="changed" /> The interface declares the methods `getParameter()` and `getParameters()`, and your class must have them. Before 5.1, the interface did not have these methods.
 
 :::info[NOTE]
 <Since v="5.15" /> Prefer implementing the canonical `Phalcon\Contracts\Mvc\Dispatcher` contract. `Phalcon\Mvc\DispatcherInterface` still works (it extends the contract) but is deprecated. See [Interfaces and Contracts](#interfaces-and-contracts).
@@ -1310,6 +1310,7 @@ The [Phalcon\Mvc\DispatcherInterface][mvc-dispatcherinterface] interface must be
 
 namespace MyApp\Mvc;
 
+use Phalcon\Mvc\ControllerInterface;
 use Phalcon\Mvc\DispatcherInterface;
 
 class MyDispatcher implements DispatcherInterface
@@ -1362,6 +1363,18 @@ class MyDispatcher implements DispatcherInterface
     public function getParam($param, $filters = null);
 
     /**
+     * Gets a parameter by its name or numeric index
+     *
+     * @param string|array filters
+     */
+    public function getParameter($param, $filters = null);
+
+    /**
+     * Gets action parameters
+     */
+    public function getParameters(): array;
+
+    /**
      * Gets action params
      */
     public function getParams(): array;
@@ -1395,12 +1408,12 @@ class MyDispatcher implements DispatcherInterface
     /**
      * Sets the default controller suffix
      */
-    public function setControllerSuffix(string $controllerSuffix);
+    public function setControllerSuffix(string $controllerSuffix): DispatcherInterface;
 
     /**
      * Sets the controller name to be dispatched
      */
-    public function setControllerName(string $controllerName);
+    public function setControllerName(string $controllerName): DispatcherInterface;
 
     /**
      * Sets the default action name
@@ -1410,7 +1423,7 @@ class MyDispatcher implements DispatcherInterface
     /**
      * Sets the default controller name
      */
-    public function setDefaultController(string $controllerName);
+    public function setDefaultController(string $controllerName): DispatcherInterface;
 
     /**
      * Sets the default namespace
@@ -1425,7 +1438,7 @@ class MyDispatcher implements DispatcherInterface
     /**
      * Sets the module name which the application belongs to
      */
-    public function setModuleName(string $moduleName): void;
+    public function setModuleName(?string $moduleName = null): void;
 
     /**
      * Sets the namespace to which the controller belongs to

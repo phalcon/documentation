@@ -194,7 +194,13 @@ $email = $request->getPost('userEmail', null, 'some@example.com');
 
 ### Put
 
-The request object parses the PUT stream that has been received internally. You can retrieve the data stored in the array by calling the `getPut()` method as follows:
+The request object parses the PUT stream that has been received internally. You can retrieve the data stored in the array by calling the `getPut()` method.
+
+The method reads these types of body:
+
+- JSON.
+- `application/x-www-form-urlencoded`. <Since v="5.6" type="changed" /> The method gives the values of this body. Before 5.6 (5.3 to 5.5), it gave no values.
+- `multipart/form-data`. <Since v="5.3" type="changed" /> The method gives the values of this body. Before 5.3, their names and their contents were not correct.
 
 **Examples**
 
@@ -439,7 +445,7 @@ Before 5.11, do not use `getClientAddress(true)` for a security decision: the cl
 | `getAcceptableContent()` | Gets an array with mime/types and their quality accepted by the browser/client |
 | `getBestAccept()`        | Gets the best mime/type accepted by the browser/client                         |
 | `getContentType()`       | Gets content type which request has been made                                  |
-| `getJsonRawBody()`       | Gets decoded JSON HTTP raw request body                                        |
+| `getJsonRawBody()` <Since v="5.2" type="changed" /> | Gets decoded JSON HTTP raw request body. An empty body gives an empty object, or an empty array with the parameter `true`. A body that is not correct JSON gives an `InvalidArgumentException`. Before 5.2, both gave `null` |
 | `getRawBody()`           | Gets HTTP raw request body                                                     |
 
 ### i18n

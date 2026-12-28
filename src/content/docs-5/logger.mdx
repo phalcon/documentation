@@ -748,9 +748,36 @@ $context = [
 $logger->info($message, $context);
 ```
 
-:::warning[WARNING]
-At the moment, changing the interpolation placeholders is not available. We will introduce this feature in future versions of Phalcon.
-:::
+<Since v="5.4" /> You can change the two characters `%` of the placeholders. The constructors of the `Line` and `Json` formatters have the parameters `$interpolatorLeft` and `$interpolatorRight` for this. With the `Line` formatter, the variables of the log format must also have the new characters:
+
+```php
+<?php
+
+use Phalcon\Logger\Adapter\Stream;
+use Phalcon\Logger\Formatter\Line;
+use Phalcon\Logger\Logger;
+
+$formatter = new Line('[{date}][{level}] {message}', 'c', '{', '}');
+$adapter   = new Stream('/storage/logs/main.log');
+
+$adapter->setFormatter($formatter);
+
+$logger = new Logger(
+    'messages',
+    [
+        'main' => $adapter,
+    ]
+);
+
+$logger->info(
+    '{framework} is ready',
+    [
+        'framework' => 'Phalcon',
+    ]
+);
+
+// [2026-01-15T10:20:30+00:00][info] Phalcon is ready
+```
 
 ## Item
 

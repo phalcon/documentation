@@ -410,7 +410,7 @@ class Invoices extends Model
 }
 ```
 
-Note that this type of cache works in memory only, this means that cached data are released when the request is terminated. <Since v="5.12" type="changed" /> A successful `save()` or `delete()` of any model also clears this cache. Before 5.12, `save()` did not clear it.
+Note that this type of cache works in memory only, this means that cached data are released when the request is terminated. <Since v="5.12" type="changed" /> A successful `save()` or `delete()` of any model also clears this cache. Before 5.12, `save()` did not clear it. Before 5.3, `delete()` also did not clear it.
 
 :::danger[DANGER]
 The above example is **for demonstration only** and should not be used in your code because it introduces the [N+1][n-1] problem

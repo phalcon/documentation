@@ -389,9 +389,11 @@ You can also use `$_SERVER['REQUEST_URI']`. This requires a bit more work, since
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 // ... Define routes
 

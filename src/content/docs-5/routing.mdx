@@ -9,9 +9,11 @@ The [Phalcon\Mvc\Router][mvc-router] component allows you to define routes that 
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 $router->add(
     '/admin/invoices/list',
@@ -276,7 +278,7 @@ Returns all the routes defined in the router
 public function handle(string $uri): void
 ```
 
-Handles routing information received from the rewrite engine
+Handles routing information received from the rewrite engine. <Since v="5.3" type="changed" /> The router must have a container with the `request` service: call `setDI()` before this method if the router does not come from the container. Before 5.3, only the routes with an HTTP method or with a host name used this service.
 
 ```php
 $router->handle("/posts/edit/1");
@@ -380,9 +382,11 @@ Check if the router matches any of the defined routes
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 $router->add(
     '/admin/invoices/list',
@@ -1265,9 +1269,11 @@ In this configuration, any requests to files or folders that do not exist will b
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 // ...
 
@@ -1609,6 +1615,7 @@ This component does not have any dependencies. As such you can create unit tests
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $testRoutes = [
@@ -1622,6 +1629,7 @@ $testRoutes = [
 ];
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 foreach ($testRoutes as $testRoute) {
     // Handle the route

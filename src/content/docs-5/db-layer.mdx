@@ -747,17 +747,21 @@ The [Phalcon\Db\AdapterInterface][db-adapter-adapterinterface] interface must be
 
 ### Escaping
 
-Escaping identifiers is enabled by default. However, if you need to disable this feature, you can do so using the `setup()` method:
+Escaping identifiers is enabled by default. However, if you need to disable this feature, you can do so using the `setup()` method of the adapter:
 
 ```php
 <?php
 
-\Phalcon\Db::setup(
+use Phalcon\Db\Adapter\Pdo\Mysql;
+
+Mysql::setup(
     [
-        'escapeIdentifiers' => false,
+        'escapeSqlIdentifiers' => false,
     ]
 );
 ```
+
+<Since v="5.6" type="changed" /> The adapters have the method `setup()`. Before 5.6, it was a method of a different class: use `Phalcon\Db\AbstractDb::setup()`. The option is for all the connections.
 
 :::warning[SECURITY]
 `CHECK` constraint expressions, generated-column expressions, and view definition bodies are emitted into the DDL verbatim, exactly as provided. They are treated as developer-authored SQL, the same as [Phalcon\Db\RawValue][db-rawvalue]. Never build these from untrusted input.
@@ -1710,7 +1714,7 @@ The following types are available:
 
 ### Cast
 
-By default, bound parameters are not cast in the PHP userland to the specified bind types. This option allows you to make Phalcon cast values before binding them with PDO. A common scenario is when passing a string to a `LIMIT`/`OFFSET` placeholder:
+PDO sends a value without a bind type as text. A common problem is a value for a `LIMIT`/`OFFSET` placeholder:
 
 ```php
 <?php
@@ -1723,7 +1727,7 @@ SELECT
 FROM 
     Invoices
 LIMIT 
-    {number:int}
+    :number:
 ';
 
 $invoices = $modelsManager->executeQuery(
@@ -1734,7 +1738,7 @@ $invoices = $modelsManager->executeQuery(
 );
 ```
 
-This causes the following exception:
+With MySQL, this causes the following exception:
 
 ```
 Fatal error: Uncaught exception 'PDOException' with message 
@@ -1744,10 +1748,14 @@ corresponds to your MySQL server version for the right
 syntax to use near ''100'' at line 1' in ....
 ```
 
-This happens because `'100'` is a string variable. It is fixable by casting the value to an integer first:
+<Since v="5.6" type="changed" /> The exception occurs with the default options of the MySQL adapter. Before 5.6, it occurred only with `PDO::ATTR_EMULATE_PREPARES` set to `true`, because the adapter set this option to `false` by default.
+
+To correct the problem, give the bind type of the parameter:
 
 ```php
 <?php
+
+use Phalcon\Db\Column;
 
 $number = '100';
 $phql   = '
@@ -1757,23 +1765,28 @@ SELECT
 FROM 
     Invoices
 LIMIT 
-    {number:int}
+    :number:
 ';
 
 $invoices = $modelsManager->executeQuery(
     $phql,
     [
-        'number' => (int) $number,
+        'number' => $number,
+    ],
+    [
+        'number' => Column::BIND_PARAM_INT,
     ]
 );
 ```
 
-However, this solution requires that the developer pay special attention to how bound parameters are passed and their types. To make this task easier and avoid unexpected exceptions you can instruct Phalcon to do this casting for you:
+By default, Phalcon does not cast the values in PHP to the bind types that you give. PDO gets the values without a change. To make Phalcon cast them before it binds them, use the `setup()` method of the adapter (before 5.6, `Phalcon\Db\AbstractDb::setup()`):
 
 ```php
 <?php
 
-\Phalcon\Db::setup(
+use Phalcon\Db\Adapter\Pdo\Mysql;
+
+Mysql::setup(
     [
         'forceCasting' => true,
     ]
@@ -1791,7 +1804,7 @@ The following actions are performed according to the bind type specified:
 
 ### Hydration
 
-Values returned from the database system are always represented as string values by PDO, no matter if the value belongs to a `numeric` or `boolean` type column. This happens because some column types cannot be represented with their corresponding PHP native types due to their size limitations. For instance, a `BIGINT` in MySQL can store large integer numbers that cannot be represented as a 32bit integer in PHP. Because of that, PDO and the ORM by default, make the safe decision of leaving all values as strings.
+PDO can return the values of a `numeric` or `boolean` type column as strings. For example, a `DECIMAL` column of MySQL gives a string, because a PHP `float` cannot hold all its values. The database system, the PHP version and the PDO options control the type of the other columns. The ORM by default does not change the values that PDO returns. For the PDO options of MySQL, see [Integers vs. Strings](/5/db-models/#integers-vs-strings).
 
 You can set up the ORM to automatically cast those types to their corresponding PHP native types:
 
@@ -2034,7 +2047,7 @@ echo 'SQL Statement: ', $profile->getSQLStatement(), PHP_EOL,
      'Total Elapsed Time: ', $profile->getTotalElapsedSeconds(), PHP_EOL;
 ```
 
-The profiler exposes the `getProfiles()` method, returning an array of `Phalcon\Db\Profiler\Item` objects. Each object contains relevant statistics, including calculations for seconds, microseconds, and nanoseconds.
+The profiler exposes the `getProfiles()` method, returning an array of `Phalcon\Db\Profiler\Item` objects. Each object contains relevant statistics, including calculations for seconds, milliseconds, and nanoseconds. <Since v="5.1" type="changed" /> `getTotalElapsedSeconds()` returns seconds, `getTotalElapsedMilliseconds()` milliseconds, and `getTotalElapsedNanoseconds()` nanoseconds. Before 5.1, only `getTotalElapsedSeconds()` existed, and it returned nanoseconds.
 
 You can also create your profile class based on the [Phalcon\Db\Profiler][db-profiler] class to record real-time statistics of the statements that are sent to the database:
 
@@ -3110,6 +3123,7 @@ The Db layer interfaces have been promoted to the `Phalcon\Contracts\Db` namespa
 
 The legacy `Phalcon\Db\*Interface` types are kept as thin `@deprecated` extensions of the contracts so existing typehints (`function fooBar(ColumnInterface $col)`) and implementations (`class MyColumn implements ColumnInterface`) continue to work unchanged. The dialect and adapter interfaces are an exception. A custom dialect or adapter must have these signatures:
 
+- `dropTable()` of the dialect has the third parameter `bool $ifExists = true`. Before 5.1, the interface did not have this parameter.
 - `forUpdate()` and `sharedLock()` of the dialect and of the adapter have the second parameter `string $modifier = ""`.
 - `getConnectionId()` of the adapter returns an `int`. Before 5.13, the return type was `string`.
 - <Since v="5.14" type="changed" /> The parameter `$number` of `limit()` of the adapter has no type. Before 5.14, the type was `int`.

@@ -493,7 +493,7 @@ The available built-in filters are:
 | `keys`             | Returns the array keys using [`array_keys`][array_keys]                                                  |
 | `left_trim`        | Applies the [`ltrim`][ltrim] PHP function to the value. Removing extra spaces                            |
 | `length`           | Counts the string length or how many items are in an array or object, the equivalent of [`count`][count] |
-| `lower`            | Change the case of a string to lowercase                                                                 |
+| `lower` <Since v="5.6" type="changed" /> | Changes the case of a string to lowercase. If the container has the `helper` service, the filter also changes the UTF-8 letters, for example `É`. Before 5.6, it always used [`strtolower`][strtolower], which does not change these letters |
 | `nl2br`            | Changes newlines `\n` by line breaks (`<br />`). Uses the PHP function [`nl2br`][nl2br]                  |
 | `right_trim`       | Applies the [`rtrim`][rtrim] PHP function to the value. Removing extra spaces                            |
 | `slashes`          | Applies the [`addslashes`][addslashes] PHP function to the value.                                        |
@@ -502,7 +502,7 @@ The available built-in filters are:
 | `stripslashes`     | Applies the [`stripslashes`][stripslashes] PHP function to the value. Removing escaped quotes            |
 | `striptags`        | Applies the [`striptags`][striptags] PHP function to the value. Removing HTML tags                       |
 | `trim`             | Applies the [`trim`][trim] PHP function to the value. Removing extra spaces                              |
-| `upper`            | Applies the [`strtoupper`][strtoupper] PHP function to the value.                                        |
+| `upper` <Since v="5.6" type="changed" /> | Changes the case of a string to uppercase. If the container has the `helper` service, the filter also changes the UTF-8 letters, for example `é`. Before 5.6, it always used [`strtoupper`][strtoupper], which does not change these letters |
 | `url_encode`       | Applies the [`urlencode`][urlencode] PHP function to the value                                           |
 
 **Examples**
@@ -1836,18 +1836,6 @@ public function compileAutoEscape(
 Compiles an "autoescape" statement returning PHP code
 
 ```php
-/**
- * @deprecated Will be removed in a future major version
- */
-public function compileCache(
-    array $statement, 
-    bool $extendsMode = false
-): string
-```
-
-(DEPRECATED) Compiles a `cache` statement returning PHP code
-
-```php
 public function compileCall(array $statement, bool $extendsMode)
 ```
 
@@ -2357,6 +2345,7 @@ The engine raises granular subclasses of `Phalcon\Mvc\View\Engine\Volt\Exception
 [sprintf]: https://php.net/manual/en/function.sprintf.php
 [stripslashes]: https://php.net/manual/en/function.stripslashes.php
 [striptags]: https://php.net/manual/en/function.strip-tags.php
+[strtolower]: https://www.php.net/manual/en/function.strtolower.php
 [strtoupper]: https://www.php.net/manual/en/function.strtoupper.php
 [tag]: /5/tag/
 [trim]: https://php.net/manual/en/function.trim.php

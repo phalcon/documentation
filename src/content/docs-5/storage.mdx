@@ -238,7 +238,8 @@ The keys that `clear()` deletes are not the same for all the adapters:
 |------------------|---------------------------------------------------------------------------|
 | `Apcu`           | The keys that have the prefix of the adapter                              |
 | `Libmemcached`   | All the keys of the Memcached servers, also the keys of other applications |
-| `Memory`, `Weak` | The keys of this adapter object                                           |
+| `Memory`         | The keys of this adapter object                                           |
+| `Weak` <Since v="5.2" /> | The keys of this adapter object                                           |
 | `Redis` <Since v="5.11" type="changed" /> | The keys that have the prefix of the adapter. Before 5.11, all the keys of the Redis database |
 | `RedisCluster` <Since v="5.11" /> | All the keys of all the master nodes, also the keys of other applications |
 | `Stream` <Since v="5.11" type="changed" /> | The files in the folder of the prefix. Before 5.11, all the files in `storageDir` |

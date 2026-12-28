@@ -638,7 +638,7 @@ Sets the module name to be used if the router does not return a valid module. <S
 
 ## Routes
 
-The CLI application has its own router. By default, the Phalcon CLI application uses the [Phalcon\Cli\Router][cli-router] object, but you can implement your own by using the [Phalcon\Cli\RouterInterface][cli-routerinterface].
+The CLI application has its own router. By default, the Phalcon CLI application uses the [Phalcon\Cli\Router][cli-router] object, but you can implement your own by using the [Phalcon\Cli\RouterInterface][cli-routerinterface]. <Since v="5.1" type="changed" /> The interface declares the method `getParameters()`, and your class must have it. Before 5.1, the interface did not have this method.
 
 ### Default Routes
 
@@ -680,7 +680,7 @@ Several behaviors are specific to [Phalcon\Cli\Router][cli-router] and its route
 
 - <Since v="5.15" type="changed" /> `beforeMatch()` validates its callback at registration. Passing a non-callable throws `Phalcon\Cli\Router\Exceptions\BeforeMatchNotCallable` at the registration line. Before 5.15, `handle()` did this check and threw the exception (before 5.14, it threw the parent class `Phalcon\Cli\Router\Exception`).
 - `handle()` matches a string argument (or none) against the registered routes; an array argument bypasses matching and is used as the already-resolved `module`/`task`/`action`/`params`, so `wasMatched()` stays `false` and `getMatchedRoute()` returns `null`. <Since v="5.15" type="changed" /> `handle()` always returns the router instance. Before 5.15, it returned the instance only when no route matched, and `null` in all other cases.
-- `getParameters()` returns the processed parameters. The older `getParams()` is deprecated in its favor.
+- <Since v="5.1" /> `getParameters()` returns the processed parameters. The older `getParams()` is deprecated in its favor.
 - [Phalcon\Cli\Router\Route][cli-router-route] `::delimiter()` sets a process-global delimiter that each route captures at construction. Set it once during bootstrap, before any routes are created. `Route::reset()` rewinds the internal route-id sequence and is intended for test isolation only.
 - The router always constructs the concrete [Phalcon\Cli\Router\Route][cli-router-route]; there is no injection point for an externally built route, so [Phalcon\Cli\Router\RouteInterface][cli-router-routeinterface] is a marker for type hints. The fluent route API (`beforeMatch()`, `convert()`) lives on the concrete `Route`.
 

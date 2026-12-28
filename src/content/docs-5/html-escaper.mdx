@@ -48,7 +48,7 @@ echo $escaper->js($js);
 
 ## HTML
 
-You can escape text before printing it to your views using `html()`. Without escaping you could potentially echo unsafe data in your HTML output. Passing `null` returns an empty string.
+You can escape text before printing it to your views using `html()`. Without escaping you could potentially echo unsafe data in your HTML output. Passing `null` returns an empty string. <Since v="5.1" type="changed" /> The text `0` gives `0`. Before 5.1, `html()`, and thus the `escape` filter of Volt, returned an empty string for it.
 
 ```php
 <?php

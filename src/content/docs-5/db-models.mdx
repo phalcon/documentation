@@ -547,7 +547,7 @@ public function getMessages(
 ): MessageInterface[]
 ```
 
-Returns an array of validation messages
+Returns an array of validation messages. The parameter `$filter` is the name of a field: the method returns only the messages of this field. <Since v="5.4" type="changed" /> The parameter can also be an array of names. Before 5.4, the method ignored an array and returned all the messages.
 
 ```php
 <?php
@@ -925,7 +925,7 @@ $invoice->save();
 public function serialize(): string
 ```
 
-Serializes the object ignoring connections, services, related objects or static properties
+Serializes the object ignoring connections, services, related objects or static properties. <Since v="5.6" type="changed" /> The result has the values of the properties. Before 5.6 (5.5), it had the values of the getters, thus a model from a cache also had them.
 
 ```php
 public function unserialize(mixed $data)
@@ -1096,11 +1096,11 @@ echo 'SUM [Customer: 1] ', $total, PHP_EOL;
 ```php
 public function toArray(
     array $columns = null,
-    bool $useGetters = true
+    bool $useGetter = true
 ): array
 ```
 
-Returns the instance as an array representation. Accepts an array with column names to include in the result, it will use getters by default.
+Returns the instance as an array representation. Accepts an array with column names to include in the result. <Since v="5.5" type="changed" /> The method uses the getters of the model, for example `getInvTitle()` for the column `inv_title`. Before 5.5, it read the properties and did not use the getters.
 
 ```php
 <?php
@@ -1140,7 +1140,9 @@ print_r(
 
 ```
 
-`toArray` uses getters by default, to disable this behavior, set `$useGetters` to `false`
+<Since v="5.6" type="changed" /> For a column with the name `source`, the method reads the property. Before 5.6 (5.5), it used the method `getSource()`, which gives the name of the table.
+
+<Since v="5.6" /> To read the properties and not the getters, set the second parameter, `$useGetter`, to `false`.
 
 ```php
 <?php
@@ -1390,7 +1392,7 @@ protected function keepSnapshots(
 ): void
 ```
 
-Sets if the model must keep the original record snapshot in memory
+Sets if the model must keep the original record snapshot in memory (see [Record Snapshots](#record-snapshots))
 
 ```php
 <?php
@@ -1512,7 +1514,7 @@ protected function useDynamicUpdate(
 ): void
 ```
 
-Sets if a model must use dynamic update instead of the all-field update
+Sets if a model must use dynamic update instead of the all-field update (see [Dynamic Updates](#dynamic-updates))
 
 ```php
 <?php
@@ -2993,14 +2995,9 @@ $group = Invoices::count(
 foreach ($group as $row) {
    echo 'Count: ', $row->rowcount, ' - Customer: ', $row->inv_cst_id;
 }
-
-$group = Invoices::count(
-    [
-        'group' => 'inv_cst_id',
-        'order' => 'rowcount',
-    ]
-);
 ```
+
+<Since v="5.6" type="changed" /> `count()` ignores the `order` parameter. To get the groups in a specified order, use [PHQL][db-phql]: `SELECT inv_cst_id, COUNT(*) AS rowcount FROM Invoices GROUP BY inv_cst_id ORDER BY rowcount`. Before 5.6, `'order' => 'rowcount'` gave the groups in this order.
 
 **`SUM`**
 
@@ -3605,7 +3602,7 @@ Never use a [Phalcon\Db\RawValue][db-rawvalue] to hold external or otherwise var
 ## Dynamic Updates
 
 :::warning[WARNING]
-Dynamic Update is now enabled by default, you can disable it by changing the "phalcon.orm.dynamic_update" in the php.ini or by ini_set.
+<Since v="5.3" type="changed" /> The dynamic update is active by default for all the models, and `useDynamicUpdate(false)` in a model has no effect. To deactivate it for all the models, set `phalcon.orm.dynamic_update` to `0` in `php.ini` or with `ini_set()`. Before 5.3, this setting did not exist: a model used the dynamic update only with `useDynamicUpdate(true)`.
 :::
 
 If the system-wide dynamic update is disabled, the SQL `UPDATE` statements are by default created with every column defined in the model (full all-field SQL update). You can change specific models to make dynamic updates, in this case, only the fields that had changed are used to create the final SQL statement.
@@ -3726,6 +3723,10 @@ The independent column map allows you to:
 
 Specific models could be set to maintain a record snapshot when they are queried. You can use this feature to implement auditing or to know what fields have been changed in the model compared to the data in the database.
 
+<Since v="5.3" type="changed" /> While the system-wide [dynamic update](#dynamic-updates) is active, which is the default, all the models keep snapshots, and `keepSnapshots(false)` has no effect. Before 5.3, a model kept snapshots only with `keepSnapshots(true)` or `useDynamicUpdate(true)`.
+
+To keep snapshots in a specific model when the system-wide dynamic update is not active:
+
 ```php
 <?php
 
@@ -3742,7 +3743,7 @@ class Invoices extends Model
 }
 ```
 
-When activating this feature, the application consumes a bit more memory, to keep track of the original values obtained from the database. In models that have this feature activated, you can check what fields changed as follows:
+With this feature, the application consumes a bit more memory, to keep track of the original values obtained from the database. In models that keep snapshots, you can check what fields changed as follows:
 
 ```php
 <?php
@@ -4435,6 +4436,8 @@ $container->setShared(
 );
 ```
 
+<Since v="5.6" type="changed" /> The MySQL adapter does not set these two options, thus PDO uses its default values. Before 5.6, the adapter set the two options to `false` if you did not give them.
+
 ## Spatial Column Hydration
 
 <Since v="5.14" />
@@ -4470,7 +4473,7 @@ The value-object classes are described under [Spatial / Geometry Columns](/5/db-
 
 ## Invalid parameter number
 
-The parameters used to instantiate PDO use the default settings. Therefore, `PDO::ATTR_EMULATE_PREPARES` defaults to `true`.
+<Since v="5.6" type="changed" /> The parameters used to instantiate PDO use the default settings. Therefore, `PDO::ATTR_EMULATE_PREPARES` defaults to `true` for MySQL. Before 5.6, the MySQL adapter set this option to `false` if you did not give it.
 
 However, if you encounter the following message in your code, when a bound parameter is used more than once in a query:
 

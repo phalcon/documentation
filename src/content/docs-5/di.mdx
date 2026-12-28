@@ -670,7 +670,7 @@ Services can be registered using several types of definitions. Below we explore 
 
 ### String
 
-This type expects the name of a valid class, returning an object of the specified class, if the class is not loaded it will be instantiated using an autoloader. This type of definition does not allow to specify arguments for the class constructor or parameters:
+This type expects the name of a valid class, returning an object of the specified class, if the class is not loaded it will be instantiated using an autoloader. This type of definition does not allow to specify arguments for the class constructor or parameters. <Since v="5.1" type="changed" /> The string can only be the name of a class. Before 5.1, it could also be the name of another service. Thus a service with the name of its own class, such as `$container->set('MyClass', 'MyClass')`, called itself without an end.
 
 ```php
 <?php

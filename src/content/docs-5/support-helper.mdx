@@ -14,7 +14,7 @@ use Phalcon\Support\HelperFactory;
 $helper = new HelperFactory();
  ```
 
-The methods are available either by calling `newInstance()` on the factory object with the relevant name of the helper class or by calling the helper class directly as a method on the helper factory. The factory acts as a service locator, caching the objects to be reused if need be, in the same request.
+The methods are available either by calling `newInstance()` on the factory object with the relevant name of the helper class or by calling the helper class directly as a method on the helper factory. <Since v="5.7" type="changed" /> The factory keeps each helper object that it creates, and uses it again. Before 5.7, each call created a new object.
 
 ## Available Classes
 
@@ -928,9 +928,9 @@ var_dump($result);
 
 ### `encode`
 
-`encode($data, int $options = 0, int $depth = 512): string`
+`encode($data, int $options = 79, int $depth = 512): string`
 
-Encodes a string using `json_encode` and throws an exception if the JSON data cannot be encoded
+Encodes a string using `json_encode`. <Since v="5.2" type="changed" /> The method throws an `InvalidArgumentException` if the JSON data cannot be encoded. Before 5.2, it threw a `JsonException`, and `JSON_THROW_ON_ERROR` was also one of the default options.
 
 The following options are used if none are specified for `json_encode`
 
@@ -939,7 +939,6 @@ The following options are used if none are specified for `json_encode`
 - JSON_HEX_AMP
 - JSON_HEX_QUOT
 - JSON_UNESCAPED_SLASHES
-- JSON_THROW_ON_ERROR
 
 ```php
 <?php

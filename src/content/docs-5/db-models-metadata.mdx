@@ -783,7 +783,7 @@ The annotation `@Column` supports the following parameters:
 | `nullable`           | Set whether the column accepts `null` values or not                                                                                                                                                            |
 | `skip_on_insert`     | Skip this column on insert                                                                                                                                                                                     |
 | `skip_on_update`     | Skip this column on updates                                                                                                                                                                                    |
-| `allow_empty_string` | Column allow empty strings                                                                                                                                                                                     |
+| `allow_empty_string` <Since v="5.4" type="changed" /> | The column allows empty strings. Before 5.4, this parameter had no effect |
 | `default`            | Default value                                                                                                                                                                                                  |
 
 #### PHP Attributes

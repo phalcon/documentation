@@ -658,7 +658,7 @@ $validator->add(
 
 ### CreditCard
 
-Checks if a value has a valid credit card number
+Checks if a value has a valid credit card number. <Since v="5.5" type="changed" /> The value can have only digits. Before 5.5, the validator used `0` for each other character: spaces and hyphens could change the result, and a text such as `abcd` was valid.
 
 ```php
 <?php
@@ -1276,9 +1276,8 @@ $validator->add(
     "file",
     new Equal(
         [
-            "size"     => "2M",
-            "included" => true,
-            "message"  => ":field exceeds the size (:size)",
+            "size"    => "2M",
+            "message" => ":field does not have the size :size",
         ]
     )
 );
@@ -1293,10 +1292,6 @@ $validator->add(
             "size" => [
                 "file"        => "2M",
                 "anotherFile" => "4M",
-            ],
-            "included" => [
-                "file"        => false,
-                "anotherFile" => true,
             ],
             "message" => [
                 "file"        => "file does not have the correct size",
@@ -1356,7 +1351,9 @@ $validator->add(
 
 ### File Size Min
 
-Checks if a value has a correct file
+<Since v="5.4" type="changed" /> Checks that a file is not smaller than `size`. With `included` set to `true`, a file with exactly this size is also not valid. Before 5.4, the validator made the opposite check: it accepted the files that are smaller than `size`, and did not accept the files that are larger. The option `minSize` of the `File` validator had the same error.
+
+To accept only the files that are larger than the size:
 
 ```php
 <?php
@@ -1372,7 +1369,7 @@ $validator->add(
         [
             "size"     => "2M",
             "included" => true,
-            "message"  => ":field exceeds the min size (:size)",
+            "message"  => ":field must be larger than :size",
         ]
     )
 );
@@ -1393,8 +1390,8 @@ $validator->add(
                 "anotherFile" => true,
             ],
             "message" => [
-                "file"        => "file exceeds the min size 2M",
-                "anotherFile" => "anotherFile exceeds the min size 4M",
+                "file"        => "file must have a minimum size of 2M",
+                "anotherFile" => "anotherFile must be larger than 4M",
             ],
         ]
     )
@@ -1611,7 +1608,7 @@ $validator->add(
 
 ### Numericality
 
-Check for a valid numeric value
+Check for a valid numeric value. <Since v="5.5" type="changed" /> A value with a space, such as `1 000`, is not valid. Before 5.5, the validator removed the spaces before it made the check.
 
 ```php
 <?php

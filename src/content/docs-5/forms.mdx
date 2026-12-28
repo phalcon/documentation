@@ -221,7 +221,7 @@ If there are no elements in the form, a [Phalcon\Forms\Exception][forms-exceptio
 public function clear(mixed $fields = null): Form
 ```
 
-Clears every element in the form to its default value. If the passed parameter `fields` is a string, only that field will be cleared. If an array is passed, all elements in the array will be cleared. Finally, if nothing is passed, all fields will be cleared.
+Clears every element in the form to its default value. If the passed parameter `fields` is a string, only that field will be cleared. If an array is passed, all elements in the array will be cleared. Finally, if nothing is passed, all fields will be cleared. <Since v="5.1" type="changed" /> The method works for a form with elements. Before 5.1, it called itself without an end, and PHP stopped.
 
 ```php
 public function count(): int
@@ -729,7 +729,7 @@ class Preferences
 For the above entity class, the `getReceiveEmails` and `getTimezone` methods will be used instead of the `receiveEmails` and `timezone` properties.
 
 :::warning[WARNING]
-The default behavior of `Phalcon\Forms\Form::bind()` is to bind all form fields to the Model. To only bind the fields that exist in the model, set `phalcon.form.strict_entity_property_check` value to `1`.
+The default behavior of `Phalcon\Forms\Form::bind()` is to bind all form fields to the Model. <Since v="5.7" /> To only bind the fields that exist in the model, set `phalcon.form.strict_entity_property_check` value to `1`.
 :::
 
 ### Bind Hooks

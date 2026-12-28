@@ -126,6 +126,8 @@ It also returns `false` if the value is:
 * `n`
 * `0`
 
+<Since v="5.7" type="changed" /> The filter ignores the letter case and the spaces around the text, thus `No` and ` off ` also give `false`. A `float` always gives `false`. Before 5.7, the filter compared the text without a change, and cast each value that is not in the two lists with `(bool)`: `No`, ` off ` and `1.5` gave `true`.
+
 #### `email`
 
 ```php
@@ -402,7 +404,7 @@ $locator->sanitize('!100a019.01a', 'float');
 
 ### Sanitizing Arrays
 
-When the value passed to `sanitize()` is an array, each element is sanitized individually and an array is returned. The recursion is one level deep only: an element that is itself an array is passed to the sanitizer as a single value, which raises a `TypeError` for sanitizers that type their value parameter (such as `trim`). Passing `true` as the third parameter (`$noRecursive`) disables the per-element behavior and hands the whole array to the sanitizer as one value.
+When the value passed to `sanitize()` is an array, each element is sanitized individually and an array is returned. The recursion is one level deep only: an element that is itself an array is passed to the sanitizer as a single value, which raises a `TypeError` for sanitizers that type their value parameter (such as `trim`). Passing `true` as the third parameter (`$noRecursive`) disables the per-element behavior and hands the whole array to the sanitizer as one value. <Since v="5.1" type="changed" /> This is also true for a list of sanitizers. Before 5.1, `sanitize()` with a list of sanitizers and `$noRecursive` returned the array without a change.
 
 ```php
 <?php

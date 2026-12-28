@@ -39,7 +39,7 @@ $loader->register();
 
 `register()` uses [spl_autoload_register()][spl-autoload-register] internally. As a result, it accepts also accepts the boolean `prepend` parameter. If supplied and is `true`, the autoloader will be prepended on the autoload queue instead of appended (default behavior).
 
-You can always call the `isRegistered()` method to check if your autoloader is registered or not.
+<Since v="5.3" /> You can always call the `isRegistered()` method to check if your autoloader is registered or not.
 
 :::warning[WARNING]
 If there is an error in registering the autoloader, the component will throw an exception.
@@ -64,7 +64,7 @@ $loader->register();
 echo $loader->isRegistered(); // true
 ```
 
-Unregistering the autoloader is similar. All you need to do is call `unregister()`.
+Unregistering the autoloader is similar. All you need to do is call `unregister()`. <Since v="5.3" /> The example uses `isRegistered()` to make sure that the autoloader is registered.
 
 ```php
 <?php

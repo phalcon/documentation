@@ -513,7 +513,7 @@ foreach ($profiles as $profile) {
 }
 ```
 
-Each generated profile contains the duration in milliseconds that each instruction takes to complete as well as the generated SQL statement.
+Each generated profile contains the duration of the instruction and the generated SQL statement. <Since v="5.1" type="changed" /> `getTotalElapsedSeconds()` returns the duration in seconds. Before 5.1, it returned nanoseconds.
 
 [db]: /5/api/phalcon_db/
 [events-manager]: /5/api/phalcon_events/#eventsmanager

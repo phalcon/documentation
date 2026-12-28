@@ -1108,52 +1108,52 @@ public function reset(): Delete
 Resets the internal array
 
 ```php
-public function resetColumns(): Delete
+public function resetColumns(): void
 ```
 
-Resets the columns
+<Since v="5.6" /> Resets the columns
 
 ```php
-public function resetFlags(): Delete
+public function resetFlags(): void
 ```
 
-Resets the flags
+<Since v="5.6" /> Resets the flags
 
 ```php
-public function resetFrom(): Delete
+public function resetFrom(): void
 ```
 
-Resets the from
+<Since v="5.6" /> Resets the from
 
 ```php
-public function resetGroupBy(): Delete
+public function resetGroupBy(): void
 ```
 
-Resets the group by
+<Since v="5.6" /> Resets the group by
 
 ```php
-public function resetHaving(): Delete
+public function resetHaving(): void
 ```
 
-Resets the having
+<Since v="5.6" /> Resets the having
 
 ```php
-public function resetLimit(): Delete
+public function resetLimit(): void
 ```
 
-Resets the limit and offset
+<Since v="5.6" /> Resets the limit and offset
 
 ```php
-public function resetOrderBy(): Delete
+public function resetOrderBy(): void
 ```
 
-Resets the order by
+<Since v="5.6" /> Resets the order by
 
 ```php
-public function resetWhere(): Delete
+public function resetWhere(): void
 ```
 
-Resets the where
+<Since v="5.6" /> Resets the where
 
 ```php
 public function returning(array $columns): Delete
@@ -1501,52 +1501,52 @@ public function reset(): Insert
 Resets the internal array
 
 ```php
-public function resetColumns(): Insert
+public function resetColumns(): void
 ```
 
-Resets the `columns`
+<Since v="5.6" /> Resets the `columns`
 
 ```php
-public function resetFlags(): Insert
+public function resetFlags(): void
 ```
 
-Resets the `flags`
+<Since v="5.6" /> Resets the `flags`
 
 ```php
-public function resetFrom(): Insert
+public function resetFrom(): void
 ```
 
-Resets the `from`
+<Since v="5.6" /> Resets the `from`
 
 ```php
-public function resetGroupBy(): Insert
+public function resetGroupBy(): void
 ```
 
-Resets the `group by`
+<Since v="5.6" /> Resets the `group by`
 
 ```php
-public function resetHaving(): Insert
+public function resetHaving(): void
 ```
 
-Resets the `having`
+<Since v="5.6" /> Resets the `having`
 
 ```php
-public function resetLimit(): Insert
+public function resetLimit(): void
 ```
 
-Resets the `limit` and `offset`
+<Since v="5.6" /> Resets the `limit` and `offset`
 
 ```php
-public function resetOrderBy(): Insert
+public function resetOrderBy(): void
 ```
 
-Resets the `order by`
+<Since v="5.6" /> Resets the `order by`
 
 ```php
-public function resetWhere(): Insert
+public function resetWhere(): void
 ```
 
-Resets the `where`
+<Since v="5.6" /> Resets the `where`
 
 ```php
 public function returning(array $columns): Insert
@@ -1872,7 +1872,7 @@ var_dump($records);
 
 ##### Columns
 
-To add columns to the Select, use the `columns()` method and pass the columns as an array. If a key is defined as a string, it will be used as an alias for the column.
+<Since v="5.4" type="changed" /> To add columns to the Select, use the `columns()` method and pass the columns as an array. If a key is defined as a string, it will be used as an alias for the column. Before 5.4, each column was one argument, and the alias was a part of the text: `columns('inv_id AS id', 'inv_title')`.
 
 **Column Names**
 
@@ -1916,12 +1916,12 @@ $columns = [
 $select->columns($columns);
 
 // SELECT
-//      id,
-//      customerId,
-//      status,
-//      title,
-//      total,
-//      createdAt
+//      inv_id AS id,
+//      inv_cst_id AS customerId,
+//      inv_status_flag AS status,
+//      inv_title AS title,
+//      inv_total AS total,
+//      inv_created_at AS createdAt
 ```
 
 **Count**
@@ -1937,7 +1937,7 @@ $columns = [
 $select->columns($columns);
 
 // SELECT
-//      customerId,
+//      inv_cst_id AS customerId,
 //      COUNT(inv_total) AS totalCount
 ```
 
@@ -2342,9 +2342,9 @@ $select
 
 #### Reset
 
-The `Select` class exposes the `reset()` method, that allows you to reset the object to its original state and reuse it (e.g., to re-issue a statement to get a `COUNT(*)` without a `LIMIT`, to find the total number of rows to be paginated over).
+The `Select` class exposes the `reset()` method, that allows you to reset the object to its original state and reuse it (e.g., to re-issue a statement to get a `COUNT(*)` without a `LIMIT`, to find the total number of rows to be paginated over). <Since v="5.6" type="changed" /> The method returns no value. Before 5.6, it returned the `Select` object.
 
-Additionally, the following methods allow you to reset specific areas of the query:
+<Since v="5.6" /> Additionally, the following methods allow you to reset specific areas of the query. They return no value:
 
 - `resetColumns()` - Resets the `columns`
 - `resetFrom()` - Resets the `from`
@@ -2366,7 +2366,7 @@ $select
     ->from(
         $select
             ->subSelect()
-            ->columns("inv_id")
+            ->columns(['inv_id'])
             ->from('co_invoices')
             ->asAlias('inv')
             ->getStatement()
@@ -2388,7 +2388,7 @@ $select
     ->from(
         $select
             ->subSelect()
-            ->columns('inv_id')
+            ->columns(['inv_id'])
             ->from('co_invoices')
             ->where('inv_id > ', $invoiceId)
             ->asAlias('inv')
@@ -2599,49 +2599,49 @@ Resets the internal store
 public function resetColumns(): void
 ```
 
-Resets the columns
+<Since v="5.6" /> Resets the columns
 
 ```php
 public function resetFlags(): void
 ```
 
-Resets the flags
+<Since v="5.6" /> Resets the flags
 
 ```php
 public function resetFrom(): void
 ```
 
-Resets the from
+<Since v="5.6" /> Resets the from
 
 ```php
 public function resetGroupBy(): void
 ```
 
-Resets the group by
+<Since v="5.6" /> Resets the group by
 
 ```php
 public function resetHaving(): void
 ```
 
-Resets the having
+<Since v="5.6" /> Resets the having
 
 ```php
 public function resetLimit(): void
 ```
 
-Resets the limit and offset
+<Since v="5.6" /> Resets the limit and offset
 
 ```php
 public function resetOrderBy(): void
 ```
 
-Resets the order by
+<Since v="5.6" /> Resets the order by
 
 ```php
 public function resetWhere(): void
 ```
 
-Resets the where
+<Since v="5.6" /> Resets the where
 
 ```php
 public function set(string $column, mixed $value = null): Update
