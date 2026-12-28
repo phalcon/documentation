@@ -690,7 +690,7 @@ class BaseController extends Controller
         Dispatcher $dispatcher
     ) {
         $controllerName = $dispatcher->getControllerClass();
-        $actionName     = $dispatcher->getActionName() . 'Action';
+        $actionName     = $dispatcher->getActiveMethod();
 
         $data = $this
             ->annotations
