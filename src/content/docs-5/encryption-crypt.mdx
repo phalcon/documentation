@@ -231,7 +231,7 @@ The component adds and removes a padding only for a cipher with a name that ends
 
 <Since v="5.15" type="changed" /> With a `cbc` cipher, `decrypt()` removes the padding of each constant also from a text with multibyte characters. Before 5.15, bytes of the padding could stay at the end of such a text, with no exception: with `PADDING_PKCS7` and `PADDING_ZERO` in 5.0 to 5.14, with `PADDING_ISO_IEC_7816_4` and `PADDING_SPACE` in 5.0 to 5.13, and with `PADDING_ANSI_X_923` and `PADDING_ISO_10126` in 5.0 to 5.8. `PADDING_DEFAULT` is correct in all minors. For these older minors, encrypt new data with it.
 
-In 5.0 to 5.8, with each constant except `PADDING_DEFAULT`, `encrypt()` also added a padding of an incorrect size to a text with multibyte characters. This data can keep the bytes also when a later version decrypts it. <Since v="5.15" /> To repair the data, decrypt it with `PADDING_DEFAULT` and remove as many bytes from the end as the `unpad()` method of the padding class returns, for example `(new \Phalcon\Encryption\Crypt\Padding\Pkcs7())->unpad($decrypted, 16)`, where `16` is the block size of the AES ciphers. Then encrypt the text again. This also works for data that is correct.
+In 5.0 to 5.8, with a `cbc` cipher and each constant except `PADDING_DEFAULT`, `encrypt()` also added a padding of an incorrect size to a text with multibyte characters. This data can keep bytes of the padding also when a later version decrypts it.
 
 ## Dependency Injection
 
