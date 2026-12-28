@@ -2978,7 +2978,7 @@ $update->perform();
 
 ## Exceptions
 
-Most exceptions thrown in the [Phalcon\DataMapper\Pdo][datamapper-pdo-connection] component are of type `Phalcon\DataMapper\Pdo\Exception\Exception`. You can use this exception to selectively catch exceptions thrown only from this component. A driver that is not supported and a method that does not exist throw exceptions of the native types `\InvalidArgumentException` and `\BadMethodCallException`.
+To catch only exceptions of the [Phalcon\DataMapper\Pdo][datamapper-pdo-connection] component, use the class `Phalcon\DataMapper\Pdo\Exception\Exception`. This `catch` block does not catch the exception for a driver that is not supported, which has the native type `\InvalidArgumentException`, or for a method that does not exist, which has the native type `\BadMethodCallException`.
 
 ### Granular Exceptions
 
