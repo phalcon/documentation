@@ -71,7 +71,7 @@ class SessionController extends Controller
     public function loginAction()
     {
         $login    = $this->request->getPost('login', 'string');
-        $password = $this->request->getPost('password');
+        $password = $this->request->getPost('password', null, '');
 
         $user = Users::findFirst(
             [

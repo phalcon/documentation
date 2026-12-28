@@ -88,7 +88,7 @@ public function bind(
 ): ValidationInterface
 ```
 
-<Since v="5.10" type="changed" /> Assigns the data to an entity. The entity is used to obtain the validation values. When `$whitelist` is supplied, only the fields listed in it will be assigned to the entity; all other fields are skipped. This method, and `validate()` with an entity, need a container with the `filter` service. Before 5.10, there was no `$whitelist` parameter, and the method did not write the data to the entity.
+<Since v="5.10" type="changed" /> Assigns the data to an entity. The entity is used to obtain the validation values. When `$whitelist` is supplied, only the fields listed in it will be assigned to the entity; all other fields are skipped. This method, and `validate()` with an entity or with a filter from `setFilters()`, need a container with the `filter` service. Before 5.10, there was no `$whitelist` parameter, and the method did not write the data to the entity.
 
 ```php
 public static function getDefaultMessage(
@@ -2469,9 +2469,12 @@ Data can be filtered prior to the validation ensuring that malicious or incorrec
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 
+// The validation uses the `filter` service of this container
+$container  = new FactoryDefault();
 $validation = new Validation();
 
 $validation->add(
@@ -2494,9 +2497,11 @@ $validation->add(
 
 $validation->setFilters('name', 'trim');
 $validation->setFilters('email', 'trim');
+
+$messages = $validation->validate($_POST);
 ```
 
-Filtering and sanitizing are performed using the [filter][filter-filter] component. You can add more filters to this component or use the built-in ones.
+`validate()` needs a container with the `filter` service if a field has a filter. Filtering and sanitizing are performed using the [filter][filter-filter] component. You can add more filters to this component or use the built-in ones.
 
 ## Events
 

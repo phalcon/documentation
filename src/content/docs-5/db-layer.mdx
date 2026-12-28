@@ -1975,6 +1975,8 @@ $manager->attach(
         $sql = $connection->getSQLStatement();
 
         if (1 === preg_match('/DROP|ALTER/i', $sql)) {
+            $event->stop();
+
             return false;
         }
 
@@ -1982,6 +1984,8 @@ $manager->attach(
     }
 );
 ```
+
+`$event->stop()` prevents a subsequent listener from replacing the `false`. If a listener replaces it, the query runs.
 
 ## Profiling
 

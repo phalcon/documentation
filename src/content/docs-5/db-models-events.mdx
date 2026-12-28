@@ -169,6 +169,7 @@ Additionally, this component is integrated with [Phalcon\Events\Manager][events-
 namespace MyApp\Models;
 
 use Phalcon\Mvc\Model;
+use Phalcon\Events\Event;
 use Phalcon\Events\Manager;
 
 /**
@@ -285,7 +286,7 @@ $container->setShared(
 );
 ```
 
-If a listener returns false that will stop the operation that is executing currently.
+If a listener returns false that will stop the operation that is executing currently. If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the operation continues.
 
 ### Subscribers
 
@@ -320,6 +321,8 @@ class InvoiceAuditSubscriber implements Subscriber
     public function rejectZeroTotals(Event $event, Model $invoice)
     {
         if ($invoice->inv_total < 1) {
+            $event->stop();
+
             return false;
         }
     }

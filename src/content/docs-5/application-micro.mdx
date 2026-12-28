@@ -1968,6 +1968,8 @@ Suppose we have implemented an API with the Micro application. Different Middlew
 * Request
 * Response
 
+If a class refuses a request in an event method, it calls `$event->stop()` and then returns `false`. `stop()` prevents a subsequent listener from replacing the `false`: see [Propagation](/5/events/#propagation). If a listener replaces it, the application continues after the refusal, and the handler can run. For `beforeNotFound`, `stop()` is always necessary. <Since v="5.20" type="changed" /> For `beforeHandleRoute` and `beforeExecuteRoute`, the `false` is final also without `stop()`. Before 5.20, `stop()` was necessary for these events also.
+
 ##### Firewall
 
 This middleware, attached to the `before` event, checks the caller's identity against a whitelist.
@@ -2017,6 +2019,8 @@ class FirewallMiddleware implements MiddlewareInterface
                 ->setStatusCode(403, 'Forbidden')
                 ->send()
             ;
+
+            $event->stop();
 
             return false;
         }
@@ -2068,6 +2072,8 @@ class NotFoundMiddleware implements MiddlewareInterface
             ->redirect('/404')
             ->send()
         ;
+
+        $event->stop();
 
         return false;
     }
@@ -2123,6 +2129,8 @@ class RedirectMiddleware implements MiddlewareInterface
                 ->redirect('https://github.com', true)
                 ->send()
             ;
+
+            $event->stop();
 
             return false;
         }
@@ -2182,6 +2190,8 @@ class CORSMiddleware implements MiddlewareInterface
             ->getHeader('ORIGIN')
         ;
 
+        $application->response->setHeader('Vary', 'Origin');
+
         if (true !== in_array($origin, $origins)) {
             return true;
         }
@@ -2222,7 +2232,7 @@ class CORSMiddleware implements MiddlewareInterface
 }
 ```
 
-The middleware sends the headers only to the origins in the list. Do not send back each origin that the client sends: with `Access-Control-Allow-Credentials`, each site could then read the responses with the cookies of the user.
+The middleware sends the `Access-Control-*` headers only to the origins in the list. It always sets the header `Vary: Origin`, also for an origin that is not in the list. Thus a cache does not use the response for one origin again for a different origin. Do not send back each origin that the client sends: with `Access-Control-Allow-Credentials`, each site could then read the responses with the cookies of the user.
 
 ##### Request
 
@@ -2268,6 +2278,8 @@ class RequestMiddleware implements MiddlewareInterface
                 ->setStatusCode(400, 'Bad Request')
                 ->send()
             ;
+
+            $event->stop();
 
             return false;
         }
