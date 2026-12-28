@@ -82,7 +82,7 @@ The methods exposed are:
 | `setLimit(int $limitRows): AdapterInterface`                       | Set current rows limit                 |
 | `setRepository(RepositoryInterface $repository): AdapterInterface` | Sets current repository for pagination |
 
-:::warning[Capture cursor values before the next paginate() call]
+:::warning[Capture the values before the next paginate() call]
 The `Repository` object returned by `paginate()` is reused internally. Calling `paginate()` a second time overwrites it, so any value you need from `$page` (such as `getNext()` or `getItems()`) must be copied to a local variable **before** the next `paginate()` call.
 :::
 

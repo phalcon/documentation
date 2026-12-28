@@ -745,7 +745,7 @@ Generates SQL checking for the existence of a schema view
 
 ### Custom
 
-The [Phalcon\Db\AdapterInterface][db-adapter-adapterinterface] interface must be implemented to create your database adapters or extend the existing ones. Additionally, you can extend the [Phalcon\Db\AbstractAdapter][db-adapter-abstractadapter] that already has some implementation for your custom adapter. For the signatures of the interface that are different in older versions, see [Signatures of Custom Classes](#signatures-of-custom-classes).
+The [Phalcon\Db\Adapter\AdapterInterface][db-adapter-adapterinterface] interface must be implemented to create your database adapters or extend the existing ones. Additionally, you can extend the [Phalcon\Db\Adapter\AbstractAdapter][db-adapter-abstractadapter] that already has some implementation for your custom adapter. For the signatures of the interface that are different in older versions, see [Signatures of Custom Classes](#signatures-of-custom-classes).
 
 ### Escaping
 
@@ -1589,7 +1589,9 @@ $invoices = $this
         [
             'customerId' => 4,
         ],
-        Column::BIND_PARAM_INT
+        [
+            'customerId' => Column::BIND_PARAM_INT,
+        ]
     )
 ;
 ```
@@ -1644,7 +1646,7 @@ $invoices = $this
 ;
 ```
 
-In one process, PHQL uses the type of a typed placeholder only the first time that a statement runs. If the same statement runs more than one time, for example in a loop, also give the bind types in the third parameter of `executeQuery()`.
+In one request, PHQL uses the type of a typed placeholder only the first time that a statement runs. For a CLI script or a worker, this is the full run. If the same statement runs more than one time, for example in a loop, also give the array of bind types in the third parameter of `executeQuery()`.
 
 You can also omit the type if you do not need to specify it:
 
@@ -1804,7 +1806,7 @@ The following actions are performed according to the bind type specified:
 | `Column::BIND_PARAM_STR`     | Cast the value as a native PHP string  |
 | `Column::BIND_PARAM_INT`     | Cast the value as a native PHP integer |
 | `Column::BIND_PARAM_BOOL`    | Cast the value as a native PHP boolean |
-| `Column::BIND_PARAM_DECIMAL` | Cast the value as a native PHP double  |
+| `Column::BIND_PARAM_DECIMAL` | Cast the value as a native PHP string, also without `forceCasting` |
 
 ### Hydration
 
@@ -3131,10 +3133,10 @@ A custom dialect, adapter or column must have these signatures:
 - <Since v="5.13" type="changed" /> `getConnectionId()` of the adapter returns an `int`. Before 5.13, the return type was `string`.
 - <Since v="5.14" type="changed" /> The parameter `$number` of `limit()` of the adapter has no type. Before 5.14, the type was `int`.
 - `getDefaultValue()` of the adapter has the return type `RawValue`, which you can use in all versions. An adapter that extends `Phalcon\Db\Adapter\AbstractAdapter` cannot use a different type. <Since v="5.14" type="changed" /> The interface also accepts `RawValue | null`. Before 5.14, it accepted only `RawValue`.
-- <Since v="5.14" type="changed" /> `fetchColumn()` and `lastInsertId()` of the adapter must have the return type `string | bool`, and `query()` the return type `ResultInterface | bool`. You can use these types in all versions with PHP 8.0 or later. Before 5.14, a class without these return types was also accepted.
+- <Since v="5.14" type="changed" /> `lastInsertId()` of the adapter must have the return type `string | bool`, and `query()` the return type `ResultInterface | bool`. You can use these types in all versions with PHP 8.0 or later. Before 5.14, a class without these return types was also accepted.
 - <Since v="5.14" type="changed" /> `getSize()` of the column must have the return type `int | string`, `getType()` the return type `int`, and `getTypeValues()` the return type `array | string`. You can use these types in all versions with PHP 8.0 or later. Before 5.14, a class without these return types was also accepted, but `getType()` needed `int` in 5.0 to 5.12.
 - <Since v="5.14" type="changed" /> `setNestedTransactionsWithSavepoints()` of the adapter must have the return type `Phalcon\Db\Adapter\AdapterInterface`, which you can use in all versions. Before 5.14 (5.13), a class with the return type `Phalcon\Contracts\Db\Adapter\Adapter` was also accepted.
-- <Since v="5.24" type="changed" /> `fetchColumn()` of the adapter has the return type `mixed`. Before 5.24, the return type was `string | bool`, which you can use in all versions with PHP 8.0 or later.
+- <Since v="5.24" type="changed" /> `fetchColumn()` of the adapter must have the return type `mixed` or `string | bool`. Before 5.24 (5.14 to 5.23), the return type must be `string | bool`, which you can use in all versions with PHP 8.0 or later. Before 5.14, a class without a return type was also accepted.
 
 ## The `Phalcon\Contracts\Db` Namespace
 

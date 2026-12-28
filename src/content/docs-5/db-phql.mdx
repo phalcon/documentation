@@ -820,7 +820,9 @@ PHQL resolves each name in this sequence:
 1. A relation alias on the model in the `FROM` clause
 2. <Since v="5.21" /> The name of the related model. The two models must have exactly one relation.
 
-A name that matches no relation throws `RelationshipNotFound`. <Since v="5.21" /> A model name that has more than one relation to the model in the `FROM` clause throws `AmbiguousJoinRelation`. For example, when `Customers` has two `hasMany` relations to `Invoices`, `WITH Invoices` throws `AmbiguousJoinRelation`. The alias of one of these relations after `WITH` also throws an exception. To select one of the relations, write a `JOIN` with its condition.
+A name that matches no relation throws `RelationshipNotFound`. <Since v="5.21" /> A model name that has more than one relation to the model in the `FROM` clause throws `AmbiguousJoinRelation`. For example, when `Customers` has two `hasMany` relations to `Invoices`, `WITH Invoices` throws `AmbiguousJoinRelation`.
+
+When a model has two relations to the same model, the alias of one of them after `WITH` also throws an exception. To select one of the relations, write a `JOIN` with its condition.
 
 ### Aggregations
 
@@ -3185,7 +3187,7 @@ Before 5.24 (5.12 to 5.23), this call had no effect on the PHQL parser, and PHQL
 phalcon.orm.enable_literals = false
 ```
 
-Disallow literals in the bootstrap of the application, before the first query. The parser keeps the statements that it read in the memory of the process: a statement with literals that ran before gives no exception.
+Disallow literals in the bootstrap of the application, before the first query. The parser keeps the statements that it read until the end of the request (for a CLI script or a worker, until the end of the run). Thus a statement with literals that ran before gives no exception.
 
 You can (and should) use bound parameters whether literals are disabled or not.
 

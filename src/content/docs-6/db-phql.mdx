@@ -3086,7 +3086,7 @@ Model::setup(
 );
 ```
 
-Disallow literals in the bootstrap of the application, before the first query. The parser keeps the statements that it read in the memory of the process: a statement with literals that ran before gives no exception.
+Disallow literals in the bootstrap of the application, before the first query. The parser keeps the statements that it read until the end of the request (for a CLI script or a worker, until the end of the run). Thus a statement with literals that ran before gives no exception.
 
 You can (and should) use bound parameters whether literals are disabled or not.
 

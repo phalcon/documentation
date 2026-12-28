@@ -745,7 +745,7 @@ Generates SQL checking for the existence of a schema view
 
 ### Custom
 
-The [Phalcon\Db\AdapterInterface][db-adapter-adapterinterface] interface must be implemented to create your database adapters or extend the existing ones. Additionally, you can extend the [Phalcon\Db\AbstractAdapter][db-adapter-abstractadapter] that already has some implementation for your custom adapter.
+The [Phalcon\Db\Adapter\AdapterInterface][db-adapter-adapterinterface] interface must be implemented to create your database adapters or extend the existing ones. Additionally, you can extend the [Phalcon\Db\Adapter\AbstractAdapter][db-adapter-abstractadapter] that already has some implementation for your custom adapter.
 
 ### Escaping
 
@@ -1585,7 +1585,9 @@ $invoices = $this
         [
             'customerId' => 4,
         ],
-        Column::BIND_PARAM_INT
+        [
+            'customerId' => Column::BIND_PARAM_INT,
+        ]
     )
 ;
 ```
@@ -1640,7 +1642,7 @@ $invoices = $this
 ;
 ```
 
-In one process, PHQL uses the type of a typed placeholder only the first time that a statement runs. If the same statement runs more than one time, for example in a loop, also give the bind types in the third parameter of `executeQuery()`.
+In one request, PHQL uses the type of a typed placeholder only the first time that a statement runs. For a CLI script or a worker, this is the full run. If the same statement runs more than one time, for example in a loop, also give the array of bind types in the third parameter of `executeQuery()`.
 
 You can also omit the type if you do not need to specify it:
 
@@ -1798,7 +1800,7 @@ The following actions are performed according to the bind type specified:
 | `Column::BIND_PARAM_STR`     | Cast the value as a native PHP string  |
 | `Column::BIND_PARAM_INT`     | Cast the value as a native PHP integer |
 | `Column::BIND_PARAM_BOOL`    | Cast the value as a native PHP boolean |
-| `Column::BIND_PARAM_DECIMAL` | Cast the value as a native PHP double  |
+| `Column::BIND_PARAM_DECIMAL` | Cast the value as a native PHP string, also without `forceCasting` |
 
 ### Hydration
 

@@ -726,7 +726,7 @@ The following events are available:
 
 Unlike [Phalcon\Mvc\Application][mvc-application], where `afterStartModule` is a notification whose return value is ignored, the console honors a `false` return from `afterStartModule` and aborts handling (shown as `Stop = Yes` above).
 
-If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the operation continues.
+If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the operation continues: see [Propagation](/5/events/#propagation).
 
 If you are using the [Phalcon\Cli\Dispatcher][cli-dispatcher], you can also leverage the `beforeException` event, which can stop operations and is fired from the dispatcher object.
 

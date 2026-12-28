@@ -199,6 +199,8 @@ The default serializer for all adapters is `Phalcon\Storage\Serializer\Php` whic
 
 :::danger[WARNING]
 The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If a person or a program that you do not trust can write to the cache backend, use the `Json` serializer. <Since v="5.20" /> The `allowedClasses` adapter option restricts the classes that the `Php` serializer can instantiate. For more information, see [Serializers](/5/storage/#serializers) in the Storage component.
+
+<Since v="5.20" type="changed" /> With the `Json` serializer, the `Stream` adapter does not make objects from its files. Before 5.20, this adapter called `unserialize()` on each file with all the serializers. With these versions, do not let other persons or programs write to `storageDir`.
 :::
 
 The cache adapter can be configured to use a different serializer. The available serializers are:
@@ -338,7 +340,7 @@ $garble->unserialize($encrypted);
 echo $garble->getData(); // "I came, I saw, I conquered."
 ``` 
 
-<Since v="5.14" type="changed" /> The interface does not extend the PHP interface [Serializable][serializable], and `unserialize()` must have the return type `void`, which you can use in all versions. Before 5.14, a class without this return type was also accepted. The interface extended `Serializable`, and PHP 8.1 or later gave a deprecation message for a custom class without `__serialize()` and `__unserialize()`.
+<Since v="5.14" type="changed" /> `Phalcon\Storage\Serializer\SerializerInterface` does not extend the PHP interface [Serializable][serializable], and `unserialize()` must have the return type `void`, which you can use in all versions. Before 5.14, a class without this return type was also accepted. The interface extended `Serializable`, and PHP 8.1 or later gave a deprecation message for a custom class without `__serialize()` and `__unserialize()`.
 
 After `unserialize()`, the adapters call `isSuccess()`, if the serializer has this method. When it returns `false`, the entry resolves to the default value. <Since v="5.15" type="changed" /> A custom serializer that implements the interface directly (as above) is not required to declare `isSuccess()`. Before 5.15, the adapters always called the method, and a serializer without it gave a PHP `Error` when an entry was read.
 
@@ -690,9 +692,11 @@ The above example used a [Phalcon\Storage\SerializerFactory][storage-serializerf
 
 <Since v="5.2" />
 
-This adapter keeps only weak references to objects (the PHP class `WeakReference`). An entry exists while a different part of the application keeps the object. After that, `get()` returns `null`. The adapter does not use a serializer, a prefix or a lifetime.
+This adapter keeps only weak references to objects (the PHP class `WeakReference`), thus it does not keep an object alive. The adapter does not use a serializer, a prefix or a lifetime.
 
-The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an object, `set()` does not replace it.
+The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an entry, `set()` returns `true`, but does not replace the object.
+
+When no other part of the application keeps the object, the next `get()` returns `null`, also with a default value, and deletes the entry. Until this `get()`, the entry stays: `has()` returns `true`, and `set()` does not store a new object. Call `delete()` before you set a new object for the same key.
 
 ```php
 <?php

@@ -17,7 +17,7 @@ The default serializer for all adapters is `Phalcon\Storage\Serializer\Php` whic
 :::danger[WARNING]
 The `Php` serializer uses PHP's native `unserialize()`, which instantiates any class contained in the stored bytes. If an attacker can influence those bytes (for example a shared or writable cache backend), this allows PHP object injection and possibly remote code execution. For data that can be attacker-influenced, use the `Json` serializer instead of `Php`.
 
-If you must keep the `Php` serializer, restrict the classes it may instantiate with the `allowedClasses` adapter option (`false` for none, or a list of class names) - it is passed to `Phalcon\Storage\Serializer\Php::setAllowedClasses()` and also covers the nested content of the `Stream` adapter. A stored object of a class outside the list is reported as a failed read. An object of such a class inside an array or inside another object becomes a `__PHP_Incomplete_Class` object, and the read does not fail. The `Igbinary` serializer has no such option: it instantiates whatever class the stored bytes name, so use it only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
+If you must keep the `Php` serializer, restrict the classes it may instantiate with the `allowedClasses` adapter option (`false` for none, or a list of class names) - it is passed to `Phalcon\Storage\Serializer\Php::setAllowedClasses()` and also covers the nested content of the `Stream` adapter. A stored object of a class outside the list is reported as a failed read. An object of such a class inside an array or inside another object becomes a `__PHP_Incomplete_Class` object, and the read does not fail. If the object is in a property with a class type, PHP throws a `TypeError`. The `Igbinary` serializer has no such option: it instantiates whatever class the stored bytes name, so use it only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
 :::
 
 The storage adapter can be configured to use a different serializer. The available serializers are:
@@ -473,7 +473,7 @@ echo $storage->get('my-key');      // 5
 
 This adapter utilizes PHP's [redis][redis] extension to connect to a Redis Cluster. It extends the `Redis` adapter and shares its serializer support, but connects to multiple nodes and uses `ph-redc-` as its default key prefix.
 
-You can connect either by supplying seed hosts directly, or by referencing a named cluster configured in `redis.ini`.
+You connect by supplying the seed hosts in the option `hosts`. The adapter always uses these hosts, also when you set the option `name`. Thus it does not connect to a named cluster that is configured in `redis.ini`.
 
 | Option              | Default              |
 |---------------------|----------------------|
@@ -490,7 +490,6 @@ You can connect either by supplying seed hosts directly, or by referencing a nam
 | `auth`              | `''`                 |
 | `context`           | `null`               |
 
-**Connecting by seed hosts:**
 
 ```php
 <?php
@@ -509,25 +508,6 @@ $options = [
 $adapter = new RedisCluster($serializerFactory, $options);
 ```
 
-**Connecting by named cluster (configured in `redis.ini`):**
-
-```ini
-; redis.ini
-redis.clusters.seeds = "mycluster[]=localhost:7000&mycluster[]=localhost:7001"
-redis.clusters.timeout = "mycluster=5"
-redis.clusters.read_timeout = "mycluster=10"
-```
-
-```php
-<?php
-
-use Phalcon\Storage\Adapter\RedisCluster;
-use Phalcon\Storage\SerializerFactory;
-
-$serializerFactory = new SerializerFactory();
-
-$adapter = new RedisCluster($serializerFactory, ['name' => 'mycluster']);
-```
 
 ### `Stream`
 
@@ -625,9 +605,11 @@ $adapter->set('user-profile-12345', ['name' => 'Ada Lovelace']);
 
 ### `Weak`
 
-This adapter keeps only weak references to objects (the PHP class `WeakReference`). An entry exists while a different part of the application keeps the object. After that, `get()` returns `null`. The adapter does not use a serializer, a prefix or a lifetime.
+This adapter keeps only weak references to objects (the PHP class `WeakReference`), thus it does not keep an object alive. The adapter does not use a serializer, a prefix or a lifetime.
 
-The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an object, `set()` does not replace it.
+The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an entry, `set()` returns `true`, but does not replace the object.
+
+When no other part of the application keeps the object, the next `get()` returns `null`, also with a default value, and deletes the entry. Until this `get()`, the entry stays: `has()` returns `true`, and `set()` does not store a new object. Call `delete()` before you set a new object for the same key.
 
 ```php
 <?php
@@ -852,11 +834,11 @@ Each public operation fires only its own `before`/`after` pair. Internal work is
 
 ## Exceptions
 
-Any exception thrown in the Storage component will be of type `Phalcon\Storage\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
+Most exceptions thrown in the Storage component are of type `Phalcon\Storage\Exception`. You can use this exception to selectively catch exceptions thrown only from this component. The serializers throw exceptions of the native type `\InvalidArgumentException`.
 
 ### Granular Exceptions
 
-The component raises granular subclasses of `Phalcon\Storage\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Storage\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\Storage\Exception $e)` blocks continue to catch the subclasses of `Phalcon\Storage\Exception`. They do not catch `InvalidSerializationInput` and `InvalidUnserializationInput`, which extend the native `\InvalidArgumentException`.
 
 | Class                                                               | Parent                      | Thrown when                                                                |
 |---------------------------------------------------------------------|-----------------------------|----------------------------------------------------------------------------|
@@ -865,9 +847,8 @@ The component raises granular subclasses of `Phalcon\Storage\Exception` so calle
 | `Phalcon\Storage\Exceptions\ConnectionFailed`                       | `Phalcon\Storage\Exception` | The single-node Redis / Memcached connection cannot be established.        |
 | `Phalcon\Storage\Exceptions\DatabaseSelectionFailed`                | `Phalcon\Storage\Exception` | The configured Redis database index cannot be selected.                    |
 | `Phalcon\Storage\Exceptions\InvalidConfiguration`                   | `Phalcon\Storage\Exception` | The adapter receives configuration values it cannot make sense of.         |
-| `Phalcon\Storage\Exceptions\StorageError`                           | `Phalcon\Storage\Exception` | The underlying driver raises an error that does not match the cases above. |
-| `Phalcon\Storage\Serializer\Exceptions\InvalidSerializationInput`   | `Phalcon\Storage\Exception` | A serializer is given input it cannot serialize (typically a resource).    |
-| `Phalcon\Storage\Serializer\Exceptions\InvalidUnserializationInput` | `Phalcon\Storage\Exception` | A serializer is given an opaque payload it cannot decode.                  |
+| `Phalcon\Storage\Serializer\Exceptions\InvalidSerializationInput`   | `\InvalidArgumentException` | The `Base64` serializer gets a value to serialize that is not a string.    |
+| `Phalcon\Storage\Serializer\Exceptions\InvalidUnserializationInput` | `\InvalidArgumentException` | The `Base64` or `Php` serializer gets a value that it cannot decode, for example an array. |
 
 [apcu]: https://www.php.net/manual/en/book.apcu.php
 [cache]: /6/cache/

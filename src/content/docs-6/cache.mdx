@@ -666,9 +666,11 @@ The above example used a [Phalcon\Storage\SerializerFactory][storage-serializerf
 
 ### `Weak`
 
-This adapter keeps only weak references to objects (the PHP class `WeakReference`). An entry exists while a different part of the application keeps the object. After that, `get()` returns `null`. The adapter does not use a serializer, a prefix or a lifetime.
+This adapter keeps only weak references to objects (the PHP class `WeakReference`), thus it does not keep an object alive. The adapter does not use a serializer, a prefix or a lifetime.
 
-The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an object, `set()` does not replace it.
+The adapter accepts only objects: `set()` returns `false` for all other values, and `increment()` and `decrement()` always return `false`. If the key has an entry, `set()` returns `true`, but does not replace the object.
+
+When no other part of the application keeps the object, the next `get()` returns `null`, also with a default value, and deletes the entry. Until this `get()`, the entry stays: `has()` returns `true`, and `set()` does not store a new object. Call `delete()` before you set a new object for the same key.
 
 ```php
 <?php

@@ -581,7 +581,7 @@ class Invoices extends Model
 }
 ```
 
-The example has a new method, because `find()` can only return a resultset. The method loops through the resultset and gets the related `Customers` record of each invoice. The array keeps the two records together, because the cache does not store the related records of a model. Once the operation is completed, the whole array is stored in the cache. Any subsequent call to `findWithCustomers()` with the same parameters will use the cached array without hitting the database.
+The example has a new method, because `find()` must return a resultset. The method loops through the resultset and gets the related `Customers` record of each invoice. The array keeps the two records together, because the cache does not store the related records of a model. Once the operation is completed, the whole array is stored in the cache. Any subsequent call to `findWithCustomers()` with the same parameters will use the cached array without hitting the database.
 
 :::warning[WARNING]
 You need to ensure that you have a strategy to invalidate the cache when the underlying records in the database change so that you always get the correct data with your queries.
@@ -768,7 +768,11 @@ class CustomQuery extends ModelQuery
         $ir     = $this->parse();
         $params = $this->getBindParams() + $bindParams;
 
-        if (true === isset($ir['where'])) {
+        if (
+            true === isset($ir['where']) &&
+            true !== isset($ir['forUpdate']) &&
+            true !== $this->sharedLock
+        ) {
             $visitor = new CustomNodeVisitor($params);
             $visitor->visit(
                 $ir['where']
@@ -793,7 +797,7 @@ class CustomQuery extends ModelQuery
 
     protected function getCacheService(int $initial, int $final): string
     {
-        if ($initial >= 1 && $final < 10000) {
+        if ($final < 10000) {
             return 'redis1';
         }
 
@@ -806,7 +810,7 @@ class CustomQuery extends ModelQuery
 }
 ```
 
-In the above code snippet, we call the `parse()` method from the [Phalcon\Mvc\Model\Query][mvc-model-query] in order to get the intermediate representation of the PHQL query itself. We then ensure that we process all the parameters (if passed). Then we check if there are any conditions supplied in the `where` element of the intermediate representation. The fields in the conditions can have an `order` also. We will need to recursively check the conditions tree to find the information that we are looking for.
+In the above code snippet, we call the `parse()` method from the [Phalcon\Mvc\Model\Query][mvc-model-query] in order to get the intermediate representation of the PHQL query itself. We then ensure that we process all the parameters (if passed). Then we check if there are any conditions supplied in the `where` element of the intermediate representation. A query with a lock (`for_update` or `shared_lock`) does not use the cache, because it must read and lock the records in the database. The fields in the conditions can have an `order` also. We will need to recursively check the conditions tree to find the information that we are looking for.
 
 We are using the `CustomNodeVisitor` helper that recursively checks the conditions looking for fields that will return the range to be used in the cache. The helper reads the conditions from left to right, and keeps the last field and the last operator. For each value that follows, it changes the range if the field is `id`.
 

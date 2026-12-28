@@ -40,7 +40,7 @@ $app       = new Micro($container);
 ```
 
 :::warning[WARNING]
-Starting from Phalcon v5.3.0, the `Micro` object is no longer automatically registered in the dependency injection container with the name `application`. Developers are required to manage the application instance explicitly.
+The `Micro` object is not automatically registered in the dependency injection container with the name `application`. Developers are required to manage the application instance explicitly.
 :::
 
 ## Methods
@@ -1635,9 +1635,9 @@ The following events are supported:
 
 | Event Name           | Triggered                                                         | Can stop |
 |----------------------|-------------------------------------------------------------------|:--------:|
-| `afterBinding`       | Triggered after models are bound but before executing the handler |   Yes    |
+| `afterBinding`       | Triggered after models are bound and the handler has run          |   Yes    |
 | `afterExecuteRoute`  | Handler finished running                                     |    No    |
-| `afterHandleRoute`   | Route finished executing                                     |   Yes    |
+| `afterHandleRoute`   | Route finished executing                                     |    No    |
 | `beforeExecuteRoute` | Route matched, Handler valid, Handler has not been executed yet   |   Yes    |
 | `beforeHandleRoute`  | Main method called; Routes have not been checked yet              |   Yes    |
 | `beforeNotFound`     | Route has not been found                                          |   Yes    |
@@ -1699,7 +1699,9 @@ $manager->attach(
         $app->response->redirect('/404');
         $app->response->sendHeaders();
 
-        return $app->response;
+        $event->stop();
+
+        return false;
     }
 );
 
@@ -1707,6 +1709,8 @@ $app = new Micro();
 
 $app->setEventsManager($manager);
 ```
+
+The application must have a route for `/404`. If not, the redirect has no end.
 
 ## Middleware
 
@@ -1967,7 +1971,7 @@ Suppose we have implemented an API with the Micro application. Different Middlew
 * Request
 * Response
 
-If a class refuses a request in an event method, it calls `$event->stop()` and then returns `false`. `stop()` prevents a subsequent listener from replacing the `false`: see [Propagation](/6/events/#propagation). If a listener replaces it, the application continues after the refusal, and the handler can run. This is the case for `beforeNotFound`. For `beforeHandleRoute` and `beforeExecuteRoute`, the `false` is final also without `stop()`.
+If a class refuses a request in an event method, it calls `$event->stop()` and then returns `false`. `stop()` prevents a subsequent listener from replacing the `false`: see [Propagation](/6/events/#propagation). If a listener replaces it, the application continues after the refusal, and the handler can run. For `beforeNotFound`, `stop()` is necessary. For `beforeHandleRoute` and `beforeExecuteRoute`, the `false` is final also without `stop()`.
 
 ##### Firewall
 
@@ -2041,7 +2045,7 @@ class FirewallMiddleware implements MiddlewareInterface
 
 ##### Not Found (404)
 
-This middleware is executed when the requesting IP is allowed to access our application. If the application fails to find a matching route, the `beforeNotFound` event is triggered. At this point, the processing is halted, and a relevant 404 response is sent back to the user. This middleware is attached to the `before` event of our Micro application.
+This middleware is executed when the requesting IP is allowed to access our application. If the application fails to find a matching route, the `beforeNotFound` event is triggered. At this point, the processing is halted, and the user gets a redirect to `/404`. The application must have a route for `/404`. If not, the redirect has no end. This middleware is attached to the `before` event of our Micro application.
 
 ```php
 <?php

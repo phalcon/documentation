@@ -1238,7 +1238,7 @@ protected function allowEmptyStringValues(
 ): void
 ```
 
-Sets a list of attributes that can have an empty string. Without this method, the model does not save an empty string in a column that is not `null`: `save()` returns `false`, and the message is, for example, `inv_title is required`.
+Sets a list of attributes that can have an empty string. Without this method, the model does not save an empty string in a column that is not `null`: `save()` returns `false`, and the message is, for example, `inv_title is required`. If the column has a default value, an insert accepts the empty string. An update accepts it only if the default value is an empty string.
 
 ```php
 <?php 
