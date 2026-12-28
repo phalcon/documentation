@@ -38,7 +38,7 @@ Settings::reset();                            // void
 In non-ZTS (non-thread-safe) PHP builds, `globals_get()` reads from a process-level C struct. Because `set()` never writes to that struct, any value set by `ini_set("phalcon.orm.*", ...)` or by `globals_set()` from other code remains visible through `get()` as the fallback for keys that have no PHP-level override. In ZTS builds, each thread has its own copy of the struct.
 :::
 
-## Recognised keys
+## Recognized keys
 
 Only the keys listed below are recognized. Calls to `set()` for any other key are silently ignored, and `get()` returns `null` for unknown keys.
 

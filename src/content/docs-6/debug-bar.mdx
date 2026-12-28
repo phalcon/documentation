@@ -175,7 +175,7 @@ try {
 |-------------------------------------------------------------|--------------|------------------------------------------------|
 | `addException(\Throwable $throwable)`                       | `exceptions` | Records a throwable and its trace.             |
 | `info()` / `debug()` / `notice()` / `warning()` / `error()` | `messages`   | Record one message per argument at that level. |
-| `message(mixed $value, string $label = 'info')`             | `messages`   | Records a labelled message.                    |
+| `message(mixed $value, string $label = 'info')`             | `messages`   | Records a labeled message.                    |
 | `startMeasure(string $name, ?string $label = null)`         | `time`       | Opens a named measure.                         |
 | `stopMeasure(string $name)`                                 | `time`       | Closes the named measure.                      |
 
@@ -251,7 +251,7 @@ The bar's CSS and JavaScript are minified and injected inline; the bar has no ex
 The bar sits at the bottom of the page. Each collector is a tab; a tab shows a badge when the collector reports a count or a summary value. Clicking a tab opens its panel:
 
 - **grid** panels (version, request, config, session, route) render a key and value table.
-- **list** panels (time, messages, database, view, cache) render labelled rows.
+- **list** panels (time, messages, database, view, cache) render labeled rows.
 - **exceptions** panels render one collapsible entry per throwable; the summary line stays visible and expands to the stack trace.
 - **logs** panels (logger) render one entry per logged item; an entry with context is collapsible - the level and message stay visible and expand to the context.
 
