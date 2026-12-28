@@ -1289,7 +1289,7 @@ echo $helper('/my-url', $options);
 
 <Since v="5.13" type="changed" /> `Checkbox` and `Radio` both extend the shared [Phalcon\Html\Helper\Input\AbstractChecked][html-helper-input-abstractchecked] base. The `checked` attribute matches the `value` using a loose comparison (`==`) by default, so mixed `int`/`string` form input still round-trips correctly. Call `strict(true)` to opt back into strict (`===`) matching. Before 5.13, the comparison was always strict (`===`), and `Radio` extended `Checkbox`.
 
-<Since v="5.2" type="changed" /> The value of `checked` can be empty, for example `'0'`: with the `value` `'0'`, the control is checked. Before 5.2, the helper ignored an empty value of `checked`, and the control was not checked. This is also true for `inputRadio`.
+<Since v="5.2" type="changed" /> The value of `checked` can be `'0'`: with the `value` `'0'`, the control is checked. Before 5.2, the helper ignored this value of `checked`, and the control was not checked. This is also true for `inputRadio`.
 
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|

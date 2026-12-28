@@ -1227,7 +1227,7 @@ foreach ($messages as $message) {
 
 ### Empty Values
 
-You can pass the option `allowEmpty` to any of the built-in validators to ignore empty values. The `allowEmpty` option can also be an array of field names. The fields matching the elements of the array will validate `true` if they have empty values.
+You can pass the option `allowEmpty` to any of the built-in validators to ignore empty values. The `allowEmpty` option can also be a list of the values to ignore, for example `[null, '']`, or an array with the field names as keys, for example `['telephone' => true]`: see [Empty Values](/5/filter-validation/#empty-values).
 
 ```php
 <?php

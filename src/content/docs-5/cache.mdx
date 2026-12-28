@@ -70,6 +70,8 @@ $value = $cache->getMultiple(['my-key1', 'my-key2']);
 $value = $cache->getMultiple(['my-key1', 'my-key2'], 'default');
 ```
 
+<Since v="5.12" type="changed" /> With the `Memory` adapter, `get()` and `getMultiple()` also return `defaultValue` for a key that does not exist. Before 5.12 (5.9 to 5.11), they returned `null` and gave a PHP notice for such a key.
+
 :::info[NOTE]
 <Since v="5.13" type="changed" /> With the Redis adapter, `getMultiple()` uses a single `mget` call to retrieve every key at once, which is more efficient than one round trip per key. Before 5.13, it used one call per key for each adapter, and 5.12 also gave the PHP warning "instanceof expects an object instance".
 
