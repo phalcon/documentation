@@ -1659,7 +1659,7 @@ $manager = new Manager();
 $manager->attach(
     'micro:beforeExecuteRoute',
     function (Event $event, $app) {
-        if ($app->session->get('auth') === false) {
+        if (true === empty($app->session->get('auth'))) {
             $app->flashSession->error(
                 "The user is not authenticated"
             );
@@ -1676,6 +1676,10 @@ $app = new Micro();
 
 $app->setEventsManager($manager);
 ```
+
+If the user did not log in, the session has no key `auth`, and `get()` returns `null`. `empty()` finds this value and also `false`.
+
+The listener runs before each route. If the target of the redirect is a route of the same application, the check must permit this route. If not, the browser gets a redirect without an end. `$app->router->getMatchedRoute()->getPattern()` returns the pattern of the route.
 
 ### Not found example
 
@@ -1736,7 +1740,7 @@ Multiple middleware classes can be attached to each of the above events, and the
 
 $app->before(
     function () use ($app) {
-        if (false === $app['session']->get('auth')) {
+        if (true === empty($app['session']->get('auth'))) {
             $app
                 ->flashSession
                 ->error("The user is not authenticated")
@@ -1758,7 +1762,7 @@ $app->before(
 );
 ```
 
-The code above executes before every route. `stop()` cancels the route execution. If the function returns `false` without `stop()`, the handler still runs. After `stop()`, the application does not send the response, thus the code calls `send()`.
+The code above executes before every route. `stop()` cancels the route execution. If the function returns `false` without `stop()`, the handler still runs. After `stop()`, the application does not send the response, thus the code calls `send()`. If the application has a route `/error`, the check must permit this route, or the browser gets a redirect without an end.
 
 `after` Event
 
@@ -1822,7 +1826,7 @@ Attaching middleware to your application is straightforward using the `before`, 
 
 $app->before(
     function () use ($app) {
-        if (false === $app['session']->get('auth')) {
+        if (true === empty($app['session']->get('auth'))) {
             $app['flashSession']
                 ->error("The user is not authenticated")
             ;
@@ -1849,6 +1853,8 @@ $app->after(
     }
 );
 ```
+
+If the application has a route `/error`, the check must permit this route.
 
 Alternatively, classes can be used and attached to the Events Manager as listeners, providing more flexibility and reducing the bootstrap file size.
 
@@ -2006,9 +2012,9 @@ class FirewallMiddleware implements MiddlewareInterface
         ;
 
         if (true !== in_array($ipAddress, $whitelist)) {
-            $this
+            $application
                 ->response
-                ->redirect('/401')
+                ->setStatusCode(403, 'Forbidden')
                 ->send()
             ;
 
@@ -2037,6 +2043,7 @@ This middleware is executed when the requesting IP is allowed to access our appl
 ```php
 <?php
 
+use Phalcon\Events\Event;
 use Phalcon\Http\Response;
 use Phalcon\Mvc\Micro;
 use Phalcon\Mvc\Micro\MiddlewareInterface;
@@ -2110,10 +2117,10 @@ class RedirectMiddleware implements MiddlewareInterface
         Event $event, 
         Micro $application
     ) {
-        if ('github' === $application->request->getURI()) {
+        if ('/github' === $application->request->getURI()) {
             $application
                 ->response
-                ->redirect('https://github.com')
+                ->redirect('https://github.com', true)
                 ->send()
             ;
 
@@ -2166,13 +2173,17 @@ class CORSMiddleware implements MiddlewareInterface
         Event $event, 
         Micro $application
     ) {
-        if ($application->request->getHeader('ORIGIN')) {
-            $origin = $application
-                ->request
-                ->getHeader('ORIGIN')
-            ;
-        } else {
-            $origin = '*';
+        $origins = [
+            'https://www.example.com',
+        ];
+
+        $origin = $application
+            ->request
+            ->getHeader('ORIGIN')
+        ;
+
+        if (true !== in_array($origin, $origins)) {
+            return true;
         }
 
         $application
@@ -2195,6 +2206,8 @@ class CORSMiddleware implements MiddlewareInterface
                 'true'
             )
         ;
+
+        return true;
     }
 
     /**
@@ -2209,9 +2222,11 @@ class CORSMiddleware implements MiddlewareInterface
 }
 ```
 
+The middleware sends the headers only to the origins in the list. Do not send back each origin that the client sends: with `Access-Control-Allow-Credentials`, each site could then read the responses with the cookies of the user.
+
 ##### Request
 
-This middleware receives a JSON payload and validates it. If the JSON payload is not valid, it halts the execution.
+This middleware receives a JSON payload and validates it. If the JSON payload is not valid, it halts the execution. It does not check a request without a body, for example a `GET` request.
 
 ```php
 <?php
@@ -2240,16 +2255,17 @@ class RequestMiddleware implements MiddlewareInterface
         Event $event, 
         Micro $application
     ) {
-        json_decode(
-            $application
-                ->request
-                ->getRawBody()
-        );
+        $body = $application
+            ->request
+            ->getRawBody()
+        ;
 
-        if (JSON_ERROR_NONE !== json_last_error()) {
+        json_decode($body);
+
+        if ('' !== $body && JSON_ERROR_NONE !== json_last_error()) {
             $application
                 ->response
-                ->redirect('/malformed')
+                ->setStatusCode(400, 'Bad Request')
                 ->send()
             ;
 

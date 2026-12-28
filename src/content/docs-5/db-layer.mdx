@@ -1974,7 +1974,7 @@ $manager->attach(
     function (Event $event, $connection) {
         $sql = $connection->getSQLStatement();
 
-        if (true === preg_match('/DROP|ALTER/i', $sql)) {
+        if (1 === preg_match('/DROP|ALTER/i', $sql)) {
             return false;
         }
 

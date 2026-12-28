@@ -70,7 +70,7 @@ class SessionController extends Controller
 {
     public function loginAction()
     {
-        $login    = $this->request->getPost('login');
+        $login    = $this->request->getPost('login', 'string');
         $password = $this->request->getPost('password');
 
         $user = Users::findFirst(
@@ -82,7 +82,7 @@ class SessionController extends Controller
             ]
         );
 
-        if (false !== $user) {
+        if (null !== $user) {
             $check = $this
                 ->security
                 ->checkHash($password, $user->password);
@@ -100,7 +100,7 @@ class SessionController extends Controller
     public function registerAction()
     {
         $login    = $this->request->getPost('login', 'string');
-        $password = $this->request->getPost('password', 'string');
+        $password = $this->request->getPost('password');
 
         $user = new Users();
 
@@ -117,9 +117,9 @@ class SessionController extends Controller
 The code snippet above is incomplete and **must not be used as is for production applications**
 :::
 
-The `registerAction()` above accepts posted data from the UI. It sanitizes it with the `string` filter and then creates a new `User` model object. It then assigns the passed data to the relevant properties before saving it. Notice that for the password, we use the `hash()` method of the [Phalcon\Encryption\Security][security] component so that we do not save it as plain text in our database.
+The `registerAction()` above accepts posted data from the UI. It sanitizes the login with the `string` filter and then creates a new `User` model object. It does not sanitize the password, because the filter changes characters such as `<` and `"`. It then assigns the passed data to the relevant properties before saving it. Notice that for the password, we use the `hash()` method of the [Phalcon\Encryption\Security][security] component so that we do not save it as plain text in our database.
 
-The `loginAction()` accepts posted data from the UI and then tries to find the user in the database based on the `login` field. If the user does exist, it will use the `checkHash()` method of the [Phalcon\Encryption\Security][security] component, to assess whether the supplied password hashed is the same as the one stored in the database.
+The `loginAction()` accepts posted data from the UI and then tries to find the user in the database based on the `login` field, with the same filter. If the user does exist, it will use the `checkHash()` method of the [Phalcon\Encryption\Security][security] component, to assess whether the supplied password hashed is the same as the one stored in the database.
 
 :::info[NOTE]
 You do not need to hash the supplied password (first parameter) when using `checkHash()` - the component will do that for you.

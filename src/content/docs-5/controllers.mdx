@@ -339,7 +339,7 @@ class InvoicesController extends Controller
     public function beforeExecuteRoute($dispatcher)
     {
         // This is executed before every found action
-        if ($dispatcher->getActionName() === 'save') {
+        if (strtolower($dispatcher->getActiveMethod()) === 'saveaction') {
             $this->flash->error(
                 "You do not have permission to save invoices"
             );
@@ -361,6 +361,8 @@ class InvoicesController extends Controller
     }
 }
 ```
+
+To refuse an action, compare the name of its method, as in this example, and not the name of the action. PHP method names are not case-sensitive, thus the example uses `strtolower()`.
 
 <Since v="5.12" /> Controllers also implement `Phalcon\Events\EventsAwareInterface`, which means you can attach an events manager directly to any controller instance using `setEventsManager()` and retrieve it with `getEventsManager()`:
 

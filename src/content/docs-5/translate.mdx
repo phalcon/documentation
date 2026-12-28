@@ -39,7 +39,7 @@ class UserController extends Controller
         $language = $this->request->getBestLanguage();
         $messages = [];
         
-        $translationFile = 'app/messages/' . basename($language) . '.php';
+        $translationFile = 'app/messages/' . basename((string) $language) . '.php';
 
         if (true !== file_exists($translationFile)) {
             $translationFile = 'app/messages/en.php';
@@ -127,7 +127,7 @@ class Locale extends Injectable
         $language = $this->request->getBestLanguage();
         $messages = [];
         
-        $translationFile = 'app/messages/' . basename($language) . '.php';
+        $translationFile = 'app/messages/' . basename((string) $language) . '.php';
 
         if (true !== file_exists($translationFile)) {
             $translationFile = 'app/messages/en.php';

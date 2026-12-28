@@ -1441,8 +1441,8 @@ $route = $router->add(
 
 $route->beforeMatch(
     function ($uri, $route) {
-        if (true === isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
-            $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest'
+        if (true !== isset($_SERVER['HTTP_X_REQUESTED_WITH']) || 
+            $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest'
         ) {
             return false;
         }
@@ -1558,7 +1558,7 @@ $route = $router->add(
     ]
 );
 
-$route->setHostName('([a-z]+).phalcon.ld');
+$route->setHostName('([a-z]+)\.phalcon\.ld');
 ```
 
 When using groups of routes, you can set the hostname constraints that apply to every route in the group.
