@@ -241,6 +241,8 @@ Adding a [captcha][captcha] to the form is also recommended to completely avoid 
 
 ### Disabling Automatic Token Rotation
 
+<Since v="5.13" />
+
 By default the CSRF token is regenerated on every call to `getToken()` / `getTokenKey()` - a fresh random value is produced and persisted to the session each time a form is rendered. This implements the strict "synchronizer-token" pattern (single-use tokens are more resistant to replay attacks), but it also means that **every form render triggers a session write**.
 
 For applications backed by paid or rate-limited session stores - DynamoDB, Redis-Cluster with per-write billing, remote network sessions - this per-request write can become a non-trivial cost on read-only pages that render a form. To address this, the `Security` component exposes an opt-in mode that suspends automatic regeneration while keeping the protection in place.
@@ -280,7 +282,7 @@ public function loginAction()
 ```
 
 :::note[Note]
-The default (`autoRefresh = true`) is unchanged. If you do not call `setAutoRefresh(false)`, the historical one-time-use behavior is preserved exactly. The new behavior is opt-in.
+The default is `autoRefresh = true`. If you do not call `setAutoRefresh(false)`, each token is for one use only.
 :::
 
 ## Functionality
@@ -367,11 +369,11 @@ Removes the value of the CSRF token and key from the session
 
 **`setAutoRefresh()`**
 
-Toggles automatic regeneration of the CSRF token on every call to `getToken()` / `getTokenKey()`. Defaults to `true` ( rotate on every call - the historical behavior). When set to `false`, existing session values are reused without writing, and a new token is only minted when none is present in the session or when `refreshToken()` is called explicitly. See [Disabling Automatic Token Rotation](#disabling-automatic-token-rotation).
+<Since v="5.13" /> Toggles automatic regeneration of the CSRF token on every call to `getToken()` / `getTokenKey()`. Defaults to `true` (rotate on every call). When set to `false`, existing session values are reused without writing, and a new token is only minted when none is present in the session or when `refreshToken()` is called explicitly. See [Disabling Automatic Token Rotation](#disabling-automatic-token-rotation).
 
 **`refreshToken()`**
 
-Forces the regeneration of the CSRF token and key, writing the new values to the session even when `autoRefresh` has been disabled via `setAutoRefresh(false)`. Useful after a successful login or any other state change where rotating the token is appropriate.
+<Since v="5.13" /> Forces the regeneration of the CSRF token and key, writing the new values to the session even when `autoRefresh` has been disabled via `setAutoRefresh(false)`. Useful after a successful login or any other state change where rotating the token is appropriate.
 
 ## Random
 

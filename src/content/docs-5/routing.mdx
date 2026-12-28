@@ -864,6 +864,8 @@ $router->mount(
 
 ### Loading from Configuration
 
+<Since v="5.13" />
+
 For applications that prefer declarative, data-driven setup, the router can be initialized from an array (or any [ `Phalcon\Config\ConfigInterface`][config-interface] instance). Two entry points are provided: the instance method `Phalcon\Mvc\Router::loadFromConfig()` for composing routes on an existing router, and the [Phalcon\Mvc\Router\RouterFactory][mvc-router-factory] for building a configured router in one step.
 
 This approach keeps route definitions out of bootstrap code, makes them straightforward to load from PHP files, JSON/YAML adapters, or environment-specific sources, and integrates cleanly with IDE refactoring (no string-based service lookups, no broken file-include references).
@@ -874,7 +876,7 @@ The configuration array (or `Config` object) accepts the following top-level key
 
 | Key                  | Type                     | Description                                                                                                                                                                           |
 |----------------------|--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `defaultRoutes`      | `bool`                   | Only honored by `RouterFactory::load()`. When `false`, the two built-in catch-all routes (`/:controller/:action` and `/:controller/:action/:params`) are skipped. Defaults to `true`. |
+| `defaultRoutes`      | `bool`                   | Only honored by `RouterFactory::load()`. When `false`, the two built-in catch-all routes (`/:controller` and `/:controller/:action/:params`) are skipped. Defaults to `true`. |
 | `removeExtraSlashes` | `bool`                   | Calls `Router::removeExtraSlashes()`. When `true`, trailing slashes in the request URI are stripped before matching.                                                                  |
 | `defaults`           | `array`                  | Calls `Router::setDefaults()`. Accepts the same keys as that method: `namespace`, `module`, `controller`, `action`, `params`.                                                         |
 | `notFound`           | `array` or `string`      | Calls `Router::notFound()`. Specifies the controller/action pair used when no route matches.                                                                                          |
@@ -902,7 +904,7 @@ Each entry in `groups` builds a [`Phalcon\Mvc\Router\Group`][mvc-router-group] u
 | `prefix`   | `string`            | No       | URI prefix applied to every route in the group (e.g. `/api/v1`).                             |
 | `hostname` | `string`            | No       | Hostname restriction applied to every route in the group through `Router::mount()`.          |
 | `paths`    | `array` or `string` | No       | Common paths merged into each child route's `paths` (same semantics as `new Group($paths)`). |
-| `routes`   | `array`             | No       | List of route entries in the same shape described above.                                     |
+| `routes`   | `array`             | No       | List of route entries in the same shape described above, but without the key `hostname`.     |
 
 #### Quick Example
 
@@ -1241,7 +1243,7 @@ Both `loadFromConfig()` and `RouterFactory::load()` validate their input and thr
 | A route entry specifies an unsupported `method`         | `Unknown HTTP method '<name>' in route config`                                    |
 | A group entry's `routes` is not an array                | `Group 'routes' must be an array`                                                 |
 | A group route entry is missing `pattern` or `paths`     | `Group route entry is missing 'pattern'` / `Group route entry is missing 'paths'` |
-| A group route entry specifies an unsupported `method`   | `Unknown HTTP method '<name>' in group route config`                              |
+| A group route entry specifies an unsupported `method` <Since v="5.14" type="changed" /> | `Unknown HTTP method '<name>' in route config`. Before 5.14, the message ended with `in group route config` |
 
 ## Matching Routes
 
@@ -1934,6 +1936,8 @@ You can create your own components by implementing the supplied interfaces:
 - [Phalcon\Mvc\Router\GroupInterface][mvc-router-groupinterface]
 - [Phalcon\Mvc\Router\RouteInterface][mvc-router-routeinterface]
 - [Phalcon\Mvc\RouterInterface][mvc-routerinterface]
+
+<Since v="5.13" type="changed" /> `RouterInterface` declares the method `loadFromConfig()`, and your router must have it. Before 5.13, the interface did not have this method.
 
 ## Examples
 

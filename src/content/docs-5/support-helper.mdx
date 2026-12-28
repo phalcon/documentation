@@ -304,7 +304,9 @@ var_dump($result);
 
 `get(array $collection, mixed $index, mixed $defaultValue = null, string $cast = null): mixed`
 
-Gets an array element by key and if it does not exist returns the default. It also allows for casting the returned value to a specific type using `settype` internally
+Gets an array element by key and if it does not exist returns the default. <Since v="5.13" type="changed" /> An element with the value `null` also gives the default. Before 5.13, it gave `null`.
+
+It also allows for casting the returned value to a specific type using `settype` internally
 
 ```php
 <?php

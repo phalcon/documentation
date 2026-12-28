@@ -634,7 +634,7 @@ Register an array of modules present in the application
 public function setDefaultModule(string $defaultModule): AbstractApplication
 ```
 
-Sets the module name to be used if the router does not return a valid module
+Sets the module name to be used if the router does not return a valid module. <Since v="5.13" type="changed" /> `getModuleName()` of the dispatcher also returns this name. Before 5.13, the dispatcher got the empty name from the router.
 
 ## Routes
 

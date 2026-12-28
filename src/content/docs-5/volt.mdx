@@ -566,6 +566,8 @@ The available built-in filters are:
 
 ```
 
+<Since v="5.13" type="changed" /> The string of the `stripslashes` example contains escaped single quotes. Before 5.13, the PHP code of the compiled template had a parse error (see [Literals](#literals)): use double quotes, `"'this is a string'"`.
+
 ## Comments
 
 Comments may also be added to a template using the `{# ... #}` delimiters. All text inside them is ignored in the final output:
@@ -947,7 +949,7 @@ The following literals are supported:
 
 | Filter               | Description                                                        |
 |----------------------|--------------------------------------------------------------------|
-| `'this is a string'` | Text between double quotes or single quotes are handled as strings |
+| `'this is a string'` <Since v="5.13" type="changed" /> | Text between double quotes or single quotes are handled as strings. A string in single quotes can contain an escaped single quote (`\'`). Before 5.13, the PHP code of the compiled template then had a parse error |
 | `100.25`             | Numbers with a decimal part are handled as doubles/floats          |
 | `100`                | Numbers without a decimal part are handled as integers             |
 | `false`              | Constant `false` is the boolean `false` value                      |

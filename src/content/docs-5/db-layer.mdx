@@ -93,7 +93,7 @@ Additional constants are available in the [Phalcon\Db\Column][db-column] object.
 
 **PostgreSQL-specific Column Types**
 
-The constants below describe column types that only have a native definition in PostgreSQL. They are recognized by the `Phalcon\Db\Dialect\Postgresql` dialect; MySQL and SQLite dialects fall back to the `VARCHAR` `default` branch. Choose a portable base type if your schema targets multiple engines.
+<Since v="5.13" /> The constants below describe column types that only have a native definition in PostgreSQL. They are recognized by the `Phalcon\Db\Dialect\Postgresql` dialect; the MySQL and SQLite dialects throw `Phalcon\Db\Exception` for them. Choose a portable base type if your schema targets multiple engines.
 
 | Type             | PostgreSQL keyword | Description                                   |
 |------------------|--------------------|-----------------------------------------------|
@@ -110,7 +110,7 @@ The constants below describe column types that only have a native definition in 
 
 **Spatial Column Types**
 
-The constants below describe spatial types defined natively by MySQL (5.7+) and through the PostGIS extension on PostgreSQL. SQLite has no native spatial type and the SQLite dialect leaves these constants in the `default` branch.
+<Since v="5.13" /> The constants below describe spatial types defined natively by MySQL (5.7+) and through the PostGIS extension on PostgreSQL. SQLite has no native spatial type and the SQLite dialect throws `Phalcon\Db\Exception` for these constants.
 
 | Type                      | DDL keyword          | Description                                  |
 |---------------------------|----------------------|----------------------------------------------|
@@ -407,11 +407,12 @@ Returns the first row in an SQL query result
 
 ```php
 public function forUpdate(
-    string $sqlQuery
+    string $sqlQuery,
+    string $modifier = ""
 ): string
 ```
 
-Returns a SQL modified with a FOR UPDATE clause
+Returns a SQL modified with a FOR UPDATE clause. <Since v="5.13" /> The method has the parameter `$modifier` (see [Row Locking](#row-locking)).
 
 ```php
 public function getColumnDefinition(
@@ -642,11 +643,12 @@ Rollbacks given savepoint
 
 ```php
 public function sharedLock(
-    string $sqlQuery
+    string $sqlQuery,
+    string $modifier = ""
 ): string
 ```
 
-Returns a SQL modified with a LOCK IN SHARE MODE clause
+Returns a SQL modified with a LOCK IN SHARE MODE clause. <Since v="5.13" /> The method has the parameter `$modifier` (see [Row Locking](#row-locking)).
 
 ```php
 public function setNestedTransactionsWithSavepoints(
@@ -2296,15 +2298,15 @@ The `createTable` method accepts an associative array describing the table. Colu
 | Option             | Description                                                                                                                                                                              | Optional |
 |--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------:|
 | `after`            | Column must be placed after indicated column                                                                                                                                             |   Yes    |
-| `array`            | `true` marks a PostgreSQL array column (e.g. `INTEGER[]`). MySQL and SQLite ignore the flag                                                                                              |   Yes    |
+| `array` <Since v="5.13" /> | `true` marks a PostgreSQL array column (e.g. `INTEGER[]`). MySQL and SQLite ignore the flag                                                                                              |   Yes    |
 | `autoIncrement`    | Set whether this column will be auto-incremented by the database. Only one column in the table can have this attribute                                                                   |   Yes    |
 | `bind`             | One of the `BIND_TYPE_*` constants telling how the column must be bound before saving it                                                                                                 |   Yes    |
 | `comment`          | Column comment string (rendered as a `COMMENT` clause on MySQL and `COMMENT ON COLUMN` on PostgreSQL)                                                                                    |   Yes    |
-| `default`          | Default value. Accepts a scalar (quoted), `'CURRENT_TIMESTAMP'` / `'NULL'` keywords (unquoted), or a `Phalcon\Db\RawValue` instance (emitted verbatim - see *Default value expressions*) |   Yes    |
+| `default` <Since v="5.13" type="changed" /> | Default value. Accepts a scalar (quoted), `'CURRENT_TIMESTAMP'` / `'NULL'` keywords (unquoted), or a `Phalcon\Db\RawValue` instance (emitted verbatim - see *Default value expressions*). Before 5.13, a `RawValue` instance was used as a plain string |   Yes    |
 | `first`            | Column must be placed at first position in the column order                                                                                                                              |   Yes    |
-| `generated`        | SQL expression for a generated/computed column. When set, `default` and `autoIncrement` are not allowed                                                                                  |   Yes    |
-| `generationStored` | `true` emits `STORED`, `false` (default) emits `VIRTUAL`. Only meaningful with `generated`. PostgreSQL always emits `STORED`                                                             |   Yes    |
-| `invisible`        | `true` declares an INVISIBLE column (MySQL 8.0.23+). PostgreSQL and SQLite ignore the flag                                                                                               |   Yes    |
+| `generated` <Since v="5.13" /> | SQL expression for a generated/computed column. When set, `default` and `autoIncrement` are not allowed                                                                                  |   Yes    |
+| `generationStored` <Since v="5.13" /> | `true` emits `STORED`, `false` (default) emits `VIRTUAL`. Only meaningful with `generated`. PostgreSQL always emits `STORED`                                                             |   Yes    |
+| `invisible` <Since v="5.13" /> | `true` declares an INVISIBLE column (MySQL 8.0.23+). PostgreSQL and SQLite ignore the flag                                                                                               |   Yes    |
 | `notNull`          | Column cannot store null values                                                                                                                                                             |   Yes    |
 | `primary`          | `true` if the column is part of the table's primary key                                                                                                                                  |   Yes    |
 | `scale`            | `DECIMAL` or `NUMBER` columns maybe have a scale to specify how many decimals should be stored                                                                                           |   Yes    |
@@ -2329,7 +2331,7 @@ The associative array passed in `createTable()` can have the following keys:
 | `columns`    | An array with columns defined with [Phalcon\Db\Column][db-column]                         |    No    |
 | `indexes`    | An array with indexes defined with [Phalcon\Db\Index][db-index]                           |   Yes    |
 | `references` | An array with references (foreign keys) defined with [Phalcon\Db\Reference][db-reference] |   Yes    |
-| `checks`     | An array with CHECK constraints defined with `Phalcon\Db\Check` - see *CHECK constraints* |   Yes    |
+| `checks` <Since v="5.13" /> | An array with CHECK constraints defined with `Phalcon\Db\Check` - see *CHECK constraints* |   Yes    |
 | `options`    | An array with database-specific creation options (`TABLE_COMMENT` - see *Table Comments*) |   Yes    |
 
 ### Alter
@@ -2403,6 +2405,8 @@ The following sections document column, index, and query features available acro
 
 ### Generated Columns
 
+<Since v="5.13" />
+
 A generated (computed) column derives its value from an SQL expression evaluated on every row.
 
 - MySQL 5.7+ supports both `VIRTUAL` and `STORED` generated columns
@@ -2444,7 +2448,7 @@ A `Phalcon\Db\Column` with `generated` set rejects `default` and `autoIncrement`
 
 ### Default Value Expressions
 
-Default values that are not plain scalars - for example MySQL 8.0.13+ `DEFAULT (UUID())`, PostgreSQL `DEFAULT gen_random_uuid()`, or SQLite 3.31+ `DEFAULT strftime('%s','now')` - must be wrapped in `Phalcon\Db\RawValue` so the dialect emits them verbatim instead of quoting:
+<Since v="5.13" type="changed" /> Default values that are not plain scalars - for example MySQL 8.0.13+ `DEFAULT (UUID())`, PostgreSQL `DEFAULT gen_random_uuid()`, or SQLite 3.31+ `DEFAULT strftime('%s','now')` - must be wrapped in `Phalcon\Db\RawValue` so the dialect emits them verbatim instead of quoting. Before 5.13, the dialects used a `RawValue` as a plain string, and quoted it. Only the PostgreSQL dialect did not quote it for the numeric types.
 
 ```php
 <?php
@@ -2464,7 +2468,7 @@ $id = new Column(
 );
 ```
 
-Plain scalar values, the keywords `NULL` / `CURRENT_TIMESTAMP`, and numeric values continue to behave as before. The `RawValue` path is required only when the default is an SQL expression.
+The `RawValue` path is required only when the default is an SQL expression.
 
 ### Reading Column Defaults on MariaDB
 
@@ -2505,6 +2509,8 @@ MariaDB releases before 10.2.7 do not quote literal defaults at all. Those value
 
 ### Invisible Columns (MySQL 8.0.23+)
 
+<Since v="5.13" />
+
 An `INVISIBLE` column is hidden from `SELECT *` expansion but can still be referenced explicitly. It is useful when phasing a legacy column out of read paths before dropping it.
 
 ```php
@@ -2529,6 +2535,8 @@ The MySQL dialect emits `INVISIBLE` immediately after the `NOT NULL` / `NULL` cl
 
 ### Array Columns (PostgreSQL)
 
+<Since v="5.13" />
+
 PostgreSQL allows any base type to be declared as an array (e.g. `INTEGER[]`, `TEXT[]`, `INET[]`).
 
 ```php
@@ -2552,6 +2560,8 @@ $connection->addColumn('articles', null, $tags);
 `Column::isArray()` reports the flag. MySQL and SQLite dialects ignore it. `Phalcon\Db\Adapter\Pdo\Postgresql::describeColumns()` reverse-engineers the flag when `information_schema.columns.data_type` reports `ARRAY`.
 
 ### Spatial / Geometry Columns
+
+<Since v="5.13" />
 
 Eight spatial types are exposed via dedicated `Column::TYPE_*` constants - see the *Spatial Column Types* table earlier in this document.
 
@@ -2588,7 +2598,7 @@ $connection->createTable(
 );
 ```
 
-MySQL recognizes the keywords natively from 5.7. PostgreSQL needs the PostGIS extension installed. SQLite has no native spatial support and falls through to `VARCHAR` for these constants.
+MySQL recognizes the keywords natively from 5.7. PostgreSQL needs the PostGIS extension installed. SQLite has no native spatial support, and its dialect throws `Phalcon\Db\Exception` for these constants.
 
 When selecting a spatial column directly, the underlying engine returns the raw WKB byte string. Project a server-side conversion in the SELECT to receive a usable representation:
 
@@ -2621,6 +2631,8 @@ echo $point->toWkt();   // POINT(1 2)
 <Since v="5.14" /> Models hydrate spatial columns into these objects on read when `orm.cast_on_hydrate` is enabled. See [Spatial Column Hydration](/5/db-models/) in the models documentation.
 
 ### CHECK Constraints
+
+<Since v="5.13" />
 
 A `CHECK` constraint enforces a boolean SQL predicate on every row of a table; rows that fail the predicate are rejected at `INSERT` / `UPDATE` time.
 
@@ -2687,9 +2699,11 @@ Reverse-engineering of CHECK constraints from `information_schema.CHECK_CONSTRAI
 
 ### Advanced Index Features
 
+<Since v="5.13" />
+
 #### Definition-Array Constructor
 
-The `Phalcon\Db\Index` constructor now accepts either the legacy positional form or a definition-array form. The definition-array form is required to opt in to invisible / descending / partial / functional / concurrent indexes:
+The `Phalcon\Db\Index` constructor accepts either the legacy positional form or a definition-array form. The definition-array form is required to opt in to invisible / descending / partial / functional / concurrent indexes:
 
 ```php
 <?php
@@ -2840,7 +2854,7 @@ MySQL and SQLite have no equivalent feature and silently ignore the flag.
 
 ### Row Locking
 
-The `forUpdate()` and `sharedLock()` SQL transformers accept an optional second argument that appends a row-lock disposition keyword. Use the constants on `Phalcon\Contracts\Db\Dialect` (also reachable as `Phalcon\Db\Dialect::LOCK_*` via inheritance):
+<Since v="5.13" /> The `forUpdate()` and `sharedLock()` SQL transformers accept an optional second argument that appends a row-lock disposition keyword. Use the constants on `Phalcon\Contracts\Db\Dialect` (also reachable as `Phalcon\Db\Dialect::LOCK_*` via inheritance):
 
 | Constant                    | Keyword       | Behavior                                   |
 |-----------------------------|---------------|--------------------------------------------|
@@ -2877,10 +2891,12 @@ $rows = $connection->fetchAll(
 `sharedLock()` emits:
 
 - **MySQL** - `<sql> LOCK IN SHARE MODE` (modifier ignored)
-- **PostgreSQL** - `<sql> FOR SHARE [NOWAIT|SKIP LOCKED]`
+- **PostgreSQL** - `<sql> FOR SHARE [NOWAIT|SKIP LOCKED]` <Since v="5.13" type="changed" /> Before 5.13, `<sql>` unchanged
 - **SQLite** - `<sql>` unchanged
 
 ### Upserts - `ON CONFLICT DO UPDATE`
+
+<Since v="5.13" />
 
 PostgreSQL 9.5+ and SQLite 3.24+ accept the SQL-standard `ON CONFLICT (col) DO UPDATE SET other = excluded.other` upsert syntax. Use `onConflictUpdate()` on the dialect or adapter to append the clause to an existing `INSERT` statement:
 
@@ -2910,6 +2926,8 @@ Passing an empty `conflictColumns` or `updateColumns` array throws.
 
 ### `RETURNING` Clauses
 
+<Since v="5.13" />
+
 PostgreSQL and SQLite 3.35+ allow `INSERT` / `UPDATE` / `DELETE` to return rows. `returning()` on the dialect or adapter appends the clause:
 
 ```php
@@ -2932,6 +2950,8 @@ $row = $connection->fetchOne($withReturning);
 `Phalcon\Db\Dialect\Mysql::returning()` throws (no `RETURNING` construct). An empty `columns` array throws on every dialect.
 
 ### Materialized Views (PostgreSQL)
+
+<Since v="5.13" />
 
 A materialized view caches the result of a query as a real table; you control when it is refreshed.
 
@@ -3007,7 +3027,7 @@ The predicates are declared on `Phalcon\Db\Dialect` with defaults matching the b
 
 ### SQLite `DROP COLUMN`
 
-SQLite 3.35+ supports `ALTER TABLE ... DROP COLUMN ...` natively. `Phalcon\Db\Dialect\Sqlite::dropColumn()` now emits the statement (previously it threw unconditionally). On older SQLite versions the server itself rejects the statement at execution time.
+<Since v="5.13" type="changed" /> SQLite 3.35+ supports `ALTER TABLE ... DROP COLUMN ...` natively, and `Phalcon\Db\Dialect\Sqlite::dropColumn()` emits the statement. On older SQLite versions the server itself rejects the statement at execution time. Before 5.13, `dropColumn()` always threw `Phalcon\Db\Exception` with SQLite.
 
 ```php
 <?php
@@ -3016,7 +3036,7 @@ $connection->dropColumn('events', null, 'legacy_payload');
 // ALTER TABLE "events" DROP COLUMN "legacy_payload"
 ```
 
-`addPrimaryKey()`, `dropPrimaryKey()`, `modifyColumn()`, `addForeignKey()`, `dropForeignKey()`, `addCheck()`, and `dropCheck()` continue to throw on SQLite because of genuine engine limitations (table rebuild required).
+`addPrimaryKey()`, `dropPrimaryKey()`, `modifyColumn()`, `addForeignKey()`, `dropForeignKey()`, `addCheck()`, and `dropCheck()` throw on SQLite because of genuine engine limitations (table rebuild required).
 
 ### Table Comments
 
@@ -3070,7 +3090,9 @@ Comment values are escaped by doubling single quotes; the PostgreSQL `COMMENT ON
 
 ## The `Phalcon\Contracts\Db` Namespace
 
-The Db layer interfaces have been promoted to a new `Phalcon\Contracts\Db` namespace as part of an ongoing migration to a canonical contracts package. The new contracts are:
+<Since v="5.13" />
+
+The Db layer interfaces have been promoted to the `Phalcon\Contracts\Db` namespace as part of an ongoing migration to a canonical contracts package. The contracts are:
 
 | Contract                               | Replaces                              |
 |----------------------------------------|---------------------------------------|
@@ -3082,7 +3104,7 @@ The Db layer interfaces have been promoted to a new `Phalcon\Contracts\Db` names
 | `Phalcon\Contracts\Db\Reference`       | `Phalcon\Db\ReferenceInterface`       |
 | `Phalcon\Contracts\Db\Result`          | `Phalcon\Db\ResultInterface`          |
 
-The legacy `Phalcon\Db\*Interface` types are kept as thin `@deprecated` extensions of the contracts so existing typehints (`function fooBar(ColumnInterface $col)`) and implementations (`class MyColumn implements ColumnInterface`) continue to work unchanged.
+The legacy `Phalcon\Db\*Interface` types are kept as thin `@deprecated` extensions of the contracts so existing typehints (`function fooBar(ColumnInterface $col)`) and implementations (`class MyColumn implements ColumnInterface`) continue to work unchanged. The dialect and adapter interfaces are an exception: `forUpdate()` and `sharedLock()` have the second parameter `string $modifier = ""`, thus a custom dialect or adapter that declares these methods must also have it.
 
 For new code prefer typehinting against the contracts:
 
@@ -3101,7 +3123,7 @@ function describe(Column $column): string
 }
 ```
 
-A small number of methods that landed in this release are intentionally **not** declared on the contracts in the v5 / v6 line - they would be a breaking change for third-party implementors. They are documented in the class-level `@todo v7` block on each contract and are reachable on the concrete classes:
+A small number of methods that are also new in 5.13 are intentionally **not** declared on the contracts in the v5 / v6 line - they would be a breaking change for third-party implementors. They are documented in the class-level `@todo v7` block on each contract and are reachable on the concrete classes:
 
 - `Phalcon\Db\Column`: `getGenerationExpression()`, `isArray()`, `isGenerated()`, `isGenerationStored()`, `isInvisible()`
 - `Phalcon\Db\Index`: `getDirections()`, `getWhere()`, `isConcurrent()`, `isInvisible()`

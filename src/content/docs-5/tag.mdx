@@ -1704,6 +1704,8 @@ echo Tag::hasValue('framework'); // 'true'
 
 [Phalcon\Tag][tag] automatically escapes text supplied for its helpers. If your application requires it, you can disable automatic escaping by using `setAutoEscape()`.
 
+<Since v="5.13" type="changed" /> `select()` and `selectStatic()` escape the text of the options that come from an array, also when automatic escaping is off. Before 5.13, they did not escape this text: do not give them text from a user without your own escaping.
+
 ```php
 <?php
 

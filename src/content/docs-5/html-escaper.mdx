@@ -8,7 +8,7 @@ Websites and web applications are vulnerable to [XSS][xss] attacks and although 
 
 We designed this component based on the [XSS (Cross-Site Scripting) Prevention Cheat Sheet][xss_cheat_sheet] created by the [OWASP][owasp]. Additionally, this component relies on [mbstring][mbstring] to support almost any charset.
 
-[Phalcon\Html\Escaper][escaper] is a façade over five per-context escapers, each living in the `Phalcon\Html\Escaper` namespace:
+<Since v="5.13" /> [Phalcon\Html\Escaper][escaper] is a façade over five per-context escapers, each living in the `Phalcon\Html\Escaper` namespace:
 
 | Class                                             | Used by        |
 |---------------------------------------------------|----------------|
@@ -18,7 +18,7 @@ We designed this component based on the [XSS (Cross-Site Scripting) Prevention C
 | [Phalcon\Html\Escaper\JsEscaper][js-esc]          | `js()`         |
 | [Phalcon\Html\Escaper\UrlEscaper][url-esc]        | `url()`        |
 
-All five extend [Phalcon\Html\Escaper\AbstractEscaper][abstract-esc], which carries the encoding/flags/double-encode state. The façade exposes `getXxxEscaper()` and `setXxxEscaper()` accessors so individual contexts can be swapped without subclassing the façade itself. The legacy `setEncoding()`, `setFlags()`, and `setDoubleEncode()` setters fan out to all sub-escapers automatically, so existing code keeps working.
+<Since v="5.13" /> All five extend [Phalcon\Html\Escaper\AbstractEscaper][abstract-esc], which carries the encoding/flags/double-encode state. The façade exposes `getXxxEscaper()` and `setXxxEscaper()` accessors so individual contexts can be swapped without subclassing the façade itself. The legacy `setEncoding()`, `setFlags()`, and `setDoubleEncode()` setters fan out to all sub-escapers automatically, so existing code keeps working.
 
 To illustrate how this component works and why it is important, consider the following example:
 
@@ -300,6 +300,8 @@ $escaper->setFlags(ENT_XHTML);
 
 ## Per-Context Escapers
 
+<Since v="5.13" />
+
 Each method on [Phalcon\Html\Escaper][escaper] delegates to a dedicated sub-escaper. You can read the current sub-escaper, replace it with a custom subclass, or use it directly without going through the façade.
 
 ### Accessing a Sub-Escaper
@@ -334,7 +336,7 @@ use Phalcon\Html\Escaper\HtmlEscaper as PhalconHtmlEscaper;
 
 class LoggingHtmlEscaper extends PhalconHtmlEscaper
 {
-    public function escape(string $input): string
+    public function escape(?string $input = null): string
     {
         error_log('Escaping HTML: ' . $input);
 

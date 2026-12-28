@@ -181,7 +181,7 @@ echo $session->userId;
 
 ### Has
 
-You can use `has()` to check whether a particular element is stored in your session. The component also supports the magic `__isset`, allowing you to use PHP's `isset()` method if you want.
+You can use `has()` to check whether a particular element is stored in your session. The component also supports the magic `__isset`, allowing you to use PHP's `isset()` method if you want. <Since v="5.13" type="changed" /> The two return `false` for an element with the value `null`. Before 5.13, they returned `true` for it.
 
 ```php
 <?php

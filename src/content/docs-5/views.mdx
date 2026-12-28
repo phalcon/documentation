@@ -137,7 +137,7 @@ Gets the name of the action rendered
 public function getActiveRenderPath(): string | array
 ```
 
-Returns the path (or paths) of the views that are currently rendered
+Returns the path (or paths) of the views that are currently rendered. <Since v="5.13" type="changed" /> It returns a string for one path. It returns an array only for a view that was not found, when there is more than one views directory or engine. Before 5.13, it always returned a string (the first path) with one views directory, and always an array with more than one.
 
 ```php
 public function getBasePath(): string

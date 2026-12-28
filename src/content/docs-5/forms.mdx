@@ -199,9 +199,9 @@ Binds data to the entity. The first parameter `data` is an array of key/values. 
 
 The `bind` method takes the first array (e.g. `$_POST`) and an entity object (e.g. `Invoices`). It loops through the array and if it finds an array key that exists in the form, it applies the necessary filters (defined in the form) to the value of the array. After that, it checks the entity object (`Invoices`) and assigns this value to any property that matches the array key. If a method exists as a setter with the same name as an array key, it will be called first (i.e. `name` -> `setName()`). This method allows us to quickly filter input and assign this input to the passed entity object.
 
-When the data key does not match any registered form-element identifier directly, `bind()` will fall back to scanning the registered elements for one whose HTML `name` attribute matches the data key. This makes it possible to register multiple `Radio` elements under distinct identifiers (`r0`, `r1`) that share the same HTML `name` (`status`) and still have the value posted under `status` bind correctly. See the [Radios](#radios) section for details.
+<Since v="5.13" type="changed" /> When the data key does not match any registered form-element identifier directly, `bind()` will fall back to scanning the registered elements for one whose HTML `name` attribute matches the data key. This makes it possible to register multiple `Radio` elements under distinct identifiers (`r0`, `r1`) that share the same HTML `name` (`status`) and still have the value posted under `status` bind correctly. See the [Radios](#radios) section for details. Before 5.13, `bind()` ignored such a data key.
 
-For `Check` elements, browsers omit unchecked checkboxes from the submitted payload, which previously left the entity property untouched. Calling [`Check::setUncheckedValue($value)`](#checkboxes) opts the element into an "unchecked default": when the element's key is missing from the bind payload, `bind()` injects `$value` so it flows through whitelist, filters, and entity setters exactly like a submitted value. Elements without an explicit `setUncheckedValue()` preserve the previous behavior (entity untouched).
+For `Check` elements, browsers omit unchecked checkboxes from the submitted payload, which leaves the entity property untouched. <Since v="5.13" /> Calling [`Check::setUncheckedValue($value)`](#checkboxes) opts the element into an "unchecked default": when the element's key is missing from the bind payload, `bind()` injects `$value` so it flows through whitelist, filters, and entity setters exactly like a submitted value.
 
 ```php
 <?php
@@ -399,7 +399,7 @@ public function load(
 ): Form
 ```
 
-Loads elements into the form from a [Phalcon\Contracts\Forms\Schema][forms-schema] source. The schema returns a list of element definitions (each an associative array with at least `type` and `name`); the [Phalcon\Forms\FormsLocator][forms-formslocator] resolves the `type` string to an element factory. Optional keys per definition are `label`, `default`, `attributes`, `options`, `filters`, and `validators`. See the [Loading Forms from Schema](#loading-forms-from-schema) section for full examples.
+<Since v="5.13" /> Loads elements into the form from a [Phalcon\Contracts\Forms\Schema][forms-schema] source. The schema returns a list of element definitions (each an associative array with at least `type` and `name`); the [Phalcon\Forms\FormsLocator][forms-formslocator] resolves the `type` string to an element factory. Optional keys per definition are `label`, `default`, `attributes`, `options`, `filters`, and `validators`. See the [Loading Forms from Schema](#loading-forms-from-schema) section for full examples.
 
 ```php
 public function label(
@@ -791,7 +791,7 @@ Phalcon provides a set of built-in elements to use in your forms, all these elem
 | Name                                                         | Description                                                  |
 |--------------------------------------------------------------|--------------------------------------------------------------|
 | [Phalcon\Forms\Element\Check][forms-element-check]           | Generate `input[type=checkbox]` elements                     |
-| [Phalcon\Forms\Element\CheckGroup][forms-element-checkgroup] | Generate multiple `input[type=checkbox]` rendered as a group |
+| [Phalcon\Forms\Element\CheckGroup][forms-element-checkgroup] <Since v="5.13" /> | Generate multiple `input[type=checkbox]` rendered as a group |
 | [Phalcon\Forms\Element\Date][forms-element-date]             | Generate `input[type=date]` elements                         |
 | [Phalcon\Forms\Element\Email][forms-element-email]           | Generate `input[type=email]` elements                        |
 | [Phalcon\Forms\Element\File][forms-element-file]             | Generate `input[type=file]` elements                         |
@@ -799,7 +799,7 @@ Phalcon provides a set of built-in elements to use in your forms, all these elem
 | [Phalcon\Forms\Element\Numeric][forms-element-numeric]       | Generate `input[type=number]` elements                       |
 | [Phalcon\Forms\Element\Password][forms-element-password]     | Generate `input[type=password]` elements                     |
 | [Phalcon\Forms\Element\Radio][forms-element-radio]           | Generate `radio` elements                                    |
-| [Phalcon\Forms\Element\RadioGroup][forms-element-radiogroup] | Generate multiple `input[type=radio]` rendered as a group    |
+| [Phalcon\Forms\Element\RadioGroup][forms-element-radiogroup] <Since v="5.13" /> | Generate multiple `input[type=radio]` rendered as a group    |
 | [Phalcon\Forms\Element\Select][forms-element-select]         | Generate `select` elements based on choices                  |
 | [Phalcon\Forms\Element\Submit][forms-element-submit]         | Generate `input[type=submit]` elements                       |
 | [Phalcon\Forms\Element\Text][forms-element-text]             | Generate `input[type=text]` elements                         |
@@ -812,13 +812,15 @@ For more information regarding HTML elements, you can check our [TagFactory docu
 :::
 
 :::warning[WARNING]
-The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now use the `Phalcon\Html\Helper\Input\Checkbox` and `Phalcon\Html\Helper\Input\Radio` respectively. The classes use `checked` and `unchecked` parameters to set the state of each control. If the `checked` parameter is identical to the `$value` then the control will be checked. If the `unchecked` parameter is present, it will be set if the `$value` is not the same as the `checked` parameter. [more][tagfactory]
+The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now use the `Phalcon\Html\Helper\Input\Checkbox` and `Phalcon\Html\Helper\Input\Radio` respectively. The classes use `checked` and `unchecked` parameters to set the state of each control. <Since v="5.13" type="changed" /> If the `checked` parameter is equal (`==`) to the `$value` then the control will be checked. If the `unchecked` parameter is present, it will be set if the `$value` is not the same as the `checked` parameter. Before 5.13, the `checked` parameter had to be identical (`===`) to the `$value`. [more][tagfactory]
 :::
 
 The [Phalcon\Forms\Element\Select][forms-element-select] supports the `useEmpty` option to enable the use of a blank element within the list of available options. The options `emptyText` and `emptyValue` are optional, which allow you to customize, respectively, the text and the value of the empty element
 
+<Since v="5.13" type="changed" /> The element escapes the text of the options that come from an array. Before 5.13, it did not escape this text: do not give it text from a user without your own escaping.
+
 :::info[NOTE]
-`Phalcon\Forms\Element\Select::render()` delegates to `Phalcon\Tag\Select::selectField()` for backwards compatibility with multiselect (`array` values). The newer `Phalcon\Html\Helper\Input\Select` only supports a single selected value and is not used by `Forms\Element\Select` directly. If you need optgroup support or per-option attributes, use `TagFactory`'s `inputSelect` helper with `fromData()` and `SelectDataInterface` instead.
+`Phalcon\Forms\Element\Select::render()` delegates to `Phalcon\Tag\Select::selectField()` for backwards compatibility with multiselect (`array` values). The newer `Phalcon\Html\Helper\Input\Select` only supports a single selected value and is not used by `Forms\Element\Select` directly. If you need optgroup support or per-option attributes, use `TagFactory`'s `inputSelect` helper instead. <Since v="5.13" /> A `SelectData` provider for `fromData()` can give both.
 :::
 
 You can also create your own elements by extending the [Phalcon\Forms\Element\AbstractElement][forms-element-abstractelement] abstract class.
@@ -864,8 +866,8 @@ These names correspond to getters in the `Form` object or are properties coming 
 
 A radio element represents a group of options where only one option can be selected. Phalcon offers two ways to model this:
 
-1. **`Phalcon\Forms\Element\RadioGroup`** - recommended for new code. A single form-element entry that renders all options at once and binds cleanly under the field name. See [Radio groups](#radio-groups) below.
-2. **Multiple `Phalcon\Forms\Element\Radio` elements** - one element per button, registered under distinct identifiers ( `r0`, `r1`, ...) but sharing the same HTML `name`. Useful when you need fine-grained control over the individual buttons. `Form::bind()` handles this layout correctly out of the box and does not require a hidden-field workaround.
+1. <Since v="5.13" /> **`Phalcon\Forms\Element\RadioGroup`** - recommended for new code. A single form-element entry that renders all options at once and binds cleanly under the field name. See [Radio groups](#radio-groups) below.
+2. **Multiple `Phalcon\Forms\Element\Radio` elements** - one element per button, registered under distinct identifiers ( `r0`, `r1`, ...) but sharing the same HTML `name`. Useful when you need fine-grained control over the individual buttons. <Since v="5.13" type="changed" /> `Form::bind()` handles this layout correctly out of the box and does not require a hidden-field workaround. Before 5.13, `bind()` did not write the posted value to the entity.
 
 One thing to note when using the individual-element approach is that the first constructor argument (the *form-element identifier*) is not the same as the HTML `name` attribute. The identifier is how you reference the element on the form object (`$form->get('r0')`); the HTML `name` lives in the attributes array and is what the browser submits in `$_POST`.
 
@@ -940,7 +942,7 @@ or when using Volt:
 {{ form.get('second-dt-radio').label(['class' : 'control-label']) }}
 ```
 
-When the form is posted as `dateRange=2`, `Form::bind()` resolves the `dateRange` key by HTML `name` attribute, picks the first registered `Radio` element that declares that name, applies any configured filters, and assigns `'2'` to the matching entity property (or setter) named `dateRange`:
+<Since v="5.13" type="changed" /> When the form is posted as `dateRange=2`, `Form::bind()` resolves the `dateRange` key by HTML `name` attribute, picks the first registered `Radio` element that declares that name, applies any configured filters, and assigns `'2'` to the matching entity property (or setter) named `dateRange`. Before 5.13, the entity did not get the value.
 
 ```php
 <?php
@@ -953,6 +955,8 @@ echo $entity->dateRange;
 ```
 
 ### Radio groups
+
+<Since v="5.13" />
 
 `Phalcon\Forms\Element\RadioGroup` represents the whole radio group as a single form element, so registration, rendering, and binding all happen under one name. The constructor accepts the field name, an array of options ( `value => label`), and optional shared HTML attributes:
 
@@ -1018,7 +1022,7 @@ echo $entity->dateRange;
 
 ### Checkboxes
 
-The `Phalcon\Forms\Element\Check` element renders a single checkbox. Browsers do not submit unchecked checkboxes, so by default the entity property is left untouched on `bind()`. To opt the element into resetting the entity property to a specific value when the checkbox is missing from the payload, register an "unchecked value":
+The `Phalcon\Forms\Element\Check` element renders a single checkbox. Browsers do not submit unchecked checkboxes, so by default the entity property is left untouched on `bind()`. <Since v="5.13" /> To opt the element into resetting the entity property to a specific value when the checkbox is missing from the payload, register an "unchecked value":
 
 ```php
 <?php
@@ -1048,7 +1052,7 @@ $form->bind([], $entity);
 echo $entity->newsletter; // 0
 ```
 
-`Check` exposes three methods for the opt-in:
+<Since v="5.13" /> `Check` exposes three methods for the opt-in:
 
 ```php
 public function setUncheckedValue(mixed $value): Check
@@ -1056,11 +1060,13 @@ public function getUncheckedValue(): mixed
 public function hasUncheckedValue(): bool
 ```
 
-The injected value flows through the regular `bind()` pipeline: whitelist filtering, configured `setFilters()` filters, setter detection on the entity, and the `phalcon.form.strict_entity_property_check` ini setting all apply. Elements that never call `setUncheckedValue()` keep the legacy behavior (entity unchanged on missing key).
+The injected value flows through the regular `bind()` pipeline: whitelist filtering, configured `setFilters()` filters, setter detection on the entity, and the `phalcon.form.strict_entity_property_check` ini setting all apply. For elements that never call `setUncheckedValue()`, a missing key does not change the entity.
 
 ### Checkbox groups
 
-`Phalcon\Forms\Element\CheckGroup` renders a set of related checkboxes that all share the same HTML name. The field name is automatically suffixed with `[]` (unless it already contains `[`), so PHP collects the checked values into an array on submission:
+<Since v="5.13" />
+
+`Phalcon\Forms\Element\CheckGroup` renders a set of related checkboxes that all share the same HTML name. The field name is automatically suffixed with `[]` (unless it already contains `[`), so PHP collects the checked values into an array on submission. The form uses the name with the suffix as the identifier of the element:
 
 ```php
 <?php
@@ -1080,7 +1086,7 @@ $form->add(
     )
 );
 
-echo $form->render('roles');
+echo $form->render('roles[]');
 // <input type="checkbox" id="roles_admin"  name="roles[]" value="admin">
 // <label for="roles_admin">Administrator</label>
 // <input type="checkbox" id="roles_editor" name="roles[]" value="editor">
@@ -1089,7 +1095,7 @@ echo $form->render('roles');
 // <label for="roles_viewer">Viewer</label>
 ```
 
-Selected values are passed as an array (or scalar coerced into one) via the form's entity or default value. Per-option attributes follow the same `[label, ...attrs]` map as `RadioGroup`:
+Selected values are passed as an array (or scalar coerced into one) via the default value of the element (`setDefault()`). Per-option attributes follow the same `[label, ...attrs]` map as `RadioGroup`:
 
 ```php
 $form->add(
@@ -1395,6 +1401,8 @@ class ContactForm extends Form
 
 ## Loading Forms from Schema
 
+<Since v="5.13" />
+
 Forms can be built declaratively from a list of element definitions instead of being hand-assembled in PHP. The declarative pipeline has three pieces:
 
 1. A [Phalcon\Contracts\Forms\Schema][forms-schema] implementation that produces the definitions (PHP array, JSON, YAML, ...).
@@ -1648,7 +1656,7 @@ If `getElement()` or `get()` receives an unknown name, a [Phalcon\Forms\Exceptio
 
 ## Manager
 
-This component provides the [Phalcon\Forms\Manager][forms-manager] that can be used by the developer to register forms and access them via the service locator. The constructor accepts an optional [FormsLocator][forms-formslocator]; when omitted, a default locator is instantiated internally:
+This component provides the [Phalcon\Forms\Manager][forms-manager] that can be used by the developer to register forms and access them via the service locator. <Since v="5.13" /> The constructor accepts an optional [FormsLocator][forms-formslocator]; when omitted, a default locator is instantiated internally:
 
 ```php
 <?php
@@ -1682,7 +1690,7 @@ $container->set(
 );
 ```
 
-The locator can be retrieved with `getLocator()`:
+<Since v="5.13" /> The locator can be retrieved with `getLocator()`:
 
 ```php
 <?php
@@ -1723,6 +1731,8 @@ echo $loginForm->render();
 If a form is not found in the manager, a [Phalcon\Forms\Exception][forms-exception] will be thrown.
 
 ### Manager::loadForm()
+
+<Since v="5.13" />
 
 `Manager::loadForm(string $name, Schema $schema, ?object $entity = null): Form` builds a form from a schema, registers it in the manager **and** registers a factory in the locator, so subsequent entity-aware retrievals through `FormsLocator::get($name, $entity)` always rebuild a fresh form bound to the supplied entity:
 

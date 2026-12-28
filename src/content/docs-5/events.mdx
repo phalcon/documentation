@@ -49,13 +49,15 @@ The [Phalcon\Events\Manager][events-manager] is the main component that handles 
 
 The component stores listeners in priority-sorted arrays keyed by event type. Each listener is registered with a priority (default `100`); when the matching event fires, the manager iterates the queue in order. Priorities are disabled by default - call [`enablePriorities(true)`](#manager) to honor them.
 
+<Since v="5.13" type="changed" /> Listeners with the same priority run in the order in which you attached them. While priorities are disabled, this applies to all listeners. Before 5.13, the manager did not keep this order for three or more listeners with the same priority.
+
 The methods exposed by the manager are:
 
 ```php
 public function addSubscriber(Subscriber $subscriber): void
 ```
 
-Registers an event subscriber. The subscriber's `getSubscribedEvents()` map is parsed and each entry is attached through the regular listener pipeline. See [Subscribers](#subscribers).
+<Since v="5.13" /> Registers an event subscriber. The subscriber's `getSubscribedEvents()` map is parsed and each entry is attached through the regular listener pipeline. See [Subscribers](#subscribers).
 
 ```php
 final public function attach(
@@ -77,7 +79,7 @@ Returns if priorities are enabled.
 public function clearSubscribers(): void
 ```
 
-Removes every registered subscriber and detaches each listener they contributed. Listeners attached via `attach()` are untouched.
+<Since v="5.13" /> Removes every registered subscriber and detaches each listener they contributed. Listeners attached via `attach()` are untouched.
 
 ```php
 public function collectResponses(bool $collect): void
@@ -89,7 +91,7 @@ Tells the event manager whether to collect responses returned by every registere
 public function detach(string $eventType, mixed $handler): void
 ```
 
-Detaches the listener from the events manager. When the last listener for an event type is removed, the event-type key is dropped entirely so `hasListeners()` reports the truth.
+Detaches the listener from the events manager. <Since v="5.13" type="changed" /> When the last listener for an event type is removed, the event-type key is dropped entirely so `hasListeners()` reports the truth. Before 5.13, `hasListeners()` continued to return `true` for this type, and the next `fire()` for it threw a `RuntimeException`.
 
 ```php
 public function detachAll(string $type = null): void
@@ -135,13 +137,13 @@ public function fireAll(
 ): array
 ```
 
-Fires an event and returns every listener's return value as an indexed array. Independent of `collectResponses()`. See [All Responses](#all-responses).
+<Since v="5.13" /> Fires an event and returns every listener's return value as an indexed array. Independent of `collectResponses()`. See [All Responses](#all-responses).
 
 ```php
 final public function fireQueue(array $queue, EventInterface $event): mixed
 ```
 
-Internal handler to call a queue of events. Kept at this signature for backward compatibility with direct callers; the framework's own `fire()` path uses a private typed dispatch helper instead.
+Internal handler to call a queue of events. Kept at this signature for backward compatibility with direct callers; the framework's own `fire()` path uses a private typed dispatch helper instead. <Since v="5.13" type="changed" /> `$queue` is an `array`. Before 5.13, it was an `SplPriorityQueue`.
 
 ```php
 public function getListenerMap(): array
@@ -171,13 +173,13 @@ Returns the responses collected by the last `fire()` call when `collectResponses
 public function getSubscribers(): array
 ```
 
-Returns the list of registered subscriber instances.
+<Since v="5.13" /> Returns the list of registered subscriber instances.
 
 ```php
 public function halt(): void
 ```
 
-Engages the manager-level kill switch - see [Kill Switch](#kill-switch).
+<Since v="5.13" /> Engages the manager-level kill switch - see [Kill Switch](#kill-switch).
 
 ```php
 public function hasListeners(string $type): bool
@@ -195,19 +197,19 @@ Returns whether the manager is currently collecting responses.
 public function isHalted(): bool
 ```
 
-Returns whether the manager-level kill switch is engaged.
+<Since v="5.13" /> Returns whether the manager-level kill switch is engaged.
 
 ```php
 public function isStopOnFalse(): bool
 ```
 
-Returns whether the stop-on-`false` short-circuit is enabled - see [Stop on False](#stop-on-false).
+<Since v="5.13" /> Returns whether the stop-on-`false` short-circuit is enabled - see [Stop on False](#stop-on-false).
 
 ```php
 public function isStrict(): bool
 ```
 
-Returns whether strict mode is enabled - see [Strict Mode](#strict-mode).
+<Since v="5.13" /> Returns whether strict mode is enabled - see [Strict Mode](#strict-mode).
 
 ```php
 public function isValidHandler(mixed $handler): bool
@@ -219,13 +221,13 @@ Checks whether the handler is an object or a callable.
 public function removeSubscriber(Subscriber $subscriber): void
 ```
 
-Removes a previously registered subscriber. Idempotent.
+<Since v="5.13" /> Removes a previously registered subscriber. Idempotent.
 
 ```php
 public function resume(): void
 ```
 
-Clears the manager-level kill switch set by `halt()`.
+<Since v="5.13" /> Clears the manager-level kill switch set by `halt()`.
 
 ```php
 public function setMethodExistsCacheLimit(int $methodExistsCacheLimit): void
@@ -237,13 +239,13 @@ public function setMethodExistsCacheLimit(int $methodExistsCacheLimit): void
 public function setStopOnFalse(bool $flag): void
 ```
 
-Enables the opt-in per-event short-circuit on a `false` listener return - see [Stop on False](#stop-on-false).
+<Since v="5.13" /> Enables the opt-in per-event short-circuit on a `false` listener return - see [Stop on False](#stop-on-false).
 
 ```php
 public function setStrict(bool $strict): void
 ```
 
-Toggles strict mode - see [Strict Mode](#strict-mode).
+<Since v="5.13" /> Toggles strict mode - see [Strict Mode](#strict-mode).
 
 ## Usage
 
@@ -486,6 +488,8 @@ The `beforeException` function accepts the `$event` as the first parameter, the 
 The example demonstrates clearly the power of the events manager, and how you can alter the flow of the application using listeners.
 
 ## Subscribers
+
+<Since v="5.13" />
 
 Subscribers group multiple listeners for a single class behind a static `getSubscribedEvents()` method, similar to the pattern in Symfony's EventDispatcher. The events manager parses that map once at registration time and attaches each entry through the regular listener pipeline - no reflection at fire time.
 
@@ -943,6 +947,8 @@ $eventsManager->attach(
 
 In the above simple example, we stop all events if today is earlier than `2019-01-01`.
 
+<Since v="5.13" type="changed" /> When a listener of the type (`db`) calls `stop()`, the listeners of the full event name (`db:beforeQuery`) do not run. Before 5.13, the first listener of the full event name still ran.
+
 ## Cancellation
 
 By default, all events are cancelable. However, you might want to set a particular event to not be cancelable, allowing the particular event to fire on all available listeners that implement it.
@@ -973,12 +979,12 @@ $eventsManager->fire('notifications:afterSend', $this, $data, false);
 The `afterSend` event will no longer be cancelable and will execute on all listeners that implement it.
 
 :::warning[WARNING]
-You can stop the execution by returning `false` in your event (but not always). For instance, if you attach an event to `dispatch:beforeDispatchLoop` and your listener returns `false` the dispatch process will be halted. This is true if you only have **one listener** listening to the `dispatch:beforeDispatchLoop` event which returns `false`. If two listeners are attached to the event and the second one that executes returns `true` then the process will continue. If you wish to stop any subsequent events from firing, you will have to issue a `stop()` in your listener on the Event object - or enable [Stop on False](#stop-on-false) so the manager treats a `false` return as a hard cancel.
+You can stop the execution by returning `false` in your event (but not always). For instance, if you attach an event to `dispatch:beforeDispatchLoop` and your listener returns `false` the dispatch process will be halted. This is true if you only have **one listener** listening to the `dispatch:beforeDispatchLoop` event which returns `false`. If two listeners are attached to the event and the second one that executes returns `true` then the process will continue. If you wish to stop any subsequent events from firing, you will have to issue a `stop()` in your listener on the Event object. <Since v="5.13" /> You can also enable [Stop on False](#stop-on-false) so the manager treats a `false` return as a hard cancel.
 :::
 
 ## Stop on False
 
-`setStopOnFalse(true)` enables an opt-in per-event short-circuit. When the flag is on and the fire's `cancelable` argument is also `true`, a listener returning literal `false` halts the dispatch loop for that event and pins the `fire()` return value as `false`. Later listeners attached to the same event do not run, and a subsequent listener returning `true` cannot revive the chain.
+<Since v="5.13" /> `setStopOnFalse(true)` enables an opt-in per-event short-circuit. When the flag is on and the fire's `cancelable` argument is also `true`, a listener returning literal `false` halts the dispatch loop for that event and pins the `fire()` return value as `false`. Later listeners attached to the same event do not run, and a subsequent listener returning `true` cannot revive the chain.
 
 ```php
 <?php
@@ -1007,7 +1013,7 @@ $result = $eventsManager->fire('orders:beforePay', $order);
 // $result === false when the first listener returns false
 ```
 
-Default is off, preserving the historical last-wins return-value behavior so existing code is unaffected. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
+<Since v="5.13" /> Default is off, preserving the historical last-wins return-value behavior so existing code is unaffected. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
 
 <Since v="5.20" type="changed" /> For these events, a `false` from a listener is always final, also when the flag is off: `acl:beforeCheckAccess`, `dispatch:beforeDispatch`, `dispatch:beforeExecuteRoute`, `micro:beforeHandleRoute` and `micro:beforeExecuteRoute`. Before 5.20, with the flag off, a subsequent listener replaced the `false` in these cases:
 
@@ -1016,6 +1022,8 @@ Default is off, preserving the historical last-wins return-value behavior so exi
 - 5.0 to 5.12: the subsequent listener returned nothing.
 
 ## Kill Switch
+
+<Since v="5.13" />
 
 `halt()` engages a manager-level kill switch that survives across `fire()` calls. Once halted, every subsequent `fire()`, `fireAll()`, and `fireQueue()` call returns immediately (`null` or `[]`) without dispatching, until `resume()` clears the flag. Use this when a listener needs to abort all downstream event activity for the rest of a request - a failed authorization check, a fatal configuration error, or a circuit breaker tripping.
 
@@ -1131,7 +1139,11 @@ The above example produces:
 In order for responses to be collected, `collectResponses()` has to be called with `true` to enable collection.
 :::
 
+<Since v="5.13" type="changed" /> A listener can call `fire()` on the same manager. The responses of this inner event do not change the responses of the outer event. Before 5.13, the inner event deleted the responses that the outer event had already collected, and added its own responses.
+
 ### All Responses
+
+<Since v="5.13" />
 
 `fireAll()` returns every listener's return value as an indexed array in a single call - without enabling `collectResponses()` and without depending on `getResponses()`:
 
@@ -1160,9 +1172,11 @@ $results = $eventsManager->fireAll('reports:collect', $context);
 // $results === ['metrics', 'audit']
 ```
 
-`fireAll()` stashes the caller's `$this->responses` state on entry and restores it on exit, so a `fireAll()` call from inside a `collect`-mode `fire()` does not pollute the outer accumulator. Nested `fire()` calls also stash and restore their outer accumulator on a per-call basis, eliminating cross-fire response clobbering.
+`fireAll()` stashes the caller's `$this->responses` state on entry and restores it on exit, so a `fireAll()` call from inside a `collect`-mode `fire()` does not pollute the outer accumulator.
 
 ## Strict Mode
+
+<Since v="5.13" />
 
 Strict mode throws `Phalcon\Events\Exception` when an event is fired with no matching listeners. Useful in development for catching typos in event names that would otherwise dispatch silently.
 
@@ -1186,6 +1200,8 @@ try {
 `setStrict(true)` toggles the flag; `isStrict()` reports the current state. Default is `false`, so existing application code is unaffected. Strict mode applies to both `fire()` and `fireAll()`.
 
 ## Method-Exists Cache
+
+<Since v="5.13" />
 
 The manager memoizes `method_exists()` results for the object-method dispatch path - a plain-object listener whose method name matches the event. The cache is keyed by handler class so a class that never gains methods at runtime stops paying the lookup cost from the second `fire()` onwards. The cache covers only the OBJECT_METHOD dispatch path (listener type `2`); closures, `[$obj, 'method']` callables, and generic callables are unaffected.
 
@@ -1323,6 +1339,8 @@ class Invoices extends Model
 
 ## Contracts
 
+<Since v="5.13" />
+
 The canonical contracts for the Events component live under the `Phalcon\Contracts\Events\` namespace:
 
 | Contract                                                      | Replaces                              |
@@ -1333,7 +1351,7 @@ The canonical contracts for the Events component live under the `Phalcon\Contrac
 | [Phalcon\Contracts\Events\Stoppable][contracts-stoppable]     | _new - PSR-14-shaped mirror_          |
 | [Phalcon\Contracts\Events\Subscriber][events-subscriber]      | _new - Symfony-style subscribers_     |
 
-The legacy `Phalcon\Events\*Interface` types are kept as thin extensions of their canonical counterparts and are marked `@deprecated`. Existing implementors and typehints continue to work; new code should target the canonical contracts directly.
+The legacy `Phalcon\Events\*Interface` types are kept as thin extensions of their canonical counterparts and are marked `@deprecated`. Existing implementors and typehints continue to work. Use the contracts in the type hints of new code. An events manager that you write must implement the legacy interface, see [Custom Manager](#custom-manager).
 
 ### Stoppable Events
 
@@ -1345,14 +1363,14 @@ For a custom event type, implement [Phalcon\Contracts\Events\Event][contracts-ev
 
 ## Custom Manager
 
-The [Phalcon\Contracts\Events\Manager][contracts-manager] contract must be implemented to create your own events manager replacing the one provided by Phalcon. The legacy [Phalcon\Events\ManagerInterface][events-managerinterface] alias is also accepted for backward compatibility.
+The [Phalcon\Events\ManagerInterface][events-managerinterface] interface must be implemented to create your own events manager replacing the one provided by Phalcon. <Since v="5.13" /> It extends the [Phalcon\Contracts\Events\Manager][contracts-manager] contract. Do not implement only the contract: `setEventsManager()` throws a `TypeError` for such a class.
 
 ```php
 <?php
 
 namespace MyApp\Events;
 
-use Phalcon\Contracts\Events\Manager as ManagerInterface;
+use Phalcon\Events\ManagerInterface;
 
 class EventsManager implements ManagerInterface
 {
@@ -1403,6 +1421,8 @@ class EventsManager implements ManagerInterface
     public function hasListeners(string $type): bool;
 }
 ```
+
+<Since v="5.13" type="changed" /> The interface also has these methods: `addSubscriber()`, `arePrioritiesEnabled()`, `clearSubscribers()`, `collectResponses()`, `enablePriorities()`, `getResponses()`, `getSubscribers()`, `isCollecting()`, `isValidHandler()` and `removeSubscriber()`. Before 5.13, it had only the methods of the example.
 
 ### Extending the Built-in Manager
 

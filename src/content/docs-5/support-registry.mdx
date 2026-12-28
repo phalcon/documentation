@@ -10,7 +10,8 @@ title: "Registry Component"
 - [Countable](https://php.net/manual/en/class.countable.php)
 - [IteratorAggregate](https://php.net/manual/en/class.iteratoraggregate.php)
 - [JsonSerializable](https://php.net/manual/en/class.jsonserializable.php)
-- [Serializable](https://php.net/manual/en/class.serializable.php)
+
+<Since v="5.13" type="changed" /> `Registry` has the methods `serialize()` and `unserialize()`, but it does not implement the interface [Serializable](https://php.net/manual/en/class.serializable.php). Before 5.13, it implemented this interface.
 
 ```php
 <?php
@@ -133,7 +134,7 @@ public function get(
 
 Using `get()` offers three extra parameters. When `$defaultValue` is defined in the call and the element is not found, `$defaultValue` will be returned. The `cast` parameter accepts a string that defines what the returned value will be cast. The available values are:
 
-- `array`
+- `array` <Since v="5.13" type="changed" /> For an object with the method `toArray()`, the result is the return value of this method. Before 5.13, the result was the internal properties of the object
 - `bool`
 - `boolean`
 - `double`
@@ -320,7 +321,9 @@ echo $collection->count(); // 2
 
 ## Serialization
 
-The `\Serializable` and `\JsonSerializable` interfaces expose methods that allow you to serialize and unserialize the object. `serialize()` and `unserialize()` use PHP's `serialize` and `unserialize` functions. `jsonSerialize()` returns an array which can be used with `json_encode` to serialize the object.
+The object has methods that allow you to serialize and unserialize it. `serialize()` and `unserialize()` use PHP's `serialize` and `unserialize` functions. `jsonSerialize()` returns an array which can be used with `json_encode` to serialize the object.
+
+<Since v="5.13" type="changed" /> The result of `serialize()` contains the data and the configuration of the object (`insensitive`, `strictNull` and `type`). Before 5.13, it contained only the data. `unserialize()` accepts the two formats.
 
 ```php
 <?php
@@ -338,9 +341,10 @@ $data = [
 
 $collection = new Registry($data);
 
-echo $collection->serialize();    
-// a:2:{s:6:"colors";a:3:{i:0;s:3:"red";
+echo $collection->serialize();
+// a:4:{s:4:"data";a:2:{s:6:"colors";a:3:{i:0;s:3:"red";
 // i:1;s:5:"green";i:2;s:4:"blue";}s:4:"year";i:1987;}
+// s:11:"insensitive";b:1;s:10:"strictNull";b:0;s:4:"type";N;}
 
 $serialized = 'a:2:{s:6:"colors";a:3:{i:0;s:3:"red";'
     . 'i:1;s:5:"green";i:2;s:4:"blue";}s:4:"year";i:1987;}';

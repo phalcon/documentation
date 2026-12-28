@@ -162,16 +162,19 @@ $invoices = Invoices::find(
 );
 ```
 
-This gives us the freedom to cache specific queries, however, if we want to cache globally every query performed over the model, we can override the `find()`/`findFirst()` methods to force every query to be cached:
+This gives us the freedom to cache specific queries, however, if we want to cache globally every query performed over the model, we can override the `find()`/`findFirst()` methods to force every query to be cached.
+
+<Since v="5.13" type="changed" /> An override of `find()` must declare the return type `ResultsetInterface`. Before 5.13 (5.7 to 5.12), `find()` had no return type, and an override without the return type was also correct.
 
 ```php
 <?php
 
 use Phalcon\Mvc\Model;
+use Phalcon\Mvc\Model\ResultsetInterface;
 
 class Invoices extends Model
 {
-    public static function find($parameters = null)
+    public static function find($parameters = null): ResultsetInterface
     {
         $parameters = self::checkCacheParameters($parameters);
 
@@ -234,10 +237,11 @@ This gives you full control over how the cache should be implemented for each mo
 namespace MyApp\Models;
 
 use Phalcon\Mvc\Model;
+use Phalcon\Mvc\Model\ResultsetInterface;
 
 abstract class AbstractCacheable extends Model
 {
-    public static function find($parameters = null)
+    public static function find($parameters = null): ResultsetInterface
     {
         $parameters = self::checkCacheParameters($parameters);
 
@@ -410,9 +414,11 @@ The above example is **for demonstration only** and should not be used in your c
 
 ### Stable Reusable Cache Keys
 
-By default, the reusable cache derives its key from object identity. When two PHP instances represent the same database row (for example, the same record loaded twice through different code paths), they receive different cache keys and the cached entry cannot be shared between them.
+<Since v="5.13" />
 
-A model can opt into a stable key by implementing `Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider`:
+By default, the reusable cache makes its key from the related model, the values of the fields of the relation, and the parameters of the call. Two PHP instances of the same database row get the same key.
+
+A model can supply its own key by implementing `Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider`:
 
 ```php
 <?php
@@ -441,7 +447,11 @@ class Invoices extends Model implements CacheKeyProvider
 }
 ```
 
-When the related-record lookup runs through the reusable cache and the source model implements this contract, the return value of `getUniqueKey()` is used as the cache key instead of the object-identity-based builtin. Different PHP instances of the same logical row that return the same key will now share the same reusable record cache entry.
+When the related-record lookup runs through the reusable cache and the source model implements this contract, the return value of `getUniqueKey()` is used as the full cache key. All the PHP instances that return the same key share the same reusable record cache entry.
+
+:::warning[WARNING]
+The key replaces the full default key. If the model has a second reusable relation, or if you call the relation with other parameters, the cache returns the records of the first call. Implement this contract only in a model with one reusable relation, and call this relation without parameters.
+:::
 
 ## Related Records
 
@@ -899,10 +909,11 @@ The last task is to replace the `find` method in the `Invoices` model to use the
 
 use MyApp\Components\CustomQueryBuilder;
 use Phalcon\Mvc\Model;
+use Phalcon\Mvc\Model\ResultsetInterface;
 
 class Invoices extends Model
 {
-    public static function find($parameters = null)
+    public static function find($parameters = null): ResultsetInterface
     {
         if (true !== is_array($parameters)) {
             $parameters = [$parameters];

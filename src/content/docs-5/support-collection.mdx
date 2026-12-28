@@ -10,9 +10,10 @@ title: "Collection"
 - [Countable](https://php.net/manual/en/class.countable.php)
 - [IteratorAggregate](https://php.net/manual/en/class.iteratoraggregate.php)
 - [JsonSerializable](https://php.net/manual/en/class.jsonserializable.php)
-- [Serializable](https://php.net/manual/en/class.serializable.php)
 
-In addition to the interfaces, `Collection` exposes a rich method set for inspecting, transforming, and filtering the data it holds. The component is meant to be used wherever the application needs an object-flavored array that supports both property/array access and higher-order operations like `filter()`, `map()`, `reduce()`, and `sort()`.
+<Since v="5.13" type="changed" /> `Collection` has the methods `serialize()` and `unserialize()`, but it does not implement the interface [Serializable](https://php.net/manual/en/class.serializable.php). Before 5.13, it implemented this interface.
+
+<Since v="5.13" /> In addition to the interfaces, `Collection` exposes a rich method set for inspecting, transforming, and filtering the data it holds. The component is meant to be used wherever the application needs an object-flavored array that supports both property/array access and higher-order operations like `filter()`, `map()`, `reduce()`, and `sort()`.
 
 ```php
 <?php
@@ -48,8 +49,8 @@ public function __construct(
 |----------------|----------------|---------|------------------------------------------------------------------------|
 | `$data`        | `array`        | `[]`    | Initial payload. The collection is populated by calling `init($data)`. |
 | `$insensitive` | `bool`         | `true`  | When `true`, key lookups are case-insensitive.                         |
-| `$strictNull`  | `bool`         | `false` | When `true`, a stored `null` value is returned verbatim by `get()`.    |
-| `$type`        | `string\|null` | `null`  | Optional runtime type guard enforced on every `set()` / `init()` call. |
+| `$strictNull` <Since v="5.13" /> | `bool`         | `false` | When `true`, a stored `null` value is returned verbatim by `get()`.    |
+| `$type` <Since v="5.13" /> | `string\|null` | `null`  | Optional runtime type guard enforced on every `set()` / `init()` call. |
 
 The simplest construction passes only the initial payload:
 
@@ -96,6 +97,8 @@ echo $collection->has('COLORS'); // false (would be true with $insensitive = tru
 
 ## Strict Null Handling
 
+<Since v="5.13" />
+
 The third constructor parameter, `$strictNull`, changes how `get()` reports stored `null` values:
 
 - `false` (default): a stored `null` is treated as "missing" and the supplied default (or `null` if no default is given) is returned. This matches the long-standing 3.x behavior.
@@ -116,6 +119,8 @@ echo $strict->get('flag', 'fallback'); // null      - null returned verbatim
 `has()` is unaffected by `$strictNull` - it reports membership, not value. A key whose stored value is `null` always satisfies `has()`.
 
 ## Type Guard
+
+<Since v="5.13" />
 
 The fourth constructor parameter, `$type`, turns the collection into a typed container. When set, every `set()` and every value assigned through `init()` (or via `__set`, `offsetSet`, or the property syntax) is validated against `$type`. A mismatched value triggers an `InvalidArgumentException` and is **not** stored.
 
@@ -168,7 +173,7 @@ You can also reuse the component by repopulating it. `Phalcon\Support\Collection
 
 - `clear()` - empties the collection.
 - `init(array $data = [])` - adds each entry of `$data` to the collection without clearing first. Existing keys are overwritten; other keys are left untouched.
-- `replace(array $data)` - clear-then-init in one call. Useful when you want a clean swap.
+- <Since v="5.13" /> `replace(array $data)` - clear-then-init in one call. Useful when you want a clean swap.
 
 ```php
 <?php
@@ -253,7 +258,7 @@ public function get(
 - `$element` - the key of the element we want to retrieve.
 - `$defaultValue` - returned when `$element` is not set, or when `$element` is set to `null` **and** `$strictNull` is `false` (the default). See [Strict Null Handling](#strict-null-handling) for the strict variant.
 - `$cast` - accepts a string that defines what the returned value will be cast to before it is returned. The available values are:
-    - `array`
+    - `array` <Since v="5.13" type="changed" /> For an object with the method `toArray()`, the result is the return value of this method. Before 5.13, the result was the internal properties of the object
     - `bool`
     - `boolean`
     - `double`
@@ -400,7 +405,7 @@ public function remove(string $element): void
 
 ## Keys and Values
 
-`Collection` exposes two methods to read the internal data shape directly:
+<Since v="5.13" type="changed" /> `Collection` exposes the methods `keys()` and `values()` to read the internal data shape directly. Before 5.13, use `getKeys()` and `getValues()`, which give the same results.
 
 - `keys(bool $insensitive = true): array` - returns the keys stored internally. With the default `true`, keys are returned in their case-insensitive (lowercase) form, mirroring how they were indexed. Pass `false` to receive the keys in their original casing.
 - `values(): array` - returns the values, indexed numerically from `0`.
@@ -428,7 +433,7 @@ The original method names `getKeys()` and `getValues()` are retained as deprecat
 
 ## Inspecting
 
-The following methods give you quick visibility into the collection without iterating it yourself:
+The following methods give you quick visibility into the collection without iterating it yourself. <Since v="5.13" /> All methods of this list except `count()`:
 
 - `count(): int` - number of stored elements (also satisfies `Countable`).
 - `isEmpty(): bool` - `true` when the collection holds no elements.
@@ -500,7 +505,9 @@ print_r($rows->column('name')); // [0 => 'Alice', 1 => 'Bob']
 
 ## Filtering and Transforming
 
-`Collection` exposes a small set of higher-order operations modeled after the standard array primitives. Each of these returns a **new** `Collection` of the same concrete subclass (so `Registry::filter(...)` returns a `Registry`, not a base `Collection`) and carries over the `insensitive`, `strictNull`, and `type` configuration; the source collection is never mutated.
+<Since v="5.13" />
+
+`Collection` exposes a small set of higher-order operations modeled after the standard array primitives. Each of these returns a **new** `Collection` of the same concrete subclass (so `Config::filter(...)` returns a `Config`, not a base `Collection`) and carries over the `insensitive`, `strictNull`, and `type` configuration; the source collection is never mutated.
 
 ### `each(callable $callback)`
 
@@ -680,28 +687,19 @@ echo count($collection);   // 2 (same value, via Countable)
 
 ## Serialization
 
-The `\Serializable` and `\JsonSerializable` interfaces expose methods that allow you to serialize and unserialize the object. `serialize()` and `unserialize()` use PHP's `serialize` / `unserialize` functions; `jsonSerialize()` returns an array which can be used with `json_encode` to serialize the object.
+The object has methods that allow you to serialize and unserialize it. `serialize()` and `unserialize()` use PHP's `serialize` / `unserialize` functions; `jsonSerialize()` returns an array which can be used with `json_encode` to serialize the object.
 
-`__serialize()` returns a **structured** array that captures the full collection configuration - `data`, `insensitive`, `strictNull`, and `type` - so that round-tripping through `serialize()`/`unserialize()` faithfully restores the case-sensitivity setting, the strict-null mode, and the type guard, not only the data.
+<Since v="5.13" type="changed" /> `__serialize()` returns a **structured** array that captures the full collection configuration - `data`, `insensitive`, `strictNull`, and `type` - so that round-tripping through `serialize()`/`unserialize()` faithfully restores the case-sensitivity setting, the strict-null mode, and the type guard, not only the data. Before 5.13, it returned only the data.
 
 ```php
 <?php
 
 use Phalcon\Support\Collection;
 
-$data = [
-    'colors' => [
-        'red',
-        'green',
-        'blue',
-    ],
-    'year'   => 1987,
-];
-
-$collection = new Collection($data, false, true, 'int');
+$collection = new Collection(['year' => 1987], false, true, 'int');
 
 $blob = $collection->serialize();
-// O:31:"Phalcon\Support\Collection":4:{...}
+// a:4:{...}
 // Contains data + insensitive=false + strictNull=true + type=int
 
 $restored = new Collection();
@@ -711,7 +709,7 @@ echo $restored->getType(); // 'int' - guard preserved
 ```
 
 :::info[Backwards compatibility]
-`__unserialize()` accepts both the new structured format **and** the legacy flat-array format produced by earlier releases, so existing serialized blobs stored in caches, sessions, or databases keep deserializing without intervention. When a legacy blob is loaded, the missing fields default to `insensitive = true`, `strictNull = false`, `type = null`.
+<Since v="5.13" /> `__unserialize()` accepts both the structured format **and** the legacy flat-array format of the releases before 5.13, so existing serialized blobs stored in caches, sessions, or databases keep deserializing without intervention. When a legacy blob is loaded, the missing fields default to `insensitive = true`, `strictNull = false`, `type = null`.
 :::
 
 ## Transformations
@@ -746,7 +744,7 @@ print_r($collection->toArray()); // $data
 - `JSON_UNESCAPED_SLASHES`
 - `JSON_THROW_ON_ERROR`
 
-`JSON_THROW_ON_ERROR` is included so that encode failures (e.g., passing a value that cannot be JSON-encoded like a resource) raise an `InvalidArgumentException` rather than silently returning an empty string.
+<Since v="5.13" type="changed" /> `JSON_THROW_ON_ERROR` is included so that encode failures (e.g., passing a value that cannot be JSON-encoded like a resource) raise an `InvalidArgumentException` rather than silently returning an empty string. Before 5.13, `toJson()` did not throw this exception.
 
 You can pass any valid flags to the method according to your needs.
 
@@ -812,13 +810,15 @@ echo $collection->toJson();
 $collection->set('colors', ['red']); // Exception
 ```
 
-Methods that would otherwise mutate state (`clear`, `init`, `remove`, `replace`, `set`) all throw `Phalcon\Support\Collection\Exception`. <Since v="5.14" type="changed" /> `init()` also throws it for a collection that comes from `unserialize()`. Before 5.14, `init()` could change such a collection.
+Methods that would otherwise mutate state (`clear`, `init`, `remove`, `replace`, `set`) all throw `Phalcon\Support\Collection\Exception`. <Since v="5.13" type="changed" /> This includes `clear()` and `init()`. Before 5.13, these two methods changed the collection.
+
+<Since v="5.14" type="changed" /> `init()` also throws it for a collection that comes from `unserialize()`. Before 5.14, `init()` could change such a collection.
 
 Read-only operations - `get`, `has`, `keys`, `values`, `count`, `first`, `last`, `isEmpty`, `column`, `filter`, `map`, `reduce`, `sort`, `where`, `each`, `toArray`, `toJson` - behave exactly as on a regular `Collection`.
 
 ## Custom Objects
 
-Phalcon allows developers to define their own collection objects. These objects must implement the canonical contract [Phalcon\Contracts\Support\Collection][contracts-support-collection]. The expanded interface mirrors every public method exposed by `Phalcon\Support\Collection`:
+Phalcon allows developers to define their own collection objects. <Since v="5.13" type="changed" /> These objects must implement the canonical contract [Phalcon\Contracts\Support\Collection][contracts-support-collection]. The expanded interface mirrors every public method exposed by `Phalcon\Support\Collection`. Before 5.13, the interface was `Phalcon\Support\Collection\CollectionInterface`, and it had only the methods of the old collection: `__get()`, `__isset()`, `__set()`, `__unset()`, `clear()`, `get()`, `getKeys()`, `getValues()`, `has()`, `init()`, `remove()`, `set()`, `toArray()` and `toJson()`.
 
 ```php
 <?php
@@ -892,10 +892,12 @@ class MyCollection implements CollectionContract
 ```
 
 :::info[Interface location]
-The interface previously lived at `Phalcon\Support\Collection\CollectionInterface`. That symbol is retained as a deprecated alias that extends `Phalcon\Contracts\Support\Collection`, so existing implementations keep working without modification. New code should reference `Phalcon\Contracts\Support\Collection` directly.
+<Since v="5.13" /> `Phalcon\Support\Collection\CollectionInterface` is retained as a deprecated alias that extends `Phalcon\Contracts\Support\Collection`. A class that implements it must also have the new methods of the contract. New code should reference `Phalcon\Contracts\Support\Collection` directly.
 :::
 
 ## Typed Object Collections
+
+<Since v="5.13" />
 
 The recommended way to hold a homogeneous group of value objects is to extend `Phalcon\Support\Collection` and pass the class name through the `$type` guard. Static analyzers such as Psalm and PHPStan understand `@extends Collection<TKey, TValue>`, so once the collection is declared, every read returns the concrete object type.
 

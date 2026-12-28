@@ -42,7 +42,7 @@ For the source of the data, the component uses adapters. It comes with the follo
 | [Phalcon\Paginator\Adapter\Model][paginator-adapter-model]                           | Use a [Phalcon\Mvc\Model\Resultset][mvc-model-resultset] object as source data.                     |
 | [Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray]               | Use a PHP array as source data                                                                      |
 | [Phalcon\Paginator\Adapter\QueryBuilder][paginator-adapter-querybuilder]             | Use a [Phalcon\Mvc\Model\Query\Builder][mvc-model-query-builder] object as source data              |
-| [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor] | Cursor-based (keyset) pagination using a [Phalcon\Mvc\Model\Query\Builder][mvc-model-query-builder] |
+| [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor] <Since v="5.13" /> | Cursor-based (keyset) pagination using a [Phalcon\Mvc\Model\Query\Builder][mvc-model-query-builder] |
 
 :::warning[WARNING]
 Since PDO does not support scrollable cursors, [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] should not be used to paginate a large number of records
@@ -60,8 +60,8 @@ Every adapter requires options to operate properly. These options are passed as 
 |-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `builder`       | Used for [Phalcon\Paginator\Adapter\QueryBuilder][paginator-adapter-querybuilder] and [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor] |
 | `columns`       | Used only by [Phalcon\Paginator\Adapter\QueryBuilder][paginator-adapter-querybuilder] for COUNT rewriting when the builder has a `HAVING` or `GROUP BY` clause. It supplies the column list of the counting subquery and is ignored otherwise. |
-| `cursor`        | Used only for [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor]. The starting cursor value (`null` for the first page)                  |
-| `cursorColumn`  | Used only for [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor]. The column name used as the cursor key (must be unique and indexed)    |
+| `cursor` <Since v="5.13" /> | Used only for [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor]. The starting cursor value (`null` for the first page)                  |
+| `cursorColumn` <Since v="5.13" /> | Used only for [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor]. The column name used as the cursor key (must be unique and indexed)    |
 | `data`          | The data to paginate. ([Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray] adapter)                                                                     |
 | `limit` (`int`) | **Required** by every adapter. The size of the page slice; must be a positive integer. <Since v="5.14" type="changed" /> A non-positive value throws `Phalcon\Paginator\Exceptions\InvalidLimit`. Before 5.14, it threw the parent class `Phalcon\Paginator\Exception`. |
 | `model`         | **Required** by the [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] adapter. The model class to paginate; `find()` and `count()` are called on it. |
@@ -172,6 +172,8 @@ $paginate = $paginator->paginate();
 ```
 
 ### Query Builder (Cursor)
+
+<Since v="5.13" />
 
 The [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor] adapter provides **cursor-based (keyset) pagination** using a [Phalcon\Mvc\Model\Query\Builder][mvc-model-query-builder] as the data source.
 
@@ -363,7 +365,7 @@ The methods exposed are:
 | `setProperties(array $properties): RepositoryInterface` | Sets values for properties of the repository |
 
 :::info[NOTE]
-The getters above describe the offset adapters ([Phalcon\Paginator\Adapter\Model][paginator-adapter-model], [Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray], [Phalcon\Paginator\Adapter\QueryBuilder][paginator-adapter-querybuilder]), which report sequential page numbers. The cursor adapter ([Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor]) reuses the same object with a different meaning: `getCurrent()` and `getNext()` carry keyset cursor values rather than page numbers, and `getTotalItems()`, `getLast()` and `getPrevious()` are not computed (they return `0`).
+The getters above describe the offset adapters ([Phalcon\Paginator\Adapter\Model][paginator-adapter-model], [Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray], [Phalcon\Paginator\Adapter\QueryBuilder][paginator-adapter-querybuilder]), which report sequential page numbers. <Since v="5.13" /> The cursor adapter ([Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor]) reuses the same object with a different meaning: `getCurrent()` and `getNext()` carry keyset cursor values rather than page numbers, and `getTotalItems()`, `getLast()` and `getPrevious()` are not computed (they return `0`).
 :::
 
 You can access the data by using the methods above or use the magic properties as defined in the constants:
@@ -478,7 +480,7 @@ You can use the Pagination Factory class to instantiate a new paginator object. 
 | `model`              | [Phalcon\Paginator\Adapter\Model][paginator-adapter-model]                           |
 | `nativeArray`        | [Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray]               |
 | `queryBuilder`       | [Phalcon\Paginator\Adapter\QueryBuilder][paginator-adapter-querybuilder]             |
-| `queryBuilderCursor` | [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor] |
+| `queryBuilderCursor` <Since v="5.13" /> | [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor] |
 
 ### newInstance
 
@@ -698,7 +700,7 @@ $options = [
 $paginator = $factory->newInstance('queryBuilder', $options);
 ```
 
-**Query Builder (Cursor)**
+<Since v="5.13" /> **Query Builder (Cursor)**
 
 ```php
 <?php
@@ -797,7 +799,7 @@ $paginator = new PaginatorQueryBuilder(
 );
 ```
 
-**Query Builder (Cursor)**
+<Since v="5.13" /> **Query Builder (Cursor)**
 
 ```php
 <?php

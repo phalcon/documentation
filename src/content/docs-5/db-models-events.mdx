@@ -289,6 +289,8 @@ If a listener returns false that will stop the operation that is executing curre
 
 ### Subscribers
 
+<Since v="5.13" />
+
 Multiple model-event listeners that belong together can be grouped behind a single class implementing [Phalcon\Contracts\Events\Subscriber][events-subscriber] and registered through `addSubscriber()` instead of one `attach()` call per event:
 
 ```php

@@ -373,6 +373,8 @@ There are a number of methods available that allow you to check the existence of
 | `hasServer()` | Checks whether $_SERVER superglobal has a certain element      |
 | `numFiles()`  | Returns the number of files present in the request             |
 
+<Since v="5.14" type="changed" /> An element with the value `null`, for example in a JSON body, is present: `has()`, `hasPost()`, `hasPut()`, `hasQuery()` and `hasServer()` return `true` for it. Before 5.14 (5.13), they returned `false`.
+
 ## Request Information
 
 The [Phalcon\Http\Request][http-request] object offers methods that provide additional information regarding the request.

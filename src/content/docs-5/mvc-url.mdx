@@ -245,7 +245,7 @@ echo $url->get(
 
 #### Replacing query string arguments
 
-By default, when the supplied URI already contains a query string, any extra arguments passed via the `$args` parameter are appended with `&`. `get()` accepts an opt-in `bool $replaceArgs = false` fifth parameter. When set to `true` and the URI already contains a query string, the existing query is parsed and merged with the supplied arguments so that user-supplied keys override colliding ones.
+By default, when the supplied URI already contains a query string, any extra arguments passed via the `$args` parameter are appended with `&`. <Since v="5.13" /> `get()` accepts an opt-in `bool $replaceArgs = false` fifth parameter. When set to `true` and the URI already contains a query string, the existing query is parsed and merged with the supplied arguments so that user-supplied keys override colliding ones.
 
 ```php
 <?php
@@ -276,7 +276,7 @@ The default (flag omitted) preserves the legacy append-with-`&` behavior so exis
 
 ### Hostname-aware URLs
 
-Routes can carry a hostname restriction via `setHostname()`. When `get()` resolves a named route that has a hostname set, it automatically prepends the hostname to the path using a **protocol-relative URL** (`//hostname/path`). A protocol-relative URL works transparently under both HTTP and HTTPS without hardcoding a scheme, making it safe for mixed-environment deployments.
+<Since v="5.13" type="changed" /> Routes can carry a hostname restriction via `setHostname()`. When `get()` resolves a named route that has a hostname set, it automatically prepends the hostname to the path using a **protocol-relative URL** (`//hostname/path`). A protocol-relative URL works transparently under both HTTP and HTTPS without hardcoding a scheme, making it safe for mixed-environment deployments. Before 5.13, `get()` ignored the hostname: it returned the path of the route with the `baseUri`.
 
 ```php
 <?php
@@ -307,7 +307,7 @@ echo $url->get(['for' => 'account-login']);
 
 The `baseUri` is **not** prepended when a hostname is present - the generated URL is already fully qualified.
 
-Routes without a hostname continue to behave as before:
+For a route without a hostname, `get()` returns the path with the `baseUri`:
 
 ```php
 <?php
@@ -474,7 +474,7 @@ The trailing slash in the `setBasePath()` parameter is optional. If it is not sp
 
 ## Custom
 
-The [Phalcon\Mvc\Url\UrlInterface][url-interface] is available if you wish to implement your own `Url` component. Implementing this interface will ensure that your custom component will work with the Phalcon.
+The [Phalcon\Mvc\Url\UrlInterface][url-interface] is available if you wish to implement your own `Url` component. Implementing this interface will ensure that your custom component will work with the Phalcon. <Since v="5.13" type="changed" /> `get()` of this interface has five parameters: `$uri`, `$args`, `$local`, `$baseUri` and `$replaceArgs`. Before 5.13, it had only the first three.
 
 ## Dependency Injection
 

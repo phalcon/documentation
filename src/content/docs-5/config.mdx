@@ -171,10 +171,10 @@ The constructor accepts up to four parameters:
 |----------------|---------|------------------------------------------------------------------------------------------|
 | `$data`        | `[]`    | The configuration data.                                                                  |
 | `$insensitive` | `true`  | Keys are case-insensitive. Pass `false` to make key lookups case-sensitive.              |
-| `$strictNull`  | `false` | `get()` returns the default value for elements that hold `null`. Pass `true` to return the stored `null` instead. |
-| `$type`        | `null`  | Runtime type guard applied to the configuration values.                                  |
+| `$strictNull` <Since v="5.13" /> | `false` | `get()` returns the default value for elements that hold `null`. Pass `true` to return the stored `null` instead. |
+| `$type` <Since v="5.13" /> | `null`  | Runtime type guard applied to the configuration values.                                  |
 
-With `$strictNull` enabled, an element that exists and holds `null` is returned as `null`; the default value is returned only for elements that do not exist:
+<Since v="5.13" /> With `$strictNull` enabled, an element that exists and holds `null` is returned as `null`; the default value is returned only for elements that do not exist:
 
 ```php
 <?php
@@ -417,6 +417,8 @@ If you need to get the object back as an array `toArray()` and `toJson()` are av
 For additional information, you can check the [Phalcon\Support\Collection][support-collection] documentation.
 
 ## Collection Methods
+
+<Since v="5.13" />
 
 [Phalcon\Config\Config][config] inherits the transformation methods of [Phalcon\Support\Collection][support-collection]: `filter()`, `map()`, `sort()`, and `where()`. Each returns a new configuration object and leaves the original unchanged.
 

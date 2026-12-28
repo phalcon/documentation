@@ -71,7 +71,9 @@ $value = $cache->getMultiple(['my-key1', 'my-key2'], 'default');
 ```
 
 :::info[NOTE]
-With the Redis adapter, `getMultiple()` uses a single `mget` call to retrieve every key at once, which is more efficient than one round trip per key. <Since v="5.15" type="changed" /> Each key is validated first, `Traversable` inputs are accepted, and a corrupt stored entry returns the default value, so the Redis path behaves like the per-key path used by the other adapters. Before 5.15 (5.9 to 5.14), the Redis path did not validate the keys, gave a `TypeError` for a `Traversable`, and did not return the default value for a corrupt stored entry.
+<Since v="5.13" type="changed" /> With the Redis adapter, `getMultiple()` uses a single `mget` call to retrieve every key at once, which is more efficient than one round trip per key. Before 5.13, it used one call per key for each adapter, and 5.12 also gave the PHP warning "instanceof expects an object instance".
+
+<Since v="5.15" type="changed" /> Each key is validated first, `Traversable` inputs are accepted, and a corrupt stored entry returns the default value, so the Redis path behaves like the per-key path used by the other adapters. Before 5.15 (5.13 and 5.14), the Redis path did not validate the keys, gave a `TypeError` for a `Traversable`, and did not return the default value for a corrupt stored entry.
 :::
 
 ### `has`

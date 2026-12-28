@@ -532,7 +532,7 @@ Check whether the DI contains a service by a name
 public function hasShared(string $name): bool
 ```
 
-Check whether the DI has a cached shared instance for a service name. In contrast to `has()`, which reports on the *definition* registry, this reports on the resolved-instance cache populated by `getShared()`. See [Inspecting and Discarding the Shared-Instance Cache](#inspecting-and-discarding-the-shared-instance-cache).
+<Since v="5.13" /> Check whether the DI has a cached shared instance for a service name. In contrast to `has()`, which reports on the *definition* registry, this reports on the resolved-instance cache populated by `getShared()`. See [Inspecting and Discarding the Shared-Instance Cache](#inspecting-and-discarding-the-shared-instance-cache).
 
 ```php
 public function offsetGet(mixed $name): mixed
@@ -600,7 +600,7 @@ Removes a service in the services' container. It also removes any shared instanc
 public function removeShared(string $name): void
 ```
 
-Drops the cached shared instance for the given service (both from the container's cache and from the `Service`'s internal cache) while leaving the service definition intact. The next `getShared()` call rebuilds a fresh instance. Alias-aware. See [Inspecting and Discarding the Shared-Instance Cache](#inspecting-and-discarding-the-shared-instance-cache).
+<Since v="5.13" /> Drops the cached shared instance for the given service (both from the container's cache and from the `Service`'s internal cache) while leaving the service definition intact. The next `getShared()` call rebuilds a fresh instance. Alias-aware. See [Inspecting and Discarding the Shared-Instance Cache](#inspecting-and-discarding-the-shared-instance-cache).
 
 ```php
 public static function reset()
@@ -1290,6 +1290,8 @@ $request = $container->getShared('request');
 
 ### Inspecting and Discarding the Shared-Instance Cache
 
+<Since v="5.13" />
+
 `Phalcon\Di\Di` exposes two methods that operate on the shared-instance cache directly, independent of the service-definition registry:
 
 - `hasShared(string $name): bool` - returns `true` when `getShared()` has already materialized an instance for the given name. This is different from `has()`, which reports on the *definition* registry: a service can be registered (so `has()` returns `true`) without yet having been resolved (so `hasShared()` returns `false`).
@@ -1754,6 +1756,8 @@ The above names are used throughout the framework. For instance the `db` service
 ## Custom
 
 The [Phalcon\Di\DiInterface][di-diinterface] interface must be implemented to create your own DI replacing the one provided by Phalcon or extending the current one. You can also utilize the [Phalcon\Di\ServiceInterface][di-serviceinterface] to create your own implementations of services and how they resolve in the DI container.
+
+<Since v="5.13" type="changed" /> `DiInterface` declares the methods `hasShared()` and `removeShared()`, and your container must have them. Before 5.13, the interface did not have these methods.
 
 ## Exceptions
 
