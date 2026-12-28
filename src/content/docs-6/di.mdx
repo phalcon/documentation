@@ -334,7 +334,7 @@ class InvoiceComponent
             ->get('filter')
         ;
         
-        $id = $filter->sanitize($id, null, 'int');
+        $id = $filter->sanitize($id, 'int');
 
         $connection = $this
             ->container

@@ -248,7 +248,7 @@ Each session can have a name. The session name is set in an HTTP cookie. If this
 You need to call this method before calling `start()` for the name to take effect
 :::
 
-<Since v="5.11" type="changed" /> The name must contain only letters, numbers, underscores, or hyphens. A name with any other character is rejected with `Phalcon\Session\Exceptions\InvalidSessionName`. Before 5.14 (5.11 to 5.13), the exception was the parent class `Phalcon\Session\Exception`. Before 5.11, `setName()` gave each name to PHP without a test.
+<Since v="5.11" type="changed" /> The name must contain only letters, numbers, underscores, or hyphens. A name with any other character is rejected with `Phalcon\Session\Exceptions\InvalidSessionName`. Before 5.11, `setName()` gave each name to PHP without a test.
 
 ```php
 <?php
