@@ -355,7 +355,7 @@ class InvoicesController extends Controller
     public function beforeExecuteRoute($dispatcher)
     {
         // This is executed before every found action
-        if ($dispatcher->getActionName() === 'save') {
+        if (strtolower($dispatcher->getActiveMethod()) === 'saveaction') {
             $this->flash->error(
                 "You do not have permission to save invoices"
             );
@@ -377,6 +377,12 @@ class InvoicesController extends Controller
     }
 }
 ```
+
+:::warning[WARNING]
+To refuse an action, compare the name of its method, as in this example, and not the name of the action: `save` and `Save` run the same method. PHP method names are not case-sensitive, thus the example uses `strtolower()`.
+
+To refuse a controller, compare `getControllerClass()` in the same way, and not `getControllerName()`: `admin`, `Admin` and `-admin` run the same controller.
+:::
 
 ## Request - Response
 

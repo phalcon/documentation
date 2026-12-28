@@ -362,7 +362,11 @@ class InvoicesController extends Controller
 }
 ```
 
-To refuse an action, compare the name of its method, as in this example, and not the name of the action. PHP method names are not case-sensitive, thus the example uses `strtolower()`.
+:::warning[WARNING]
+To refuse an action, compare the name of its method, as in this example, and not the name of the action: `save` and `Save` run the same method. PHP method names are not case-sensitive, thus the example uses `strtolower()`.
+
+To refuse a controller, compare `getControllerClass()` in the same way, and not `getControllerName()`: `admin`, `Admin` and `-admin` run the same controller.
+:::
 
 <Since v="5.12" /> Controllers also implement `Phalcon\Events\EventsAwareInterface`, which means you can attach an events manager directly to any controller instance using `setEventsManager()` and retrieve it with `getEventsManager()`:
 

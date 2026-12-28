@@ -426,16 +426,21 @@ Resolution order:
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Http\Request;
 
-$request = new Request();
+$container = new FactoryDefault();
+$request   = new Request();
 
-$request
-    ->setTrustedProxies(["10.0.0.10", "10.0.0.11"])
-    ->setTrustedProxyHeader("HTTP_CLIENT_IP");
+$request->setDI($container);
+$request->setTrustedProxies(["10.0.0.10", "10.0.0.11"]);
 
 $ipAddress = $request->getClientAddress(true);
 ```
+
+:::warning[WARNING]
+`getClientAddress(true)` returns the value of the header from `setTrustedProxyHeader()` as it is. It does not compare `REMOTE_ADDR` with the trusted proxies, and it does not check that the value is an address. Use `setTrustedProxyHeader()` only if each request comes through your proxy, and your proxy always overwrites this header. If not, each client can select the address.
+:::
 
 Give the addresses of all your proxies to `setTrustedProxies()`. Without this list, each client can select the address that `getClientAddress(true)` returns.
 

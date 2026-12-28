@@ -357,10 +357,16 @@ The second optional parameter is `entity` (object). If passed, internally the co
 
 - Loop through the passed `data`
 - Check if the element from the `data` exists (with the same name) in the `entity`
-- If yes, check the form's whitelist array. If the element exists there, it will not be changed
+- If there is a whitelist, check if the name of the element is in it. If it is not there, the element is ignored
 - The value of the element (from the `data` array) will be sanitized based on the defined filters (if any)
 - Call any setters on the `entity` if present
 - Assign the value to the property with the same name on the `entity`.
+
+:::warning[WARNING]
+With an entity, `isValid()` also writes the keys of the data that have no element in the form, and the whitelist has no effect. A form that already has an entity does the same.
+
+To write only the elements of the form, use a form without an entity: call `isValid($data)`, and then `bind($data, $entity)`. If you use a whitelist, give it to `bind()` as the third parameter.
+:::
 
 Once the `bind()` process finishes, the modified `entity` will be passed in the `beforeValidation` event (if events are enabled) and after that, all the validators will be called on the form using the modified `entity` object.
 

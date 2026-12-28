@@ -453,6 +453,10 @@ A user that is authenticated but does not implement `Phalcon\Acl\RoleAwareInterf
 
 `except()` works as it does on the binary gates: the listed actions bypass the gate and are always allowed. `only()` differs: with the binary `auth`/`guest` gates an action not listed is denied, whereas with this gate an action not listed is allowed without an ACL check.
 
+:::warning[WARNING]
+Do not use `only()` with this gate. The gate compares the names exactly, but the dispatcher runs `editAction()` for `edit` and for `Edit`. With `only('edit')`, the action `Edit` is thus allowed without an ACL check. Set the default action of the ACL to `Enum::DENY`, as in the example above, and name the public actions with `except()`.
+:::
+
 ### Enforcing Gates
 
 Gates are enforced per dispatch by a listener. `Phalcon\Auth\Mvc\AuthDispatcherListener` guards MVC dispatch, `Phalcon\Auth\Cli\AuthDispatcherListener` guards CLI tasks, and `Phalcon\Auth\Micro\AuthMicroListener` guards [`Phalcon\Mvc\Micro`][micro] applications. Attach the dispatcher listener to the dispatcher events manager:
