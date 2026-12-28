@@ -224,7 +224,7 @@ public function getParam(
 ): mixed
 ```
 
-Gets a parameter by its name or numeric index. Deprecated; use `getParameter()` instead.
+Gets a parameter by its name or numeric index. <Since v="5.15" /> Deprecated; use `getParameter()` instead.
 
 ```php
 public function getParameter(
@@ -246,7 +246,7 @@ public function getParameters(): array
 public function getParams(): array
 ```
 
-Gets action params. Deprecated; use `getParameters()` instead.
+Gets action params. <Since v="5.15" /> Deprecated; use `getParameters()` instead.
 
 ```php
 public function getPreviousActionName(): string
@@ -284,7 +284,7 @@ public function hasParam(
 ): bool
 ```
 
-Check if a param exists. Deprecated; use `hasParameter()` instead.
+Check if a param exists. <Since v="5.15" /> Deprecated; use `hasParameter()` instead.
 
 ```php
 public function hasParameter(
@@ -412,7 +412,7 @@ public function setParam(
 ): void
 ```
 
-Set a param by its name or numeric index. Deprecated; use `setParameter()` instead.
+Set a param by its name or numeric index. <Since v="5.15" /> Deprecated; use `setParameter()` instead.
 
 ```php
 public function setParameter(
@@ -429,7 +429,7 @@ public function setParams(
 ): void
 ```
 
-Sets action params to be dispatched. Deprecated; use `setParameters()` instead.
+Sets action params to be dispatched. <Since v="5.15" /> Deprecated; use `setParameters()` instead.
 
 ```php
 public function setParameters(
@@ -685,7 +685,7 @@ In the example above, we get the `invoiceId` as the first parameter passed and a
 <Since v="5.9" type="changed" /> The dispatcher gives the parameters to the action in their order, and not by name. Thus the action can have no parameters, or other names for them. Before 5.9, with PHP 8, it gave a named parameter by name: an action without a parameter of this name, as in this example, stopped with the error `Unknown named parameter`.
 
 :::info[NOTE]
-<Since v="5.1" /> The `getParameter()`, `getParameters()`, `hasParameter()`, `setParameter()`, and `setParameters()` methods are the canonical parameter accessors. The shorter `getParam()`, `getParams()`, `hasParam()`, `setParam()`, and `setParams()` spellings are deprecated and will be removed in a future major release. Both spellings behave identically today, so existing code continues to work.
+<Since v="5.1" /> The `getParameter()`, `getParameters()`, `hasParameter()`, `setParameter()`, and `setParameters()` methods are the canonical parameter accessors. The shorter `getParam()`, `getParams()`, `hasParam()`, `setParam()`, and `setParams()` spellings behave identically today, so existing code continues to work. <Since v="5.15" /> The shorter spellings are deprecated and will be removed in a future major release.
 :::
 
 ## Actions
@@ -918,7 +918,7 @@ use Phalcon\Mvc\Model\Binder\BindableInterface;
 
 class InvoicesController extends CrudController implements BindableInterface
 {
-    public function getModelName()
+    public function getModelName(): string
     {
         return Invoices::class;
     }

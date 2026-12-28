@@ -757,7 +757,7 @@ use Phalcon\Logger\Adapter\Stream;
 use Phalcon\Logger\Formatter\Line;
 use Phalcon\Logger\Logger;
 
-$formatter = new Line('[{date}][{level}] {message}', 'c', '{', '}');
+$formatter = new Line('[{date}] {message}', 'c', '{', '}');
 $adapter   = new Stream('/storage/logs/main.log');
 
 $adapter->setFormatter($formatter);
@@ -776,7 +776,7 @@ $logger->info(
     ]
 );
 
-// [2026-01-15T10:20:30+00:00][info] Phalcon is ready
+// [2026-01-15T10:20:30+00:00] Phalcon is ready
 ```
 
 ## Item

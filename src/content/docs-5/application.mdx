@@ -109,7 +109,7 @@ public function setEventsManager(
 ): void
 ```
 
-Sets the events manager
+Sets the events manager. <Since v="5.1" type="changed" /> The method also registers the manager in the container, with the name `eventsManager`. Before 5.1, it did not change the container.
 
 ```php
 public function handle(

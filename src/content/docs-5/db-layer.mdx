@@ -743,7 +743,7 @@ Generates SQL checking for the existence of a schema view
 
 ### Custom
 
-The [Phalcon\Db\AdapterInterface][db-adapter-adapterinterface] interface must be implemented to create your database adapters or extend the existing ones. Additionally, you can extend the [Phalcon\Db\AbstractAdapter][db-adapter-abstractadapter] that already has some implementation for your custom adapter.
+The [Phalcon\Db\AdapterInterface][db-adapter-adapterinterface] interface must be implemented to create your database adapters or extend the existing ones. Additionally, you can extend the [Phalcon\Db\AbstractAdapter][db-adapter-abstractadapter] that already has some implementation for your custom adapter. For the signatures of the interface that are different in older versions, see [The `Phalcon\Contracts\Db` Namespace](#the-phalconcontractsdb-namespace).
 
 ### Escaping
 
@@ -1779,7 +1779,7 @@ $invoices = $modelsManager->executeQuery(
 );
 ```
 
-By default, Phalcon does not cast the values in PHP to the bind types that you give. PDO gets the values without a change. To make Phalcon cast them before it binds them, use the `setup()` method of the adapter (before 5.6, `Phalcon\Db\AbstractDb::setup()`):
+By default, Phalcon does not cast the values in PHP to the bind types that you give. PDO gets the values without a change. To make Phalcon cast them before it binds them, use the `setup()` method of the adapter (for older versions, see [Escaping](#escaping)):
 
 ```php
 <?php
@@ -3127,6 +3127,8 @@ The legacy `Phalcon\Db\*Interface` types are kept as thin `@deprecated` extensio
 - `forUpdate()` and `sharedLock()` of the dialect and of the adapter have the second parameter `string $modifier = ""`.
 - `getConnectionId()` of the adapter returns an `int`. Before 5.13, the return type was `string`.
 - <Since v="5.14" type="changed" /> The parameter `$number` of `limit()` of the adapter has no type. Before 5.14, the type was `int`.
+- <Since v="5.14" type="changed" /> `getDefaultValue()` of the adapter has the return type `RawValue | null`. Before 5.14, the return type was `RawValue`, which you can use in all versions.
+- <Since v="5.24" type="changed" /> `fetchColumn()` of the adapter has the return type `mixed`. Before 5.24, the return type was `string | bool`, which you can use in all versions.
 
 For new code prefer typehinting against the contracts:
 

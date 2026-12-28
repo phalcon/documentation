@@ -1610,7 +1610,7 @@ $router->mount($invoices);
 
 ## Testing
 
-This component does not have any dependencies. As such you can create unit tests to test your routes.
+The router needs only a container with the `request` service. As such you can create unit tests to test your routes.
 
 ```php
 <?php
@@ -1949,7 +1949,12 @@ You can create your own components by implementing the supplied interfaces:
 - [Phalcon\Mvc\Router\RouteInterface][mvc-router-routeinterface]
 - [Phalcon\Mvc\RouterInterface][mvc-routerinterface]
 
-<Since v="5.13" type="changed" /> `RouterInterface` declares the method `loadFromConfig()`, and your router must have it. Before 5.13, the interface did not have this method.
+These interfaces are different in older versions:
+
+- <Since v="5.14" type="changed" /> `RouteInterface` declares the method `setRouteId()`, and your route must have it. Before 5.14, the interface did not have this method.
+- <Since v="5.13" type="changed" /> `RouterInterface` declares the method `loadFromConfig()`, and your router must have it. Before 5.13, the interface did not have this method.
+- <Since v="5.13" type="changed" /> `getPrefix()` of `GroupInterface` has the return type `string | null`. Before 5.13, the return type was `string`, which you can use in all versions.
+- <Since v="5.8" type="changed" /> `getHostname()` of `GroupInterface` has the return type `string | null`. Before 5.8, the return type was `string`, which you can use in all versions.
 
 ## Examples
 

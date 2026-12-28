@@ -126,7 +126,7 @@ It also returns `false` if the value is:
 * `n`
 * `0`
 
-<Since v="5.7" type="changed" /> The filter ignores the letter case and the spaces around the text, thus `No` and ` off ` also give `false`. A `float` always gives `false`. Before 5.7, the filter compared the text without a change, and cast each value that is not in the two lists with `(bool)`: `No`, ` off ` and `1.5` gave `true`.
+<Since v="5.7" type="changed" /> The filter ignores the letter case and the spaces around the text, thus `'No'` and `' off '` also give `false`. A `float` always gives `false`. Before 5.7, the filter compared the text without a change, and cast each value that is not in the two lists with `(bool)`: `'No'`, `' off '` and `1.5` gave `true`.
 
 #### `email`
 
@@ -295,7 +295,7 @@ Sanitizes a URL. Internally it uses [filter_var][filter_var]. For a URL with a d
 
 ## Constants
 
-Constants are available and can be used to define the type of sanitizing required:
+Constants are available and can be used to define the type of sanitizing required. <Since v="5.10" /> The constant `FILTER_IP` is also available:
 
 ```php
 <?php
@@ -340,6 +340,8 @@ $source  = -123;
 
 echo $filter->absint($source); // 123
 ```
+
+These methods are available. <Since v="5.10" /> The method `ip()` is also available:
 
 ```php
 <?php

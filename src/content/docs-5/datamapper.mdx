@@ -1853,6 +1853,8 @@ The [Phalcon\DataMapper\Query\Select][datamapper-query-select] builder acts as a
 - `fetchPairs()`
 - `fetchValue()`
 
+<Since v="5.4" type="changed" /> The examples of this page give an array to the `columns()` method of the Select. Before 5.4, give each column as one argument, for example `columns('inv_id', 'inv_title')`. For more information, see [Columns](#columns_1).
+
 ```php
 $records = $select
     ->from('co_invoices')

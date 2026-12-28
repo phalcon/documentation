@@ -1930,7 +1930,7 @@ foreach ($messages as $message) {
 }
 ```
 
-<Since v="5.3" /> For better error reporting you can retrieve the name of the Model and Reference Model from the Message MetaData. For a message of a related record, the `model` element is the record and not a name:
+When you save a model and a related record cannot be saved, the `model` element of the metadata of the message is that record and not a name. <Since v="5.3" /> For better error reporting you can also retrieve the name of the Model and Reference Model from the Message MetaData:
 
 ```php
 <?php

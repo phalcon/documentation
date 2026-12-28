@@ -677,7 +677,7 @@ class Custom implements AdapterInterface
     /**
      * Decrements a stored number
      */
-    public function decrement(string $key, int $value = 1)
+    public function decrement(string $key, int $value = 1): int | false
     {
         // Custom implementation
     }
@@ -701,7 +701,7 @@ class Custom implements AdapterInterface
     /**
      * Reads data from the adapter
      */
-    public function get(string $key)
+    public function get(string $key, $defaultValue = null)
     {
         // Custom implementation
     }
@@ -742,7 +742,7 @@ class Custom implements AdapterInterface
     /**
      * Increments a stored number
      */
-    public function increment(string $key, int $value = 1)
+    public function increment(string $key, int $value = 1): int | false
     {
         // Custom implementation
     }
@@ -751,6 +751,14 @@ class Custom implements AdapterInterface
      * Stores data in the adapter
      */
     public function set(string $key, $value, $ttl = null): bool
+    {
+        // Custom implementation
+    }
+
+    /**
+     * Stores data in the adapter without a time limit
+     */
+    public function setForever(string $key, $value): bool
     {
         // Custom implementation
     }

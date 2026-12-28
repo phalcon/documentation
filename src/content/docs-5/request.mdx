@@ -198,7 +198,7 @@ The request object parses the PUT stream that has been received internally. You 
 
 The method reads these types of body:
 
-- JSON.
+- JSON. For a body that is not correct JSON, see `getJsonRawBody()` in [Content](#content).
 - `application/x-www-form-urlencoded`. <Since v="5.6" type="changed" /> The method gives the values of this body. Before 5.6 (5.3 to 5.5), it gave no values.
 - `multipart/form-data`. <Since v="5.3" type="changed" /> The method gives the values of this body. Before 5.3, their names and their contents were not correct.
 
