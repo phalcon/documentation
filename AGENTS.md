@@ -21,7 +21,7 @@ docker run --rm -v "$PWD":/repo -w /repo/docs -e TMPDIR=/repo/docs/.tmp phalcon-
 |---|---|
 | `pnpm install` | Installs the packages. Run it one time after a clone, and after a change of the kit version. |
 | `pnpm build` | Builds `docs/dist/`, in about 100 seconds. It gets the changelog files from GitHub. |
-| `pnpm lint:docs` | The frontmatter and the internal links. Run `pnpm build` or `docs/serve` one time before it: the changelog pages must exist. |
+| `pnpm lint:docs` | The frontmatter and the internal links. It does not check anchors. |
 | `pnpm test` | The checks of the kit, and the tests in `docs/src/lib/`. |
 | `pnpm typecheck` | `astro check`. |
 | `pnpm exec docs-kit nimbus check` | The preflight of nimbus, with no build. |
@@ -130,7 +130,7 @@ The component, the text of the marker and its Markdown form for `/<version>/<slu
 | Start a new version | A minor has no folder: add the text to `docs-5` or `docs-6` with [version markers](#version-markers), and follow "Publish a release" in `README.md`. For a new major, follow "Start a new version" in `README.md`. |
 | Publish a version | `STABLE_VERSIONS[0]` in `docs/src/lib/site.mjs` is where `/` and `/latest/` lead and carries the "latest" tag. Stable versions show no banner; a version in `DEPRECATED` gets the deprecation banner; every other version gets the caution banner. |
 | Refresh the feature request page | `pnpm run update-nfr` (writes it in every version that has it). The build of a deploy also does it, and commits nothing. |
-| Change the kit version | Follow "Release a docs kit version" in the README of phalcon/assets. `docs/package.json` and `.github/workflows/docs.yml` must name the same version: `pnpm test` checks it. |
+| Change the kit version | Set the address of the new release in `docs/package.json`, run `pnpm install` and `pnpm exec docs-kit sync`, and set the commit and the version of the same tag in `.github/workflows/docs.yml`. `pnpm test` checks that the two versions are the same. Compare the build with the build before the change. |
 
 ## Verify before you claim
 
