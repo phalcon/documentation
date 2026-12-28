@@ -21,7 +21,7 @@ $response->send();
 
 The above example demonstrates how we can send a 404 page back to the user.
 
-The component implements the [Phalcon\Http\ResponseInterface][http-responseinterface], [Phalcon\Di\InjectionAware][di-injectionawareinterface] and [Phalcon\Events\EventsAware][events-eventsawareinterface] interfaces.
+The component implements the [Phalcon\Http\ResponseInterface][http-responseinterface], [Phalcon\Di\InjectionAwareInterface][di-injectionawareinterface] and [Phalcon\Events\EventsAwareInterface][events-eventsawareinterface] interfaces.
 
 Upon instantiation, you can use the constructor to set your content, the code as well as the status if you need to.
 
@@ -744,7 +744,7 @@ class PostsController extends Controller
 
 ## Events
 
-The [Phalcon\Http\Response][http-response] object implements the [Phalcon\Events\EventsAware][events-eventsawareinterface] interfaces. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
+The [Phalcon\Http\Response][http-response] object implements the [Phalcon\Events\EventsAwareInterface][events-eventsawareinterface] interfaces. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
 
 | Event               | Description                             | Can stop operation |
 |---------------------|-----------------------------------------|:------------------:|

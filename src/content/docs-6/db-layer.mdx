@@ -1418,7 +1418,7 @@ foreach ($invoices as $invoice) {
 $invoice = $connection->fetchOne($sql, Phalcon\Db\Enum::FETCH_ASSOC);
 ```
 
-The `query()` method returns an instance of [Phalcon\Db\Result\Pdo][db-result-pdo]. These objects encapsulate all the functionality related to the returned resultset i.e. traversing, seeking specific records, `count` etc.
+The `query()` method returns an instance of [Phalcon\Db\Result\PdoResult][db-result-pdo]. These objects encapsulate all the functionality related to the returned resultset i.e. traversing, seeking specific records, `count` etc.
 
 ```php
 <?php

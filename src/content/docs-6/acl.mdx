@@ -72,7 +72,7 @@ These constants help specify access levels within your ACL.
 
 ## Adding Roles
 
-[Phalcon\Acl\Roles][acl-role] represent objects that can or cannot access a set of [Components][acl-component] in the ACL. There are two methods for adding roles:
+[Phalcon\Acl\Role][acl-role] represents an object that can or cannot access a set of [Components][acl-component] in the ACL. There are two methods for adding roles:
 
 * Using a [Phalcon\Acl\Role][acl-role] object
 * Using a string, representing the role name
@@ -184,7 +184,7 @@ Role, component and access names cannot contain the `!` character. It separates 
 
 After defining both the `Roles` and `Components`, the next step is to tie them together to create the access list. This is a critical step, as a small mistake here can inadvertently allow access to roles for components that the developer did not intend to. As mentioned earlier, the default access action for [Phalcon\Acl][acl-acl] is `Phalcon\Acl\Enum::DENY`, following the [whitelist][whitelist] approach.
 
-To associate Roles and Components, you use the `allow()` and `deny()` methods provided by the [Phalcon\Acl\Memory][acl-adapter-memory] class.
+To associate Roles and Components, you use the `allow()` and `deny()` methods provided by the [Phalcon\Acl\Adapter\Memory][acl-adapter-memory] class.
 
 **Example:**
 

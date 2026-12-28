@@ -651,7 +651,7 @@ $container->set(
 
 ## Getting
 
-When a route provides named parameters you can receive them in a controller, a view, or any other component that extends [Phalcon\Di\Injectable][di-factorydefault]
+When a route provides named parameters you can receive them in a controller, a view, or any other component that extends [Phalcon\Di\Injectable][di-injectable]
 
 ```php
 <?php
@@ -1560,7 +1560,7 @@ The dispatcher raises granular subclasses of its `Exception` types so callers ca
 | `Phalcon\Mvc\Dispatcher\Exceptions\ResponseServiceUnavailable` | `Phalcon\Mvc\Dispatcher\Exception` | The dispatcher cannot resolve the `response` service from the DI container.     |
 
 [acl]: /5/acl/
-[di-factorydefault]: /5/api/phalcon_di/#difactorydefault
+[di-injectable]: /5/api/phalcon_di/#diinjectable
 [events]: /5/events/
 [events-event]: /5/api/phalcon_events/#eventsevent
 [invo]: https://github.com/phalcon/invo

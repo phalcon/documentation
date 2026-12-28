@@ -831,7 +831,11 @@ The [Phalcon\Storage\Adapter\AbstractAdapter][storage-adapter-abstractadapter] o
 The full name of each event has the prefix `storage:`, for example `storage:beforeSet`.
 
 :::info[NOTE]
-Each public operation fires only its own `before`/`after` pair. Internal work is routed through the adapter's protected primitives, so a `get()` or `increment()` no longer emits nested `beforeHas`/`afterHas` (or `beforeGet`/`beforeSet`) events from the steps it performs internally. Event listeners therefore observe one event pair per call you make.
+An operation in this table fires its own `before`/`after` pair, and a `get()` or `increment()` does not emit nested `beforeHas`/`afterHas` (or `beforeGet`/`beforeSet`) events from the steps it performs internally.
+
+Two operations also emit `beforeDelete` and `afterDelete`, because the adapter deletes the entry: a `set()` with a lifetime of zero or less, and a `get()` of the `Weak` adapter for an object that does not exist anymore. The `Weak` adapter does not use the lifetime.
+
+`clear()` and `getKeys()` fire no events. `setForever()` fires the events of `set()` with the `Memory` and `Weak` adapters, and no events with the other adapters.
 :::
 
 ## Exceptions
