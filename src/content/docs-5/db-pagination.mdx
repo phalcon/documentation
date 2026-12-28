@@ -63,13 +63,13 @@ Every adapter requires options to operate properly. These options are passed as 
 | `cursor`        | Used only for [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor]. The starting cursor value (`null` for the first page)                  |
 | `cursorColumn`  | Used only for [Phalcon\Paginator\Adapter\QueryBuilderCursor][paginator-adapter-querybuildercursor]. The column name used as the cursor key (must be unique and indexed)    |
 | `data`          | The data to paginate. ([Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray] adapter)                                                                     |
-| `limit` (`int`) | **Required** by every adapter. The size of the page slice; must be a positive integer. A missing `limit` throws `Phalcon\Paginator\Exceptions\MissingRequiredParameter`; a non-positive value throws `Phalcon\Paginator\Exceptions\InvalidLimit`. |
-| `model`         | **Required** by the [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] adapter. The model class to paginate; `find()` and `count()` are called on it. A missing `model` throws `Phalcon\Paginator\Exceptions\MissingRequiredParameter`. |
+| `limit` (`int`) | **Required** by every adapter. The size of the page slice; must be a positive integer. <Since v="5.14" type="changed" /> A non-positive value throws `Phalcon\Paginator\Exceptions\InvalidLimit`. Before 5.14, it threw the parent class `Phalcon\Paginator\Exception`. |
+| `model`         | **Required** by the [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] adapter. The model class to paginate; `find()` and `count()` are called on it. |
 | `page` (`int`)  | The current page                                                                                                                                                           |
 | `repository`    | [Phalcon\Paginator\RepositoryInterface][paginator-repositoryinterface] - A repository object setting up the resultset. For more about repositories see below.              |
 
 :::info[NOTE]
-Every adapter requires the `limit` option, and the [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] adapter requires the `model` option. A missing option throws `Phalcon\Paginator\Exceptions\MissingRequiredParameter` from the constructor.
+Every adapter requires the `limit` option, and the [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] adapter requires the `model` option. <Since v="5.15" type="changed" /> A missing option throws `Phalcon\Paginator\Exceptions\MissingRequiredParameter` from the constructor. Before 5.15, only the query builder adapters did this check. The [Phalcon\Paginator\Adapter\Model][paginator-adapter-model] and [Phalcon\Paginator\Adapter\NativeArray][paginator-adapter-nativearray] adapters accepted the array, and then `paginate()` gave PHP warnings and not a correct page.
 :::
 
 The methods exposed are:
@@ -180,7 +180,7 @@ Unlike offset-based pagination, this adapter does not use `LIMIT n OFFSET k`. In
 **Requirements and limitations:**
 
 - `cursorColumn` must be a unique, indexed column (typically the primary key).
-- The cursor column must hold numeric values. A non-numeric value (for example a UUID) throws `Phalcon\Paginator\Exceptions\InvalidCursorColumn`.
+- The cursor column must hold numeric values. <Since v="5.15" type="changed" /> When there is a next page, a non-numeric value (for example a UUID) throws `Phalcon\Paginator\Exceptions\InvalidCursorColumn`. Before 5.15 (5.13 and 5.14), the value was cast to an integer, and `getNext()` returned an incorrect cursor.
 - Pages must be traversed sequentially; random access is not supported.
 - `getTotalItems()` and `getLast()` always return `0` - no `COUNT(*)` query is issued.
 - Items are returned as an array of associative arrays, not as model objects.
@@ -893,16 +893,18 @@ try {
 
 ### Granular Exceptions
 
+<Since v="5.14" />
+
 The component raises granular subclasses of `Phalcon\Paginator\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Paginator\Exception $e)` blocks continue to work unchanged.
 
 | Class                                                   | Parent                        | Thrown when                                                                          |
 |---------------------------------------------------------|-------------------------------|--------------------------------------------------------------------------------------|
 | `Phalcon\Paginator\Exceptions\BuilderModelNotDefined`   | `Phalcon\Paginator\Exception` | The `QueryBuilder` adapter is given a builder that has no model registered.          |
 | `Phalcon\Paginator\Exceptions\InvalidBuilderInstance`   | `Phalcon\Paginator\Exception` | The `QueryBuilder` adapter is given a value that is not a `Builder` instance.        |
-| `Phalcon\Paginator\Exceptions\InvalidCursorColumn`      | `Phalcon\Paginator\Exception` | The `cursorColumn` option is not a non-empty string, or the cursor column value in the resultset is not numeric. |
+| `Phalcon\Paginator\Exceptions\InvalidCursorColumn`      | `Phalcon\Paginator\Exception` | The `cursorColumn` option is not a non-empty string. <Since v="5.15" /> Also when the cursor column value in the resultset is not numeric. |
 | `Phalcon\Paginator\Exceptions\InvalidLimit`             | `Phalcon\Paginator\Exception` | The `limit` option is not a positive integer.                                        |
 | `Phalcon\Paginator\Exceptions\MissingColumnsForHaving`  | `Phalcon\Paginator\Exception` | A `QueryBuilder` paginator is given a `HAVING` clause but no explicit `columns`.     |
-| `Phalcon\Paginator\Exceptions\MissingRequiredParameter` | `Phalcon\Paginator\Exception` | A required option is missing from the constructor array (`limit` for every adapter, plus `model`, `builder`, or `cursorColumn` depending on the adapter). |
+| `Phalcon\Paginator\Exceptions\MissingRequiredParameter` | `Phalcon\Paginator\Exception` | A required option of a query builder adapter is missing from the constructor array (`limit`, `builder`, or `cursorColumn`). <Since v="5.15" /> Also when `limit` or `model` is missing for the other adapters. |
 | `Phalcon\Paginator\Exceptions\PaginatorDataNotArray`    | `Phalcon\Paginator\Exception` | The `data` option of the `NativeArray` adapter is not an array.                      |
 
 [config]: /5/config/

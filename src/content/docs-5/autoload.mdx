@@ -235,7 +235,7 @@ $loader->register();
 
 In the above example, we are defining the relationship between a namespaced class and a file. As you can see, the loader will be as fast as it can be but the list will start growing, the more our application grows, making maintenance difficult. If however, your application does not have that many components, there is no reason why you cannot use this method of autoloading components.
 
-If a class-map entry points to a file that does not exist, the loader does not report the class as loaded. It falls through to the namespace and directory strategies, giving them a chance to resolve the class.
+<Since v="5.15" type="changed" /> If a class-map entry points to a file that does not exist, the loader does not report the class as loaded. It falls through to the namespace and directory strategies, giving them a chance to resolve the class. Before 5.15, the loader stopped at the class map, and `autoload()` returned `true` although the class was not loaded.
 
 The `setClasses()` method also accepts a second parameter `merge`. By default, it is `false`. You can however set it to `true` when having multiple calls to `setClasses()` so that the class definitions are merged.
 
@@ -442,7 +442,7 @@ Files are checked in the order that each extension is defined.
 
 ## Internal Array Keys
 
-The `setDirectories()`, `setExtensions()`, `setFiles()` registrations (and their `addDirectory()`, `addExtension()`, `addFile()` counterparts) store each entry in an array keyed by the value itself. The getters `getDirectories()`, `getExtensions()`, `getFiles()` return those arrays as stored. Code that iterates by value is unaffected:
+The `setDirectories()`, `setExtensions()`, `setFiles()` registrations (and their `addDirectory()`, `addExtension()`, `addFile()` counterparts) store each entry in an array. The getters `getDirectories()`, `getExtensions()`, `getFiles()` return those arrays as stored. Code that iterates by value is the same in all minors:
 
 ```php
 <?php
@@ -452,7 +452,7 @@ foreach ($loader->getDirectories() as $directory) {
 }
 ```
 
-Code that reads both key and value sees the value string in the key position:
+<Since v="5.14" type="changed" /> The key of each entry is the value itself. Code that reads both key and value sees the value string in the key position:
 
 ```php
 <?php
@@ -463,7 +463,9 @@ foreach ($loader->getDirectories() as $key => $directory) {
 }
 ```
 
-To test membership, read entries by value, or use `in_array()` / `isset($getter[$value])`.
+Before 5.14, the key was the SHA-256 hash of the value.
+
+To test membership, read entries by value, or use `in_array()`. <Since v="5.14" /> You can also use `isset($getter[$value])`.
 
 ## File Checking Callback
 
@@ -520,6 +522,8 @@ The following events are available:
 | `beforeCheckPath`  | Fires before checking a path (class map, namespace or directory) for a class.   | Yes                 |
 | `pathFound`        | Fires once when the loader locates a class file or a registered file.           | Yes                 |
 
+<Since v="5.15" type="changed" /> `beforeCheckPath` also fires for a path of the class map, and `pathFound` fires one time for each file. Before 5.15, `beforeCheckPath` did not fire for the class map. `pathFound` fired two times for a registered file and for a file of the class map. For the class map, the first time was before the loader looked for the file.
+
 In the following example, the `EventsManager` is working with the class loader, offering additional information on the operation flow:
 
 ```php
@@ -556,7 +560,7 @@ $loader->register();
 
 In the above example, we create a new Events Manager object, attach a method to the `loader:beforeCheckPath` event, and then set it in our autoloader. Every time the loader loops and looks for a particular file in a specific path, the path will be printed on the screen.
 
-The `getCheckedPath()` holds the path that is scanned during each iteration of the internal loop. You can also use the `getFoundPath()` method, which holds the path of the file that was loaded. `getFoundPath()` is populated for every lookup strategy - class map, namespace and directory - not only for registered files. The `loader:pathFound` event also fires once per loaded file, from the point where the file is required.
+The `getCheckedPath()` holds the path that is scanned during each iteration of the internal loop. You can also use the `getFoundPath()` method, which holds the path of the file that was loaded. The `loader:pathFound` event fires from the point where the file is required. <Since v="5.15" type="changed" /> `getFoundPath()` is populated for every lookup strategy - class map, namespace and directory - not only for registered files. Before 5.15, it was populated only for registered files.
 
 For events that can stop operation, all you will need to do is return `false` in the method that is attached to the particular event:
 
@@ -608,8 +612,6 @@ Some things to keep in mind when using the autoloader:
 
 The `Phalcon\Autoload\Loader` can be instantiated by passing `true` to the constructor, so that you can enable debug mode. In debug mode, the loader will collect data about searching and finding files that are requested. You can then use the `getDebug()` method to output the debug messages, to diagnose issues.
 
-The debug trail spans nested autoloads. When a loaded class requires a not-yet-loaded parent, the inner autoload does not reset the trail; the trail is reset only on the outermost call, so it reflects the full resolution of the originally requested class.
-
 ```php
 <?php
 
@@ -631,6 +633,8 @@ var_dump($loader->getDebug());
 //     'Directories: some/directory/Simple.php',
 // ];
 ```
+
+<Since v="5.15" type="changed" /> The debug trail spans nested autoloads. When a loaded class requires a not-yet-loaded parent, the inner autoload does not reset the trail; the trail is reset only on the outermost call, so it reflects the full resolution of the originally requested class. Before 5.15, the inner autoload also reset the trail, and the earlier entries were lost.
 
 ## Methods
 
@@ -805,6 +809,8 @@ Any exceptions thrown in the `Phalcon\Autoload` component will be of type [Phalc
 
 ### Granular Exceptions
 
+<Since v="5.14" />
+
 The component raises granular subclasses of `Phalcon\Autoload\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Autoload\Exception $e)` blocks continue to work unchanged.
 
 | Class                                                   | Parent                       | Thrown when                                                         |
@@ -812,7 +818,7 @@ The component raises granular subclasses of `Phalcon\Autoload\Exception` so call
 | `Phalcon\Autoload\Exceptions\LoaderDirectoriesNotArray` | `Phalcon\Autoload\Exception` | A namespace or directory registration is passed a non-array value.  |
 | `Phalcon\Autoload\Exceptions\LoaderMethodNotCallable`   | `Phalcon\Autoload\Exception` | The autoload callback registered with `register()` is not callable. |
 
-When `LoaderDirectoriesNotArray` is raised from a namespace registration, the message names the namespace whose directory value was invalid.
+<Since v="5.15" type="changed" /> When `LoaderDirectoriesNotArray` is raised from a namespace registration, the message names the namespace whose directory value was invalid. Before 5.15, the message did not name the namespace.
 
 [apcu]: https://php.net/manual/en/book.apcu.php
 [autoloading]: https://www.php.net/manual/en/language.oop5.autoload.php

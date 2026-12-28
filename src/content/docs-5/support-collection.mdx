@@ -812,7 +812,9 @@ echo $collection->toJson();
 $collection->set('colors', ['red']); // Exception
 ```
 
-Methods that would otherwise mutate state (`clear`, `init`, `remove`, `replace`, `set`) all throw `Phalcon\Support\Collection\Exception`. Read-only operations - `get`, `has`, `keys`, `values`, `count`, `first`, `last`, `isEmpty`, `column`, `filter`, `map`, `reduce`, `sort`, `where`, `each`, `toArray`, `toJson` - behave exactly as on a regular `Collection`.
+Methods that would otherwise mutate state (`clear`, `init`, `remove`, `replace`, `set`) all throw `Phalcon\Support\Collection\Exception`. <Since v="5.14" type="changed" /> `init()` also throws it for a collection that comes from `unserialize()`. Before 5.14, `init()` could change such a collection.
+
+Read-only operations - `get`, `has`, `keys`, `values`, `count`, `first`, `last`, `isEmpty`, `column`, `filter`, `map`, `reduce`, `sort`, `where`, `each`, `toArray`, `toJson` - behave exactly as on a regular `Collection`.
 
 ## Custom Objects
 
@@ -1029,6 +1031,8 @@ The `$element` parameter of the overridden `set()` is intentionally ignored so c
 Most exceptions thrown in the `Phalcon\Support\Collection` namespace extend `Phalcon\Support\Exception`, so a `catch (Phalcon\Support\Exception $e)` block catches them. The lone exception is `InvalidValueType`, which extends the native `\InvalidArgumentException` (see the table below).
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses so callers can catch a specific failure mode. `ReadOnlyViolation` extends `Phalcon\Support\Collection\Exception` (itself a `Phalcon\Support\Exception`), so existing `catch (Phalcon\Support\Exception $e)` blocks continue to catch it. `InvalidValueType` extends the native `\InvalidArgumentException`, so it is **not** caught by `Phalcon\Support\Exception`; catch `\InvalidArgumentException` or the class itself.
 

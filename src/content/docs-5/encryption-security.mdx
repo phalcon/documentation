@@ -189,7 +189,7 @@ $hashed   = $security->hash(
 echo $security->checkHash($password, $hashed); // true / false
 ```
 
-The `memory_cost`, `time_cost`, and `threads` options supplied to `hash()` are honored for the Argon2 algorithms, alongside the `cost`. Any option that is not supplied falls back to its `PASSWORD_ARGON2_DEFAULT_*` value.
+<Since v="5.15" type="changed" /> The `memory_cost`, `time_cost`, and `threads` options supplied to `hash()` are honored for the Argon2 algorithms, alongside the `cost`. Any option that is not supplied falls back to its `PASSWORD_ARGON2_DEFAULT_*` value. Before 5.15, `hash()` ignored these three options and always used the `PASSWORD_ARGON2_DEFAULT_*` values.
 
 ## CSRF Protection
 
@@ -631,6 +631,8 @@ $json = json_encode(['id' => $id]); // {"id":"<the UUID>"}
 
 ### Contracts
 
+<Since v="5.15" />
+
 The UUID interfaces extend canonical contracts in the `Phalcon\Contracts\Encryption\Security\Uuid` namespace. New code should type-hint the contracts. The `*Interface` types remain as deprecated aliases and will be removed in a future major version.
 
 | Deprecated interface                                      | Contract                                                   |
@@ -719,6 +721,8 @@ class IndexController extends Controller
 ```
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Encryption\Security\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Encryption\Security\Exception $e)` blocks continue to work unchanged.
 

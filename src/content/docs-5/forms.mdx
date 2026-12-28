@@ -215,7 +215,7 @@ if (true === $form->isValid()) {
 
 If there are no elements in the form, a [Phalcon\Forms\Exception][forms-exception] will be thrown.
 
-A form subclass can run logic before and after the binding process by defining `beforeBind()` and `afterBind()` methods. See [Bind Hooks](#bind-hooks).
+<Since v="5.14" /> A form subclass can run logic before and after the binding process by defining `beforeBind()` and `afterBind()` methods. See [Bind Hooks](#bind-hooks).
 
 ```php
 public function clear(mixed $fields = null): Form
@@ -729,6 +729,9 @@ The default behavior of `Phalcon\Forms\Form::bind()` is to bind all form fields 
 :::
 
 ### Bind Hooks
+
+<Since v="5.14" />
+
 `Phalcon\Forms\Form` calls two optional hook methods around `bind()`. Define either method on a form subclass to run logic before or after the submitted data is assigned.
 
 - `beforeBind(array $data, ?object $entity): bool` runs at the start of `bind()`, before any element is processed. Returning `false` cancels the operation: no filtering runs, the entity is left untouched, and `bind()` returns immediately.
@@ -1822,6 +1825,8 @@ class IndexController extends Controller
 ```
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Forms\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Forms\Exception $e)` blocks continue to work unchanged.
 

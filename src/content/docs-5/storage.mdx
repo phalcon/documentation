@@ -8,7 +8,7 @@ The `Phalcon\Storage` namespace contains components that help with storing data 
 
 ## Serializers
 
-The `Phalcon\Storage\Serializer` namespace offers classes that implement the [Serializable][serializable] interface and thus expose the `serialize` and `unserialize` methods. The purpose of these classes is to transform the data before saving it to the storage and after retrieving it from the storage.
+The `Phalcon\Storage\Serializer` namespace offers classes that implement the [Phalcon\Storage\Serializer\SerializerInterface][storage-serializer-serializerinterface] interface and thus expose the `serialize` and `unserialize` methods. The purpose of these classes is to transform the data before saving it to the storage and after retrieving it from the storage.
 
 :::info[NOTE]
 The default serializer for all adapters is `Phalcon\Storage\Serializer\Php` which uses PHP's `serialize` and `unserialize` methods. These methods can suit most applications. However, the developer might want to use something more efficient such as [igbinary][igbinary] which is faster and achieves better compression.
@@ -169,7 +169,9 @@ echo $garble->getData(); // "I came, I saw, I conquered."
 ``` 
 
 :::info[NOTE]
-`Phalcon\Storage\Serializer\SerializerInterface` declares `getData()`, `serialize()`, `setData()` and `unserialize()`. After `unserialize()` the adapters also call `isSuccess()` to detect a failed decode; that method is provided by `Phalcon\Storage\Serializer\AbstractSerializer`. A custom serializer that implements the interface directly (as above) is not required to declare `isSuccess()` - the adapters guard the call and treat a missing method as success. Implement `isSuccess()` (returning `false` after a failed `unserialize()`) if you want a corrupt or unreadable entry to resolve to the default value instead of the decoded result.
+`Phalcon\Storage\Serializer\SerializerInterface` declares `getData()`, `serialize()`, `setData()` and `unserialize()`. <Since v="5.14" type="changed" /> It does not extend the PHP interface [Serializable][serializable]. Before 5.14, it did, and PHP 8.1 or later gave a deprecation message for a custom class without `__serialize()` and `__unserialize()`.
+
+After `unserialize()` the adapters also call `isSuccess()` to detect a failed decode; that method is provided by `Phalcon\Storage\Serializer\AbstractSerializer`. Implement `isSuccess()` (returning `false` after a failed `unserialize()`) if you want a corrupt or unreadable entry to resolve to the default value instead of the decoded result. <Since v="5.15" type="changed" /> A custom serializer that implements the interface directly (as above) is not required to declare `isSuccess()` - the adapters guard the call and treat a missing method as success. Before 5.15, the adapters always called the method, and a serializer without it gave a PHP `Error` when an entry was read.
 :::
 
 ## Serializer Factory
@@ -235,11 +237,11 @@ The `getAdapter()` method returns the connected adapter. This offers more flexib
 :::
 
 :::info[NOTE]
-Keys returned by `getKeys()` carry the adapter prefix. The adapters also accept keys that already carry the prefix: `get()`, `has()`, `delete()`, `deleteMultiple()`, `set()`, `setForever()`, `increment()` and `decrement()` strip a leading prefix from the supplied key before applying their own, so the output of `getKeys()` can be passed back to these methods unchanged.
+Keys returned by `getKeys()` carry the adapter prefix. <Since v="5.14" type="changed" /> The adapters also accept keys that already carry the prefix: `get()`, `has()`, `delete()`, `deleteMultiple()`, `set()`, `setForever()`, `increment()` and `decrement()` strip a leading prefix from the supplied key before applying their own, so the output of `getKeys()` can be passed back to these methods unchanged. Before 5.14, only the `Stream` adapter did this. With the other adapters, remove the prefix first.
 :::
 
 :::warning[NOTE]
-A consequence of the stripping is that a key whose name happens to start with the prefix text addresses the same record as the bare key: with prefix `data-`, `set('data-users', ...)` and `set('users', ...)` write to the same stored entry. If your keys are externally generated identifiers, or can legitimately begin with the prefix text, disable the behavior with the `stripPrefix` option (default `true`) when constructing the adapter. The `Phalcon\Session` adapters disable it automatically.
+A consequence of the stripping is that a key whose name happens to start with the prefix text addresses the same record as the bare key: with prefix `data-`, `set('data-users', ...)` and `set('users', ...)` write to the same stored entry. <Since v="5.14" /> If your keys are externally generated identifiers, or can legitimately begin with the prefix text, disable the behavior with the `stripPrefix` option (default `true`) when constructing the adapter. The `Phalcon\Session` adapters disable it automatically.
 :::
 
 To construct one of these objects, you will need to pass a [Phalcon\Storage\SerializerFactory][storage-serializerfactory] object in the constructor and optionally some parameters required for the adapter of your choice. The list of options is outlined below.
@@ -259,6 +261,8 @@ The adapters share one interface but differ in how some operations behave. These
 | `RedisCluster` | Native, atomic                       | Blocking `KEYS` across master nodes | Per-node `SCAN` not yet implemented                          |
 | `Stream`       | Read-modify-write (not atomic)       | Recursive directory traversal       | Counter updates are racy across concurrent processes         |
 
+<Since v="5.15" type="changed" /> `getKeys()` of the `Redis` adapter uses `SCAN`. Before 5.15, it used the `KEYS` command, which blocks the server while it runs.
+
 :::info[NOTE]
 Backend-native serializers (the `Redis` `OPT_SERIALIZER` mappings such as `RedisPhp` or `RedisJson`) change the bytes stored on the server compared to the Phalcon-side serializers. Data written through one is not readable through the other.
 :::
@@ -273,7 +277,7 @@ This adapter uses `Apcu` to store the data. In order to use this adapter, you wi
 | `lifetime`          | `3600`     |
 | `serializer`        | `null`     |
 | `prefix`            | `ph-apcu-` |
-| `stripPrefix`       | `true`     |
+| `stripPrefix` <Since v="5.14" /> | `true`     |
 
 The following example demonstrates how to create a new `Apcu` storage adapter, which will use the [Phalcon\Storage\Serializer\Json][storage-serializer-json] serializer and have a default lifetime of 7200.
 
@@ -305,7 +309,7 @@ This adapter utilizes PHP's [memcached][memcached] extension to connect to Memca
 | `lifetime`                                      | `3600`                                |
 | `serializer`                                    | `null`                                |
 | `prefix`                                        | `ph-memc-`                            |
-| `stripPrefix`                                   | `true`                                |
+| `stripPrefix` <Since v="5.14" /> | `true`                                |
 | `servers[0]['host']`                            | `127.0.0.1`                           |
 | `servers[0]['port']`                            | `11211`                               |
 | `servers[0]['weight']`                          | `1`                                   |
@@ -370,7 +374,7 @@ This adapter uses the computer's memory to store the data. As all data is stored
 | `lifetime`          | `3600`     |
 | `serializer`        | `null`     |
 | `prefix`            | `ph-memo-` |
-| `stripPrefix`       | `true`     |
+| `stripPrefix` <Since v="5.14" /> | `true`     |
 
 The following example demonstrates how to create a new `Memory` storage adapter, which will use the [Phalcon\Storage\Serializer\Json][storage-serializer-json] serializer and have a default lifetime of 7200.
 
@@ -392,7 +396,7 @@ $adapter = new Memory($serializerFactory, $options);
 
 The above example used a [Phalcon\Storage\SerializerFactory][storage-serializerfactory] object and the `defaultSerializer` option to tell the adapter to instantiate the relevant serializer.
 
-The adapter retains every key set for its lifetime. In long-running PHP processes (Swoole, RoadRunner, queue workers) call `setMaxItems()` to evict the oldest entry FIFO before a new key is stored once the cap is reached.
+The adapter retains every key set for its lifetime. <Since v="5.14" /> In long-running PHP processes (Swoole, RoadRunner, queue workers) call `setMaxItems()` to evict the oldest entry FIFO before a new key is stored once the cap is reached.
 
 ```php
 <?php
@@ -416,7 +420,7 @@ This adapter utilizes PHP's [redis][redis] extension to connect to a Redis serve
 | `lifetime`          | `3600`      |
 | `serializer`        | `null`      |
 | `prefix`            | `ph-reds-`  |
-| `stripPrefix`       | `true`      |
+| `stripPrefix` <Since v="5.14" /> | `true`      |
 | `host`              | `127.0.0.1` |
 | `port`              | `6379`      |
 | `index`             | `1`         |
@@ -491,7 +495,7 @@ You can connect either by supplying seed hosts directly, or by referencing a nam
 | `lifetime`          | `3600`               |
 | `serializer`        | `null`               |
 | `prefix`            | `ph-redc-`           |
-| `stripPrefix`       | `true`               |
+| `stripPrefix` <Since v="5.14" /> | `true`               |
 | `name`              | `null`               |
 | `hosts`             | `['127.0.0.1:6379']` |
 | `timeout`           | `0`                  |
@@ -551,7 +555,7 @@ This adapter is the simplest to set up since it uses the target system's file sy
 | `lifetime`          | `3600`    |
 | `serializer`        | `null`    |
 | `prefix`            | `ph-strm` |
-| `stripPrefix`       | `true`    |
+| `stripPrefix` <Since v="5.14" /> | `true`    |
 | `storageDir`        |           |
 | `dirChunkLength` <Since v="5.25" /> | `2`       |
 | `dirDepth` <Since v="5.25" /> | `0`       |
@@ -824,7 +828,9 @@ The [Phalcon\Storage\AbstractAdapter][storage-adapter-abstractadapter] object im
 | `afterDecrement`       | Fires after the value has been decremented    |         No         |
 
 :::info[NOTE]
-Each public operation fires only its own `before`/`after` pair. Internal work is routed through the adapter's protected primitives, so a `get()` or `increment()` no longer emits nested `beforeHas`/`afterHas` (or `beforeGet`/`beforeSet`) events from the steps it performs internally. Event listeners therefore observe one event pair per call you make.
+<Since v="5.15" type="changed" /> A public operation fires its own `before`/`after` pair, and a `get()` or `increment()` does not emit nested `beforeHas`/`afterHas` (or `beforeGet`/`beforeSet`) events from the steps it performs internally. Before 5.15 (5.8 to 5.14), `increment()`, `decrement()` and `delete()` of the `Stream` adapter emitted these nested events. In 5.8 and in 5.12 to 5.14, `get()` of the `Apcu`, `Libmemcached`, `Memory` and `Redis` adapters also emitted `beforeHas` and `afterHas`.
+
+A `set()` with a lifetime of zero or less also emits `beforeDelete` and `afterDelete`, because the adapter deletes the entry. The `Weak` adapter does not use the lifetime.
 :::
 
 ## Exceptions
@@ -832,6 +838,8 @@ Each public operation fires only its own `before`/`after` pair. Internal work is
 Any exception thrown in the Storage component will be of type `Phalcon\Storage\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Storage\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Storage\Exception $e)` blocks continue to work unchanged.
 

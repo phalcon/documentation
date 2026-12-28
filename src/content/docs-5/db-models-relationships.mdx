@@ -1643,6 +1643,8 @@ You need to overload `Phalcon\Mvc\Model::save()` for this to work from within a 
 
 ### Synchronizing Many-to-Many Records
 
+<Since v="5.14" />
+
 Assigning an array to a many-to-many relationship and calling `save()` is additive by default. Records in the array are inserted or kept. Records that were linked before but are absent from the array stay linked. Synchronization changes this: the assigned array becomes the complete set of related records. Links missing from the array are deleted, new links are created, and existing links are kept.
 
 - Synchronization applies to `hasManyToMany()` relationships only.

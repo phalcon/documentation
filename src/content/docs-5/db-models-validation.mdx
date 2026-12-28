@@ -180,7 +180,13 @@ foreach ($messages as $message) {
 }
 ```
 
-Every entry must implement `Phalcon\Messages\MessageInterface`. Assigning any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject` with the message `The message must be an instance of MessageInterface`. The `appendMessages()` method throws `Phalcon\Messages\Exceptions\MessagesNotIterable` when its argument is neither an array nor a `Traversable`. The collection implements the `Phalcon\Contracts\Messages\Messages` contract, which application code can type-hint against instead of the concrete class.
+Every entry must implement `Phalcon\Messages\MessageInterface`. Assigning any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject`. The `appendMessages()` method throws `Phalcon\Messages\Exceptions\MessagesNotIterable` when its argument is neither an array nor a `Traversable`.
+
+<Since v="5.15" type="changed" /> The first exception is also thrown for an object that does not implement `MessageInterface`, and the second one for an object that is not a `Traversable`. Before 5.15, the collection accepted each object as an entry, and `appendMessages()` gave a PHP `Error` for such an object.
+
+<Since v="5.14" type="changed" /> These two exceptions are subclasses of `Phalcon\Messages\Exception`. Before 5.14, the collection threw `Phalcon\Messages\Exception` itself.
+
+<Since v="5.15" /> The collection implements the `Phalcon\Contracts\Messages\Messages` contract, which application code can type-hint against instead of the concrete class.
 
 ## Failed Events
 

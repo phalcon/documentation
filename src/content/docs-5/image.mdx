@@ -75,7 +75,7 @@ Each adapter offers getters to provide information about the component:
 
 ## Blank Images
 
-Each adapter can create a blank, in-memory canvas instead of loading a file. Call the static `create()` method with the width and height in pixels. It returns a ready-to-use adapter that you can draw on, composite onto, and save.
+<Since v="5.15" /> Each adapter can create a blank, in-memory canvas instead of loading a file. Call the static `create()` method with the width and height in pixels. It returns a ready-to-use adapter that you can draw on, composite onto, and save.
 
 - `Phalcon\Image\Adapter\Gd::create()` creates a true-color canvas
 - `Phalcon\Image\Adapter\Imagick::create()` creates a transparent canvas
@@ -114,7 +114,7 @@ Sets the background color for the image. The available parameters are:
 | `string $color` | the color in hex format                |
 | `int $opacity`  | the opacity (optional - default `100`) |
 
-The color must be a valid hex string: `#rgb`, `rgb`, `#rrggbb`, or `rrggbb`. An invalid value throws `Phalcon\Image\Exceptions\InvalidColor`.
+The color must be a valid hex string: `#rgb`, `rgb`, `#rrggbb`, or `rrggbb`.
 
 ```php
 <?php
@@ -127,6 +127,8 @@ $image->background('#000033', 70);
 
 $image->save('background-image.jpg');
 ```
+
+<Since v="5.15" type="changed" /> An invalid color throws `Phalcon\Image\Exceptions\InvalidColor`. Before 5.15, there was no check, and an invalid value gave an incorrect color.
 
 ### `blur()`
 
@@ -522,7 +524,7 @@ You can add text to your image by calling `text()`. The available parameters are
 | `int $size`        | the size of the font for the text (optional - default `12`) |
 | `string $fontfile` | the font file to be used for the text (optional)            |
 
-The color must be a valid hex string: `#rgb`, `rgb`, `#rrggbb`, or `rrggbb`. An invalid value throws `Phalcon\Image\Exceptions\InvalidColor`.
+The color must be a valid hex string: `#rgb`, `rgb`, `#rrggbb`, or `rrggbb`.
 
 ```php
 <?php
@@ -543,6 +545,8 @@ $image->text(
 
 $image->save('text-image.jpg');
 ```
+
+<Since v="5.15" type="changed" /> An invalid color throws `Phalcon\Image\Exceptions\InvalidColor`. Before 5.15, there was no check, and an invalid value gave an incorrect color.
 
 ### `watermark()`
 
@@ -805,14 +809,16 @@ class IndexController extends Controller
 
 ### Granular Exceptions
 
+<Since v="5.14" />
+
 The component raises granular subclasses of `Phalcon\Image\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Image\Exception $e)` blocks continue to work unchanged.
 
 | Class                                           | Parent                    | Thrown when                                                                |
 |-------------------------------------------------|---------------------------|----------------------------------------------------------------------------|
 | `Phalcon\Image\Exceptions\CompositeFailed`      | `Phalcon\Image\Exception` | A composite/overlay operation fails inside GD or Imagick.                  |
 | `Phalcon\Image\Exceptions\ExtensionNotLoaded`   | `Phalcon\Image\Exception` | The required PHP extension (`gd` or `imagick`) is not loaded.              |
-| `Phalcon\Image\Exceptions\ImageLoadFailed`      | `Phalcon\Image\Exception` | The image file cannot be opened or decoded.                                |
-| `Phalcon\Image\Exceptions\InvalidColor`         | `Phalcon\Image\Exception` | A hex color passed to `background()` or `text()` is not valid.             |
+| `Phalcon\Image\Exceptions\ImageLoadFailed`      | `Phalcon\Image\Exception` | The image file cannot be opened or decoded. <Since v="5.15" type="changed" /> The `Gd` adapter also throws it for an existing file that is not an image. Before 5.15 (5.14), it threw `UnsupportedImageType`. |
+| `Phalcon\Image\Exceptions\InvalidColor` <Since v="5.15" /> | `Phalcon\Image\Exception` | A hex color passed to `background()` or `text()` is not valid.             |
 | `Phalcon\Image\Exceptions\MissingDimensions`    | `Phalcon\Image\Exception` | An operation needs both width and height but neither has been computed.    |
 | `Phalcon\Image\Exceptions\MissingHeight`        | `Phalcon\Image\Exception` | An operation needs a height value and none has been supplied.              |
 | `Phalcon\Image\Exceptions\MissingWidth`         | `Phalcon\Image\Exception` | An operation needs a width value and none has been supplied.               |

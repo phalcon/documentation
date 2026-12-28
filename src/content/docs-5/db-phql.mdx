@@ -1198,6 +1198,8 @@ After PHQL resolves the sequences, the dialect quotes the value for the database
 
 ### Dialect-Specific Operators
 
+<Since v="5.14" />
+
 PHQL recognizes a fixed set of dialect-specific binary operators in expressions. Each operator is parsed into a binary expression and rendered by the active SQL dialect.
 
 - PostgreSQL supports all nine: `@@`, `@>`, `<@`, `&&`, `||`, `->`, `->>`, `#>`, `#>>`
@@ -1622,7 +1624,7 @@ $records  = $this
 ;
 ```
 
-Before 5.17, a placeholder in an expression gave a PDO error.
+Before 5.17 (5.0 to 5.12, and 5.14 to 5.16), a placeholder in an expression gave a PDO error.
 
 An `UPDATE` statement performs the update in two phases:
 
@@ -1685,6 +1687,8 @@ foreach ($invoices as $invoice) {
 ```
 
 ### Updating with Joins
+
+<Since v="5.14" />
 
 An `UPDATE` statement can include `JOIN` clauses to restrict the rows that are updated based on related models. The statement still updates a single model; the join only filters which records of that model are affected.
 
@@ -2509,6 +2513,8 @@ $builder->orderBy(
     ]
 );
 ```
+
+<Since v="5.14" type="changed" /> An array item can also be an expression with spaces, such as `CASE WHEN inv_status_flag = 1 THEN 0 ELSE 1 END ASC`. Before 5.14, the builder kept only the first two words of such an item. For these minors, set the full clause as a string.
 
 ```php
 public function orHaving(
@@ -3426,6 +3432,8 @@ Any exceptions thrown by PHQL - both at parse time and at execution time - will 
 
 ### Granular Exceptions - Query
 
+<Since v="5.14" />
+
 The PHQL `Query` raises these classes (namespace `Phalcon\Mvc\Model\Query\Exceptions`):
 
 | Class                               | Parent                        | Thrown when                                                                         |
@@ -3481,6 +3489,8 @@ The PHQL `Query` raises these classes (namespace `Phalcon\Mvc\Model\Query\Except
 | `WriteConnectionMissing`            | `Phalcon\Mvc\Model\Exception` | The query cannot acquire a write connection from the model manager.                 |
 
 ### Granular Exceptions - Builder
+
+<Since v="5.14" />
 
 The PHQL `Query\Builder` raises these classes (namespace `Phalcon\Mvc\Model\Query\Exceptions\Builder`):
 

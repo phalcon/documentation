@@ -105,7 +105,7 @@ public function dispatch(
 ): mixed
 ```
 
-Dispatches an event object to its listeners, routed by an explicit name or by the event's class name. Returns the last listener's return value, or `null` when no queue matches. See [Object and Class-Based Events](#object-and-class-based-events).
+<Since v="5.14" /> Dispatches an event object to its listeners, routed by an explicit name or by the event's class name. Returns the last listener's return value, or `null` when no queue matches. See [Object and Class-Based Events](#object-and-class-based-events).
 
 ```php
 public function enablePriorities(bool $enablePriorities): void
@@ -159,7 +159,7 @@ Returns all the attached listeners of a certain event type.
 public function getMethodExistsCacheLimit(): int
 ```
 
-Returns the configured cap on the method-exists cache (`0` means unlimited) - see [Method-Exists Cache](#method-exists-cache).
+<Since v="5.14" /> Returns the configured cap on the method-exists cache (`0` means unlimited) - see [Method-Exists Cache](#method-exists-cache).
 
 ```php
 public function getResponses(): array
@@ -231,7 +231,7 @@ Clears the manager-level kill switch set by `halt()`.
 public function setMethodExistsCacheLimit(int $methodExistsCacheLimit): void
 ```
 
-Caps the number of distinct handler classes retained in the method-exists cache. `0` (the default) keeps the unbounded behavior - see [Method-Exists Cache](#method-exists-cache).
+<Since v="5.14" /> Caps the number of distinct handler classes retained in the method-exists cache. `0` (the default) keeps the unbounded behavior - see [Method-Exists Cache](#method-exists-cache).
 
 ```php
 public function setStopOnFalse(bool $flag): void
@@ -601,6 +601,8 @@ Only live types are reported. When the last listener for a type is detached the 
 :::
 
 ## Object and Class-Based Events
+
+<Since v="5.14" />
 
 In addition to the string-based `fire()` API, the manager can dispatch an event **object** and route it to listeners by the object's class name or by an explicit name. This follows the dispatch model used by Symfony's EventDispatcher and PSR-14, but is built on Phalcon's own contracts - the extension does not require the `psr/event-dispatcher` package.
 
@@ -1187,7 +1189,7 @@ try {
 
 The manager memoizes `method_exists()` results for the object-method dispatch path - a plain-object listener whose method name matches the event. The cache is keyed by handler class so a class that never gains methods at runtime stops paying the lookup cost from the second `fire()` onwards. The cache covers only the OBJECT_METHOD dispatch path (listener type `2`); closures, `[$obj, 'method']` callables, and generic callables are unaffected.
 
-In long-running processes that load many distinct listener classes over time the cache grows alongside the class set. Call `setMethodExistsCacheLimit()` to drop the cache when adding a new class would exceed the cap; the lookup re-warms on subsequent fires.
+In long-running processes that load many distinct listener classes over time the cache grows alongside the class set. <Since v="5.14" /> Call `setMethodExistsCacheLimit()` to drop the cache when adding a new class would exceed the cap; the lookup re-warms on subsequent fires.
 
 ```php
 <?php
@@ -1403,6 +1405,8 @@ class EventsManager implements ManagerInterface
 ```
 
 ### Extending the Built-in Manager
+
+<Since v="5.14" />
 
 Instead of implementing the contract from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly. `fire()` is not `final`, so a subclass can hook the dispatch lifecycle. Two protected extension seams are provided so common cases do not require reimplementing `fire()` itself:
 
@@ -1646,6 +1650,8 @@ try {
 ```
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Events\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Events\Exception $e)` blocks continue to work unchanged.
 

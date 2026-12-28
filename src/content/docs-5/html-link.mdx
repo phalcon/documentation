@@ -156,7 +156,7 @@ echo $serializer->serialize([$link]);
 ;
 ```
 
-The `serialize()` method emits attribute values as RFC 8288 quoted strings. An embedded double quote or backslash in a value is prefixed with a backslash, so a value cannot terminate the field early or produce a malformed header.
+The `serialize()` method emits attribute values as RFC 8288 quoted strings:
 
 ```php
 <?php
@@ -172,6 +172,8 @@ $link = (new EvolvableLink('preload', '/app.js'))
 echo $serializer->serialize([$link]);
 // </app.js>; rel="preload"; title="say \"hi\""
 ```
+
+<Since v="5.15" type="changed" /> An embedded double quote or backslash in a value is prefixed with a backslash, so a value cannot terminate the field early or produce a malformed header. Before 5.15, these characters had no backslash, and a double quote produced a malformed header.
 
 ### Custom
 

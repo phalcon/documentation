@@ -240,7 +240,7 @@ The session key and remember-cookie name are configurable through the guard `opt
 | `name`         | `auth`     | Session key holding the authenticated identifier                         |
 | `rememberName` | `remember` | Remember-me cookie name                                                  |
 | `rememberSecure` <Since v="5.20" /> | `true`   | `Secure` flag of the remember-me cookie. Set to `false` only for a deployment that serves plain HTTP on purpose; it does not depend on the scheme the backend sees. Before 5.20, the cookie had no `Secure` flag and no `HttpOnly` flag |
-| `rememberTtl`  | `31536000` | Remember-me cookie lifetime in seconds (365 days)                       |
+| `rememberTtl` <Since v="5.15" /> | `31536000` | Remember-me cookie lifetime in seconds (365 days). Before 5.15, the lifetime was always 360 days |
 | `suffix`       | none       | Derives `auth_<suffix>` / `remember_<suffix>` names for multi-guard apps |
 
 ### Token Guard
@@ -290,7 +290,7 @@ Adapters load user rows and verify passwords. All three share password verificat
 ],
 ```
 
-A configured `model` that does not implement `Phalcon\Contracts\Auth\AuthUser` throws `Phalcon\Auth\Exceptions\DoesNotImplement` when a user is hydrated. The `memory` and `stream` adapters accept the same optional `model` key and enforce the contract identically.
+The `memory` and `stream` adapters accept the same optional `model` key. <Since v="5.15" type="changed" /> In the three adapters, a configured `model` that does not implement `Phalcon\Contracts\Auth\AuthUser` throws `Phalcon\Auth\Exceptions\DoesNotImplement` when a user is hydrated. Before 5.15, there was no check when a user was hydrated, and `attempt()` or `validate()` gave a `TypeError`.
 
 :::warning[SECURITY]
 The remember-me token is matched by your model's `getRememberToken()` implementation, which the framework calls with the token from the cookie. Store a hash of the token, not the plaintext value, and look it up in constant time, for example with an indexed exact-match query or `hash_equals()` when comparing in PHP. A plaintext token column turns a database or backup leak into account takeover.
@@ -531,7 +531,7 @@ $manager->guard('web')->setEventsManager($eventsManager);
 | `auth:beforeLogout` | Before logout             |
 | `auth:afterLogout`  | After logout              |
 
-These events are notifications: they fire as non-cancellable, so returning `false` from a listener (or stopping the event) does not abort the login or logout.
+These events are notifications: a listener that returns `false` does not abort the login or the logout. <Since v="5.15" type="changed" /> The events are not cancelable, thus a call of `stop()` on the event throws `Phalcon\Events\Exceptions\EventNotCancelable`. Before 5.15, `stop()` only prevented the calls of the subsequent listeners.
 
 ---
 
@@ -579,6 +579,8 @@ The component raises granular subclasses of `Phalcon\Auth\Exception` so callers 
 | `Phalcon\Auth\Exceptions\SessionNamesMustDiffer` <Since v="5.17" /> | `Phalcon\Auth\Exception` | A session guard resolves the same value for `name` and `rememberName`.      |
 | `Phalcon\Auth\Exceptions\UnknownAdapter` <Since v="5.17" /> | `Phalcon\Auth\Exception` | `ManagerFactory` is asked to build an adapter whose name is not registered. |
 | `Phalcon\Auth\Exceptions\UnknownGuard` <Since v="5.17" /> | `Phalcon\Auth\Exception` | `ManagerFactory` is asked to build a guard whose type is not registered.    |
+
+<Since v="5.17" type="changed" /> `DoesNotImplement` is thrown for an authenticated user that is not `RoleAwareInterface`. Before 5.17, this case threw the base class `Phalcon\Auth\Exception`. <Since v="5.15" type="changed" /> `DoesNotImplement` is thrown for a default guard that is not `GuardStateful` and for a user model that is not an `AuthUser`. Before 5.15, the guard case threw the base class, and the user model case gave a `TypeError`.
 
 ---
 

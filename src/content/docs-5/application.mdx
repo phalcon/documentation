@@ -746,6 +746,8 @@ try {
 
 ### Granular Exceptions
 
+<Since v="5.14" />
+
 The component raises granular subclasses so callers can catch a specific failure mode. Every subclass extends its respective parent (`Phalcon\Application\Exception` or `Phalcon\Mvc\Application\Exception`), so existing `catch` blocks against the umbrella types continue to work unchanged.
 
 | Class                                                             | Parent                              | Thrown when                                                                          |
@@ -755,7 +757,9 @@ The component raises granular subclasses so callers can catch a specific failure
 | `Phalcon\Mvc\Application\Exceptions\InvalidModuleDefinition`      | `Phalcon\Mvc\Application\Exception` | A registered module definition is not a string, array, or callable.                  |
 | `Phalcon\Mvc\Application\Exceptions\ModuleDefinitionPathNotFound` | `Phalcon\Mvc\Application\Exception` | The `path` key of a module definition points at a file that does not exist.          |
 
-`Phalcon\Mvc\Application\Exceptions\InvalidModuleDefinition` reports which module was rejected and why. The constructor accepts an optional module name and reason, both folded into the exception message. Both parameters are optional, so `new InvalidModuleDefinition()` still produces the base `Invalid module definition` message.
+<Since v="5.15" type="changed" /> `Phalcon\Mvc\Application\Exceptions\InvalidModuleDefinition` reports which module was rejected and why. Before 5.15, the message was always `Invalid module definition`, and the constructor had no parameters.
+
+The constructor accepts an optional module name and reason, both folded into the exception message. Both parameters are optional, so `new InvalidModuleDefinition()` still produces the base `Invalid module definition` message.
 
 ```php
 <?php

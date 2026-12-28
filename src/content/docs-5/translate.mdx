@@ -327,7 +327,7 @@ $translator = new NativeArray($interpolator, $options);
 
 **Not Found**
 
-If the `triggerError` option is set to `true`, the adapter operates in strict mode. A missing key then throws a `Phalcon\Translate\Exceptions\KeyNotFound` exception instead of returning the key. The same option is honored by the `Csv` and `Gettext` adapters. See [Missing Keys](#missing-keys) for the fallback behavior of each adapter.
+If the `triggerError` option is set to `true`, the adapter operates in strict mode. A missing key then throws an exception instead of returning the key. See [Missing Keys](#missing-keys) for the fallback behavior of each adapter. <Since v="5.15" /> The same option is honored by the `Csv` and `Gettext` adapters.
 
 ```php
 <?php
@@ -351,7 +351,7 @@ $translator = $factory->newInstance('array', $options);
 echo $translator->query('unknown');
 ```
 
-The code above throws `Phalcon\Translate\Exceptions\KeyNotFound` when the `unknown` entry is requested.
+<Since v="5.14" type="changed" /> The code above throws `Phalcon\Translate\Exceptions\KeyNotFound` when the `unknown` entry is requested. Before 5.14, it threw the parent class `Phalcon\Translate\Exception`.
 
 ### Csv
 
@@ -485,7 +485,11 @@ Each adapter handles a missing translation key differently. By default the key i
 | `Csv`         | The key, with placeholders applied | Yes         |
 | `Gettext`     | The `gettext` fallback (the msgid) | Yes         |
 
-Set the `triggerError` option to `true` to opt into strict mode. A missing key then throws `Phalcon\Translate\Exceptions\KeyNotFound` instead of falling back. All three adapters honor the option, which defaults to `false`.
+<Since v="5.15" type="changed" /> All three adapters have the strict mode. Before 5.15, only the `NativeArray` adapter had it, and the other two ignored the option.
+
+Set the `triggerError` option to `true` to opt into strict mode. A missing key then throws an exception instead of falling back. The option defaults to `false`.
+
+<Since v="5.14" type="changed" /> The exception is `Phalcon\Translate\Exceptions\KeyNotFound`. Before 5.14, it was the parent class `Phalcon\Translate\Exception`. To support all minors, catch the parent class.
 
 ```php
 <?php
@@ -509,7 +513,7 @@ try {
 }
 ```
 
-Override the `notFound()` method on an adapter to change the value returned for a missing key when strict mode is off.
+Override the `notFound()` method on an adapter to change the value returned for a missing key when strict mode is off. <Since v="5.15" type="changed" /> All three adapters have this method. Before 5.15, only the `NativeArray` adapter had it.
 
 ## Custom
 
@@ -704,6 +708,8 @@ $translator = $factory->newInstance(
 Any exception thrown in the Translate component will be of type [Phalcon\Translate\Exception][exception]. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Translate\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Translate\Exception $e)` blocks continue to work unchanged.
 

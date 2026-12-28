@@ -333,7 +333,9 @@ $cookie  = new Cookie(
 ```
 
 :::info[NOTE]
-If your DI container contains the `session` service and the session has been started, each cookie definition (expiration, path, domain, secure, httponly, options) is stored in the session automatically, under a key prefixed with `_PHCOOKIE_`, and restored from there on later requests. If the service is missing, the session has not been started, or the cookie has no container at all, the cookie still works for the current request - nothing is persisted and no error is raised - and you are responsible for persisting the definition if you wish to.
+If your DI container contains the `session` service and the session has been started, each cookie definition (expiration, path, domain, secure, httponly, options) is stored in the session automatically, under a key prefixed with `_PHCOOKIE_`, and restored from there on later requests. If the service is missing, or the session has not been started, the cookie still works for the current request - nothing is persisted and no error is raised - and you are responsible for persisting the definition if you wish to.
+
+<Since v="5.14" type="changed" /> The same applies to a cookie that has no container at all. Before 5.14, `send()` gave a fatal error for such a cookie if it had an option other than the name and the value.
 :::
 
 ### Encryption

@@ -252,7 +252,7 @@ $logger
 Log only to remote and manager
 
 :::info[NOTE]
-`excludeAdapters()` applies to the next logging call only. The exclusion list is cleared once that call returns - whether or not the message passed the log-level filter - so an exclusion never carries over to a later, unrelated logging call.
+`excludeAdapters()` applies to the next logging call only. <Since v="5.15" type="changed" /> The exclusion list is cleared once that call returns - whether or not the message passed the log-level filter - so an exclusion never carries over to a later, unrelated logging call. Before 5.15, a message that did not pass the log-level filter did not clear the list.
 :::
 
 :::warning[WARNING]
@@ -274,7 +274,7 @@ The class offers a number of constants that can be used to distinguish between l
 | `INFO`      |   6   |
 | `DEBUG`     |   7   |
 | `CUSTOM`    |   8   |
-| `TRACE`     |   9   |
+| `TRACE` <Since v="5.14" /> |   9   |
 
 ## Log Levels
 
@@ -361,9 +361,11 @@ The log generated is as follows:
 [Tue, 25 Dec 18 12:13:14 -0400][custom] Disk space is low
 ```
 
-`setLogLevel()` follows the same rule: an unrecognized integer is stored as `CUSTOM` rather than throwing. Because `CUSTOM` (`8`) sits between `DEBUG` (`7`) and `TRACE` (`9`), the resulting threshold emits every level except `TRACE`.
+`setLogLevel()` follows the same rule: an unrecognized integer is stored as `CUSTOM` rather than throwing. The resulting threshold emits every level from `EMERGENCY` (`0`) to `CUSTOM` (`8`). <Since v="5.14" /> It does not emit `TRACE` (`9`).
 
 ## Trace Level
+
+<Since v="5.14" />
 
 `trace()` records extra-verbose, fine-grained diagnostic output. Use it for high-frequency events such as raw socket frames, full HTTP response bodies, or internal state transitions that are too noisy for `debug()`.
 
@@ -449,10 +451,12 @@ $logger->error('Something happened');
 the message will be logged in both `local` and `remote` adapters. It will be queued for the `manager` adapter and not logged until we call the `commit` method in the `manager` adapter.
 
 :::info[NOTE]
-If you set one or more adapters to be in transaction mode (i.e. call `begin`) and forget to call `commit`, The adapter will call `commit` for you right before it is destroyed.
+<Since v="5.15" type="changed" /> If you set one or more adapters to be in transaction mode (i.e. call `begin`) and forget to call `commit`, the adapter will call `commit` for you right before it is destroyed. Before 5.15, the adapter threw an exception at that time, and the queued messages were not written.
 :::
 
 ### Logger-Level Transactions
+
+<Since v="5.15" />
 
 [Phalcon\Logger\Logger][logger-logger] also exposes `begin()`, `commit()`, and `rollback()` directly. Each method fans the call out to every registered adapter that has not been excluded, so a single transaction can span the whole adapter stack without reaching into each adapter individually.
 
@@ -492,6 +496,8 @@ Both messages are queued on the `local` and `remote` adapters while the transact
 Calling `begin()` while a transaction is already open throws `Phalcon\Logger\Exceptions\TransactionAlreadyActive`.
 
 ### Capping the Transaction Queue
+
+<Since v="5.14" />
 
 By default the transaction queue holds every message between `begin()` and `commit()`. In long-running processes that batch many messages per transaction this grows without bound. Call `setQueueLimit()` on the adapter to keep only the most recent N items; the oldest is dropped FIFO before each new `add()` call.
 
@@ -954,11 +960,15 @@ $logger->warning('Disk space is low');
 
 The result is a [Phalcon\Logger\Logger][logger-logger], so it can be injected wherever Phalcon expects a logger, such as the DataMapper profiler.
 
-Phalcon level names map to the matching PSR-3 levels. The two Phalcon-only levels, `CUSTOM` (`8`) and `TRACE` (`9`), are forwarded to the PSR-3 `debug` level, because PSR-3 defines no equivalent.
+Phalcon level names map to the matching PSR-3 levels. The Phalcon-only level `CUSTOM` (`8`) is forwarded to the PSR-3 `debug` level, because PSR-3 defines no equivalent. <Since v="5.14" /> The same applies to `TRACE` (`9`).
 
 ## Contracts
 
-The canonical interfaces for this component live in the `Phalcon\Contracts\Logger` namespace, with the `Interface` suffix dropped. `Phalcon\Logger\LoggerInterface`, `Phalcon\Logger\Adapter\AdapterInterface`, and `Phalcon\Logger\Formatter\FormatterInterface` remain available: each now extends its contract and is deprecated. Existing implementations and type hints keep working unchanged; new code should target the contracts.
+<Since v="5.15" />
+
+The canonical interfaces for this component live in the `Phalcon\Contracts\Logger` namespace, with the `Interface` suffix dropped. `Phalcon\Logger\LoggerInterface`, `Phalcon\Logger\Adapter\AdapterInterface`, and `Phalcon\Logger\Formatter\FormatterInterface` remain available: each now extends its contract and is deprecated. Existing implementations and type hints keep working unchanged.
+
+Use the contracts below only in the type hints of new code. A class that you write must implement the deprecated interface: `addAdapter()`, `setFormatter()` and the constructor of `Phalcon\DataMapper\Pdo\Profiler\Profiler` throw a `TypeError` for a class that implements only the contract.
 
 | Deprecated interface                          | Canonical contract                             |
 |-----------------------------------------------|------------------------------------------------|
@@ -994,6 +1004,8 @@ try {
 
 ### Granular Exceptions
 
+<Since v="5.14" />
+
 The component raises granular subclasses of `Phalcon\Logger\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Logger\Exception $e)` blocks continue to work unchanged.
 
 | Class                                                 | Parent                     | Thrown when                                                                        |
@@ -1002,7 +1014,7 @@ The component raises granular subclasses of `Phalcon\Logger\Exception` so caller
 | `Phalcon\Logger\Exceptions\DeserializationFailed`     | `Phalcon\Logger\Exception` | A formatter cannot unserialize a previously serialized log item.                   |
 | `Phalcon\Logger\Exceptions\NoAdaptersConfigured`      | `Phalcon\Logger\Exception` | The logger is constructed without any adapters and a write is attempted.           |
 | `Phalcon\Logger\Exceptions\SerializationFailed`       | `Phalcon\Logger\Exception` | A formatter cannot serialize a log item to its wire format.                        |
-| `Phalcon\Logger\Exceptions\TransactionAlreadyActive`  | `Phalcon\Logger\Exception` | `begin()` is called while a transaction is already in progress.                    |
+| `Phalcon\Logger\Exceptions\TransactionAlreadyActive` <Since v="5.15" type="changed" /> | `Phalcon\Logger\Exception` | `begin()` is called while a transaction is already in progress. Before 5.15, `begin()` did not throw an exception. An adapter that was destroyed with an open transaction threw it. |
 | `Phalcon\Logger\Exceptions\TransactionNotActive`      | `Phalcon\Logger\Exception` | `commit()` or `rollback()` is called without an active transaction.                |
 | `Phalcon\Logger\Adapter\Exceptions\FileOpenFailed`    | `Phalcon\Logger\Exception` | The `Stream` adapter cannot open the target file for writing.                      |
 | `Phalcon\Logger\Adapter\Exceptions\InvalidStreamMode` | `Phalcon\Logger\Exception` | The `Stream` adapter is configured with a file-mode that is not append-compatible. |

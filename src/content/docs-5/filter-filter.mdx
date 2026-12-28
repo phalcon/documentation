@@ -51,7 +51,7 @@ $text = $locator->hello('World');
 The [Phalcon\Di\FactoryDefault][factorydefault] container already has a [Phalcon\Filter\Filter][filter-filter] object loaded with the predefined sanitizers. The component can be accessed using the `filter` name.
 :::
 
-The built-in sanitizer registry is exposed by the static `Filter::getDefaultMapper()` method. It returns the name to class map used by the `FilterFactory`, and can be used to construct a stand-alone locator that combines the built-in sanitizers with your own:
+<Since v="5.14" /> The built-in sanitizer registry is exposed by the static `Filter::getDefaultMapper()` method. It returns the name to class map used by the `FilterFactory`, and can be used to construct a stand-alone locator that combines the built-in sanitizers with your own:
 
 ```php
 <?php
@@ -672,7 +672,11 @@ $locator->set(
 $filteredIp = $locator->sanitize('127.0.0.1', 'ipv4');
 ```
 
+<Since v="5.14" /> The class can implement the `Phalcon\Contracts\Filter\Sanitizer` contract, as in this example. The contract is optional: a class that has only the `__invoke()` method works in all minors.
+
 ## The `Phalcon\Contracts\Filter\Sanitizer` Contract
+
+<Since v="5.14" />
 
 Every built-in sanitizer class in `Phalcon\Filter\Sanitize` implements the `Phalcon\Contracts\Filter\Sanitizer` interface. The interface defines the sanitizer contract:
 
@@ -687,6 +691,8 @@ The interface intentionally declares no method. Implementations type their value
 Any exception thrown in the Filter component will be of type `Phalcon\Filter\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Filter\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Filter\Exception $e)` blocks continue to work unchanged.
 

@@ -214,7 +214,7 @@ You can also set the session id. The session id is set in an HTTP cookie. You ca
 You need to call this method before calling `start()` for the id to take effect
 :::
 
-The id must use the PHP session ID alphabet (`a-z`, `A-Z`, `0-9`, `,`, `-`). An id containing any other character is rejected with `Phalcon\Session\Exceptions\InvalidSessionId`, matching the validation `start()` already performs on the session cookie.
+The id must use the PHP session ID alphabet (`a-z`, `A-Z`, `0-9`, `,`, `-`).
 
 ```php
 <?php
@@ -236,6 +236,10 @@ $session
 echo $session->getId(); // 'phalcon-id'
 ```
 
+<Since v="5.15" type="changed" /> An id containing any other character is rejected with `Phalcon\Session\Exceptions\InvalidSessionId`, matching the validation `start()` already performs on the session cookie. Before 5.15, `setId()` did not check the id.
+
+<Since v="5.14" type="changed" /> `start()` accepts a session cookie that has a `,` or a `-` in the id. Before 5.14, it accepted only letters and digits. It ignored all other cookies, and the visitor lost the session.
+
 ### Name
 
 Each session can have a name. The session name is set in an HTTP cookie. If this is not set, the `session.name` `php.ini` setting is used. You can set the name by calling `setName()`. `getName()` is used to retrieve the session name.
@@ -244,7 +248,7 @@ Each session can have a name. The session name is set in an HTTP cookie. If this
 You need to call this method before calling `start()` for the name to take effect
 :::
 
-The name must contain only letters, numbers, underscores, or hyphens, and cannot consist only of digits. A name that breaks either rule is rejected with `Phalcon\Session\Exceptions\InvalidSessionName`.
+The name must contain only letters, numbers, underscores, or hyphens, and cannot consist only of digits. A name with any other character is rejected with `Phalcon\Session\Exceptions\InvalidSessionName`.
 
 ```php
 <?php
@@ -265,6 +269,10 @@ $session
 
 echo $session->getName(); // 'phalcon-app'
 ```
+
+<Since v="5.15" type="changed" /> A name that consists only of digits is also rejected with this exception. Before 5.15, PHP gave a warning for such a name, and the cookie kept the earlier name.
+
+<Since v="5.14" type="changed" /> `InvalidSessionName` is a subclass of `Phalcon\Session\Exception`. Before 5.14 (5.11 to 5.13), `setName()` threw `Phalcon\Session\Exception` itself.
 
 ### Options
 
@@ -351,7 +359,7 @@ unset($session->userId);
 
 [Phalcon\Session\Adapter\Libmemcached][session-adapter-libmemcached] uses the [Phalcon\Storage\Adapter\Libmemcached][storage-adapter-libmemcached] internally to store data in Memcached. In order to use this adapter you need the settings for Memcached and a [Phalcon\Storage\AdapterFactory][storage-adapter] object in order for the adapter to be created internally.
 
-The adapter sets the storage key prefix to `sess-memc-` and disables the storage adapters' prefix stripping (`stripPrefix` is set to `false` unless supplied): session ids are externally generated, so an id that happens to start with the prefix text must not address the same record as another session.
+The adapter sets the storage key prefix to `sess-memc-`. <Since v="5.14" /> It also disables the storage adapters' prefix stripping (`stripPrefix` is set to `false` unless supplied): session ids are externally generated, so an id that happens to start with the prefix text must not address the same record as another session.
 
 The available options for Memcached are:
 
@@ -417,7 +425,7 @@ $session
 
 [Phalcon\Session\Adapter\Redis][session-adapter-redis] uses the [Phalcon\Storage\Adapter\Redis][storage-adapter-redis] internally to store data in Redis. In order to use this adapter you need the settings for Redis and a [Phalcon\Storage\AdapterFactory][storage-adapter] object in order for the adapter to be created internally.
 
-The adapter sets the storage key prefix to `sess-reds-` and disables the storage adapters' prefix stripping (`stripPrefix` is set to `false` unless supplied): session ids are externally generated, so an id that happens to start with the prefix text must not address the same record as another session.
+The adapter sets the storage key prefix to `sess-reds-`. <Since v="5.14" /> It also disables the storage adapters' prefix stripping (`stripPrefix` is set to `false` unless supplied): session ids are externally generated, so an id that happens to start with the prefix text must not address the same record as another session.
 
 The available options for Redis are:
 
@@ -429,10 +437,10 @@ The available options for Redis are:
 | `persistent`     | whether to persist connections or not                            |
 | `auth`           | authentication parameters                                        |
 | `socket`         | socket connection                                                |
-| `lockingEnabled` | enable session locking (see [Session Locking](#session-locking)) |
-| `lockExpiry`     | lifetime of the session lock in seconds                          |
-| `lockRetries`    | maximum number of lock acquisition attempts                      |
-| `lockWaitTime`   | microseconds to pause between lock acquisition attempts          |
+| `lockingEnabled` <Since v="5.14" /> | enable session locking (see [Session Locking](#session-locking)) |
+| `lockExpiry` <Since v="5.14" /> | lifetime of the session lock in seconds                          |
+| `lockRetries` <Since v="5.14" /> | maximum number of lock acquisition attempts                      |
+| `lockWaitTime` <Since v="5.14" /> | microseconds to pause between lock acquisition attempts          |
 
 ```php
 <?php
@@ -527,6 +535,8 @@ class Custom implements SessionHandlerInterface
 
 ### Lazy Write
 
+<Since v="5.14" />
+
 Every adapter shipped with the component also implements PHP's [SessionUpdateTimestampHandlerInterface][sessionupdatetimestamphandlerinterface]. The interface adds two methods, `updateTimestamp()` and `validateId()`, and PHP activates two session features when the registered handler provides them.
 
 `session.lazy_write` (enabled by default in PHP): when the session data has not changed by the end of the request, PHP calls `updateTimestamp()` instead of `write()`.
@@ -569,6 +579,8 @@ $userId = $session->get('userId');
 To change how an adapter refreshes an unchanged session, extend it and override `updateTimestamp()`. Returning `true` without touching the storage leaves the last-modified time under the control of your application. Note that the `Stream` adapter's `gc()` removes session files whose modification time is older than the configured lifetime; an overridden `updateTimestamp()` that does not touch the file must account for that.
 
 ### Session Locking
+
+<Since v="5.14" />
 
 The [Phalcon\Session\Adapter\Redis][session-adapter-redis] adapter can serialize concurrent requests that share a session id. Without locking, two requests arriving with the same session cookie both read the session data when they start and both write it back when they finish; the request finishing last overwrites whatever the other one wrote. PHP's `files` handler prevents this by locking the session file for the duration of the request; a storage backend such as Redis offers no equivalent protection by default.
 
@@ -641,7 +653,9 @@ $user->name     = 'Dark Helmet';
 $user->password = 12345;
 ```
 
-The bag accepts any [Phalcon\Session\ManagerInterface][session-managerinterface] implementation. The DI container is captured from the manager only when the manager provides a `getDI()` method - the supplied [Phalcon\Session\Manager][session-manager] does - so managers implementing only the interface can be used as well. A container can always be assigned explicitly with `setDI()`, as shown above.
+<Since v="5.14" type="changed" /> The bag accepts any [Phalcon\Session\ManagerInterface][session-managerinterface] implementation. The DI container is captured from the manager only when the manager provides a `getDI()` method - the supplied [Phalcon\Session\Manager][session-manager] does - so managers implementing only the interface can be used as well. Before 5.14, the bag always called `getDI()`, and a manager without this method gave a PHP `Error`.
+
+A container can always be assigned explicitly with `setDI()`, as shown above.
 
 :::warning[NOTE]
 The bag reads its data from the session once, when it is constructed, and writes the whole group back on every change. Construct the bag after the session has started; a bag constructed before `start()` begins empty and its writes are not persisted.
@@ -794,12 +808,14 @@ class IndexController extends Controller
 
 ### Granular Exceptions
 
+<Since v="5.14" />
+
 The component raises granular subclasses of `Phalcon\Session\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Session\Exception $e)` blocks continue to work unchanged.
 
 | Class                                                    | Parent                      | Thrown when                                                                |
 |----------------------------------------------------------|-----------------------------|----------------------------------------------------------------------------|
 | `Phalcon\Session\Exceptions\InvalidSessionAdapter`       | `Phalcon\Session\Exception` | The configured adapter does not implement `SessionHandlerInterface`.       |
-| `Phalcon\Session\Exceptions\InvalidSessionId`            | `Phalcon\Session\Exception` | The session id passed to `setId()` contains invalid characters.            |
+| `Phalcon\Session\Exceptions\InvalidSessionId` <Since v="5.15" /> | `Phalcon\Session\Exception` | The session id passed to `setId()` contains invalid characters.            |
 | `Phalcon\Session\Exceptions\InvalidSessionName`          | `Phalcon\Session\Exception` | The session name passed to `setName()` is not a valid identifier.          |
 | `Phalcon\Session\Exceptions\SessionAlreadyStarted`       | `Phalcon\Session\Exception` | `start()` is called while a session is already active.                     |
 | `Phalcon\Session\Exceptions\SessionModificationDenied`   | `Phalcon\Session\Exception` | A write is attempted on a session whose state does not allow modification. |

@@ -2396,7 +2396,7 @@ $invoices = Invoices::findByInvTotal(
 ```
 
 :::info[NOTE]
-The same magic-method mechanism also provides `countBy<property-name>()`, which returns a count instead of records. An unrecognized magic method throws `Phalcon\Mvc\Model\Exceptions\MethodNotFound`. Magic property reads (`$model->property`) resolve a relation alias first, then a `get<Property>()` getter, and raise an "undefined property" notice if neither exists.
+The same magic-method mechanism also provides `countBy<property-name>()`, which returns a count instead of records. Magic property reads (`$model->property`) resolve a relation alias first, then a `get<Property>()` getter, and raise an "undefined property" notice if neither exists. <Since v="5.14" type="changed" /> An unrecognized magic method throws `Phalcon\Mvc\Model\Exceptions\MethodNotFound`. Before 5.14, it threw `Phalcon\Mvc\Model\Exception`.
 :::
 
 ### `findFirstBy*`
@@ -3069,7 +3069,11 @@ $average = Invoices::average(
 ```
 
 :::info[NOTE]
-For a non-grouped query, `sum()` and `average()` always return a `float`. When no rows match the conditions, the result is `0.0` (not `null`). `maximum()` and `minimum()` instead return the column value, or `null` when there are no matching rows.
+`maximum()` and `minimum()` return the column value, or `null` when there are no matching rows.
+
+<Since v="5.15" type="changed" /> For a non-grouped query, `sum()` and `average()` return `0.0` when no rows match the conditions. Before 5.15, they returned `null`.
+
+<Since v="5.14" type="changed" /> `sum()` returns a `float` when the database gives the total as a string, as MySQL does. Before 5.14, it returned the string.
 :::
 
 **`MAX` - `MIN`**
@@ -3751,6 +3755,8 @@ var_dump($invoice->hasChanged('inv_total')); // true
 var_dump($invoice->hasChanged('inv_cst_id')); // false
 ```
 
+<Since v="5.14" type="changed" /> A column that holds `null` is in the result only when the application changed it. Before 5.14 (5.13), `getChangedFields()`, `hasChanged()` and `getUpdatedFields()` also reported the columns that were `null` in the database.
+
 Snapshots are updated on model creation/update. Using `hasUpdated()` and `getUpdatedFields()` can be used to check if fields were updated after a create/save/update, but it could potentially cause problems to your application if you execute `getChangedFields()` in `afterUpdate()`, `afterSave()` or `afterCreate()`.
 
 You can disable this functionality by using:
@@ -4426,6 +4432,8 @@ $container->setShared(
 
 ## Spatial Column Hydration
 
+<Since v="5.14" />
+
 When `orm.cast_on_hydrate` is enabled, spatial columns are hydrated into `Phalcon\Db\Geometry` value objects as records are read. The model reads the column type from the metadata and decodes the raw value with `Phalcon\Db\Geometry\WkbParser`.
 
 - MySQL returns SRID-prefixed WKB, decoded on read
@@ -4515,6 +4523,8 @@ echo Invoices::count();
 Any exceptions thrown in the `Phalcon\Mvc\Model` namespace will be of type `Phalcon\Mvc\Model\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Mvc\Model\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Mvc\Model\Exception $e)` blocks continue to work unchanged.
 

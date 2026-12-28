@@ -258,13 +258,13 @@ Gets previous dispatched action name
 public function getPreviousControllerName(): string
 ```
 
-Gets previous dispatched controller name. This is an MVC-specific alias for `getPreviousHandlerName()`.
+Gets previous dispatched controller name. <Since v="5.15" /> This is an MVC-specific alias for `getPreviousHandlerName()`.
 
 ```php
 public function getPreviousHandlerName(): string
 ```
 
-Gets previous dispatched handler name. Available on the base dispatcher, so both [Phalcon\Mvc\Dispatcher][mvc-dispatcher] and `Phalcon\Cli\Dispatcher` expose it.
+<Since v="5.15" /> Gets previous dispatched handler name. Available on the base dispatcher, so both [Phalcon\Mvc\Dispatcher][mvc-dispatcher] and `Phalcon\Cli\Dispatcher` expose it.
 
 ```php
 public function getPreviousNamespaceName(): string
@@ -1169,7 +1169,7 @@ A single lifecycle point can be intercepted through three independent channels. 
 
 1. **Events-manager listener** - for example `dispatch:beforeExecuteRoute`. A listener returning `false` cancels the dispatch; calling `forward()` re-enters the loop; throwing routes the exception through the `beforeException` channel. <Since v="5.20" type="changed" /> After a `false` from a listener of `dispatch:beforeDispatch` or `dispatch:beforeExecuteRoute`, the subsequent listeners do not run. Before 5.20, a subsequent listener could replace the `false`, also one with no return value, and the dispatch continued: see [Stop on False](/5/events/#stop-on-false).
 2. **Duck-typed handler method** - for example a `beforeExecuteRoute()` method on the controller or task itself. The presence of the method is cached per class. The `false` and `forward()` cancellation semantics match the event.
-3. **`dispatch:beforeCallAction` observer** - fired immediately before the action method runs. The dispatcher passes a [Phalcon\Support\Collection][support-collection] carrying the mutable keys `handler`, `action`, and `params`. Listeners may rewrite those keys to change what is invoked. The substituted callable is re-validated before the call; a substituted action that does not exist raises a `Phalcon\Dispatcher\Exception` with code `EXCEPTION_ACTION_NOT_FOUND` instead of a fatal error. The matching `dispatch:afterCallAction` event receives the same Collection plus a `result` key holding the action's return value.
+3. **`dispatch:beforeCallAction` observer** - fired immediately before the action method runs. The dispatcher passes a [Phalcon\Support\Collection][support-collection] carrying the mutable keys `handler`, `action`, and `params`. Listeners may rewrite those keys to change what is invoked. The matching `dispatch:afterCallAction` event receives the same Collection plus a `result` key holding the action's return value. <Since v="5.15" type="changed" /> The substituted callable is re-validated before the call; a substituted action that does not exist raises a `Phalcon\Dispatcher\Exception` with code `EXCEPTION_ACTION_NOT_FOUND`. Before 5.15 (5.9 to 5.14), there was no exception: PHP gave a warning, and no action ran.
 
 ```php
 <?php
@@ -1271,6 +1271,8 @@ echo $dispatcher->getModuleName();
 
 ## Interfaces and Contracts
 
+<Since v="5.15" />
+
 The dispatcher exposes canonical contracts under the `Phalcon\Contracts` namespace. These are the long-term types to code against. The historical `*Interface` types still exist and now extend the matching contract, so existing type hints keep working, but they are deprecated and will be removed in a future major release.
 
 | Deprecated interface                     | Canonical contract                        |
@@ -1298,7 +1300,7 @@ function configure(DispatcherContract $dispatcher): void
 The [Phalcon\Mvc\DispatcherInterface][mvc-dispatcherinterface] interface must be implemented to create your own dispatcher.
 
 :::info[NOTE]
-Prefer implementing the canonical `Phalcon\Contracts\Mvc\Dispatcher` contract. `Phalcon\Mvc\DispatcherInterface` still works (it extends the contract) but is deprecated. See [Interfaces and Contracts](#interfaces-and-contracts).
+<Since v="5.15" /> Prefer implementing the canonical `Phalcon\Contracts\Mvc\Dispatcher` contract. `Phalcon\Mvc\DispatcherInterface` still works (it extends the contract) but is deprecated. See [Interfaces and Contracts](#interfaces-and-contracts).
 :::
 
 ```php
@@ -1447,6 +1449,8 @@ class MyDispatcher implements DispatcherInterface
 Any exception thrown by the `Phalcon\Dispatcher\AbstractDispatcher` or its MVC/CLI subclasses will be a `Phalcon\Dispatcher\Exception` (or its `Phalcon\Mvc\Dispatcher\Exception` / `Phalcon\Cli\Dispatcher\Exception` subclass). You can use this exception to selectively catch exceptions thrown only from this component.
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The dispatcher raises granular subclasses of its `Exception` types so callers can catch a specific failure mode. Existing `catch (Phalcon\Dispatcher\Exception $e)` blocks continue to work unchanged.
 

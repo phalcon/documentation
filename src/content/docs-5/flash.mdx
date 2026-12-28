@@ -169,7 +169,7 @@ In the above example, the `flashSession` service has been already registered in 
 
 The [Phalcon\Flash\Session][flash-session] adapter stores its messages in the session under a single key, `_flashMessages` by default (exposed as the `Phalcon\Flash\Session::SESSION_KEY` constant). Applications that run more than one `Session` flasher in the same request - a multi-module application, for instance - would otherwise share that one slot and overwrite each other's messages.
 
-The adapter accepts an optional third constructor argument that sets the session key, so each instance can use its own slot. The argument defaults to `_flashMessages`, leaving existing code unaffected.
+<Since v="5.15" /> The adapter accepts an optional third constructor argument that sets the session key, so each instance can use its own slot, as in the example below. The argument defaults to `_flashMessages`, leaving existing code unaffected.
 
 ```php
 <?php
@@ -502,7 +502,7 @@ When using the [Phalcon\Flash\Direct][flash-direct] component, to directly show 
 :::
 
 :::info[NOTE]
-`output()` is an echo API and relies on implicit flush being enabled (the default). With implicit flush disabled it does not echo; capture the rendered output instead from the value returned by `message()` (or `error()`, `notice()`, `success()`, `warning()`). In this mode the [Phalcon\Flash\Session][flash-session] adapter no longer discards its accumulated messages.
+`output()` is an echo API and relies on implicit flush being enabled (the default). With implicit flush disabled it does not echo; capture the rendered output instead from the value returned by `message()` (or `error()`, `notice()`, `success()`, `warning()`). <Since v="5.15" type="changed" /> In this mode, `output()` of the [Phalcon\Flash\Session][flash-session] adapter keeps the messages that it rendered. Before 5.15, it discarded them.
 :::
 
 ## Escaping
@@ -626,6 +626,8 @@ class InvoicesController extends Controller
 
 ## Contracts
 
+<Since v="5.15" />
+
 The canonical interface for this component lives in the `Phalcon\Contracts\Flash` namespace, with the `Interface` suffix dropped. `Phalcon\Flash\FlashInterface` remains available: it now extends its contract and is deprecated. Existing implementations and type hints keep working unchanged; new code should target the contract.
 
 | Deprecated interface           | Canonical contract              |
@@ -637,6 +639,8 @@ The canonical interface for this component lives in the `Phalcon\Contracts\Flash
 Any exception thrown in the Flash component will be of type [Phalcon\Flash\Exception][flash-exception]. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Flash\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Flash\Exception $e)` blocks continue to work unchanged.
 

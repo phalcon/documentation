@@ -124,7 +124,7 @@ $factory  = new ConfigFactory();
 $config = $factory->load($fileName);
 ```
 
-`load()` resolves the `yml` file extension, or `yml` passed as the `adapter` element, to the [Yaml][yaml] adapter:
+<Since v="5.14" /> `load()` resolves the `yml` file extension, or `yml` passed as the `adapter` element, to the [Yaml][yaml] adapter:
 
 ```php
 <?php
@@ -194,7 +194,9 @@ $config = new Config(
 var_dump($config->get('app')->get('name', 'PHALCON')); // NULL
 ```
 
-When `$type` is set, every value stored in the object is validated against it. The accepted tokens are `int`, `string`, `bool`, `float`, `array`, and `object`; any other string is treated as a class or interface name and checked with `instanceof`. A value that fails the check raises `Phalcon\Support\Collection\Exceptions\InvalidValueType`. This exception belongs to the `Phalcon\Support` hierarchy and does not extend [Phalcon\Config\Exception][config-exception].
+<Since v="5.14" type="changed" /> The nested objects, such as `app` in this example, also use `$strictNull`. Before 5.14 (5.13), they did not use it, and the example printed `PHALCON`.
+
+<Since v="5.14" type="changed" /> When `$type` is set, every value stored in the object is validated against it. The accepted tokens are `int`, `string`, `bool`, `float`, `array`, and `object`; any other string is treated as a class or interface name and checked with `instanceof`. A value that fails the check raises `Phalcon\Support\Collection\Exceptions\InvalidValueType`. This exception belongs to the `Phalcon\Support` hierarchy and does not extend [Phalcon\Config\Exception][config-exception]. Before 5.14 (5.13), `$type` had no effect in a configuration object.
 
 The guard applies to leaf values at every nesting depth. Array values are not themselves validated: they become nested [Phalcon\Config\Config][config] objects, and the guard is applied to the values inside them.
 
@@ -219,7 +221,7 @@ $config->set('host', 'localhost');  // throws InvalidValueType
 ```
 
 :::info[NOTE]
-Nested configuration objects inherit all three flags (`$insensitive`, `$strictNull`, `$type`) and the type guard is enforced.
+<Since v="5.14" type="changed" /> Nested configuration objects inherit all three flags (`$insensitive`, `$strictNull`, `$type`) and the type guard is enforced. Before 5.14, they inherited only `$insensitive`.
 :::
 
 ## Get
@@ -393,7 +395,7 @@ Phalcon\Config Object
 ``` 
 
 :::info[NOTE]
-`merge()` accepts an array or a [Phalcon\Config\Config][config] object. Any other value raises `Phalcon\Config\Exceptions\InvalidMergeData`. The configuration object is left unchanged when the argument is rejected.
+`merge()` accepts an array or a [Phalcon\Config\Config][config] object. <Since v="5.14" type="changed" /> Any other value raises `Phalcon\Config\Exceptions\InvalidMergeData`. The configuration object is left unchanged when the argument is rejected. Before 5.14, the exception was `Phalcon\Config\Exception`, and the object was empty after it.
 :::
 
 ## Has
@@ -433,7 +435,7 @@ $database = $config->filter(
 ```
 
 :::info[NOTE]
-These methods also work on objects created by the adapters (`Ini`, `Json`, `Php`, `Yaml`, `Grouped`).
+<Since v="5.14" type="changed" /> These methods also work on objects created by the adapters (`Ini`, `Json`, `Php`, `Yaml`, `Grouped`). Before 5.14 (5.13), they failed on these objects: use them on `new Config($config->toArray())`.
 :::
 
 ## Adapters
@@ -451,7 +453,7 @@ In addition to the core component [Phalcon\Config\Config][config], designed to a
 | [Phalcon\Config\Adapter\Yaml][yaml]       | Loads configuration from YAML files. Requires the PHP `yaml` extension to be present in the system. |
 
 :::info[NOTE]
-All file based adapters share the same failure contract: when the configuration file cannot be read, `Phalcon\Config\Exceptions\CannotLoadConfigFile` is raised.
+<Since v="5.14" type="changed" /> All file based adapters share the same failure contract: when the configuration file cannot be read, `Phalcon\Config\Exceptions\CannotLoadConfigFile` is raised. Before 5.14, `Ini` and `Yaml` raised `Phalcon\Config\Exception`, `Json` raised an exception of the JSON decoder, and `Php` stopped with a PHP error.
 :::
 
 ### Grouped
@@ -554,7 +556,7 @@ $options = [
 $config = new Grouped($options);
 ```
 
-The constructor accepts an optional third parameter: a [Phalcon\Config\ConfigFactory][config-configfactory] instance used to load every file based entry. The factory is created once and reused for all entries. Supplying your own factory makes custom adapters registered on it available to the group:
+<Since v="5.14" /> The constructor accepts an optional third parameter: a [Phalcon\Config\ConfigFactory][config-configfactory] instance used to load every file based entry. The factory is created once and reused for all entries. Supplying your own factory makes custom adapters registered on it available to the group:
 
 ```php
 <?php
@@ -994,6 +996,8 @@ class IndexController extends Controller
 ```
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Config\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Config\Exception $e)` blocks continue to work unchanged.
 

@@ -316,7 +316,7 @@ Phalcon offers a set of built-in validators for this component:
 | [Phalcon\Filter\Validation\Validator\ExclusionIn][validation-validator-exclusionin]                     | Not within value set       |
 | [Phalcon\Filter\Validation\Validator\File][validation-validator-file]                                   | File                       |
 | [Phalcon\Filter\Validation\Validator\File\MimeType][validation-validator-file-mimetype]                 | Mimetype File              |
-| [Phalcon\Filter\Validation\Validator\File\Resolution\AspectRatio][validation-validator-file-resolution-aspectratio] | Aspect ratio of File |
+| [Phalcon\Filter\Validation\Validator\File\Resolution\AspectRatio][validation-validator-file-resolution-aspectratio] <Since v="5.14" /> | Aspect ratio of File |
 | [Phalcon\Filter\Validation\Validator\File\Resolution\Equal][validation-validator-file-resolution-equal] | Equal resolution of File   |
 | [Phalcon\Filter\Validation\Validator\File\Resolution\Max][validation-validator-file-resolution-max]     | Maximum resolution of File |
 | [Phalcon\Filter\Validation\Validator\File\Resolution\Min][validation-validator-file-resolution-min]     | Minimum resolution of File |
@@ -965,6 +965,8 @@ $validator->add(
 );
 ```
 
+<Since v="5.14" /> The `File` validator has the `aspectRatio` and `messageAspectRatio` options, as in this example. They use the [AspectRatio](#file-resolution-aspectratio) validator.
+
 Each file validator checks the upload before it checks the file:
 
 - An upload larger than the PHP size limits fails with the `messageIniSize` message.
@@ -1077,6 +1079,8 @@ $validator->add(
 Each entry is anchored on both ends (`#^...$#`), so `image/.*` matches `image/png` and `image/jpeg` but not `text/plain`. An exact string comparison is tried first, so literal types that contain regular-expression metacharacters, such as `image/svg+xml`, still match themselves. The option defaults to `false`, which preserves the exact-match behavior.
 
 ### File Resolution AspectRatio
+
+<Since v="5.14" />
 
 Checks if a file has the exact aspect ratio
 
@@ -1969,7 +1973,7 @@ $validator->add(
 ```
 
 :::info[NOTE]
-The resolution of an array `attribute` option (used when validating a combination of fields) is specific to the `Uniqueness` validator. It is implemented in `Uniqueness::getOption()`; `getOption()` on every other validator returns the stored option unchanged.
+<Since v="5.14" type="changed" /> The resolution of an array `attribute` option (used when validating a combination of fields) is specific to the `Uniqueness` validator. It is implemented in `Uniqueness::getOption()`; `getOption()` on every other validator returns the stored option unchanged. Before 5.14, `getOption()` of each validator resolved it.
 :::
 
 In the model:
@@ -2398,7 +2402,7 @@ echo $messages['database']->getMessage(); // "Reachable by offset only"
 ```
 
 ### Message Type Enforcement
-Every entry in the collection must implement `Phalcon\Messages\MessageInterface`. Assigning a value of any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject` with the message `The message must be an instance of MessageInterface`.
+Every entry in the collection must implement `Phalcon\Messages\MessageInterface`. Assigning a value of any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject`.
 
 ```php
 <?php
@@ -2415,7 +2419,13 @@ try {
 }
 ```
 
-The `appendMessages()` method accepts an array or any `Traversable`. Passing any other value throws `Phalcon\Messages\Exceptions\MessagesNotIterable`. The collection implements the `Phalcon\Contracts\Messages\Messages` contract. Type-hint against this contract when a method needs to accept the message collection without depending on the concrete class.
+<Since v="5.15" type="changed" /> An object that does not implement `Phalcon\Messages\MessageInterface` also throws this exception. Before 5.15, the collection accepted each object, and the text of the exception was `The message must be an object`.
+
+The `appendMessages()` method accepts an array or any `Traversable`. Passing any other value throws `Phalcon\Messages\Exceptions\MessagesNotIterable`. <Since v="5.15" type="changed" /> An object that is not a `Traversable` also throws this exception. Before 5.15, it gave a PHP `Error`.
+
+<Since v="5.14" type="changed" /> These two exceptions are subclasses of `Phalcon\Messages\Exception`. Before 5.14, the collection threw `Phalcon\Messages\Exception` itself.
+
+<Since v="5.15" /> The collection implements the `Phalcon\Contracts\Messages\Messages` contract. Type-hint against this contract when a method needs to accept the message collection without depending on the concrete class.
 
 ## Whitelist
 
@@ -2640,7 +2650,7 @@ $validation->add(
 );
 ```
 
-The `allowEmpty` rule is owned by the public `AbstractValidator::isAllowEmpty()` method, and the validation run delegates to it before each validator executes. Validators can override the method to define their own emptiness semantics - the `File` validators do, treating an upload with `UPLOAD_ERR_NO_FILE` as empty - and custom validators extending `AbstractValidator` inherit the behavior described above. The per-field map form is honored consistently in this pre-check as well.
+<Since v="5.14" type="changed" /> The `allowEmpty` rule is owned by the public `AbstractValidator::isAllowEmpty()` method, and the validation run delegates to it before each validator executes. Validators can override the method to define their own emptiness semantics - the `File` validators do, treating an upload with `UPLOAD_ERR_NO_FILE` as empty - and custom validators extending `AbstractValidator` inherit the behavior described above. The per-field map form is honored consistently in this pre-check as well. Before 5.14, only the `File` validators had this method, and the `Callback`, `Confirmation` and `Uniqueness` validators and custom validators did not use the per-field map.
 
 <Since v="5.25" type="changed" /> A validator that runs against a combination of fields, for example `Uniqueness` added with a list of fields, is skipped if **any** of its fields is empty and allowed to be empty. The order of the fields does not change the result. Before 5.25, only the first field decided.
 
@@ -2707,6 +2717,8 @@ try {
 ```
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The component raises granular subclasses of `Phalcon\Filter\Validation\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Filter\Validation\Exception $e)` blocks continue to work unchanged.
 

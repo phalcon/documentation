@@ -289,6 +289,8 @@ Any exception thrown by the component is a [Phalcon\Time\Clock\Exception][except
 
 ### Granular Exceptions
 
+<Since v="5.14" />
+
 The component raises granular subclasses of `Phalcon\Time\Clock\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Time\Clock\Exception $e)` blocks continue to work unchanged.
 
 | Class                                           | Parent                         | Thrown when                                                               |

@@ -572,7 +572,7 @@ php cli.php
 
 ### Module Definitions
 
-The console processes module definitions the same way as `Phalcon\Mvc\Application`. A module can be defined as an array (as shown above) or as a `Closure`. The closure receives the DI container as its only argument and is invoked when the module starts:
+A module can be defined as an array (as shown above). <Since v="5.14" /> A module can also be defined as a `Closure`, the same as in `Phalcon\Mvc\Application`. The closure receives the DI container as its only argument and is invoked when the module starts:
 
 ```php
 <?php
@@ -598,7 +598,7 @@ $console->registerModules(
 
 For array definitions, the class named by `className` is resolved from the container and its `registerAutoloaders()` and `registerServices()` methods are called automatically. For closure definitions, the closure body is responsible for any service registration; `registerAutoloaders()` and `registerServices()` are not called.
 
-A module name that was never registered raises `Phalcon\Application\Exceptions\ModuleNotRegistered`. A definition that is neither an array nor a `Closure` raises `Phalcon\Cli\Console\Exceptions\InvalidModuleDefinition`. That exception names the offending module and the reason it was rejected.
+<Since v="5.14" type="changed" /> A module name that was never registered raises `Phalcon\Application\Exceptions\ModuleNotRegistered`. A definition that is neither an array nor a `Closure` raises `Phalcon\Cli\Console\Exceptions\InvalidModuleDefinition`. Before 5.14, the two cases raised `Phalcon\Cli\Console\Exception`. <Since v="5.15" type="changed" /> The message of that exception names the offending module and the reason it was rejected. Before 5.15, the message did not have this information.
 
 ### Methods
 
@@ -676,8 +676,8 @@ For more details about routes and route classes, you can refer to the [Routing][
 
 Several behaviors are specific to [Phalcon\Cli\Router][cli-router] and its routes:
 
-- `beforeMatch()` validates its callback at registration. Passing a non-callable throws `Phalcon\Cli\Router\Exceptions\BeforeMatchNotCallable` at the registration line, not later inside `handle()`.
-- `handle()` returns the router instance. A string argument (or none) is matched against the registered routes; an array argument bypasses matching and is used as the already-resolved `module`/`task`/`action`/`params`, so `wasMatched()` stays `false` and `getMatchedRoute()` returns `null`.
+- <Since v="5.15" type="changed" /> `beforeMatch()` validates its callback at registration. Passing a non-callable throws `Phalcon\Cli\Router\Exceptions\BeforeMatchNotCallable` at the registration line. Before 5.15, `handle()` did this check and threw the exception.
+- `handle()` matches a string argument (or none) against the registered routes; an array argument bypasses matching and is used as the already-resolved `module`/`task`/`action`/`params`, so `wasMatched()` stays `false` and `getMatchedRoute()` returns `null`. <Since v="5.15" type="changed" /> `handle()` always returns the router instance. Before 5.15, it returned the instance only when no route matched, and `null` in all other cases.
 - `getParameters()` returns the processed parameters. The older `getParams()` is deprecated in its favor.
 - [Phalcon\Cli\Router\Route][cli-router-route] `::delimiter()` sets a process-global delimiter that each route captures at construction. Set it once during bootstrap, before any routes are created. `Route::reset()` rewinds the internal route-id sequence and is intended for test isolation only.
 - The router always constructs the concrete [Phalcon\Cli\Router\Route][cli-router-route]; there is no injection point for an externally built route, so [Phalcon\Cli\Router\RouteInterface][cli-router-routeinterface] is a marker for type hints. The fluent route API (`beforeMatch()`, `convert()`) lives on the concrete `Route`.
@@ -726,9 +726,11 @@ These events offer hooks into different stages of the CLI application's lifecycl
 
 ## Exceptions
 
-Any exception thrown in the `Phalcon\Cli\Console` component will be of type `Phalcon\Cli\Console\Exception`, which allows you to trap the exception specifically. The one exception to this rule is an unregistered module name, which raises `Phalcon\Application\Exceptions\ModuleNotRegistered` - a subclass of `Phalcon\Application\Exception`, shared with `Phalcon\Mvc\Application`.
+Any exception thrown in the `Phalcon\Cli\Console` component will be of type `Phalcon\Cli\Console\Exception`, which allows you to trap the exception specifically. <Since v="5.14" type="changed" /> The one exception to this rule is an unregistered module name, which raises `Phalcon\Application\Exceptions\ModuleNotRegistered` - a subclass of `Phalcon\Application\Exception`, shared with `Phalcon\Mvc\Application`. Before 5.14, `handle()` also raised `Phalcon\Cli\Console\Exception` for this case.
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The CLI Console and Router raise granular subclasses of their respective `Exception` types so callers can catch a specific failure mode. Existing `catch (Phalcon\Cli\Console\Exception $e)` / `catch (Phalcon\Cli\Router\Exception $e)` blocks continue to work unchanged.
 
@@ -744,7 +746,9 @@ Module processing is aligned with `Phalcon\Mvc\Application`. An unregistered mod
 | `Phalcon\Cli\Router\Exceptions\InvalidRoutePaths`             | `Phalcon\Cli\Router\Exception`  | Route paths cannot be processed to a routable array.             |
 | `Phalcon\Cli\Router\Exceptions\RouterArgumentsInvalidType`    | `Phalcon\Cli\Router\Exception`  | Arguments passed to `handle()` are not a string or array.        |
 
-`Phalcon\Cli\Console\Exceptions\InvalidModuleDefinition` reports which module was rejected and why. The constructor accepts an optional module name and reason, both folded into the exception message. Both parameters are optional, so `new InvalidModuleDefinition()` still produces the base `Invalid module definition` message.
+<Since v="5.15" type="changed" /> `Phalcon\Cli\Console\Exceptions\InvalidModuleDefinition` reports which module was rejected and why. Before 5.15, the message did not have this information, and the constructor had no parameters.
+
+The constructor accepts an optional module name and reason, both folded into the exception message. Both parameters are optional, so `new InvalidModuleDefinition()` still produces the base `Invalid module definition` message.
 
 ```php
 <?php
@@ -760,7 +764,7 @@ echo $exception->getMessage();
 // Invalid module definition for module 'backend': The module definition object must be a Closure
 ```
 
-The three router exceptions carry context in their messages. `BeforeMatchNotCallable` and `InvalidRoutePaths` include the route pattern, and `RouterArgumentsInvalidType` includes the received type. The constructor parameter is optional in each, so the base messages are unchanged when no context is supplied.
+<Since v="5.15" type="changed" /> The three router exceptions carry context in their messages. `BeforeMatchNotCallable` and `InvalidRoutePaths` include the route pattern, and `RouterArgumentsInvalidType` includes the received type. The constructor parameter is optional in each, so the base messages are unchanged when no context is supplied. Before 5.15, the messages did not have this context.
 
 [cli-dispatcher]: /5/api/phalcon_cli/#clidispatcher
 [cli-router]: /5/api/phalcon_cli/#clirouter

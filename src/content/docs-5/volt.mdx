@@ -433,7 +433,7 @@ new Vue(
 );
 ```
 
-You can also wrap the affected markup in a [verbatim](#verbatim) block so that Volt leaves it untouched.
+<Since v="5.14" /> You can also wrap the affected markup in a [verbatim](#verbatim) block so that Volt leaves it untouched.
 
 ### Angular
 
@@ -450,7 +450,7 @@ If you are using [Angular][angular] you can set the interpolators as follows:
 );
 ```
 
-You can also wrap the affected markup in a [verbatim](#verbatim) block so that Volt leaves it untouched.
+<Since v="5.14" /> You can also wrap the affected markup in a [verbatim](#verbatim) block so that Volt leaves it untouched.
 
 ## Variables
 
@@ -578,6 +578,8 @@ Comments may also be added to a template using the `{# ... #}` delimiters. All t
 ```
 
 ## Verbatim
+
+<Since v="5.14" />
 
 The `{% verbatim %}` tag outputs its body exactly as written. Volt does not parse anything between `{% verbatim %}` and `{% endverbatim %}`, so `{{ ... }}`, `{% ... %}` and `{# ... #}` are emitted unchanged:
 
@@ -1565,7 +1567,7 @@ An absolute path targets a template stored outside the views directory:
 
 ```
 
-The same rules apply to `{% include %}`. When the resolved template does not exist as the parent is compiled, Volt throws `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotFound`.
+The same rules apply to `{% include %}`. When the resolved template does not exist as the parent is compiled, Volt throws an exception. <Since v="5.14" type="changed" /> The class of the exception is `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotFound`. Before 5.14, it was the parent class `Phalcon\Mvc\View\Engine\Volt\Exception`.
 
 ## Autoescape Mode
 
@@ -2297,6 +2299,8 @@ echo PHP_EOL . 'Templates compiled' . PHP_EOL;
 Any exception thrown by Volt at compile time or render time will be of type `Phalcon\Mvc\View\Engine\Volt\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ### Granular Exceptions
+
+<Since v="5.14" />
 
 The engine raises granular subclasses of `Phalcon\Mvc\View\Engine\Volt\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Mvc\View\Engine\Volt\Exception $e)` blocks continue to work unchanged.
 
