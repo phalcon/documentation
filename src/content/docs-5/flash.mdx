@@ -472,7 +472,7 @@ $flash->clear();
 
 ## Implicit Flush
 
-By default, implicit flushing is set to `true`. You can however turn it off by using `setImplicitFlush(false)`. The purpose of this method is to set whether the output must be implicitly flushed to the output or returned as a string
+By default, implicit flush is enabled. You can disable it with `setImplicitFlush(false)`. For the [Phalcon\Flash\Direct][flash-direct] adapter, this setting tells if a message is shown immediately on the page or returned as a string:
 
 ```php
 <?php
@@ -483,14 +483,14 @@ use Phalcon\Flash\Direct;
 $escaper = new Escaper();
 $flash   = new Direct($escaper);
 
-echo $flash->getImplicitFlush(); // true
+$flash->error('Error'); // Shows the message
 
-$flash->error('Error'); // No output
-
-echo $flash
+$html = $flash
     ->setImplicitFlush(false) 
-    ->error('Error Message') // 'Error Message'
+    ->error('Error Message') // Shows nothing, returns the message
 ;
+
+echo $html; // <div class="errorMessage">Error Message</div>
 ```
 
 :::info[NOTE]
@@ -498,14 +498,14 @@ The `setImplicitFlush()` returns back the object, so you can use it in a more fl
 :::
 
 :::warning[WARNING]
-When using the [Phalcon\Flash\Direct][flash-direct] component, to directly show results on the page you **must** set `setImplicitFlush()` to `false`.
+With the [Phalcon\Flash\Direct][flash-direct] component, implicit flush **must** be enabled (the default) to show the messages directly on the page.
 :::
 
 :::info[NOTE]
 With implicit flush disabled, the two adapters work differently:
 
 - [Phalcon\Flash\Direct][flash-direct]: `message()` (or `error()`, `notice()`, `success()`, `warning()`) returns the rendered output. The adapter also keeps this output, and `output()` shows it.
-- [Phalcon\Flash\Session][flash-session]: `message()` stores the message in the session and returns `null`. `output()` shows nothing, but it still removes the messages from the session. Do not call it in this mode: read the messages with `getMessages()`, which returns the text without HTML and without escaping.
+- [Phalcon\Flash\Session][flash-session]: `message()` stores the message in the session and returns `null`. `output()` shows nothing, but it still removes the messages from the session. Do not call it in this mode: read the messages with `getMessages()`. It returns the original messages for each type, with no `<div>` and not escaped. Escape each message before you print it, for example with `$escaper->html($message)`.
 :::
 
 ## Escaping
@@ -532,7 +532,7 @@ $flash
 will produce
 
 ```html
-<div class="errorMessage">&lt;h1&gt;Error&lt;/h1&gt;</div>
+<div class="errorMessage"><h1>Error</h1></div>
 ```
 
 :::info[NOTE]
