@@ -11,7 +11,7 @@ This site replaces a MkDocs site. Two properties of that site are kept and must 
 
 ## No tooling on the host
 
-Every command runs in the `phalcon-docs` image (node 26, pnpm 10, `WORKDIR /docs`). Build it with `docker build -t phalcon-docs resources/docker` if it does not exist.
+Every command runs in the `phalcon-docs` image (node 26, pnpm 10, `WORKDIR /docs`). Build it with `docker build -t phalcon-docs resources/docker` if it does not exist. The converter has its own image: `docker build -t phalcon-docs-converter resources/docker/converter`.
 
 ```bash
 ./serve                                                        # dev server, http://localhost:4321
@@ -114,7 +114,7 @@ Rules:
 | `<Since v="6.1" />` | `6.1+` | A new class, method, option or section |
 | `<Since v="6.1" type="changed" />` | `Changed in 6.1` | A behavior that gives a different result from the earlier minors |
 
-- **A marker applies to the text that it starts.** Put it alone on the first line of a page (the full page), alone on a line below a heading (the full section), at the start of a paragraph or a sentence, or in a table row or a list item after the name. At the start of a paragraph or a sentence, it ends with the paragraph: put advice that is for all the minors into its own paragraph.
+- **A marker applies to the text that it starts.** Put it alone on the first line of a page (the full page), alone on a line below a heading (the full section), at the start of a paragraph or a sentence, or in a table row or a list item directly after the name (the full row or item). At the start of a paragraph or a sentence, it ends with the paragraph and with the example, the list or the table that the paragraph introduces: put advice that is for all the minors into its own paragraph.
 - **Use one marker for the largest text that needs it,** with no second marker inside for the same minor. A page or a section gets one marker only if all its contents need that minor. Do not put more than two markers in one paragraph. A feature that came in one minor and changed in a later one has two markers: `5.13+` at the section, and `Changed in 5.21` at the sentence.
 - **Do not put a marker in a heading.** The anchor comes from the text of the heading.
 - **A "changed" text gives both behaviors:** first the new one, then one sentence for the old one. In v5, the sentence starts with "Before 5.21,". In v6, it starts with "In 6.0," for a change of 6.1, for example "In 6.0, only the first field decided.", and with "Before 6.2," for a change of 6.2. Before you write it, run the code of the newest release, and run or read the code of the old one.
@@ -169,7 +169,7 @@ The site compiles MDX with `satteri` (through `@astrojs/mdx`), not with `@mdx-js
 
 Each release goes to the folder of its major: `docs-5` gets all the 5.x releases, and `docs-6` all the 6.x releases. The parser and the page functions are the same as in the docs kit of phalcon/assets (`docs-kit/scripts/changelog.mjs`): make a fix in both. The tests are in `scripts/changelog.test.mjs`.
 
-The pages are `.md`, not `.mdx`: a `<` or a `{` in an entry cannot break the build, and the nimbus lint does not read them. Do not edit a page: change the changelog of cphalcon or phalcon. The deploy workflow writes the pages again before each build, from the files on GitHub, and publishes them. It does not commit them. So the push to `master` after a release (for example the push that adds it to `src/data/releases.ts`) publishes the new release. The pages in git can be older than the live site: run the script (see [Doing things](#doing-things)) to see the new pages with `./serve`. `scripts/new-version.sh` deletes the page that it copies. When the changelog of the new major has a release with a date, add the major to `CHANGELOG` in `src/lib/site.mjs`, then run `pnpm run update-changelog`. Do not add it before: the script stops for a file with no release, and the deploy stops with it. The sidebar item "Home → Changelog → All Versions" links `/<version>/changelog/`; the sidebar shows it only when the page exists.
+The pages are `.md`, not `.mdx`: a `<` or a `{` in an entry cannot break the build, and the nimbus lint does not read them. Do not edit a page: change the changelog of cphalcon or phalcon. The deploy workflow writes the pages again before each build, from the files on GitHub, and publishes them. It does not commit them. So the push to `master` after a release (for example the push that adds it to `src/data/releases.ts`) publishes the new release. The pages in git can be older than the live site: run the script (see [Doing things](#doing-things)) to see the new pages with `./serve`. `scripts/new-version.sh` deletes the page that it copies. When the changelog of the new major has a release with a date, add the major to `CHANGELOG` in `src/lib/site.mjs`, then run `pnpm run update-changelog`. Do not add it before: the script stops for a file with no release, and the deploy stops with it. Until then, take the link to the changelog out of `introduction.mdx` of the new folder. The sidebar item "Home → Changelog → All Versions" links `/<version>/changelog/`; the sidebar shows it only when the page exists.
 
 ## Deployment
 

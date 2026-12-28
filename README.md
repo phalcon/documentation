@@ -53,7 +53,7 @@ A minor of v5 or v6 has no folder of its own. Add its text to `src/content/docs-
 scripts/new-version.sh 6 7
 ```
 
-Then delete the v6 markers from `src/content/docs-7/`, with their sentences about the older minors ("In 6.0,", "Before 6.2,"): `pnpm test` fails for a marker of a different major. Set `STABLE_VERSIONS` (or `PRERELEASES`) in `src/lib/site.mjs` when the version is published. The first entry of `STABLE_VERSIONS` is where `/` and `/latest/` lead. When the changelog of the major has a release with a date, add the major to `CHANGELOG` in the same file, then run `pnpm run update-changelog` to write its changelog page.
+Then delete the v6 markers from `src/content/docs-7/`, with their sentences about the older minors ("In 6.0,", "Before 6.2,"): `pnpm test` fails for a marker of a different major. Set `STABLE_VERSIONS` (or `PRERELEASES`) in `src/lib/site.mjs` when the version is published. The first entry of `STABLE_VERSIONS` is where `/` and `/latest/` lead. When the changelog of the major has a release with a date, add the major to `CHANGELOG` in the same file, then run `pnpm run update-changelog` to write its changelog page. Until then, take the link to the changelog out of `introduction.mdx` of the new folder.
 
 ### Publish a release
 
