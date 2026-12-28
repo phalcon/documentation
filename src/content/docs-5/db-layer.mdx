@@ -3072,7 +3072,7 @@ $connection->dropColumn('events', null, 'legacy_payload');
 // ALTER TABLE "events" DROP COLUMN "legacy_payload"
 ```
 
-`addPrimaryKey()`, `dropPrimaryKey()`, `modifyColumn()`, `addForeignKey()`, `dropForeignKey()`, `addCheck()`, and `dropCheck()` throw on SQLite because of genuine engine limitations (table rebuild required).
+`addPrimaryKey()`, `dropPrimaryKey()`, `modifyColumn()`, `addForeignKey()`, and `dropForeignKey()` throw on SQLite because of genuine engine limitations (table rebuild required). <Since v="5.13" /> `addCheck()` and `dropCheck()` throw for the same reason.
 
 ### Table Comments
 

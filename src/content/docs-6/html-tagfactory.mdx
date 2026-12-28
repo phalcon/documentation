@@ -1772,6 +1772,8 @@ $result->fromData(new ArrayData($grouped->getOptions()));
 echo $result;
 ```
 
+`Phalcon\Html\Helper\Input\Select\ResultsetData` makes the options from a model resultset. The second parameter has the names of two fields, for the value and for the text of the option: `new ResultsetData(Customers::find(), ['cst_id', 'cst_name'])`.
+
 You can implement `SelectData` yourself to pull options from any data source (database resultset, configuration, etc.). `getAttributes()` returns the HTML attributes of the options, with the value of the option as the key:
 
 ```php

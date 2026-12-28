@@ -951,7 +951,7 @@ $eventsManager->attach(
 );
 ```
 
-In the above simple example, we stop all events if today is earlier than `2019-01-01`.
+In the above simple example, we stop all events if today is later than `2019-01-01`.
 
 <Since v="5.13" type="changed" /> When a listener of the type (`db`) calls `stop()`, the listeners of the full event name (`db:beforeQuery`) do not run. Before 5.13, the first listener of the full event name still ran.
 
@@ -1019,7 +1019,7 @@ $result = $eventsManager->fire('orders:beforePay', $order);
 // $result === false when the first listener returns false
 ```
 
-<Since v="5.13" /> Default is off, preserving the historical last-wins return-value behavior so existing code is unaffected. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
+<Since v="5.13" /> Default is off. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
 
 <Since v="5.20" type="changed" /> For these events, a `false` from a listener is always final, also when the flag is off: `acl:beforeCheckAccess`, `dispatch:beforeDispatch`, `dispatch:beforeExecuteRoute`, `micro:beforeHandleRoute` and `micro:beforeExecuteRoute`. Before 5.20, with the flag off, a subsequent listener replaced the `false` in these cases:
 
@@ -1453,7 +1453,7 @@ class EventsManager implements ManagerInterface
 
 <Since v="5.13" type="changed" /> The interface also has these methods: `addSubscriber()`, `arePrioritiesEnabled()`, `clearSubscribers()`, `collectResponses()`, `enablePriorities()`, `getResponses()`, `getSubscribers()`, `isCollecting()`, `isValidHandler()` and `removeSubscriber()`. Before 5.13, it had only the methods of the example.
 
-Instead of implementing the interface from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly, and override `fire()`. <Since v="5.14" type="changed" /> A subclass can override `fire()`. Before 5.14 (5.13), the method was `final`.
+Instead of implementing the interface from scratch, you can extend [Phalcon\Events\Manager][events-manager] directly. <Since v="5.14" type="changed" /> A subclass can override `fire()`. Before 5.14 (5.13), the method was `final`.
 
 <Since v="5.20" type="changed" /> The signature of your method must be `fire(string $eventType, $source, $data = null, bool $cancelable = true, $stopOnFalse = null)`. Before 5.20, `fire()` did not have the parameter `$stopOnFalse`. A method with this signature also works there, but it must give only the first four arguments to `parent::fire()`.
 

@@ -124,7 +124,7 @@ There are several utility components that live in the `Phalcon\Encryption\Securi
 
 ### Enum
 
-[Phalcon\Encryption\Security\JWT\Token\Enum][security-jwt-token-enum] is a class that contains several constants. These constants are the strings defined in [RFC 7915][rfc-7519]. You can use them if you wish or instead use their string equivalents.
+[Phalcon\Encryption\Security\JWT\Token\Enum][security-jwt-token-enum] is a class that contains several constants. These constants are the strings defined in [RFC 7519][rfc-7519]. You can use them if you wish or instead use their string equivalents.
 
 ```php
 <?php
@@ -406,7 +406,7 @@ Sets the content type (`cty` - headers)
 public function setExpirationTime(int $timestamp): Builder
 ```
 
-Sets the audience (`exp`). If the `$timestamp` is less than the current time, a [Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException][security-jwt-exceptions-validatorexception] will be thrown.
+Sets the expiration time (`exp`). If the `$timestamp` is less than the current time, a [Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException][security-jwt-exceptions-validatorexception] will be thrown.
 
 ```php
 public function setId(string $id): Builder
@@ -552,10 +552,10 @@ public function setToken(Token $token): Validator
 Sets the token object.
 
 ```php
-public function validateAudience(array|string $audience): Validator
+public function validateAudience(mixed $audience): Validator
 ```
 
-Validates the audience. If it is not included in the token's `aud`, a `Validation: audience not allowed` error is added. An audience that is not a `string` or an `array` raises a `TypeError`.
+Validates the audience. If it is not included in the token's `aud`, a `Validation: audience not allowed` error is added. If the audience is not a `string` or an `array`, a [Phalcon\Encryption\Security\JWT\Exceptions\ValidatorException][security-jwt-exceptions-validatorexception] will be thrown.
 
 ```php
 public function validateClaim(string $name, mixed $value): Validator

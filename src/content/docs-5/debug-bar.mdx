@@ -348,7 +348,7 @@ $debug = (new Debug())->setBlacklist(['server' => ['DB_PASSWORD', 'APP_CRYPT_SAL
 
 These limits apply in an ADR application:
 
-- **One request for each process.** `Phalcon\ADR\Application::handle()` supports a reused request in a long-lived worker, but the collectors have no reset method. In a worker, their data grows from request to request. `HistoryCookie::fromGlobals()` reads the cookie only at boot, so history uses the cookie of the first browser for all requests in the worker. The request data of one browser can then show in the history of a different browser.
+- **One request for each process.** `Phalcon\ADR\Application::handle()` supports a reused request in a long-lived worker (Phalcon `v5.20.3` or later), but the collectors have no reset method. In a worker, their data grows from request to request. `HistoryCookie::fromGlobals()` reads the cookie only at boot, so history uses the cookie of the first browser for all requests in the worker. The request data of one browser can then show in the history of a different browser.
 - **Events manager.** The events manager must implement `Phalcon\Events\ManagerInterface`. The default manager does. A manager that implements only `Phalcon\Contracts\Events\Manager` gets no listener, so the bar does not show.
 - **Empty panels.** The `database`, `view` and `cache` panels get data only when the application gives the events manager to these services. The `exceptions` panel gets data only when the application adds `ExceptionAdapter` to its logger. The provider reads no `config` service, so the `config` panel is empty.
 

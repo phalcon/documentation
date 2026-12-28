@@ -945,7 +945,7 @@ $eventsManager->attach(
 );
 ```
 
-In the above simple example, we stop all events if today is earlier than `2019-01-01`.
+In the above simple example, we stop all events if today is later than `2019-01-01`.
 
 When a listener of the type (`db`) calls `stop()`, the listeners of the full event name (`db:beforeQuery`) do not run.
 
@@ -1013,7 +1013,7 @@ $result = $eventsManager->fire('orders:beforePay', $order);
 // $result === false when the first listener returns false
 ```
 
-Default is off, preserving the historical last-wins return-value behavior so existing code is unaffected. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
+Default is off. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
 
 For these events, a `false` from a listener is always final, also when the flag is off: `acl:beforeCheckAccess`, `dispatch:beforeDispatch`, `dispatch:beforeExecuteRoute`, `micro:beforeHandleRoute` and `micro:beforeExecuteRoute`.
 

@@ -94,7 +94,9 @@ The registered names for respective helpers are:
 
 ### Registration Pipeline
 
-<Since v="5.13" type="changed" /> The factory creates each helper with a closure, as this section shows. Before 5.13, the factory extended `Phalcon\Factory\AbstractFactory`, and `set()` and the second parameter of the constructor accepted the class name of a helper. The factory created that class with the escaper as the first parameter.
+<Since v="5.13" type="changed" />
+
+The factory creates each helper with a closure, as this section shows. Before 5.13, the factory extended `Phalcon\Factory\AbstractFactory`, and `set()` and the second parameter of the constructor accepted the class name of a helper. The factory created that class with the escaper as the first parameter.
 
 [Phalcon\Html\TagFactory][html-tagfactory] does not extend `Phalcon\Factory\AbstractFactory`. Every helper is registered as a zero-argument `Closure` that returns the fully constructed helper. `set()` accepts only a `Closure`:
 
@@ -1809,6 +1811,8 @@ $result = $helper('    ', PHP_EOL);
 $result->fromData(new ArrayData($grouped->getOptions()));
 echo $result;
 ```
+
+<Since v="5.12" /> `Phalcon\Html\Helper\Input\Select\ResultsetData` makes the options from a model resultset. The second parameter has the names of two fields, for the value and for the text of the option: `new ResultsetData(Customers::find(), ['cst_id', 'cst_name'])`.
 
 You can implement `SelectData` yourself to pull options from any data source (database resultset, configuration, etc.). `getAttributes()` returns the HTML attributes of the options, with the value of the option as the key:
 

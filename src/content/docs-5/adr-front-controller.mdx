@@ -34,6 +34,8 @@ exit((new MyApp\AppFront(dirname(__DIR__)))->run());
 
 Note that `run()` returns the exit status rather than calling `exit()` itself, leaving termination to the caller. This is what makes the same front controller usable from a worker loop or a test harness.
 
+<Since v="5.20" type="changed" /> If you call `run()` again on the same object, the request has only the attributes of the new route. Before 5.20 (5.18 and 5.19), and in 5.20.0 to 5.20.2, the request also kept the attributes of the route before.
+
 ## Booting without running
 
 `boot()` performs steps 1 and 2 of that lifecycle - build the container, load the environment, register the providers - and returns the container:

@@ -845,7 +845,7 @@ The parameters you can use for the factory are:
 
 <Since v="5.8" />
 
-The [Phalcon\Storage\AbstractAdapter][storage-adapter-abstractadapter] object implements the [Phalcon\Events\EventsAware][events-eventsawareinterface] interfaces. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
+The [Phalcon\Storage\Adapter\AbstractAdapter][storage-adapter-abstractadapter] object implements the [Phalcon\Events\EventsAwareInterface][events-eventsawareinterface] interface. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
 
 | Event                  | Description                                   | Can stop operation |
 |------------------------|-----------------------------------------------|:------------------:|
@@ -864,8 +864,10 @@ The [Phalcon\Storage\AbstractAdapter][storage-adapter-abstractadapter] object im
 | `beforeDecrement`      | Fires before the value has been decremented   |         No         |
 | `afterDecrement`       | Fires after the value has been decremented    |         No         |
 
+The full name of each event has the prefix `storage:`, for example `storage:beforeSet`.
+
 :::info[NOTE]
-<Since v="5.15" type="changed" /> An operation in this table fires its own `before`/`after` pair, and a `get()` or `increment()` does not emit nested `beforeHas`/`afterHas` (or `beforeGet`/`beforeSet`) events from the steps it performs internally. Before 5.15 (5.8 to 5.14), `increment()`, `decrement()` and `delete()` of the `Stream` adapter emitted these nested events. In 5.8 and in 5.12 to 5.14, `get()` of the `Apcu`, `Libmemcached`, `Memory`, `Redis` and `RedisCluster` adapters also emitted `beforeHas` and `afterHas`.
+<Since v="5.15" type="changed" /> An operation in this table fires its own `before`/`after` pair, and a `get()` or `increment()` does not emit nested `beforeHas`/`afterHas` (or `beforeGet`/`beforeSet`) events from the steps it performs internally. Before 5.15 (5.8 to 5.14), `increment()`, `decrement()` and `delete()` of the `Stream` adapter emitted these nested events. In 5.8 and in 5.12 to 5.14, `get()` of the `Apcu`, `Libmemcached`, `Memory`, `Redis` and `RedisCluster` (5.12 to 5.14) adapters also emitted `beforeHas` and `afterHas`.
 
 Two operations also emit `beforeDelete` and `afterDelete`, because the adapter deletes the entry: a `set()` with a lifetime of zero or less, and a `get()` of the `Weak` adapter for an object that does not exist anymore. The `Weak` adapter does not use the lifetime.
 
