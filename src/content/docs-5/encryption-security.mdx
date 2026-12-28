@@ -255,7 +255,7 @@ use Phalcon\Encryption\Security;
 $security = new Security();
 $security->setDI($di);
 
-// Opt out of per-call rotation. Existing session values are reused;
+// Opt out of the rotation in each request. Existing session values are reused;
 // when none exists yet, one fresh pair is minted on the first call.
 $security->setAutoRefresh(false);
 

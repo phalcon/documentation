@@ -370,7 +370,7 @@ The available accessor pairs are:
 
 ### Shared Configuration
 
-Calling `setEncoding()`, `setFlags()`, or `setDoubleEncode()` on the façade fans the value out to every sub-escaper, so the change is applied uniformly. A sub-escaper that you set after this call does not get the value:
+Calling `setEncoding()`, `setFlags()`, or `setDoubleEncode()` on the façade fans the value out to every sub-escaper, so the change is applied uniformly:
 
 ```php
 <?php
@@ -385,6 +385,8 @@ $escaper->setDoubleEncode(false);
 
 // All five sub-escapers now share these settings.
 ```
+
+A sub-escaper that you set after these calls does not get the values.
 
 ### Direct Use Without the Façade
 

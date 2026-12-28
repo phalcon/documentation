@@ -565,7 +565,7 @@ $eventsManager->removeSubscriber($subscriber);
 $eventsManager->clearSubscribers();
 ```
 
-`addSubscriber()` reads `getSubscribedEvents()` once and caches the resulting map per class name, so registering several instances of the same subscriber class does not re-invoke the static method. `removeSubscriber()` is idempotent - removing an instance that was never added (or already removed) is a no-op. `clearSubscribers()` detaches every listener contributed by every registered subscriber; listeners attached via `attach()` are untouched. There is one exception: if you also attached a method of a subscriber object with `attach()`, for the same event, `clearSubscribers()` and `removeSubscriber()` detach it too.
+`addSubscriber()` reads `getSubscribedEvents()` once and caches the resulting map per class name, so registering several instances of the same subscriber class does not re-invoke the static method. `removeSubscriber()` is idempotent - removing an instance that was never added (or already removed) is a no-op. `clearSubscribers()` detaches every listener contributed by every registered subscriber; listeners attached via `attach()` are untouched. There is one exception: if you also attached the same method of the subscriber object with `attach()`, for the same event, `clearSubscribers()` and `removeSubscriber()` detach it too.
 
 :::info[NOTE]
 If you add the same instance again, its listeners are attached again, and each listener runs two times. `getSubscribers()` shows the instance only one time, and `removeSubscriber()` detaches all its listeners. Registering two distinct instances of the same subscriber class is allowed and attaches the listeners twice.
@@ -785,12 +785,12 @@ class NotificationsAware extends Injectable implements EventsAwareInterface
 {
     protected $eventsManager;
     
-    public function getEventsManager()
+    public function getEventsManager(): ?ManagerInterface
     {
         return $this->eventsManager;
     }
 
-    public function setEventsManager(ManagerInterface $eventsManager)
+    public function setEventsManager(ManagerInterface $eventsManager): void
     {
         $this->eventsManager = $eventsManager;
     }

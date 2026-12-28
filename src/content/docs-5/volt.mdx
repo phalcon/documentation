@@ -947,7 +947,7 @@ The following literals are supported:
 
 | Filter               | Description                                                        |
 |----------------------|--------------------------------------------------------------------|
-| `'this is a string'` <Since v="5.13" type="changed" /> | Text between double quotes or single quotes are handled as strings. A string in single quotes can contain an escaped single quote (`'it\'s'`). Before 5.13, the PHP code of the compiled template then had a parse error: use `"it's"`. <Since v="5.14" type="changed" /> A string in double quotes can contain a single quote (`"it's"`). Before 5.14 (5.13), this gave a parse error: use `'it\'s'` |
+| `'this is a string'` <Since v="5.13" type="changed" /> | Text between double quotes or single quotes are handled as strings. A string in single quotes can contain an escaped single quote (`'it\'s'`). Before 5.13, the PHP code of the compiled template then had a parse error: use `"it's"`. <Since v="5.14" type="changed" /> A string in double quotes can contain a single quote (`"it's"`). Before 5.14 (5.13), this gave a parse error: use `'it\'s'`. In a tag helper between `{{` and `}}`, use `"it's"` in all versions: `{{ tag.a('/x', "it's") }}` |
 | `100.25`             | Numbers with a decimal part are handled as doubles/floats          |
 | `100`                | Numbers without a decimal part are handled as integers             |
 | `false`              | Constant `false` is the boolean `false` value                      |
