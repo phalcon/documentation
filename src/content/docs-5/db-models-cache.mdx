@@ -969,7 +969,7 @@ In the above example, ten plans were generated increasing the memory usage and p
 ```php
 <?php
 
-$phql = 'SELECT * FROM Invoices WHERE id = ?0';
+$phql = 'SELECT * FROM Invoices WHERE inv_id = ?0';
 
 for ($i = 1; $i <= 10; $i++) {
     $robots = $this
@@ -991,7 +991,7 @@ Performance can be also improved by reusing the PHQL query:
 ```php
 <?php
 
-$phql  = 'SELECT * FROM Invoices WHERE id = ?0';
+$phql  = 'SELECT * FROM Invoices WHERE inv_id = ?0';
 $query = $this
     ->modelsManager
     ->createQuery($phql)
@@ -999,7 +999,6 @@ $query = $this
 
 for ($i = 1; $i <= 10; $i++) {
     $robots = $query->execute(
-        $phql,
         [
             $i,
         ]

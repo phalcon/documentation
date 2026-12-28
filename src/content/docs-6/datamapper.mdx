@@ -806,7 +806,7 @@ $manager->attach(
 );
 ```
 
-#### Cancelling an Operation
+#### Canceling an Operation
 
 A listener on a `before*` event cancels the operation by stopping the event and returning `false`. Both parts are required:
 
@@ -2978,20 +2978,20 @@ $update->perform();
 
 ## Exceptions
 
-Any exceptions thrown in the [Phalcon\DataMapper\Pdo][datamapper-pdo-connection] component will be of type `Phalcon\DataMapper\Pdo\Exception\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
+Most exceptions thrown in the [Phalcon\DataMapper\Pdo][datamapper-pdo-connection] component are of type `Phalcon\DataMapper\Pdo\Exception\Exception`. You can use this exception to selectively catch exceptions thrown only from this component. A driver that is not supported and a method that does not exist throw exceptions of the native types `\InvalidArgumentException` and `\BadMethodCallException`.
 
 ### Granular Exceptions
 
-The component raises granular subclasses under `Phalcon\DataMapper\Pdo\Exception\` so callers can catch a specific failure mode. Existing `catch (Phalcon\DataMapper\Pdo\Exception\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\DataMapper\Pdo\Exception\Exception $e)` blocks continue to catch the subclasses of `Phalcon\DataMapper\Pdo\Exception\Exception`. They do not catch `DriverNotSupported`, `UnknownDriverMethod` and `UnknownQueryMethod`, which extend native PHP exceptions.
 
 | Class                                                  | Parent                                       | Thrown when                                                                                       |
 |--------------------------------------------------------|----------------------------------------------|---------------------------------------------------------------------------------------------------|
 | `Phalcon\DataMapper\Pdo\Exception\CannotDisconnect`    | `Phalcon\DataMapper\Pdo\Exception\Exception` | A connection cannot disconnect because its PDO instance was created outside and then injected.    |
 | `Phalcon\DataMapper\Pdo\Exception\ConnectionNotFound`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | The connection locator is asked for a connection under a name that is not registered.             |
-| `Phalcon\DataMapper\Pdo\Exception\DriverNotSupported`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A DSN names a PDO driver that has not been compiled into the running PHP binary.                  |
+| `Phalcon\DataMapper\Pdo\Exception\DriverNotSupported`  | `\InvalidArgumentException`                  | A DSN names a driver other than `mysql`, `pgsql`, `sqlite` and `mssql`.                           |
 | `Phalcon\DataMapper\Pdo\Exception\OperationCancelled`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A listener canceled one of the cancellable `before*` events, so the operation did not run.       |
-| `Phalcon\DataMapper\Pdo\Exception\UnknownDriverMethod` | `Phalcon\DataMapper\Pdo\Exception\Exception` | A magic method call targets a driver method that does not exist on the PDO connection.            |
-| `Phalcon\DataMapper\Pdo\Exception\UnknownQueryMethod`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A `Query\Select` magic call routes to a method that the underlying query builder does not expose. |
+| `Phalcon\DataMapper\Pdo\Exception\UnknownDriverMethod` | `\BadMethodCallException`                    | A magic method call targets a driver method that does not exist on the PDO connection.            |
+| `Phalcon\DataMapper\Pdo\Exception\UnknownQueryMethod`  | `\BadMethodCallException`                    | A `Query\Select` magic call routes to a method that the underlying query builder does not expose. |
 
 [atlasphp]: https://github.com/atlasphp
 [auraphp]: https://github.com/auraphp

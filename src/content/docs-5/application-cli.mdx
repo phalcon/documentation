@@ -740,7 +740,7 @@ Any exception thrown in the `Phalcon\Cli\Console` component will be of type `Pha
 
 <Since v="5.14" />
 
-The CLI Console and Router raise granular subclasses of their respective `Exception` types so callers can catch a specific failure mode. Existing `catch (Phalcon\Cli\Console\Exception $e)` / `catch (Phalcon\Cli\Router\Exception $e)` blocks continue to work unchanged.
+The CLI Console and Router raise granular subclasses of their respective `Exception` types so callers can catch a specific failure mode. Existing `catch (Phalcon\Cli\Console\Exception $e)` / `catch (Phalcon\Cli\Router\Exception $e)` blocks continue to catch these subclasses. They do not catch `ModuleNotRegistered`.
 
 Module processing is aligned with `Phalcon\Mvc\Application`. An unregistered module name raises `Phalcon\Application\Exceptions\ModuleNotRegistered`, which extends `Phalcon\Application\Exception` - **not** `Phalcon\Cli\Console\Exception`. A `catch (Phalcon\Cli\Console\Exception $e)` block does not trap an unregistered module; catch `Phalcon\Application\Exception` or the granular subclass instead.
 
