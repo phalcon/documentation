@@ -455,7 +455,7 @@ class Products extends Model
 The field mappings in the relationship are one for one i.e. the first field of the source model array matches the first field of the target array etc. The field count must be identical in both source and target models.
 :::
 
-<Since v="5.12" type="changed" /> You can also read `hasOneThrough()` and `hasManyToMany()` relationships that have arrays of fields. When you save a model, the new related records of a relationship with arrays are saved too. Before 5.12, the read and the save threw an exception.
+<Since v="5.12" type="changed" /> You can also read `hasOneThrough()` and `hasManyToMany()` relationships that have arrays of fields. When you save a model, the new related records of a relationship with arrays are saved too. Before 5.12, the read and the save threw an exception. <Since v="5.21" type="changed" /> These two relationships can also have the option `reusable` with arrays of fields. Before 5.21 (5.12 to 5.20), the read with this option and the default cache key threw a `TypeError`.
 
 ### Reusable Cache Key Override
 
@@ -1017,7 +1017,7 @@ echo $phone->getParent();
 
 Accessing related data can significantly increase the number of queries in your database. You can reduce this load as much as possible, by utilizing the `reusable` option in your relationship. Setting this option to `true` will instruct Phalcon to cache the results of the relationship the first time it is accessed, so that subsequent calls to the same relationship can use the cached resultset and not request the data again from the database. This cache is active during the same request.
 
-<Since v="5.12" type="changed" /> The option also works for `hasOneThrough()` and `hasManyToMany()`, and a successful `save()` or `delete()` of any model clears this cache. Before 5.12, the option had no effect for these two relationships, and `save()` did not clear the cache. Before 5.3, `delete()` also did not clear it.
+<Since v="5.12" type="changed" /> The option also works for `hasOneThrough()` and `hasManyToMany()`, and a successful `save()` or `delete()` of any model clears this cache. Before 5.12, the option had no effect for these two relationships, and `save()` did not clear the cache. Before 5.3, `delete()` also did not clear it. For these two relationships with arrays of fields, see [Multiple Fields](#multiple-fields).
 
 <Since v="5.12" type="changed" /> A model instance also keeps the related records that you read from it, with and without this option. It keeps them until a successful `save()` or `delete()` of the same instance. Thus it does not show a record that you save with a different instance, or the record for a new value of the foreign key, and `refresh()` does not change this. For a relationship without the option, `getRelated('customers', [])` reads the records again. Before 5.12, each access read them again, from this cache or from the database.
 

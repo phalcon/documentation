@@ -905,7 +905,7 @@ The two layers do not emit an identical set of events:
 * `cache:beforeIncrement`, `cache:afterIncrement`, `cache:beforeDecrement` and `cache:afterDecrement` are emitted by the adapter only. The facade offers no `increment()` or `decrement()` method, so these events never reach an events manager wired into the facade alone. Listen for them on the adapter, which you can reach with `getAdapter()`.
 * `cache:beforeDeleteMultiple` and `cache:afterDeleteMultiple` are emitted by both layers, since the facade delegates `deleteMultiple()` to the adapter method of the same name.
 
-The `before*` events fire only after key validation passes, so an operation that throws on an invalid key does not emit its `before*` event.
+The events `beforeGet`, `beforeHas`, `beforeSet`, `beforeDelete` and `beforeSetMultiple` fire only after key validation passes, so an operation that throws on an invalid key does not emit its `before*` event. `getMultiple()` and `deleteMultiple()` validate each key after their `before*` event.
 
 ## Contracts
 

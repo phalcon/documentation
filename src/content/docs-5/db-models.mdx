@@ -11,7 +11,7 @@ A model represents the information (data) of the application and the rules to ma
 The [Phalcon\Mvc\Model][mvc-model] is the first ORM written in Zephir/C languages for PHP, giving developers high performance when interacting with databases while also being straightforward to use.
 
 :::warning[WARNING]
-Models are intended to work with the database on a high layer of abstraction. If you need to work with databases at a lower level check out the [Phalcon\Db\Db][db] component documentation.
+Models are intended to work with the database on a high layer of abstraction. If you need to work with databases at a lower level check out the [Phalcon\Db][db] component documentation.
 :::
 
 ```php
@@ -4295,7 +4295,7 @@ The available options are:
 
 | Option                          | Default | Description                                                            |
 |---------------------------------|:-------:|------------------------------------------------------------------------|
-| `caseInsensitiveColumnMap`      | `false` | Case insensitive column map                                            |
+| `caseInsensitiveColumnMap` <Since v="5.21" type="changed" /> | `false` | Case insensitive column map. A model can be without a column map. Before 5.21, `assign()` threw an exception for such a model |
 | `castLastInsertIdToInt`         | `false` | Casts the `lastInsertId` to an integer                                 |
 | `castOnHydrate`                 | `false` | Automatic cast to original types on hydration                          |
 | `columnRenaming`                | `true`  | Column renaming                                                        |
