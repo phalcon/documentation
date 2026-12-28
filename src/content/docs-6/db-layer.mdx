@@ -89,11 +89,13 @@ Additional constants are available in the [Phalcon\Db\Column][db-column] object.
 | `TYPE_VARBINARY`     | Varbinary      |
 | `TYPE_VARCHAR`       | Varchar        |
 
-`TYPE_UUID` maps to the PostgreSQL native `uuid` column type via `Phalcon\Db\Adapter\Pdo\Postgresql` and `Phalcon\Db\Dialect\Postgresql`. Other adapters fall back to a string representation.
+The dialects have no SQL definition for `TYPE_BINARY` and `TYPE_VARBINARY`. Thus `createTable()` and `addColumn()` throw `Phalcon\Db\Exception` for such a column. For binary data, use `TYPE_BLOB` with MySQL and SQLite.
+
+`TYPE_UUID` maps to the PostgreSQL native `uuid` column type via `Phalcon\Db\Adapter\Pdo\Postgresql` and `Phalcon\Db\Dialect\Postgresql`. The MySQL and SQLite dialects throw `Phalcon\Db\Exception` for it.
 
 **PostgreSQL-specific Column Types**
 
-The constants below describe column types that only have a native definition in PostgreSQL. They are recognized by the `Phalcon\Db\Dialect\Postgresql` dialect; MySQL and SQLite dialects fall back to the `VARCHAR` `default` branch. Choose a portable base type if your schema targets multiple engines.
+The constants below describe column types that only have a native definition in PostgreSQL. They are recognized by the `Phalcon\Db\Dialect\Postgresql` dialect; the MySQL and SQLite dialects throw `Phalcon\Db\Exception` for them. Choose a portable base type if your schema targets multiple engines.
 
 | Type             | PostgreSQL keyword | Description                                   |
 |------------------|--------------------|-----------------------------------------------|
@@ -110,7 +112,7 @@ The constants below describe column types that only have a native definition in 
 
 **Spatial Column Types**
 
-The constants below describe spatial types defined natively by MySQL (5.7+) and through the PostGIS extension on PostgreSQL. SQLite has no native spatial type and the SQLite dialect leaves these constants in the `default` branch.
+The constants below describe spatial types defined natively by MySQL (5.7+) and through the PostGIS extension on PostgreSQL. SQLite has no native spatial type and the SQLite dialect throws `Phalcon\Db\Exception` for these constants.
 
 | Type                      | DDL keyword          | Description                                  |
 |---------------------------|----------------------|----------------------------------------------|
@@ -374,7 +376,7 @@ public function fetchColumn(
     string $sqlQuery, 
     array $placeholders = [], 
     mixed $column = 0
-): string | bool
+): mixed
 ```
 
 Returns the nth field of the first row in a SQL query result
@@ -407,11 +409,12 @@ Returns the first row in an SQL query result
 
 ```php
 public function forUpdate(
-    string $sqlQuery
+    string $sqlQuery,
+    string $modifier = ""
 ): string
 ```
 
-Returns a SQL modified with a FOR UPDATE clause
+Returns a SQL modified with a FOR UPDATE clause. For the parameter `$modifier`, see [Row Locking](#row-locking).
 
 ```php
 public function getColumnDefinition(
@@ -430,7 +433,7 @@ public function getColumnList(
 Gets a list of columns
 
 ```php
-public function getConnectionId(): string
+public function getConnectionId(): int
 ```
 
 Gets the active connection unique identifier
@@ -573,11 +576,11 @@ Returns insert id for the auto_increment column inserted in the last SQL stateme
 ```php
 public function limit(
     string $sqlQuery, 
-    int $number
+    mixed $number
 ): string
 ```
 
-Appends a LIMIT clause to sqlQuery argument
+Appends a LIMIT clause to sqlQuery argument. `$number` can also be an array with the limit and the offset, for example `[10, 20]`.
 
 ```php
 public function listTables(
@@ -642,11 +645,12 @@ Rollbacks given savepoint
 
 ```php
 public function sharedLock(
-    string $sqlQuery
+    string $sqlQuery,
+    string $modifier = ""
 ): string
 ```
 
-Returns a SQL modified with a LOCK IN SHARE MODE clause
+Returns a SQL modified with a LOCK IN SHARE MODE clause. For the parameter `$modifier`, see [Row Locking](#row-locking).
 
 ```php
 public function setNestedTransactionsWithSavepoints(
@@ -741,21 +745,25 @@ Generates SQL checking for the existence of a schema view
 
 ### Custom
 
-The [Phalcon\Db\AdapterInterface][db-adapter-adapterinterface] interface must be implemented to create your database adapters or extend the existing ones. Additionally, you can extend the [Phalcon\Db\AbstractAdapter][db-adapter-abstractadapter] that already has some implementation for your custom adapter.
+The [Phalcon\Db\Adapter\AdapterInterface][db-adapter-adapterinterface] interface must be implemented to create your database adapters or extend the existing ones. Additionally, you can extend the [Phalcon\Db\Adapter\AbstractAdapter][db-adapter-abstractadapter] that already has some implementation for your custom adapter.
 
 ### Escaping
 
-Escaping identifiers is enabled by default. However, if you need to disable this feature, you can do so using the `setup()` method:
+Escaping identifiers is enabled by default. However, if you need to disable this feature, you can do so using the `setup()` method of the adapter:
 
 ```php
 <?php
 
-\Phalcon\Db::setup(
+use Phalcon\Db\Adapter\Pdo\Mysql;
+
+Mysql::setup(
     [
-        'escapeIdentifiers' => false,
+        'escapeSqlIdentifiers' => false,
     ]
 );
 ```
+
+The option is for all the connections.
 
 :::warning[SECURITY]
 `CHECK` constraint expressions, generated-column expressions, and view definition bodies are emitted into the DDL verbatim, exactly as provided. They are treated as developer-authored SQL, the same as [Phalcon\Db\RawValue][db-rawvalue]. Never build these from untrusted input.
@@ -1362,7 +1370,7 @@ foreach ($invoices as $invoice) {
 $invoice = $connection->fetchOne($sql);
 ```
 
-By default, these calls create arrays with both associative and numeric indexes. For methods like `fetchArray()`, `fetch()` and `dataSeek()` you can change this behavior by using `Phalcon\Db\Result::setFetchMode()`. For methods like `fetchAll()` or `fetchOne()` you can use the `$fetchMode` argument.
+By default, these calls create arrays with both associative and numeric indexes. For methods like `fetchArray()`, `fetch()` and `dataSeek()` you can change this behavior by using `Phalcon\Db\Result\PdoResult::setFetchMode()`. For methods like `fetchAll()` or `fetchOne()` you can use the `$fetchMode` argument.
 
 The `fetchMode` receives a constant, defining which kind of index is required.
 
@@ -1410,7 +1418,7 @@ foreach ($invoices as $invoice) {
 $invoice = $connection->fetchOne($sql, Phalcon\Db\Enum::FETCH_ASSOC);
 ```
 
-The `query()` method returns an instance of [Phalcon\Db\Result\Pdo][db-result-pdo]. These objects encapsulate all the functionality related to the returned resultset i.e. traversing, seeking specific records, `count` etc.
+The `query()` method returns an instance of [Phalcon\Db\Result\PdoResult][db-result-pdo]. These objects encapsulate all the functionality related to the returned resultset i.e. traversing, seeking specific records, `count` etc.
 
 ```php
 <?php
@@ -1577,7 +1585,9 @@ $invoices = $this
         [
             'customerId' => 4,
         ],
-        Column::BIND_PARAM_INT
+        [
+            'customerId' => Column::BIND_PARAM_INT,
+        ]
     )
 ;
 ```
@@ -1631,6 +1641,8 @@ $invoices = $this
     )
 ;
 ```
+
+In one request, PHQL uses the type of a typed placeholder only the first time that a statement runs. For a CLI script or a worker, this is the full run. If the same statement runs more than one time, for example in a loop, also give the array of bind types in the third parameter of `executeQuery()`.
 
 You can also omit the type if you do not need to specify it:
 
@@ -1704,7 +1716,7 @@ The following types are available:
 
 ### Cast
 
-By default, bound parameters are not cast in the PHP userland to the specified bind types. This option allows you to make Phalcon cast values before binding them with PDO. A common scenario is when passing a string to a `LIMIT`/`OFFSET` placeholder:
+PDO sends a value without a bind type as text. A common problem is a value for a `LIMIT`/`OFFSET` placeholder:
 
 ```php
 <?php
@@ -1717,7 +1729,7 @@ SELECT
 FROM 
     Invoices
 LIMIT 
-    {number:int}
+    :number:
 ';
 
 $invoices = $modelsManager->executeQuery(
@@ -1728,7 +1740,7 @@ $invoices = $modelsManager->executeQuery(
 );
 ```
 
-This causes the following exception:
+With MySQL, this causes the following exception:
 
 ```
 Fatal error: Uncaught exception 'PDOException' with message 
@@ -1738,10 +1750,12 @@ corresponds to your MySQL server version for the right
 syntax to use near ''100'' at line 1' in ....
 ```
 
-This happens because `'100'` is a string variable. It is fixable by casting the value to an integer first:
+The exception occurs with the default options of the MySQL adapter. To correct the problem, give the bind type of the parameter:
 
 ```php
 <?php
+
+use Phalcon\Db\Column;
 
 $number = '100';
 $phql   = '
@@ -1751,23 +1765,28 @@ SELECT
 FROM 
     Invoices
 LIMIT 
-    {number:int}
+    :number:
 ';
 
 $invoices = $modelsManager->executeQuery(
     $phql,
     [
-        'number' => (int) $number,
+        'number' => $number,
+    ],
+    [
+        'number' => Column::BIND_PARAM_INT,
     ]
 );
 ```
 
-However, this solution requires that the developer pay special attention to how bound parameters are passed and their types. To make this task easier and avoid unexpected exceptions you can instruct Phalcon to do this casting for you:
+By default, Phalcon does not cast the values in PHP to the bind types that you give. PDO gets the values without a change. To make Phalcon cast them before it binds them, use the `setup()` method of the adapter:
 
 ```php
 <?php
 
-\Phalcon\Db::setup(
+use Phalcon\Db\Adapter\Pdo\Mysql;
+
+Mysql::setup(
     [
         'forceCasting' => true,
     ]
@@ -1781,11 +1800,11 @@ The following actions are performed according to the bind type specified:
 | `Column::BIND_PARAM_STR`     | Cast the value as a native PHP string  |
 | `Column::BIND_PARAM_INT`     | Cast the value as a native PHP integer |
 | `Column::BIND_PARAM_BOOL`    | Cast the value as a native PHP boolean |
-| `Column::BIND_PARAM_DECIMAL` | Cast the value as a native PHP double  |
+| `Column::BIND_PARAM_DECIMAL` | Cast the value as a native PHP string, also without `forceCasting` |
 
 ### Hydration
 
-Values returned from the database system are always represented as string values by PDO, no matter if the value belongs to a `numeric` or `boolean` type column. This happens because some column types cannot be represented with their corresponding PHP native types due to their size limitations. For instance, a `BIGINT` in MySQL can store large integer numbers that cannot be represented as a 32bit integer in PHP. Because of that, PDO and the ORM by default, make the safe decision of leaving all values as strings.
+PDO can return the values of a `numeric` or `boolean` type column as strings. For example, a `DECIMAL` column of MySQL gives a string, because a PHP `float` cannot hold all its values. The database system, the PHP version and the PDO options control the type of the other columns. The ORM by default does not change the values that PDO returns. For the PDO options of MySQL, see [Integers vs. Strings](/6/db-models/#integers-vs-strings).
 
 You can set up the ORM to automatically cast those types to their corresponding PHP native types:
 
@@ -1917,7 +1936,9 @@ $manager->attach(
     function (Event $event, $connection) {
         $sql = $connection->getSQLStatement();
 
-        if (true === preg_match('/DROP|ALTER/i', $sql)) {
+        if (1 === preg_match('/DROP|ALTER/i', $sql)) {
+            $event->stop();
+
             return false;
         }
 
@@ -1925,6 +1946,8 @@ $manager->attach(
     }
 );
 ```
+
+`$event->stop()` prevents a subsequent listener from replacing the `false`. If a listener replaces it, the query runs.
 
 ## Profiling
 
@@ -1973,19 +1996,30 @@ echo 'SQL Statement: ', $profile->getSQLStatement(), PHP_EOL,
      'Total Elapsed Time: ', $profile->getTotalElapsedSeconds(), PHP_EOL;
 ```
 
-The profiler exposes the `getProfiles()` method, returning an array of `Phalcon\Db\Profiler\Item` objects. Each object contains relevant statistics, including calculations for seconds, microseconds, and nanoseconds.
+The profiler exposes the `getProfiles()` method, returning an array of `Phalcon\Db\Profiler\Item` objects. Each object contains relevant statistics, including calculations for seconds, milliseconds, and nanoseconds. `getTotalElapsedSeconds()` returns seconds, `getTotalElapsedMilliseconds()` milliseconds, and `getTotalElapsedNanoseconds()` nanoseconds.
 
 You can also create your profile class based on the [Phalcon\Db\Profiler][db-profiler] class to record real-time statistics of the statements that are sent to the database:
 
 ```php
 <?php
 
+use Phalcon\Events\Event;
 use Phalcon\Events\Manager;
 use Phalcon\Db\Profiler;
 use Phalcon\Db\Profiler\Item;
 
 class DbProfiler extends Profiler
 {
+    public function beforeQuery(Event $event, $connection)
+    {
+        $this->startProfile($connection->getSQLStatement());
+    }
+
+    public function afterQuery(Event $event, $connection)
+    {
+        $this->stopProfile();
+    }
+
     public function beforeStartProfile(Item $profile)
     {
         echo $profile->getSQLStatement();
@@ -2001,6 +2035,8 @@ $manager  = new Manager();
 $listener = new DbProfiler();
 
 $manager->attach('db', $listener);
+
+$connection->setEventsManager($manager);
 ```
 
 ### Capping Profile Retention
@@ -2089,7 +2125,7 @@ $connection->insert(
 As above, the file `/storage/logs/queries.log` will contain something like this:
 
 ```
-[2019-12-25 01:02:03][INFO] INSERT INTO `co_invoices` 
+[2019-12-25 01:02:03][info] INSERT INTO `co_invoices` 
     SET (`inv_cst_id`, `inv_title`) 
     VALUES (1, 'Invoice for ACME Inc.')
 ```
@@ -2097,7 +2133,7 @@ As above, the file `/storage/logs/queries.log` will contain something like this:
 The listener will also work with models and their operations. It will also include all bound parameters that the query uses at the end of the logged statement.
 
 ```
-[2019-12-25 01:02:03][INFO] SELECT `co_customers`.`cst_id`, 
+[2019-12-25 01:02:03][info] SELECT `co_customers`.`cst_id`, 
     ...,
     FROM `co_customers` 
     WHERE LOWER(`co_customers`.`cst_email`) = :cst_email 
@@ -2243,7 +2279,7 @@ The `createTable` method accepts an associative array describing the table. Colu
 | `autoIncrement`    | Set whether this column will be auto-incremented by the database. Only one column in the table can have this attribute                                                                   |   Yes    |
 | `bind`             | One of the `BIND_TYPE_*` constants telling how the column must be bound before saving it                                                                                                 |   Yes    |
 | `comment`          | Column comment string (rendered as a `COMMENT` clause on MySQL and `COMMENT ON COLUMN` on PostgreSQL)                                                                                    |   Yes    |
-| `default`          | Default value. Accepts a scalar (quoted), `'CURRENT_TIMESTAMP'` / `'NULL'` keywords (unquoted), or a `Phalcon\Db\RawValue` instance (emitted verbatim - see *Default value expressions*) |   Yes    |
+| `default`          | Default value. Accepts a scalar (quoted), the keyword `'CURRENT_TIMESTAMP'` (unquoted), the keyword `'NULL'` (unquoted only with MySQL), or a `Phalcon\Db\RawValue` instance (emitted verbatim - see *Default value expressions*) |   Yes    |
 | `first`            | Column must be placed at first position in the column order                                                                                                                              |   Yes    |
 | `generated`        | SQL expression for a generated/computed column. When set, `default` and `autoIncrement` are not allowed                                                                                  |   Yes    |
 | `generationStored` | `true` emits `STORED`, `false` (default) emits `VIRTUAL`. Only meaningful with `generated`. PostgreSQL always emits `STORED`                                                             |   Yes    |
@@ -2407,7 +2443,7 @@ $id = new Column(
 );
 ```
 
-Plain scalar values, the keywords `NULL` / `CURRENT_TIMESTAMP`, and numeric values continue to behave as before. The `RawValue` path is required only when the default is an SQL expression.
+The `RawValue` path is required only when the default is an SQL expression.
 
 ### Reading Column Defaults on MariaDB
 
@@ -2531,7 +2567,7 @@ $connection->createTable(
 );
 ```
 
-MySQL recognizes the keywords natively from 5.7. PostgreSQL needs the PostGIS extension installed. SQLite has no native spatial support and falls through to `VARCHAR` for these constants.
+MySQL recognizes the keywords natively from 5.7. PostgreSQL needs the PostGIS extension installed. SQLite has no native spatial support, and its dialect throws `Phalcon\Db\Exception` for these constants.
 
 When selecting a spatial column directly, the underlying engine returns the raw WKB byte string. Project a server-side conversion in the SELECT to receive a usable representation:
 

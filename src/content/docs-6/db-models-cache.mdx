@@ -162,39 +162,48 @@ $invoices = Invoices::find(
 );
 ```
 
-This gives us the freedom to cache specific queries, however, if we want to cache globally every query performed over the model, we can override the `find()`/`findFirst()` methods to force every query to be cached:
+This gives us the freedom to cache specific queries, however, if we want to cache globally every query performed over the model, we can override the `find()`/`findFirst()` methods to force every query to be cached. An override of `find()` must declare the return type `ResultsetInterface`:
 
 ```php
 <?php
 
 use Phalcon\Mvc\Model;
+use Phalcon\Mvc\Model\ResultsetInterface;
 
 class Invoices extends Model
 {
-    public static function find($parameters = null)
+    public static function find($parameters = null): ResultsetInterface
     {
-        $parameters = self::checkCacheParameters($parameters);
+        $parameters = self::checkCacheParameters('find', $parameters);
 
         return parent::find($parameters);
     }
 
     public static function findFirst($parameters = null)
     {
-        $parameters = self::checkCacheParameters($parameters);
+        $parameters = self::checkCacheParameters('findFirst', $parameters);
 
         return parent::findFirst($parameters);
     }
 
-    protected static function checkCacheParameters($parameters = null)
-    {
+    protected static function checkCacheParameters(
+        string $method,
+        $parameters = null
+    ) {
         if (null !== $parameters) {
             if (true !== is_array($parameters)) {
                 $parameters = [$parameters];
             }
     
-            if (true !== isset($parameters['cache'])) {
+            if (
+                true !== isset($parameters['cache']) &&
+                true !== isset($parameters['transaction'])
+            ) {
                 $parameters['cache'] = [
-                    'key'      => self::generateCacheKey($parameters),
+                    'key'      => self::generateCacheKey(
+                        $method,
+                        $parameters
+                    ),
                     'lifetime' => 300,
                 ];
             }
@@ -203,26 +212,22 @@ class Invoices extends Model
         return $parameters;
     }
 
-    protected static function generateCacheKey(array $parameters)
-    {
-        $uniqueKey = [];
+    protected static function generateCacheKey(
+        string $method,
+        array $parameters
+    ): string {
+        unset($parameters['di']);
 
-        foreach ($parameters as $key => $value) {
-            if (true === is_scalar($value)) {
-                $uniqueKey[] = $key . ':' . $value;
-            } elseif (true === is_array($value)) {
-                $uniqueKey[] = sprintf(
-                    '%s:[%s]',
-                    $key,
-                    self::generateCacheKey($value)
-                );
-            }
-        }
-
-        return join(',', $uniqueKey);
+        return sha1(
+            serialize([static::class, $method, $parameters])
+        );
     }
 }
 ```
+
+The key of this example is a hash, because the parameters have characters that are not permitted in a key, for example `:`. The hash also contains the name of the class and of the method. Without them, two models, or `find()` and `findFirst()`, get the same key for the same parameters.
+
+A relation adds the container to the parameters, in the element `di`. The key does not contain this element, because `serialize()` cannot store the container. The other parameters must be values that `serialize()` accepts, thus no closures. The example does not use the cache for a query with the parameter `transaction`.
 
 Accessing the database is several times slower than calculating a cache key. You're free to implement any key generation strategy you find to better for your needs. Note that a good key avoids collisions as much as possible - meaning that different keys should return unrelated records.
 
@@ -234,33 +239,42 @@ This gives you full control over how the cache should be implemented for each mo
 namespace MyApp\Models;
 
 use Phalcon\Mvc\Model;
+use Phalcon\Mvc\Model\ResultsetInterface;
 
 abstract class AbstractCacheable extends Model
 {
-    public static function find($parameters = null)
+    public static function find($parameters = null): ResultsetInterface
     {
-        $parameters = self::checkCacheParameters($parameters);
+        $parameters = self::checkCacheParameters('find', $parameters);
 
         return parent::find($parameters);
     }
 
     public static function findFirst($parameters = null)
     {
-        $parameters = self::checkCacheParameters($parameters);
+        $parameters = self::checkCacheParameters('findFirst', $parameters);
 
         return parent::findFirst($parameters);
     }
 
-    protected static function checkCacheParameters($parameters = null)
-    {
+    protected static function checkCacheParameters(
+        string $method,
+        $parameters = null
+    ) {
         if (null !== $parameters) {
             if (true !== is_array($parameters)) {
                 $parameters = [$parameters];
             }
     
-            if (true !== isset($parameters['cache'])) {
+            if (
+                true !== isset($parameters['cache']) &&
+                true !== isset($parameters['transaction'])
+            ) {
                 $parameters['cache'] = [
-                    'key'      => self::generateCacheKey($parameters),
+                    'key'      => self::generateCacheKey(
+                        $method,
+                        $parameters
+                    ),
                     'lifetime' => 300,
                 ];
             }
@@ -269,23 +283,15 @@ abstract class AbstractCacheable extends Model
         return $parameters;
     }
 
-    protected static function generateCacheKey(array $parameters)
-    {
-        $uniqueKey = [];
+    protected static function generateCacheKey(
+        string $method,
+        array $parameters
+    ): string {
+        unset($parameters['di']);
 
-        foreach ($parameters as $key => $value) {
-            if (true === is_scalar($value)) {
-                $uniqueKey[] = $key . ':' . $value;
-            } elseif (true === is_array($value)) {
-                $uniqueKey[] = sprintf(
-                    '%s:[%s]',
-                    $key,
-                    self::generateCacheKey($value)
-                );
-            }
-        }
-
-        return join(',', $uniqueKey);
+        return sha1(
+            serialize([static::class, $method, $parameters])
+        );
     }
 }
 ```
@@ -398,7 +404,7 @@ class Invoices extends Model
 }
 ```
 
-Note that this type of cache works in memory only, this means that cached data are released when the request is terminated.
+Note that this type of cache works in memory only, this means that cached data are released when the request is terminated. A successful `save()` or `delete()` of any model also clears this cache.
 
 :::danger[DANGER]
 The above example is **for demonstration only** and should not be used in your code because it introduces the [N+1][n-1] problem
@@ -406,9 +412,9 @@ The above example is **for demonstration only** and should not be used in your c
 
 ### Stable Reusable Cache Keys
 
-By default, the reusable cache derives its key from object identity. When two PHP instances represent the same database row (for example, the same record loaded twice through different code paths), they receive different cache keys and the cached entry cannot be shared between them.
+By default, the reusable cache makes its key from the related model, the values of the fields of the relation, and the parameters of the call. Two PHP instances of the same database row get the same key.
 
-A model can opt into a stable key by implementing `Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider`:
+A model can supply its own key by implementing `Phalcon\Contracts\Mvc\Model\Relation\CacheKeyProvider`:
 
 ```php
 <?php
@@ -425,6 +431,7 @@ class Invoices extends Model implements CacheKeyProvider
             Customers::class,
             'cst_id',
             [
+                'alias'    => 'customer',
                 'reusable' => true,
             ]
         );
@@ -432,12 +439,20 @@ class Invoices extends Model implements CacheKeyProvider
 
     public function getUniqueKey(): string
     {
-        return 'invoice:' . $this->inv_id;
+        return 'invoices.customer:' . $this->inv_cst_id;
     }
 }
 ```
 
-When the related-record lookup runs through the reusable cache and the source model implements this contract, the return value of `getUniqueKey()` is used as the cache key instead of the object-identity-based builtin. Different PHP instances of the same logical row that return the same key will now share the same reusable record cache entry.
+When the related-record lookup runs through the reusable cache and the source model implements this contract, the return value of `getUniqueKey()` is used as the full cache key. All the PHP instances that return the same key share the same reusable record cache entry.
+
+:::warning[WARNING]
+The key replaces the full default key. With a key that is not sufficient, the cache returns the wrong records, and there is no error. Obey these rules:
+
+- The keys of all the models are in the same cache. Thus the key must contain the name of the model and of the relation.
+- The key must contain the values of all the fields of the relation (`inv_cst_id` in the example). The primary key of the model is not sufficient: it has no value before you save the model, and the fields of the relation can change.
+- Implement this contract only in a model with one reusable relation, and only if the `params` option of this relation is not a closure. Call this relation without parameters, and do not call its `count` method (for example, `countCustomer()`).
+:::
 
 ## Related Records
 
@@ -465,24 +480,26 @@ $invoice = Invoices::findFirst(
     ]
 );
 
-// Invoices::findFirst('...');
+// Customers::findFirst('...');
 $customer = $invoice->customer;               
 
-// Invoices::findFirst('...');
+// The same object, without a new query
 $customer = $invoice->getCustomer();
 
-// Invoices::findFirst('...');
+// The same object, without a new query
 $customer = $invoice->getRelated('customer');
 ```
 
-The above call the same `findFirst` method in the background. Additionally, we could replace the `findFirst()` method in the `Invoices` model and implement the cache that is most appropriate for our application needs:
+The model instance keeps the related record until a successful `save()` or `delete()` of this instance, thus only the first of these calls uses the `findFirst()` method of the `Customers` model.
+
+Additionally, we could replace the `findFirst()` method in the `Customers` model and implement the cache that is most appropriate for our application needs:
 
 ```php
 <?php
 
 use Phalcon\Mvc\Model;
 
-class Invoices extends Model
+class Customers extends Model
 {
     public static function findFirst($parameters = null)
     {
@@ -510,30 +527,30 @@ class Invoices extends Model
             Customers::class,
             'cst_id',
             [
+                'alias'    => 'customer',
                 'reusable' => true,
             ]
         );
     }
 
-    public static function find($parameters = null)
+    public static function findWithCustomers(array $parameters = []): array
     {
         $cacheKey = self::generateCacheKey($parameters);
         $results  = self::cacheGet($cacheKey);
 
-        if (true === is_object($results)) {
+        if (true === is_array($results)) {
             return $results;
         }
 
         $results = [];
 
-        $invoices = parent::find($parameters);
+        $invoices = self::find($parameters);
 
         foreach ($invoices as $invoice) {
-            $customer = $invoice->getRelated('customer');
-
-            $invoice->customer = $customer;
-
-            $results[] = $invoice;
+            $results[] = [
+                'invoice'  => $invoice,
+                'customer' => $invoice->getRelated('customer'),
+            ];
         }
 
         self::cacheSet($cacheKey, $results);
@@ -543,40 +560,28 @@ class Invoices extends Model
 
     protected static function cacheGet($cacheKey)
     {
-        $cache = Di::getDefault()->get('cache');
+        $cache = Di::getDefault()->get('modelsCache');
         
         return $cache->get($cacheKey);
     }
 
     protected static function cacheSet($cacheKey, $results)
     {
-        $cache = Di::getDefault()->get('cache');
+        $cache = Di::getDefault()->get('modelsCache');
         
         return $cache->set($cacheKey, $results);
     }
 
-    protected static function generateCacheKey(array $parameters)
+    protected static function generateCacheKey(array $parameters): string
     {
-        $uniqueKey = [];
-
-        foreach ($parameters as $key => $value) {
-            if (true === is_scalar($value)) {
-                $uniqueKey[] = $key . ':' . $value;
-            } elseif (true === is_array($value)) {
-                $uniqueKey[] = sprintf(
-                    '%s:[%s]',
-                    $key,
-                    self::generateCacheKey($value)
-                );
-            }
-        }
-
-        return join(',', $uniqueKey);
+        return sha1(
+            serialize([static::class, $parameters])
+        );
     }
 }
 ```
 
-Getting all the invoices will also loop through the resultset and get all related `Customer` records, storing them in the resultset using the `customer` property. Once the operation is completed, the whole resultset is stored in the cache. Any subsequent call to `find` in `Invoices` will use the cached resultset without hitting the database.
+The example has a new method, because `find()` must return a resultset. The method loops through the resultset and gets the related `Customers` record of each invoice. The array keeps the two records together, because the cache does not store the related records of a model. Once the operation is completed, the whole array is stored in the cache. Any subsequent call to `findWithCustomers()` with the same parameters will use the cached array without hitting the database.
 
 :::warning[WARNING]
 You need to ensure that you have a strategy to invalidate the cache when the underlying records in the database change so that you always get the correct data with your queries.
@@ -604,7 +609,7 @@ class Invoices extends Model
         );
     }
 
-    public function getInvoicesCustomers($conditions, $params = null)
+    public function getInvoicesCustomers(string $conditions, array $params = [])
     {
         $phql = 'SELECT Invoices.*, Customers.* '
               . 'FROM Invoices '
@@ -613,7 +618,7 @@ class Invoices extends Model
 
         $query = $this
             ->getModelsManager()
-            ->executeQuery($phql)
+            ->createQuery($phql)
         ;
 
         $query->cache(
@@ -629,23 +634,13 @@ class Invoices extends Model
         return $query->execute($params);
     }
 
-    protected static function generateCacheKey(array $parameters)
-    {
-        $uniqueKey = [];
-
-        foreach ($parameters as $key => $value) {
-            if (true === is_scalar($value)) {
-                $uniqueKey[] = $key . ':' . $value;
-            } elseif (true === is_array($value)) {
-                $uniqueKey[] = sprintf(
-                    '%s:[%s]',
-                    $key,
-                    self::generateCacheKey($value)
-                );
-            }
-        }
-
-        return join(',', $uniqueKey);
+    protected static function generateCacheKey(
+        string $conditions,
+        array $params
+    ): string {
+        return sha1(
+            serialize([static::class, $conditions, $params])
+        );
     }
 }
 ```
@@ -683,6 +678,7 @@ class Invoices extends Model
             [
                 'id >= ' . $initial . ' AND id <= ' . $final,
                 'cache' => [
+                    'key'     => 'invoices-' . $initial . '-' . $final,
                     'service' => $service,
                 ],
             ]
@@ -718,10 +714,11 @@ The first task is to create a custom builder, so we can generate a totally custo
 namespace MyApp\Components;
 
 use Phalcon\Mvc\Model\Query\Builder as QueryBuilder;
+use Phalcon\Mvc\Model\QueryInterface;
 
 class CustomQueryBuilder extends QueryBuilder
 {
-    public function getQuery()
+    public function getQuery(): QueryInterface
     {
         $query = new CustomQuery(
             $this->getPhql()
@@ -743,7 +740,7 @@ class CustomQueryBuilder extends QueryBuilder
             );
         }
 
-        if (true === is_array($this->sharedLock)) {
+        if (true === is_bool($this->sharedLock)) {
             $query->setSharedLock(
                 $this->sharedLock
             );
@@ -766,65 +763,80 @@ use Phalcon\Mvc\Model\Query as ModelQuery;
 
 class CustomQuery extends ModelQuery
 {
-    public function execute($params = null, $types = null)
+    public function execute(array $bindParams = [], array $bindTypes = [])
     {
-        $ir = $this->parse();
+        $ir     = $this->parse();
+        $params = $this->getBindParams() + $bindParams;
 
-        if (true === is_array($this->bindParams)) {
-            $params = array_merge(
-                $this->bindParams,
-                (array) $params
-            );
-        }
-
-        if (true === is_array($this->bindTypes)) {
-            $types = array_merge(
-                $this->bindTypes,
-                (array) $types
-            );
-        }
-
-        if (true === isset($ir['where'])) {
-            $visitor = new CustomNodeVisitor();
+        if (
+            true === isset($ir['where']) &&
+            true !== isset($ir['forUpdate']) &&
+            true !== $this->sharedLock
+        ) {
+            $visitor = new CustomNodeVisitor($params);
             $visitor->visit(
                 $ir['where']
             );
 
-            $initial = $visitor->getInitial();
-            $final   = $visitor->getFinal();
-            $key     = $this->queryCache($initial, $final);
-            $result  = $this->getDI()->get('cache')->get($key);
-
-            if (true === is_object($result)) {
-                return $result;
-            }   
+            $this->cache(
+                [
+                    'key'      => sha1(
+                        serialize([$this->phql, $params])
+                    ),
+                    'lifetime' => 300,
+                    'service'  => $this->getCacheService(
+                        $visitor->getInitial(),
+                        $visitor->getFinal()
+                    ),
+                ]
+            );
         }
 
-        $result   = $this->executeSelect($ir, $params, $types);
-        $result   = $this->uniqueRow ? $result->getFirst(): $result;
-        $cacheKey = $this->calculateKey();
+        return parent::execute($bindParams, $bindTypes);
+    }
 
-        $this->getDI()->get('cache')->set($cacheKey, $result);
+    protected function getCacheService(int $initial, int $final): string
+    {
+        if ($final < 10000) {
+            return 'redis1';
+        }
 
-        return $result;
+        if ($initial >= 10000 && $final <= 20000) {
+            return 'redis2';
+        }
+
+        return 'redis3';
     }
 }
 ```
 
-In the above code snippet, we call the `parse()` method from the [Phalcon\Mvc\Model\Query][mvc-model-query] in order to get the intermediate representation of the PHQL query itself. We then ensure that we process all the parameters and types (if passed). Then we check if there are any conditions supplied in the `where` element of the intermediate representation. The fields in the conditions can have an `order` also. We will need to recursively check the conditions tree to find the information that we are looking for.
+In the above code snippet, we call the `parse()` method from the [Phalcon\Mvc\Model\Query][mvc-model-query] in order to get the intermediate representation of the PHQL query itself. We then ensure that we process all the parameters (if passed). Then we check if there are any conditions supplied in the `where` element of the intermediate representation. A query with a lock (`for_update` or `shared_lock`) does not use the cache, because it must read and lock the records in the database. The fields in the conditions can have an `order` also. We will need to recursively check the conditions tree to find the information that we are looking for.
 
-We are using the `CustomNodeVisitor` helper that recursively checks the conditions looking for fields that will return the range to be used in the cache.
+We are using the `CustomNodeVisitor` helper that recursively checks the conditions looking for fields that will return the range to be used in the cache. The helper reads the conditions from left to right, and keeps the last field and the last operator. For each value that follows, it changes the range if the field is `id`.
 
-Lastly, we will check if the cache has data and return it. Alternatively, we will execute the query and then store the results in the cache prior to returning it back.
+Lastly, `cache()` receives the key and the service of the selected cache. The method `execute()` of the parent class checks if this cache has data and returns it. Alternatively, it executes the query and then stores the results in the cache prior to returning it back.
 
 ```php
 <?php
 
+namespace MyApp\Components;
+
 class CustomNodeVisitor
 {
-    protected $initial = 0;
+    protected $field = '';
 
     protected $final = 25000;
+
+    protected $initial = 1;
+
+    protected $operator = '';
+
+    protected $params = [];
+
+    public function __construct(array $params)
+    {
+        $this->params = $params;
+    }
 
     public function getInitial(): int
     {
@@ -836,53 +848,54 @@ class CustomNodeVisitor
         return $this->final;
     }
 
-    public function visit(array $node)
+    public function visit(array $node): void
     {
         switch ($node['type']) {
             case 'binary-op':
-                $left  = $this->visit($node['left']);
-                $right = $this->visit($node['right']);
+                $this->visit($node['left']);
 
-                if (!$left || !$right) {
-                    return false;
-                }
+                $this->operator = $node['op'];
 
-                if ($left === 'id') {
-                    if ($node['op'] === '>') {
-                        $this->initial = $right;
-                    }
+                $this->visit($node['right']);
 
-                    if ($node['op'] === '=') {
-                        $this->initial = $right;
-                    }
+                break;
 
-                    if ($node['op'] === '>=') {
-                        $this->initial = $right;
-                    }
-
-                    if ($node['op'] === '<') {
-                        $this->final = $right;
-                    }
-
-                    if ($node['op'] === '<=') {
-                        $this->final = $right;
-                    }
-                }
+            case 'parentheses':
+                $this->visit($node['left']);
 
                 break;
 
             case 'qualified':
-                if ($node['name'] === 'id') {
-                    return 'id';
-                }
+                $this->field = $node['name'];
 
                 break;
 
             case 'literal':
-                return $node['value'];
+                $this->setRange($node['value']);
 
-            default:
-                return false;
+                break;
+
+            case 'placeholder':
+                $this->setRange(
+                    $this->params[substr($node['value'], 1)] ?? null
+                );
+
+                break;
+        }
+    }
+
+    protected function setRange($value): void
+    {
+        if ($this->field !== 'id' || true !== is_numeric($value)) {
+            return;
+        }
+
+        if (true === in_array($this->operator, ['>', '>=', '='], true)) {
+            $this->initial = (int) $value;
+        }
+
+        if (true === in_array($this->operator, ['<', '<=', '='], true)) {
+            $this->final = (int) $value;
         }
     }
 }
@@ -895,10 +908,11 @@ The last task is to replace the `find` method in the `Invoices` model to use the
 
 use MyApp\Components\CustomQueryBuilder;
 use Phalcon\Mvc\Model;
+use Phalcon\Mvc\Model\ResultsetInterface;
 
 class Invoices extends Model
 {
-    public static function find($parameters = null)
+    public static function find($parameters = null): ResultsetInterface
     {
         if (true !== is_array($parameters)) {
             $parameters = [$parameters];
@@ -947,7 +961,7 @@ In the above example, ten plans were generated increasing the memory usage and p
 ```php
 <?php
 
-$phql = 'SELECT * FROM Invoices WHERE id = ?0';
+$phql = 'SELECT * FROM Invoices WHERE inv_id = ?0';
 
 for ($i = 1; $i <= 10; $i++) {
     $robots = $this
@@ -969,7 +983,7 @@ Performance can be also improved by reusing the PHQL query:
 ```php
 <?php
 
-$phql  = 'SELECT * FROM Invoices WHERE id = ?0';
+$phql  = 'SELECT * FROM Invoices WHERE inv_id = ?0';
 $query = $this
     ->modelsManager
     ->createQuery($phql)
@@ -977,7 +991,6 @@ $query = $this
 
 for ($i = 1; $i <= 10; $i++) {
     $robots = $query->execute(
-        $phql,
         [
             $i,
         ]

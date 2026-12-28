@@ -6,7 +6,7 @@ title: "Tutorial - Vökuró ADR"
 
 [Vökuró ADR][github_vokuro_adr] is the [Action-Domain-Responder][adr_pattern] port of the [Vökuró][tutorial_vokuro] sample application. It offers the same features - login, sign up, ACL permissions, user and profile management, forms, and transactional e-mail - rebuilt as ports and adapters. The same use cases as the MVC version, arranged so that no `Phalcon\Di\DiInterface` reaches the delivery ring.
 
-Vökuró ADR runs on **Phalcon v6** (the `phalcon/phalcon` PHP package). Phalcon v5 (the C extension) does not ship an ADR stack yet, so there is no v5 build.
+Vökuró ADR runs on **Phalcon v6** (the `phalcon/phalcon` PHP package). The ADR classes on this page are also in Phalcon v5 (the C extension), from 5.18.
 
 Where the MVC tutorial has controllers, models, and views, this one has actions, domains, and responders. Read it as the companion to the [ADR overview][adr] and [Migrating from MVC][mvc_to_adr] pages: those describe the framework components, this shows a complete application built on them.
 

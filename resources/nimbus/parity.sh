@@ -3,7 +3,7 @@
 # Compare one documentation version between the published gh-pages tree and
 # the nimbus build: page URLs, redirect pages, and heading ids (h2-h4).
 #
-#   resources/nimbus/parity.sh 5.20
+#   resources/nimbus/parity.sh 4.2
 #
 # Prints the URLs that exist on one side only and the pages whose heading
 # ids differ. Details go to resources/nimbus/work/parity-<version>/.

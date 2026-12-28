@@ -28,12 +28,13 @@ PHP automatically fills the superglobal arrays [$_GET][get], [$_POST][post] and 
 
 [Phalcon\Http\Request][http-request] allows you to access the values stored in the [$_GET][get], [$_POST][post] and [$_REQUEST][request] arrays and sanitize or filter them with the [filter][filter-filter] service.
 
-There are 5 methods that allow you to retrieve submitted data from a request:
+These methods allow you to retrieve submitted data from a request:
 
 - `get()`
 - `getQuery()`
 - `getPost()`
 - `getPut()`
+- `getPatch()`
 - `getServer()`
 
 All (except `getServer()`) accept the following parameters:
@@ -192,7 +193,9 @@ $email = $request->getPost('userEmail', null, 'some@example.com');
 
 ### Put
 
-The request object parses the PUT stream that has been received internally. You can retrieve the data stored in the array by calling the `getPut()` method as follows:
+The request object parses the PUT stream that has been received internally. You can retrieve the data stored in the array by calling the `getPut()` method.
+
+`getPatch()` does the same for a `PATCH` request, with the same parameters.
 
 **Examples**
 
@@ -259,20 +262,23 @@ To make the sanitization process easier, when retrieving such fields, [Phalcon\H
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Filter\Filter;
 use Phalcon\Http\Request;
 
-$container = new Di();
+$container = new FactoryDefault();
 
 $container->set(
     'request',
-    function () {
+    function () use ($container) {
         $request = new Request();
+        $request->setDI($container);
         $request
             ->setParameterFilters(
                 'id', 
-                Filter::FILTER_ABSINT, 
+                [
+                    Filter::FILTER_ABSINT
+                ], 
                 [
                     'post'
                 ]
@@ -299,9 +305,10 @@ The above will automatically sanitize any parameter that is POSTed from a form t
 
 - `getFilteredPost()`
 - `getFilteredPut()`
+- `getFilteredPatch()`
 - `getFilteredQuery()`
 
-These methods accept the same parameters as the `getPost()`, `getPut()`, and `getQuery()` but without the `$filter` parameter.
+These methods accept the same parameters as the `getPost()`, `getPut()`, `getPatch()`, and `getQuery()` but without the `$filter` parameter.
 
 ## Controllers
 
@@ -367,6 +374,7 @@ There are a number of methods available that allow you to check the existence of
 | `has()`       | Checks whether the $_REQUEST superglobal has a certain element |
 | `hasFiles()`  | Checks whether the request has any uploaded files              |
 | `hasHeader()` | Checks whether the headers have a certain element              |
+| `hasPatch()`  | Checks whether the PATCH data has a certain element            |
 | `hasPost()`   | Checks whether $_POST superglobal has a certain element        |
 | `hasPut()`    | Checks whether the PUT data has a certain element              |
 | `hasQuery()`  | Checks whether $_GET superglobal has a certain element         |
@@ -406,16 +414,23 @@ Resolution order:
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Http\Request;
 
-$request = new Request();
+$container = new FactoryDefault();
+$request   = new Request();
 
-$request
-    ->setTrustedProxies(["10.0.0.10", "10.0.0.11"])
-    ->setTrustedProxyHeader("HTTP_CLIENT_IP");
+$request->setDI($container);
+$request->setTrustedProxies(["10.0.0.10", "10.0.0.11"]);
 
 $ipAddress = $request->getClientAddress(true);
 ```
+
+:::warning[WARNING]
+`getClientAddress(true)` returns the value of the header from `setTrustedProxyHeader()` as it is. It does not compare `REMOTE_ADDR` with the trusted proxies, and it does not check that the value is an address. Use `setTrustedProxyHeader()` only if each request comes through your proxy, and your proxy always overwrites this header. If not, each client can select the address.
+:::
+
+Give the addresses of all your proxies to `setTrustedProxies()`. Without this list, each client can select the address that `getClientAddress(true)` returns.
 
 ### Content
 
@@ -597,13 +612,15 @@ class PostsController extends Controller
                 echo $file->getName(), ' ', $file->getSize(), '\n';
 
                 $file->moveTo(
-                    'files/' . $file->getName()
+                    'files/' . bin2hex(random_bytes(16))
                 );
             }
         }
     }
 }
 ```
+
+Do not use the result of `getName()` as the name of the stored file. The client selects this name: two files with the same name replace each other, and the name can have the extension of a script, for example `.php`.
 
 Each object returned by `Phalcon\Http\Request::getUploadedFiles()` is an instance of the [Phalcon\Http\Request\File][http-request-file] which implements the [Phalcon\Http\Request\FileInterface][http-request-fileinterface] class. Using the `$_FILES` superglobal array offers the same behavior. [Phalcon\Http\Request\File][http-request-file] encapsulates only the information related to each file uploaded with the request.
 
@@ -618,7 +635,7 @@ The method returns an array of [Phalcon\Http\Request\File][http-request-file] ob
 
 | Name                                | Description                                                                                                         |
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| `getError(): string`                | Returns any error that happened with this file                                                                      |
+| `getError(): int`                   | Returns any error that happened with this file                                                                      |
 | `getExtension(): string`            | Returns the extension of the file                                                                                   |
 | `getKey(): string`                  | Returns the internal key of the file                                                                                |
 | `getName(): string`                 | Returns the real name of the uploaded file                                                                          |
@@ -631,7 +648,7 @@ The method returns an array of [Phalcon\Http\Request\File][http-request-file] ob
 
 ## Events
 
-The [Phalcon\Http\Request][http-request] object implements the [Phalcon\Events\EventsAware][events-eventsawareinterface] interfaces. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
+The [Phalcon\Http\Request][http-request] object implements the [Phalcon\Events\EventsAwareInterface][events-eventsawareinterface] interface. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
 
 | Event                        | Description                                      | Can stop operation |
 |------------------------------|--------------------------------------------------|:------------------:|
@@ -768,7 +785,7 @@ Credentials: a87421000492aa874209af8bc028
 [aws-auth]: https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-auth-using-authorization-header.html
 [cookie]: https://www.php.net/manual/en/reserved.variables.cookies.php
 [di-factorydefault]: /6/api/phalcon_di/#difactorydefault
-[di-injectionawareinterface]: /6/api/phalcon_di/#diinitializationawareinterface
+[di-injectionawareinterface]: /6/api/phalcon_di/#diinjectionawareinterface
 [events-eventsawareinterface]: /6/api/phalcon_events/#eventseventsawareinterface
 [filter-filter]: /6/filter-filter/
 [get]: https://www.php.net/manual/en/reserved.variables.get.php

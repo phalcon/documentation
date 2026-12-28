@@ -5,7 +5,7 @@ title: "Dependency Injection / Service Location"
 ## Overview
 
 :::info[NOTE]
-Phalcon also provides `Phalcon\Container\Container` - a modern dependency injection container with autowiring, service lifetimes, lazy values, service tags, and decorator support. It is the recommended choice for new projects and can be used as a full drop-in replacement for `Di`. See the [Container documentation][container] for details.
+Phalcon also provides `Phalcon\Container\Container` - a modern dependency injection container with autowiring, service lifetimes, lazy values, service tags, and decorator support. It is the recommended choice for the classes of a new project. The MVC components, such as `Phalcon\Mvc\Application`, need `Di`. See the [Container documentation][container] for details.
 :::
 
 [Phalcon\Di\Di][di] is a container that stores services or components (classes). These services are available throughout the application and ease development. Let us assume we are developing a component called `InvoiceComponent` that performs some calculations for a customer's invoice. It requires a database connection to retrieve the `Invoice` record from the database.
@@ -15,7 +15,7 @@ Our component can be implemented as follows:
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 
 class InvoiceComponent
 {
@@ -30,7 +30,7 @@ class InvoiceComponent
             ]
         );
         
-        $invoice = $connection->exec(
+        $invoice = $connection->fetchOne(
             'SELECT * FROM Invoices WHERE inv_id = 1'
         );
 
@@ -47,7 +47,7 @@ We use the `calculate` method to get our data. Inside the method, we create a ne
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 
 class InvoiceComponent
 {
@@ -57,7 +57,7 @@ class InvoiceComponent
     {
         $invoice = $this
             ->connection
-            ->exec(
+            ->fetchOne(
                 'SELECT * FROM Invoices WHERE inv_id = 1'
             )
         ;
@@ -97,7 +97,7 @@ In order to centralize this functionality, we can implement a global registry pa
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 
 class Registry
 {
@@ -122,7 +122,7 @@ class InvoiceComponent
     {
         $invoice = $this
             ->connection
-            ->exec(
+            ->fetchOne(
                 'SELECT * FROM Invoices WHERE inv_id = 1'
             )
         ;
@@ -151,7 +151,7 @@ The above implementation will create a new connection every time we call `getCon
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 
 class Registry
 {
@@ -193,7 +193,7 @@ class InvoiceComponent
     {
         $invoice = $this
             ->connection
-            ->exec(
+            ->fetchOne(
                 'SELECT * FROM Invoices WHERE inv_id = 1'
             )
         ;
@@ -305,7 +305,7 @@ We are now back where we started, instantiating dependencies within the componen
 ```php
 <?php
 
-use Phalcon\Db\Adapter\Mysql;
+use Phalcon\Db\Adapter\Pdo\Mysql;
 use Phalcon\Di\Di;
 use Phalcon\Di\DiInterface;
 
@@ -334,7 +334,7 @@ class InvoiceComponent
             ->get('filter')
         ;
         
-        $id = $filter->sanitize($id, null, 'int');
+        $id = $filter->sanitize($id, 'int');
 
         $connection = $this
             ->container
@@ -578,7 +578,7 @@ use Phalcon\Di\ServiceProviderInterface;
 
 class SomeServiceProvider implements ServiceProviderInterface
 {
-    public function register(DiInterface $container)
+    public function register(DiInterface $container): void
     {
         $container->setShared(
             'service',
@@ -727,7 +727,7 @@ Some limitations can be overcome by passing additional variables to the closure'
 ```php
 <?php
 
-use Phalcon\Config;
+use Phalcon\Config\Config;
 use Phalcon\Db\Adapter\Pdo\Mysql;
 
 $config = new Config(
@@ -1446,7 +1446,7 @@ class InvoiceComponent implements InjectionAwareInterface
      */
     protected $container;
 
-    public function setDi(DiInterface $container)
+    public function setDi(DiInterface $container): void
     {
         $this->container = $container;
     }
@@ -1487,7 +1487,7 @@ class InvoiceComponent extends AbstractInjectionAware
 ```
 
 :::warning[WARNING]
-`Phalcon\Di\Injectable::__get()` does not cache resolved services as dynamic object properties. Every magic property access (e.g. `$this->cfg`) re-resolves the service through the container. As a result, mutating an **array-valued** service through a magic property does not work - the write is applied to a temporary copy and is silently lost:
+`Phalcon\Di\Injectable::__get()` does not cache resolved services as dynamic object properties. Every magic property access (e.g. `$this->cfg`) re-resolves the service through the container. As a result, mutating an **array-valued** service through a magic property does not work - the write is applied to a temporary copy and is lost. PHP gives only the notice `Indirect modification of overloaded property`:
 
 ```php
 $this->cfg['namespace'] = 'newvalue';
@@ -1585,7 +1585,7 @@ class ConfigProvider implements ServiceProviderInterface
     /**
      * @param DiInterface $container
      */
-    public function register(DiInterface $container)
+    public function register(DiInterface $container): void
     {
         $container->setShared(
             'config',
@@ -1609,7 +1609,7 @@ namespace MyApp\Providers;
 use Phalcon\Config\Config;
 use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Di\DiInterface;
-use Phalcon\Registry;
+use Phalcon\Support\Registry;
 
 use function microtime;
 
@@ -1620,7 +1620,7 @@ class RegistryProvider implements ServiceProviderInterface
      *
      * @param DiInterface $container
      */
-    public function register(DiInterface $container)
+    public function register(DiInterface $container): void
     {
         /** @var Config $config */
         $config  = $container->getShared('config');
@@ -1654,14 +1654,12 @@ use Phalcon\Logger\Adapter\Stream;
 
 class LoggerProvider implements ServiceProviderInterface
 {
-    use LoggerTrait;
-
     /**
      * @param DiInterface $container
      *
      * @throws \Exception
      */
-    public function register(DiInterface $container)
+    public function register(DiInterface $container): void
     {
         $container->setShared(
             'logger', 
@@ -1729,11 +1727,13 @@ The services registered in the [Phalcon\Di\FactoryDefault][di-factorydefault] ar
 | `filter`             | [Phalcon\Filter\Filter][filter-filter]                          | Yes    | Filtering / Sanitizing       |
 | `helper`             | [Phalcon\Support\HelperFactory][support-helper]                 | Yes    | String, array etc. helpers   |
 | `modelsManager`      | [Phalcon\Mvc\Model\Manager][db-models]                          | Yes    | Models Management            |
-| `modelsMetadata`     | [Phalcon\Mvc\Model\MetaData\Memory][db-models-metadata]         | No     | Models MetaData              |
+| `modelsMetadata`     | [Phalcon\Mvc\Model\MetaData\Memory][db-models-metadata]         | Yes    | Models MetaData              |
+| `queueFactory`       | [Phalcon\Queue\QueueFactory][queue]                             | Yes    | Queue connections            |
 | `request`            | [Phalcon\Http\Request][request]                                 | Yes    | HTTP Request                 |
 | `response`           | [Phalcon\Http\Response][response]                               | Yes    | HTTP Response                |
 | `router`             | [Phalcon\Mvc\Router][routing]                                   | Yes    | Router                       |
-| `security`           | [Phalcon\Security][encryption-security]                         | Yes    | Security                     |
+| `security`           | [Phalcon\Encryption\Security][encryption-security]              | Yes    | Security                     |
+| `settings`           | [Phalcon\Support\Settings][support-settings]                    | Yes    | Settings of the framework    |
 | `tag`                | [Phalcon\Html\TagFactory][tagfactory]                           | Yes    | HTML Tag helpers             |
 | `transactionManager` | [Phalcon\Mvc\Model\Transaction\Manager][db-models-transactions] | Yes    | Database Transaction Manager |
 | `url`                | [Phalcon\Mvc\Url][mvc-url]                                      | Yes    | URL Generation               |
@@ -1742,7 +1742,7 @@ If certain components are registered (such as a database connection) they are us
 
 | Name          | Object                             | Shared | Description              |
 |---------------|------------------------------------|--------|--------------------------|
-| `db`          | [Phalcon\Db][db-layer]             | Yes    | Database connection      |
+| `db`          | [Phalcon\Db\Adapter\AdapterInterface][db-layer] | Yes    | Database connection      |
 | `modelsCache` |                                    |        | Cache backend for models |                      
 | `session`     |                                    |        | Session Service          |
 | `sessionBag`  | [Phalcon\Session\Bag][session-bag] | Yes    | Session Bag service      |
@@ -1755,7 +1755,7 @@ The [Phalcon\Di\DiInterface][di-diinterface] interface must be implemented to cr
 
 ## Exceptions
 
-Any exceptions thrown in the DI container will be either [Phalcon\Di\Exception][di-exception] or [Phalcon\Di\ServiceResolutionException][di-exception-serviceresolutionexception]. You can use this exception to selectively catch exceptions thrown only from this component.
+Any exceptions thrown in the DI container will be either [Phalcon\Di\Exception][di-exception] or [Phalcon\Di\Exception\ServiceResolutionException][di-exception-serviceresolutionexception]. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ```php
 <?php
@@ -1824,6 +1824,7 @@ The container raises granular subclasses of `Phalcon\Di\Exception` so callers ca
 [html-escaper]: /6/html-escaper/
 [ioc]: https://en.wikipedia.org/wiki/Inversion_of_control
 [mvc-url]: /6/mvc-url/
+[queue]: /6/queue/
 [request]: /6/request/
 [response]: /6/response/
 [response-cookies]: /6/response/#cookies
@@ -1831,5 +1832,6 @@ The container raises granular subclasses of `Phalcon\Di\Exception` so callers ca
 [session-bag]: /6/session/#bag
 [singletons]: https://en.wikipedia.org/wiki/Singleton_pattern
 [support-helper]: /6/support-helper/
+[support-settings]: /6/support-settings/
 [tagfactory]: /6/html-tagfactory/
 [yaml]: https://php.net/manual/book.yaml.php

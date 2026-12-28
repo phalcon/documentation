@@ -49,6 +49,8 @@ The [Phalcon\Events\Manager][events-manager] is the main component that handles 
 
 The component stores listeners in priority-sorted arrays keyed by event type. Each listener is registered with a priority (default `100`); when the matching event fires, the manager iterates the queue in order. Priorities are disabled by default - call [`enablePriorities(true)`](#manager) to honor them.
 
+Listeners with the same priority run in the order in which you attached them. While priorities are disabled, this applies to all listeners.
+
 The methods exposed by the manager are:
 
 ```php
@@ -77,7 +79,7 @@ Returns if priorities are enabled.
 public function clearSubscribers(): void
 ```
 
-Removes every registered subscriber and detaches each listener they contributed. Listeners attached via `attach()` are untouched.
+Removes every registered subscriber and detaches each listener they contributed. Listeners attached via `attach()` are untouched, with one exception: see [Subscribers](#subscribers).
 
 ```php
 public function collectResponses(bool $collect): void
@@ -118,11 +120,16 @@ public function fire(
     string $eventType, 
     object $source, 
     mixed $data = null, 
-    bool $cancelable = true
+    bool $cancelable = true,
+    mixed $stopOnFalse = null
 ): mixed
 ```
 
 Fires an event causing the active listeners to be notified. Returns the last non-`null` listener return value (or the stopping listener's return value when `$event->stop()` is called).
+
+The listeners of the type (`db`) run before the listeners of the full event name (`db:beforeQuery`), and each kind has its own result. If the event goes to listeners of the two kinds, `fire()` returns the result of the second kind, also when it is `null`.
+
+The parameter `$stopOnFalse` replaces the setting of [Stop on False](#stop-on-false) for this call: `true` makes a `false` from a listener final, `false` does not, and `null` uses the setting of the manager. `ManagerInterface` does not have this parameter.
 
 ```php
 public function fireAll(
@@ -163,7 +170,7 @@ Returns the configured cap on the method-exists cache (`0` means unlimited) - se
 public function getResponses(): array
 ```
 
-Returns the responses collected by the last `fire()` call when `collectResponses(true)` is in effect.
+Returns the responses collected by the last `fire()` call when `collectResponses(true)` is in effect. A `fire()` call that finds no listener keeps the responses of the call before it.
 
 ```php
 public function getSubscribers(): array
@@ -362,7 +369,7 @@ namespace MyApp\Listeners;
 
 use Phalcon\Logger\Logger;
 use Phalcon\Config\Config;
-use Phalcon\Db\AdapterInterface;
+use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Di\Injectable;
 use Phalcon\Events\Event;
 
@@ -559,10 +566,10 @@ $eventsManager->removeSubscriber($subscriber);
 $eventsManager->clearSubscribers();
 ```
 
-`addSubscriber()` reads `getSubscribedEvents()` once and caches the resulting map per class name, so registering several instances of the same subscriber class does not re-invoke the static method. `removeSubscriber()` is idempotent - removing an instance that was never added (or already removed) is a no-op. `clearSubscribers()` detaches every listener contributed by every registered subscriber; listeners attached via `attach()` are untouched.
+`addSubscriber()` reads `getSubscribedEvents()` once and caches the resulting map per class name, so registering several instances of the same subscriber class does not re-invoke the static method. `removeSubscriber()` is idempotent - removing an instance that was never added (or already removed) is a no-op. `clearSubscribers()` detaches every listener contributed by every registered subscriber; listeners attached via `attach()` are untouched. There is one exception: if you also attached the same method of the subscriber object with `attach()`, for the same event, `clearSubscribers()` and `removeSubscriber()` detach it too.
 
 :::info[NOTE]
-Subscribers are keyed internally by `spl_object_id()`, so re-adding the same instance is a no-op. Registering two distinct instances of the same subscriber class is allowed and attaches the listeners twice.
+If you add the same instance again, its listeners are attached again, and each listener runs two times. `getSubscribers()` shows the instance only one time, and `removeSubscriber()` detaches all its listeners. Registering two distinct instances of the same subscriber class is allowed and attaches the listeners twice.
 :::
 
 ## Introspection
@@ -775,12 +782,12 @@ class NotificationsAware extends Injectable implements EventsAwareInterface
 {
     protected $eventsManager;
     
-    public function getEventsManager()
+    public function getEventsManager(): ?ManagerInterface
     {
         return $this->eventsManager;
     }
 
-    public function setEventsManager(ManagerInterface $eventsManager)
+    public function setEventsManager(ManagerInterface $eventsManager): void
     {
         $this->eventsManager = $eventsManager;
     }
@@ -790,7 +797,7 @@ class NotificationsAware extends Injectable implements EventsAwareInterface
     {
         $this->eventsManager->fire('notifications:beforeSend', $this);
 
-        $this->logger->info('Processing.... ');
+        $this->logger->info('Processing...');
 
         $this->eventsManager->fire('notifications:afterSend', $this);
     }
@@ -810,6 +817,7 @@ Now we need to create a listener for this component:
 
 namespace MyApp\Listeners;
 
+use MyApp\Components\NotificationsAware;
 use Phalcon\Events\Event;
 use Phalcon\Logger\Logger;
 
@@ -853,6 +861,8 @@ use MyApp\Components\NotificationsAware;
 use MyApp\Listeners\NotificationsListener;
 use Phalcon\Events\Manager as EventsManager;
 
+// The container has a `logger` service
+$logger        = $container->get('logger');
 $eventsManager = new EventsManager();
 $component     = new NotificationsAware();
 
@@ -860,7 +870,7 @@ $component->setEventsManager($eventsManager);
 
 $eventsManager->attach(
     'notifications',
-    new NotificationsListener()
+    new NotificationsListener($logger)
 );
 
 $component->process();
@@ -869,9 +879,9 @@ $component->process();
 When `process` is executed, the two methods in the listener will be executed. Your log will then have the following entries:
 
 ```txt
-[2019-12-25 01:02:03][INFO] Before Notification
-[2019-12-25 01:02:03][INFO] Processing...
-[2019-12-25 01:02:03][INFO] After Notification
+[2019-12-25 01:02:03][info] Before Notification
+[2019-12-25 01:02:03][info] Processing...
+[2019-12-25 01:02:03][info] After Notification
 ```
 
 ### Custom Data
@@ -935,7 +945,9 @@ $eventsManager->attach(
 );
 ```
 
-In the above simple example, we stop all events if today is earlier than `2019-01-01`.
+In the above simple example, we stop all events if today is later than `2019-01-01`.
+
+When a listener of the type (`db`) calls `stop()`, the listeners of the full event name (`db:beforeQuery`) do not run.
 
 ## Cancellation
 
@@ -1001,7 +1013,9 @@ $result = $eventsManager->fire('orders:beforePay', $order);
 // $result === false when the first listener returns false
 ```
 
-Default is off, preserving the historical last-wins return-value behavior so existing code is unaffected. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
+Default is off. `isStopOnFalse()` reports the current state. The flag is independent of [`halt()`](#kill-switch) and `$event->stop()` - it only governs how the dispatch loop reacts to a literal `false` listener return.
+
+For these events, a `false` from a listener is always final, also when the flag is off: `acl:beforeCheckAccess`, `dispatch:beforeDispatch`, `dispatch:beforeExecuteRoute`, `micro:beforeHandleRoute` and `micro:beforeExecuteRoute`.
 
 ## Kill Switch
 
@@ -1175,7 +1189,7 @@ try {
 
 ## Method-Exists Cache
 
-The manager memoizes `method_exists()` results for the object-method dispatch path - a plain-object listener whose method name matches the event. The cache is keyed by handler class so a class that never gains methods at runtime stops paying the lookup cost from the second `fire()` onwards. The cache covers only the OBJECT_METHOD dispatch path (listener type `2`); closures, `[$obj, 'method']` callables, and generic callables are unaffected.
+The manager memoizes `method_exists()` results for the object-method dispatch path - a plain-object listener whose method name matches the event. The cache is keyed by handler class so a class that never gains methods at runtime stops paying the lookup cost from the second `fire()` onward. The cache covers only the OBJECT_METHOD dispatch path (listener type `2`); closures, `[$obj, 'method']` callables, and generic callables are unaffected.
 
 In long-running processes that load many distinct listener classes over time the cache grows alongside the class set. Call `setMethodExistsCacheLimit()` to drop the cache when adding a new class would exceed the cap; the lookup re-warms on subsequent fires.
 
@@ -1321,7 +1335,7 @@ The canonical contracts for the Events component live under the `Phalcon\Contrac
 | [Phalcon\Contracts\Events\Stoppable][contracts-stoppable]     | _new - PSR-14-shaped mirror_          |
 | [Phalcon\Contracts\Events\Subscriber][events-subscriber]      | _new - Symfony-style subscribers_     |
 
-The legacy `Phalcon\Events\*Interface` types are kept as thin extensions of their canonical counterparts and are marked `@deprecated`. Existing implementors and typehints continue to work; new code should target the canonical contracts directly.
+The legacy `Phalcon\Events\*Interface` types are kept as thin extensions of their canonical counterparts and are marked `@deprecated`. Existing typehints continue to work, and also the classes that implement `EventInterface` or `EventsAwareInterface`. An events manager that you write must implement `ManagerInterface`: see [Custom Manager](#custom-manager). Use the contracts in the type hints of new code.
 
 ### Stoppable Events
 
@@ -1333,62 +1347,104 @@ For a custom event type, implement [Phalcon\Contracts\Events\Event][contracts-ev
 
 ## Custom Manager
 
-The [Phalcon\Contracts\Events\Manager][contracts-manager] contract must be implemented to create your own events manager replacing the one provided by Phalcon. The legacy [Phalcon\Events\ManagerInterface][events-managerinterface] alias is also accepted for backward compatibility.
+The [Phalcon\Events\ManagerInterface][events-managerinterface] interface must be implemented to create your own events manager replacing the one provided by Phalcon. It extends the [Phalcon\Contracts\Events\Manager][contracts-manager] contract. Do not implement only the contract: `setEventsManager()` throws a `TypeError` for such a class.
 
 ```php
 <?php
 
 namespace MyApp\Events;
 
-use Phalcon\Contracts\Events\Manager as ManagerInterface;
+use Phalcon\Contracts\Events\Subscriber;
+use Phalcon\Events\ManagerInterface;
 
 class EventsManager implements ManagerInterface
 {
-    /**
-     * @param string          $eventType
-     * @param object|callable $handler
-     */
-    public function attach(string $eventType, $handler);
+    public function addSubscriber(Subscriber $subscriber): void
+    {
+        // ...
+    }
 
-    /**
-     * @param string          $eventType
-     * @param object|callable $handler
-     */
-    public function detach(string $eventType, $handler);
+    public function arePrioritiesEnabled(): bool
+    {
+        // ...
+    }
 
-    /**
-     * @param string $type
-     */
-    public function detachAll(string $type = null);
+    public function attach(
+        string $eventType,
+        mixed $handler,
+        int $priority = self::DEFAULT_PRIORITY
+    ): void {
+        // ...
+    }
 
-    /**
-     * @param string $eventType
-     * @param object $source
-     * @param mixed  $data
-     * @param mixed  $cancelable
-     * 
-     * @return mixed
-     */
+    public function clearSubscribers(): void
+    {
+        // ...
+    }
+
+    public function collectResponses(bool $collect): void
+    {
+        // ...
+    }
+
+    public function detach(string $eventType, mixed $handler): void
+    {
+        // ...
+    }
+
+    public function detachAll(?string $type = null): void
+    {
+        // ...
+    }
+
+    public function enablePriorities(bool $enablePriorities): void
+    {
+        // ...
+    }
+
     public function fire(
-        string $eventType, 
-        $source, 
-        $data = null, 
-        bool $cancelable = false
-    );
+        string $eventType,
+        object $source,
+        mixed $data = null,
+        bool $cancelable = true
+    ): mixed {
+        // ...
+    }
 
-    /**
-     * @param string $type
-     *
-     * @return array
-     */
-    public function getListeners(string $type): array;
+    public function getListeners(string $type): array
+    {
+        // ...
+    }
 
-    /**
-     * @param string $type
-     *
-     * @return bool
-     */
-    public function hasListeners(string $type): bool;
+    public function getResponses(): array
+    {
+        // ...
+    }
+
+    public function getSubscribers(): array
+    {
+        // ...
+    }
+
+    public function hasListeners(string $type): bool
+    {
+        // ...
+    }
+
+    public function isCollecting(): bool
+    {
+        // ...
+    }
+
+    public function isValidHandler(mixed $handler): bool
+    {
+        // ...
+    }
+
+    public function removeSubscriber(Subscriber $subscriber): void
+    {
+        // ...
+    }
 }
 ```
 
@@ -1537,13 +1593,13 @@ The events available in Phalcon are:
 | [Db][db-layer]              | `db:rollbackTransaction`             | Db                                                      |
 | [Db][db-layer]              | `db:rollbackSavepoint`               | Db, Savepoint Name                                      |
 | [Dispatcher][dispatcher]    | `dispatch:afterBinding`              | Dispatcher                                              |
-| [Dispatcher][dispatcher]    | `dispatch:afterCallAction`           | Dispatcher                                              |
+| [Dispatcher][dispatcher]    | `dispatch:afterCallAction`           | Dispatcher, Collection                                  |
 | [Dispatcher][dispatcher]    | `dispatch:afterDispatch`             | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:afterDispatchLoop`         | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:afterExecuteRoute`         | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:afterInitialize`           | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:beforeDispatch`            | Dispatcher                                              |
-| [Dispatcher][dispatcher]    | `dispatch:beforeCallAction`          | Dispatcher                                              |
+| [Dispatcher][dispatcher]    | `dispatch:beforeCallAction`          | Dispatcher, Collection                                  |
 | [Dispatcher][dispatcher]    | `dispatch:beforeDispatchLoop`        | Dispatcher                                              |
 | [Dispatcher][dispatcher]    | `dispatch:beforeException`           | Dispatcher, Exception                                   |
 | [Dispatcher][dispatcher]    | `dispatch:beforeExecuteRoute`        | Dispatcher                                              |

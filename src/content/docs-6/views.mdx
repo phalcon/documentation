@@ -1368,15 +1368,13 @@ class CustomEngine extends AbstractEngine
 
     /**
      * @param string $path
-     * @param array $params
+     * @param array  $params
+     * @param bool   $mustClean
      */
-    public function render(string $path, $params)
+    public function render(string $path, $params, bool $mustClean = false)
     {
         // Access view
         $view = $this->view;
-
-        // Options
-        $options = $this->options;
 
         // Render the view
         // ...
@@ -1526,7 +1524,7 @@ In the above example, we set up the engine and then echo a rendered template on 
 
 ## Events
 
-[Phalcon\Mvc\View][mvc-view] and [Phalcon\Mvc\View\Simple][mvc-view-simple] are able to send events to an [Events Manager][events] if it is present. Events are triggered using the type `view`. If an event returns `false` it can stop the active operation. The following events are supported:
+[Phalcon\Mvc\View][mvc-view] and [Phalcon\Mvc\View\Simple][mvc-view-simple] are able to send events to an [Events Manager][events] if it is present. Events are triggered using the type `view`. If an event returns `false` it can stop the active operation. If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the operation continues. The following events are supported:
 
 | Event Name         | Triggered                           | Can stop |
 |--------------------|-------------------------------------|:--------:|

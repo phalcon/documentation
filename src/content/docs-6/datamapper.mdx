@@ -407,11 +407,11 @@ $invoices = $connection->fetchAll('SELECT inv_id, inv_title FROM co_invoices');
 
 Applications with high traffic may utilize multiple database servers. For instance, one could employ a high-powered database server for writes, while smaller ones with memory based tables for reads.
 
-The [Phalcon\DataMapper\ConnectionLocator][datamapper-pdo-connectionlocator] allows you to define multiple [Phalcon\DataMapper\Pdo\Connection][datamapper-pdo-connection] objects for reading and writing. All these objects are lazy-loaded, instantiated only when necessary.
+The [Phalcon\DataMapper\Pdo\ConnectionLocator][datamapper-pdo-connectionlocator] allows you to define multiple [Phalcon\DataMapper\Pdo\Connection][datamapper-pdo-connection] objects for reading and writing. All these objects are lazy-loaded, instantiated only when necessary.
 
 #### Instantiation
 
-The easiest way to create a [Phalcon\DataMapper\ConnectionLocator][datamapper-pdo-connectionlocator] to instantiate it and pass a [Phalcon\DataMapper\Pdo\Connection][datamapper-pdo-connection] object to it. Additionally, the constructor can optionally receive two arrays, one for the write connections and one for the read connections. The first connection is always the `master` one.
+The easiest way to create a [Phalcon\DataMapper\Pdo\ConnectionLocator][datamapper-pdo-connectionlocator] to instantiate it and pass a [Phalcon\DataMapper\Pdo\Connection][datamapper-pdo-connection] object to it. Additionally, the constructor can optionally receive two arrays, one for the write connections and one for the read connections. The first connection is always the `master` one.
 
 ```php
 
@@ -501,11 +501,11 @@ Returns a connection by name.
 
 #### Configuration
 
-Once the [Phalcon\DataMapper\ConnectionLocator][datamapper-pdo-connectionlocator] is created, you can add as many additional read or write connections as required. You can do so either during the construction of the locator or at runtime.
+Once the [Phalcon\DataMapper\Pdo\ConnectionLocator][datamapper-pdo-connectionlocator] is created, you can add as many additional read or write connections as required. You can do so either during the construction of the locator or at runtime.
 
 ##### Runtime
 
-First, you create the [Phalcon\DataMapper\ConnectionLocator][datamapper-pdo-connectionlocator] object with the master connection. The master connection is the connection that will be used when read or write connections are not defined.
+First, you create the [Phalcon\DataMapper\Pdo\ConnectionLocator][datamapper-pdo-connectionlocator] object with the master connection. The master connection is the connection that will be used when read or write connections are not defined.
 
 ```php
 <?php
@@ -643,9 +643,9 @@ You can retrieve a specific read or write connection by passing its name (as it 
 
 ### Profiler
 
-The [Phalcon\DataMapper\Profiler\Profiler][datamapper-pdo-profiler-profiler] is a component that allows you to profile database connections. That entails logging which queries have been executed and where they came from in the codebase, as well as what their execution time is. The [Phalcon\DataMapper\Profiler\Profiler][datamapper-pdo-profiler-profiler] accepts a [Phalcon\Logger\Logger][logger] object to log all the information collected to a file. By default, the [Phalcon\DataMapper\Profiler\MemoryLogger][datamapper-pdo-profiler-memorylogger] is used.
+The [Phalcon\DataMapper\Pdo\Profiler\Profiler][datamapper-pdo-profiler-profiler] is a component that allows you to profile database connections. That entails logging which queries have been executed and where they came from in the codebase, as well as what their execution time is. The [Phalcon\DataMapper\Pdo\Profiler\Profiler][datamapper-pdo-profiler-profiler] accepts a [Phalcon\Logger\Logger][logger] object to log all the information collected to a file. By default, the [Phalcon\DataMapper\Pdo\Profiler\MemoryLogger][datamapper-pdo-profiler-memorylogger] is used.
 
-The [Phalcon\DataMapper\Profiler\Profiler][datamapper-pdo-profiler-profiler] can be activated by calling the `setActive()` method. The method accepts a boolean flag, which serves also as the deactivation method. Data is only logged when the profiler is active.
+The [Phalcon\DataMapper\Pdo\Profiler\Profiler][datamapper-pdo-profiler-profiler] can be activated by calling the `setActive()` method. The method accepts a boolean flag, which serves also as the deactivation method. Data is only logged when the profiler is active.
 
 :::warning[Bound values are logged]
 When the profiler is active, every statement is logged together with its bound values in the `values` context entry (JSON encoded). Passwords, tokens and personal data that your queries bind end up in whatever the configured logger persists. The default `MemoryLogger` keeps them in memory for the request only and its default format does not print `{values}`; before enabling the profiler with a file or remote logger, use a log format that omits `{values}` or do not enable it in production at all.
@@ -655,8 +655,8 @@ When the profiler is active, every statement is logged together with its bound v
 <?php
 
 use Phalcon\DataMapper\Pdo\Connection;
-use Phalcon\DataMapper\Profiler\MemoryLogger;
-use Phalcon\DataMapper\Profiler\Profiler;
+use Phalcon\DataMapper\Pdo\Profiler\MemoryLogger;
+use Phalcon\DataMapper\Pdo\Profiler\Profiler;
 
 $host     = '127.0.0.1';
 $database = 'phalon_test';
@@ -806,7 +806,7 @@ $manager->attach(
 );
 ```
 
-#### Cancelling an Operation
+#### Canceling an Operation
 
 A listener on a `before*` event cancels the operation by stopping the event and returning `false`. Both parts are required:
 
@@ -815,7 +815,7 @@ A listener on a `before*` event cancels the operation by stopping the event and 
 
 Together they cancel the operation whichever mode the manager is in.
 
-A cancelled operation throws [Phalcon\DataMapper\Pdo\Exception\OperationCancelled][datamapper-pdo-exception-operationcancelled]. The operation does not run. The exception is a deliberate cancellation and not a database failure, so catching it separately tells the two apart.
+A canceled operation throws [Phalcon\DataMapper\Pdo\Exception\OperationCancelled][datamapper-pdo-exception-operationcancelled]. The operation does not run. The exception is a deliberate cancellation and not a database failure, so catching it separately tells the two apart.
 
 ```php
 <?php
@@ -850,7 +850,7 @@ try {
     $connection->exec('DELETE FROM co_invoices');
 } catch (OperationCancelled $ex) {
     echo $ex->getMessage();
-    // Operation cancelled by a listener of 'dm:beforeExec'
+    // Operation canceled by a listener of 'dm:beforeExec'
 }
 ```
 
@@ -1098,7 +1098,7 @@ public function quoteIdentifier(
 Quotes the identifier
 
 ```php
-public function reset(): Delete
+public function reset(): void
 ```
 
 Resets the internal array
@@ -1491,7 +1491,7 @@ public function quoteIdentifier(string $name, int $type = \PDO::PARAM_STR): stri
 Quotes the identifier
 
 ```php
-public function reset(): Insert
+public function reset(): void
 ```
 
 Resets the internal array
@@ -1859,8 +1859,8 @@ $records = $select
 
 var_dump($records);
 // [
-//      ['inv_id' => 1, 'inv_title' => 'Invoice 1'],
-//      ['inv_id' => 2, 'inv_title' => 'Invoice 2'],
+//      1 => ['inv_id' => 1, 'inv_title' => 'Invoice 1'],
+//      2 => ['inv_id' => 2, 'inv_title' => 'Invoice 2'],
 // ]
 ```
 
@@ -2216,19 +2216,22 @@ $select
 
 **Pagination**
 
-Alternatively, you can limit by "pages" using the `page()` and `perPage()` methods:
+To limit by "pages", calculate the offset from the number of the page:
 
 ```php
 <?php
 
+$page    = 5;
+$perPage = 10;
+
 $select
     ->from('co_invoices')
-    ->page(5)
-    ->perPage(10)
+    ->limit($perPage)
+    ->offset(($page - 1) * $perPage)
 ;
 
-// SELECT * FROM co_invoices 
-//  LIMIT 10 OFFSET 5
+// SELECT * FROM co_invoices
+//  LIMIT 10 OFFSET 40
 ```
 
 ##### `DISTINCT`
@@ -2406,14 +2409,19 @@ Subselects can be used also in `JOIN` and `WHERE` conditions as follows:
 $select
     ->from('co_invoices')
     ->join(
-        'LEFT'
+        'LEFT',
         $select
             ->subSelect()
-            ...
+            ->from('co_customers')
             ->asAlias('subAlias')
-            ->getStatement()
+            ->getStatement(),
+        'subAlias.cst_id = co_invoices.inv_cst_id'
     )
 ;
+
+// SELECT * FROM co_invoices
+//  LEFT JOIN (SELECT * FROM co_customers) AS subAlias
+//  ON subAlias.cst_id = co_invoices.inv_cst_id
 ```
 
 For `WHERE` in particular, you do not need to convert it to a string using `getStatement()`
@@ -2422,7 +2430,7 @@ For `WHERE` in particular, you do not need to convert it to a string using `getS
 <?php
 
 $customerId = 1;
-$total      = 100.0
+$total      = 100.0;
 $select
     ->columns(
         [
@@ -2432,7 +2440,7 @@ $select
     )
     ->from('co_invoices')
     ->where(
-        'inv_id IN '
+        'inv_id IN ',
         $select
             ->subSelect()
             ->columns(
@@ -2970,20 +2978,20 @@ $update->perform();
 
 ## Exceptions
 
-Any exceptions thrown in the [Phalcon\DataMapper\Pdo][datamapper-pdo-connection] component will be of type `Phalcon\DataMapper\Pdo\Exception\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
+To catch only exceptions of the [Phalcon\DataMapper\Pdo][datamapper-pdo-connection] component, use the class `Phalcon\DataMapper\Pdo\Exception\Exception`. This `catch` block does not catch the exception for a driver that is not supported, which has the native type `\InvalidArgumentException`, or for a method that does not exist, which has the native type `\BadMethodCallException`.
 
 ### Granular Exceptions
 
-The component raises granular subclasses under `Phalcon\DataMapper\Pdo\Exception\` so callers can catch a specific failure mode. Existing `catch (Phalcon\DataMapper\Pdo\Exception\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\DataMapper\Pdo\Exception\Exception $e)` blocks continue to catch the subclasses of `Phalcon\DataMapper\Pdo\Exception\Exception`. They do not catch `DriverNotSupported`, `UnknownDriverMethod` and `UnknownQueryMethod`, which extend native PHP exceptions.
 
 | Class                                                  | Parent                                       | Thrown when                                                                                       |
 |--------------------------------------------------------|----------------------------------------------|---------------------------------------------------------------------------------------------------|
 | `Phalcon\DataMapper\Pdo\Exception\CannotDisconnect`    | `Phalcon\DataMapper\Pdo\Exception\Exception` | A connection cannot disconnect because its PDO instance was created outside and then injected.    |
 | `Phalcon\DataMapper\Pdo\Exception\ConnectionNotFound`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | The connection locator is asked for a connection under a name that is not registered.             |
-| `Phalcon\DataMapper\Pdo\Exception\DriverNotSupported`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A DSN names a PDO driver that has not been compiled into the running PHP binary.                  |
-| `Phalcon\DataMapper\Pdo\Exception\OperationCancelled`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A listener cancelled one of the cancellable `before*` events, so the operation did not run.       |
-| `Phalcon\DataMapper\Pdo\Exception\UnknownDriverMethod` | `Phalcon\DataMapper\Pdo\Exception\Exception` | A magic method call targets a driver method that does not exist on the PDO connection.            |
-| `Phalcon\DataMapper\Pdo\Exception\UnknownQueryMethod`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A `Query\Select` magic call routes to a method that the underlying query builder does not expose. |
+| `Phalcon\DataMapper\Pdo\Exception\DriverNotSupported`  | `\InvalidArgumentException`                  | A DSN names a driver other than `mysql`, `pgsql`, `sqlite` and `mssql`.                           |
+| `Phalcon\DataMapper\Pdo\Exception\OperationCancelled`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A listener canceled one of the cancellable `before*` events, so the operation did not run.       |
+| `Phalcon\DataMapper\Pdo\Exception\UnknownDriverMethod` | `\BadMethodCallException`                    | A magic method call targets a driver method that does not exist on the PDO connection.            |
+| `Phalcon\DataMapper\Pdo\Exception\UnknownQueryMethod`  | `\BadMethodCallException`                    | A `Query\Select` magic call routes to a method that the underlying query builder does not expose. |
 
 [atlasphp]: https://github.com/atlasphp
 [auraphp]: https://github.com/auraphp

@@ -73,12 +73,12 @@ export function iconHead(themeColor) {
 
 /**
  * The stable releases, newest first. It is a decision, not the newest
- * number: a pre-release (6.0 RC) is newer but not stable. Stable versions
+ * number: a pre-release (7.0 RC) is newer but not stable. Stable versions
  * show no banner; the first one is where `/` and `/latest/` lead and gets
  * the "latest" tag in the picker, the others get "stable". When 7.0 is
  * released: add "7", and remove it from PRERELEASES.
  */
-export const STABLE_VERSIONS = ["5.25", "6"];
+export const STABLE_VERSIONS = ["5", "6"];
 
 /** The version that `/` and `/latest/` lead to. */
 export const STABLE_VERSION = STABLE_VERSIONS[0];
@@ -122,16 +122,15 @@ export const CREST_SITE = "https://crest.phalcon.io";
 
 /**
  * The lines of `dist/_redirects` that send the crest page to the site of
- * crest. 5.24 and v6 had the page. `/latest/crest` leads to the stable
- * version, so the newer versions have the redirect also. The old links have
- * a trailing slash, so each version has both forms.
+ * crest. v5 and v6 had the page. The old links have a trailing slash, so
+ * each version has both forms.
  *
  * @param {string[]} versions - The published versions, newest first.
  * @returns {string[]}
  */
 export function crestRedirects(versions) {
   return versions
-    .filter((version) => ["5.24", "5.25", "6"].includes(version))
+    .filter((version) => ["6", "5"].includes(version))
     .flatMap((version) => [
       `/${version}/crest   ${CREST_SITE}  301`,
       `/${version}/crest/  ${CREST_SITE}  301`,
@@ -143,18 +142,15 @@ export const TALON_SITE = "https://talon.phalcon.io";
 
 /**
  * The lines of `dist/_redirects` that send the talon page to the site of
- * talon. 5.16 to 5.24 and v6 had the page. `/latest/talon` leads to the
- * stable version, so the newer versions have the redirect also. The old
- * links have a trailing slash, so each version has both forms.
+ * talon. v5 and v6 had the page. The old links have a trailing slash, so
+ * each version has both forms.
  *
  * @param {string[]} versions - The published versions, newest first.
  * @returns {string[]}
  */
 export function talonRedirects(versions) {
-  const withPage = ["6", "5.25", "5.24", "5.23", "5.22", "5.21", "5.20", "5.19", "5.18", "5.17", "5.16"];
-
   return versions
-    .filter((version) => withPage.includes(version))
+    .filter((version) => ["6", "5"].includes(version))
     .flatMap((version) => [
       `/${version}/talon   ${TALON_SITE}  301`,
       `/${version}/talon/  ${TALON_SITE}  301`,
@@ -163,10 +159,30 @@ export function talonRedirects(versions) {
 
 /**
  * The majors that have one set of documentation for all their minors, with
- * the minors that had a set of their own. The text of each minor is in the
- * git tag `docs-all-minors`.
+ * the minors whose old links go to that set, newest first. Some v5 minors
+ * never had a set of their own. The text of each set is in the git tag
+ * `docs-all-minors`.
  */
-export const CONSOLIDATED = { "6": ["6.1", "6.0"] };
+export const CONSOLIDATED = {
+  "6": ["6.1", "6.0"],
+  "5": [
+    "5.25", "5.24", "5.23", "5.22", "5.21", "5.20", "5.19", "5.18", "5.17", "5.16", "5.15", "5.14", "5.13",
+    "5.12", "5.11", "5.10", "5.9", "5.8", "5.7", "5.6", "5.5", "5.4", "5.3", "5.2", "5.1", "5.0",
+  ],
+};
+
+/**
+ * The lines of `dist/_redirects` for the old pages of v5 with no page of the
+ * same name in the set of v5. An old language address of a minor needs two
+ * redirects: `/5.9/en/acl/` goes first to `/5/en/acl/`, then to `/5/acl/`.
+ */
+export const V5_REDIRECTS = [
+  "/5/environments-nanobox   /5/environments-docker   302",
+  "/5/environments-nanobox/  /5/environments-docker/  302",
+  "/5/en                     /5/introduction          302",
+  "/5/en/                    /5/introduction          302",
+  "/5/en/*                   /5/:splat                302",
+];
 
 /**
  * The lines of `dist/_redirects` that send each old minor to the set of its
@@ -185,6 +201,49 @@ export function consolidatedRedirects(groups = CONSOLIDATED, status = 302) {
       `/${minor}/*  /${major}/:splat        ${status}`,
     ]),
   );
+}
+
+/**
+ * The rules of `_redirects` with no `*` in their "from" part, then the others, each group in its present order.
+ * Cloudflare Pages counts each rule after the first rule with a `*` as dynamic, and it reads only 100 dynamic rules.
+ *
+ * @param {string[]} rules - Lines of `_redirects`.
+ * @returns {string[]}
+ */
+export function staticFirst(rules) {
+  const dynamic = (rule) => rule.split(/\s+/)[0].includes("*");
+
+  return [...rules.filter((rule) => !dynamic(rule)), ...rules.filter(dynamic)];
+}
+
+/**
+ * All the rules of `dist/_redirects`, in the order of the file. The first rule that matches wins, and
+ * `staticFirst()` puts the exact paths before the wildcards.
+ *
+ * Bare `/latest` needs its own rule: the Cloudflare rule this replaces matched `/latest/*`, which never covered
+ * it, and it 404s. `/latest/` is listed too, or the wildcard sends it to `/${STABLE_VERSION}/`, which is only a
+ * meta-refresh stub and costs an extra hop.
+ *
+ * @param {string[]} versions - The published versions, newest first.
+ * @returns {string[]}
+ */
+export function redirectRules(versions) {
+  return staticFirst([
+    `/          /${STABLE_VERSION}/introduction  301`,
+    `/latest    /${STABLE_VERSION}/introduction  301`,
+    `/latest/   /${STABLE_VERSION}/introduction  301`,
+    `/latest/*  /${STABLE_VERSION}/:splat        301`,
+    // The migrations page of each version goes to the site of the package.
+    ...migrationsRedirects(versions),
+    // The crest page of 5 and 6 goes to the site of crest.
+    ...crestRedirects(versions),
+    // The talon page of 5 and 6 goes to the site of talon.
+    ...talonRedirects(versions),
+    // The minors of a major that has one set go to that set.
+    ...consolidatedRedirects(),
+    // The old pages of v5 with no page of the same name.
+    ...V5_REDIRECTS,
+  ]);
 }
 
 /** The picker tag of a version, or undefined. */

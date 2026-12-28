@@ -517,7 +517,7 @@ The available built-in filters are:
 {{ '<h1>Hello<h1>'|striptags }}
 
 {# slashes filter #}
-{{ ''this is a string''|slashes }}
+{{ '"this is a string"'|slashes }}
 
 {# stripslashes filter #}
 {{ '\'this is a string\''|stripslashes }}
@@ -545,7 +545,7 @@ The available built-in filters are:
 {% set keys = ['first': 1, 'second': 2, 'third': 3]|keys %}
 
 {# join filter #}
-{% set joined = 'a'..'z'|join(',') %}
+{% set joined = ('a'..'z')|join(',') %}
 
 {# format filter #}
 {{ 'My real name is %s'|format(name) }}
@@ -554,7 +554,7 @@ The available built-in filters are:
 {% set encoded = invoices|json_encode %}
 
 {# json_decode filter #}
-{% set decoded = '{'one':1,'two':2,'three':3}'|json_decode %}
+{% set decoded = '{"one":1,"two":2,"three":3}'|json_decode %}
 
 {# url_encode filter #}
 {{ post.permanent_link|url_encode }}
@@ -1023,7 +1023,7 @@ Additional operators seen the following operators are available:
 | Operator          | Description                                                                     |
 |-------------------|---------------------------------------------------------------------------------|
 | `~`               | Concatenates both operands `{{ 'hello ' ~ 'world' }}`                |
-| `                 | `                                                                               | Applies a filter in the right operand to the left `{{ 'hello' | uppercase }}` |
+| `\|`              | Applies a filter in the right operand to the left `{{ 'hello' \| uppercase }}`    |
 | `..`              | Creates a range `{{ 'a'..'z' }}` `{{ 1..10 }}`            |
 | `is`              | Same as == (equals), also performs tests                                        |
 | `in`              | To check if an expression is contained into other expressions `if 'a' in 'abc'` |
@@ -1212,9 +1212,11 @@ Volt is highly integrated with [Phalcon\Html\TagFactory][html-tagfactory], so yo
     {{ inputText('name', null, ['size': 32]) }}
 
     <label for='type'>Type</label>
-    {% for productType in productTypes }}
-    {{ inputSelect().addPlaceholder('...').add(productType.name, productType.id) }}
+    {% set select = inputSelect('    ', null, ['id': 'type', 'name': 'type']).addPlaceholder('...') %}
+    {% for productType in productTypes %}
+    {% set select = select.add(productType.name, productType.id) %}
     {% endfor %}
+    {{ select }}
 
     {{ inputSubmit('Send') }}
 
@@ -1225,21 +1227,23 @@ Volt is highly integrated with [Phalcon\Html\TagFactory][html-tagfactory], so yo
 The following PHP is generated:
 
 ```php
-<?= $this->tag->script("\t", "\n\n") ?>
+<?= $this->tag->script()->add('js/jquery.js') ?>
 
-<?= $this->tag->form(['products/save', 'method' : 'post']); ?>
+<?= $this->tag->form(['action' => "products/save", 'method' => "post"]) ?>
 
     <label for='name'>Name</label>
-    <?= $this->tag->inputText(['name', 'size' : 32]); ?>
+    <?= $this->tag->inputText("name", null, ['size' => 32]) ?>
 
     <label for='type'>Type</label>
+    <?php $select = $this->tag->inputSelect("    ", null, ['id' => "type", 'name' => "type"])->addPlaceholder('...'); ?>
     <?php foreach ($productTypes as $productType) { ?>
-    <?= $this->tag->addPlaceholder('...').add(productType.name, productType.id); ?>
+    <?php $select = $select->add($productType->name, $productType->id); ?>
     <?php } ?>
+    <?= $select ?>
 
-    <?= $this->tag->inputSubmit('Send'); ?>
+    <?= $this->tag->inputSubmit("Send") ?>
 
-<?= $this->tag->close('form'); ?>
+<?= $this->tag->close("form") ?>
 ```
 
 You can call any of the helpers that [Phalcon\Html\TagFactory][html-tagfactory] provides directly in Volt.
@@ -1256,29 +1260,29 @@ You can call any of the helpers that [Phalcon\Html\TagFactory][html-tagfactory] 
 | `form`               | `Phalcon\Html\Helper\Form`                |
 | `img`                | `Phalcon\Html\Helper\Img`                 |
 | `inputCheckbox`      | `Phalcon\Html\Helper\Input\Checkbox`      |
-| `inputColor`         | `Phalcon\Html\Helper\Input\Color`         |
-| `inputDate`          | `Phalcon\Html\Helper\Input\Date`          |
-| `inputDateTime`      | `Phalcon\Html\Helper\Input\DateTime`      |
-| `inputDateTimeLocal` | `Phalcon\Html\Helper\Input\DateTimeLocal` |
-| `inputEmail`         | `Phalcon\Html\Helper\Input\Email`         |
-| `inputFile`          | `Phalcon\Html\Helper\Input\File`          |
-| `inputHidden`        | `Phalcon\Html\Helper\Input\Hidden`        |
-| `inputImage`         | `Phalcon\Html\Helper\Input\Image`         |
-| `inputInput`         | `Phalcon\Html\Helper\Input\Input`         |
-| `inputMonth`         | `Phalcon\Html\Helper\Input\Month`         |
-| `inputNumeric`       | `Phalcon\Html\Helper\Input\Numeric`       |
-| `inputPassword`      | `Phalcon\Html\Helper\Input\Password`      |
+| `inputColor`         | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputDate`          | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputDateTime`      | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputDateTimeLocal` | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputEmail`         | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputFile`          | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputHidden`        | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputImage`         | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputInput`         | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputMonth`         | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputNumeric`       | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputPassword`      | `Phalcon\Html\Helper\Input\Generic`       |
 | `inputRadio`         | `Phalcon\Html\Helper\Input\Radio`         |
-| `inputRange`         | `Phalcon\Html\Helper\Input\Range`         |
-| `inputSearch`        | `Phalcon\Html\Helper\Input\Search`        |
+| `inputRange`         | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputSearch`        | `Phalcon\Html\Helper\Input\Generic`       |
 | `inputSelect`        | `Phalcon\Html\Helper\Input\Select`        |
-| `inputSubmit`        | `Phalcon\Html\Helper\Input\Submit`        |
-| `inputTel`           | `Phalcon\Html\Helper\Input\Tel`           |
-| `inputText`          | `Phalcon\Html\Helper\Input\Text`          |
+| `inputSubmit`        | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputTel`           | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputText`          | `Phalcon\Html\Helper\Input\Generic`       |
 | `inputTextarea`      | `Phalcon\Html\Helper\Input\Textarea`      |
-| `inputTime`          | `Phalcon\Html\Helper\Input\Time`          |
-| `inputUrl`           | `Phalcon\Html\Helper\Input\Url`           |
-| `inputWeek`          | `Phalcon\Html\Helper\Input\Week`          |
+| `inputTime`          | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputUrl`           | `Phalcon\Html\Helper\Input\Generic`       |
+| `inputWeek`          | `Phalcon\Html\Helper\Input\Generic`       |
 | `label`              | `Phalcon\Html\Helper\Label`               |
 | `link`               | `Phalcon\Html\Helper\Link`                |
 | `meta`               | `Phalcon\Html\Helper\Meta`                |
@@ -1828,22 +1832,10 @@ public function compileAutoEscape(
 Compiles an "autoescape" statement returning PHP code
 
 ```php
-/**
- * @deprecated Will be removed in a future major version
- */
-public function compileCache(
-    array $statement, 
-    bool $extendsMode = false
-): string
-```
-
-(DEPRECATED) Compiles a `cache` statement returning PHP code
-
-```php
 public function compileCall(array $statement, bool $extendsMode)
 ```
 
-Compiles calls to macros
+Throws `Phalcon\Mvc\View\Engine\Volt\Exceptions\CallNotSupported`: Volt does not support the `{% call %}` statement.
 
 ```php
 public function compileCase(
@@ -2018,7 +2010,7 @@ Resolves an expression node in an AST volt tree
 ```php
 final public function fireExtensionEvent(
     string $name, 
-    array $arguments = null
+    array $arguments = []
 )
 ```
 
@@ -2284,7 +2276,7 @@ echo PHP_EOL . 'Templates compiled' . PHP_EOL;
 
 ## Exceptions
 
-Any exception thrown by Volt at compile time or render time will be of type `Phalcon\Mvc\View\Engine\Volt\Exception`. You can use this exception to selectively catch exceptions thrown only from this component.
+A syntax error in a template, and a call of a macro without a required parameter, give `Phalcon\Mvc\View\Exception`. The other exceptions of Volt are of type `Phalcon\Mvc\View\Engine\Volt\Exception`, which extends this class.
 
 ### Granular Exceptions
 
@@ -2292,30 +2284,30 @@ The engine raises granular subclasses of `Phalcon\Mvc\View\Engine\Volt\Exception
 
 | Class                                                                       | Parent                                   | Thrown when                                                                  |
 |-----------------------------------------------------------------------------|------------------------------------------|------------------------------------------------------------------------------|
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CannotOpenCompiledFile`            | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiled PHP file cannot be opened for writing.                          |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CallNotSupported`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template contains a `{% call %}` statement.                                |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CannotOpenCompiledFile`            | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiled file of a layout (`{% extends %}`) cannot be read.                          |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\CorruptedStatement`                | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement is missing required AST keys.                             |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CorruptedStatementWithData`        | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement's `data` payload is malformed.                            |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidCompilationPrefix`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The `prefix` compiler option is not a string or callable returning a string. |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\CorruptedStatementWithData`        | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement is missing required AST keys. `getStatement()` returns this statement.                            |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidCompilationPrefix`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | `getUniquePrefix()` is called before a template is compiled, or a subclass of the compiler uses a unique prefix that is not a string and not a closure that returns a string. |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidExtension`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A registered Volt extension is not an object.                                |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidHaystack`                   | `Phalcon\Mvc\View\Engine\Volt\Exception` | A filter that needs an iterable haystack receives something else.            |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidIntermediateRepresentation` | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiler is fed an IR that is not an array.                              |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidHaystack`                   | `Phalcon\Mvc\View\Engine\Volt\Exception` | The value after the operator `in` is not an array and not a string.            |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidOptionType`                 | `Phalcon\Mvc\View\Engine\Volt\Exception` | A compiler option is given a value of the wrong type.                        |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidPathClosureReturn`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `compiledPath` callable returns a value that is not a string.              |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidPathType`                   | `Phalcon\Mvc\View\Engine\Volt\Exception` | `compiledPath` is not a string or callable.                                  |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidStatement`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement has a type the compiler does not recognize.               |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidUserFilterDefinition`       | `Phalcon\Mvc\View\Engine\Volt\Exception` | A user-supplied filter is not a string or callable.                          |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidUserFunctionDefinition`     | `Phalcon\Mvc\View\Engine\Volt\Exception` | A user-supplied function is not a string or callable.                        |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidPathClosureReturn`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The closure of the `path` option returns a value that is not a string.              |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidPathType`                   | `Phalcon\Mvc\View\Engine\Volt\Exception` | The `path` option is not a string and not a closure.                                  |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidStatement`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A parsed statement has no type.                                              |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidUserFilterDefinition`       | `Phalcon\Mvc\View\Engine\Volt\Exception` | A user-supplied filter is not a string and not a closure.                          |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidUserFunctionDefinition`     | `Phalcon\Mvc\View\Engine\Volt\Exception` | A user-supplied function is not a string and not a closure.                        |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\MacroAlreadyDefined`               | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `{% macro %}` is declared with a name already used in the current scope.   |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\MacroNotFound`                     | `Phalcon\Mvc\View\Engine\Volt\Exception` | A macro call references a name that has not been defined.                    |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\MbstringRequired`                  | `Phalcon\Mvc\View\Engine\Volt\Exception` | A filter that needs `mbstring` is used while the extension is not loaded.    |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotFound`              | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `{% include %}` references a template that cannot be located.              |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotFound`              | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template does not exist, for example in `{% include %}` or `{% extends %}`.              |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplateFileNotOpenable`           | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template file exists but cannot be opened for reading.                     |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\TemplatePathCollision`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | A template and its compiled output resolve to the same path.                 |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltExpression`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | An AST expression has an unrecognized node.                                  |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilter`                 | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `                                                                          |filter` reference does not match any built-in or registered filter.                |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilterType`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | A filter definition has an unrecognized type.                                |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilter`                 | `Phalcon\Mvc\View\Engine\Volt\Exception` | A `\|filter` reference does not match any built-in or registered filter.      |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltFilterType`             | `Phalcon\Mvc\View\Engine\Volt\Exception` | The filter after `\|` is not a name, for example `{{ a\|5 }}`.                                |
 | `Phalcon\Mvc\View\Engine\Volt\Exceptions\UnknownVoltStatement`              | `Phalcon\Mvc\View\Engine\Volt\Exception` | A statement type returned by the parser is not handled by the compiler.      |
-| `Phalcon\Mvc\View\Engine\Volt\Exceptions\VoltDirectoryNotWritable`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The compiled-templates directory cannot be created or is not writable.       |
+| `Phalcon\Mvc\View\Engine\Volt\Exceptions\VoltDirectoryNotWritable`          | `Phalcon\Mvc\View\Engine\Volt\Exception` | The directory for the compiled files does not exist or is not writable.       |
 
 [abs]: https://php.net/manual/en/function.abs.php
 [addslashes]: https://php.net/manual/en/function.addslashes.php

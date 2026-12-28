@@ -10,12 +10,12 @@
 # 3. Checks and builds again, and compares the build with the baseline.
 #
 # The checks are `pnpm test`, `pnpm typecheck` and `pnpm build`. The run
-# takes about fifteen minutes (two builds). The baseline and the comparison go
+# takes about four minutes (two builds). The baseline and the comparison go
 # to resources/nimbus/work/update/.
 #
 # @cloudflare/nimbus-docs is not updated: a new version needs the reviews of
 # `nimbus-docs migrate`, and the build stops until nimbus.json records them.
-# See "Upgrade nimbus" in AGENT.md.
+# See "Upgrade nimbus" in AGENTS.md.
 
 set -e
 

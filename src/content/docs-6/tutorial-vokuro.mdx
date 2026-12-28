@@ -15,7 +15,7 @@ title: "Tutorial - Vökuró"
 
 Vökuró runs on two Phalcon distributions from the same source tree:
 
-- **Phalcon v5** minimum `5.0` - the C extension. This is the default when the extension is loaded.
+- **Phalcon v5** minimum `5.17` - the C extension. This is the default when the extension is loaded.
 - **Phalcon v6** currently `6.1` - the `phalcon/phalcon` PHP package. No extension is required.
 - The two are mutually exclusive at runtime. When the v5 extension is loaded, PHP uses it and the v6 package is shadowed.
 
@@ -357,9 +357,9 @@ Vökuró uses [Composer][composer] to install its PHP dependencies. The runtime 
 
 ```json
 "require": {
-    "php": ">=8.1",
+    "php": ">=8.1 <9.0",
     "ext-openssl": "*",
-    "phalcon/debugbar": "^0.1.0",
+    "phalcon/debugbar": "^1.0",
     "robmorgan/phinx": "^0.16",
     "symfony/mailer": "^6.4",
     "vlucas/phpdotenv": "^5.6"

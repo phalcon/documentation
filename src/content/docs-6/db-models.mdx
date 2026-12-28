@@ -11,7 +11,7 @@ A model represents the information (data) of the application and the rules to ma
 The [Phalcon\Mvc\Model][mvc-model] is a full-featured ORM for PHP, giving developers a straightforward way to interact with databases.
 
 :::warning[WARNING]
-Models are intended to work with the database on a high layer of abstraction. If you need to work with databases at a lower level check out the [Phalcon\Db\Db][db] component documentation.
+Models are intended to work with the database on a high layer of abstraction. If you need to work with databases at a lower level check out the [Phalcon\Db][db] component documentation.
 :::
 
 ```php
@@ -261,7 +261,6 @@ Settings::set('orm.disable_assign_setters', true);
 
 $invoice->assign(
     $_POST,
-    null,
     [
         'inv_status_flag',
         'inv_title',
@@ -1239,7 +1238,7 @@ protected function allowEmptyStringValues(
 ): void
 ```
 
-Sets a list of attributes that must be skipped from the generated `UPDATE` statement
+Sets a list of attributes that can have an empty string. Without this method, the model does not save an empty string in a column that is not `null`: `save()` returns `false`, and the message is, for example, `inv_title is required`. If the column has a default value, an insert accepts the empty string. An update accepts it only if the default value is an empty string.
 
 ```php
 <?php 
@@ -1252,7 +1251,7 @@ class Invoices extends Model
     {
         $this->allowEmptyStringValues(
             [
-                'inv_created_at',
+                'inv_title',
             ]
         );
     }
@@ -1548,9 +1547,9 @@ Executes validators on every validation call
 
 namespace MyApp\Models;
 
+use Phalcon\Filter\Validation;
+use Phalcon\Filter\Validation\Validator\ExclusionIn;
 use Phalcon\Mvc\Model;
-use Phalcon\Validation;
-use Phalcon\Validation\Validator\ExclusionIn;
 
 class Invoices extends Model
 {
@@ -2048,7 +2047,7 @@ When binding parameters, you can use this option to define additional casting to
 <?php
 
 use MyApp\Models\Invoices;
-use Phalcon\Mvc\Model\Column;
+use Phalcon\Db\Column;
 
 $invoice = Invoices::findFirst(
     [
@@ -2589,7 +2588,7 @@ In the model, we set the class in the `getResultsetClass()` as follows:
 ```php
 <?php
 
-namespace Phalcon\Test\Models\Statistics;
+namespace MyApp\Models;
 
 use MyApp\Mvc\Model\Resultset\Custom;
 use Phalcon\Mvc\Model;
@@ -3264,7 +3263,7 @@ $invoice = Invoices::findFirst(
     ]
 );
 
-if (false !== $invoice) {
+if (null !== $invoice) {
     if (false === $invoice->delete()) {
         $messages = $invoice->getMessages();
     
@@ -3995,7 +3994,7 @@ We can define which model connects to which database in the `initialize` method 
 
 use Phalcon\Di\FactoryDefault;
 use Phalcon\Db\Adapter\Pdo\Mysql;
-use Phalcon\Db\Adapter\Pdo\PostgreSQL;
+use Phalcon\Db\Adapter\Pdo\Postgresql;
 
 $container = new FactoryDefault();
 
@@ -4019,7 +4018,7 @@ $container->set(
 $container->set(
     'dbPostgres',
     function () {
-        return new PostgreSQL(
+        return new Postgresql(
             [
                 'host'     => 'localhost',
                 'username' => 'postgres',
@@ -4058,7 +4057,7 @@ You can set two different connections and utilize each database in each model tr
 
 use Phalcon\Di\FactoryDefault;
 use Phalcon\Db\Adapter\Pdo\Mysql;
-use Phalcon\Db\Adapter\Pdo\PostgreSQL;
+use Phalcon\Db\Adapter\Pdo\Postgresql;
 
 $container = new FactoryDefault();
 
@@ -4273,11 +4272,9 @@ The available options are:
 | `castOnHydrate`                 | `false` | Automatic cast to original types on hydration                          |
 | `columnRenaming`                | `true`  | Column renaming                                                        |
 | `disableAssignSetters`          | `false` | Disable setters                                                        |
-| `enableImplicitJoins`           | `true`  | Enable implicit joins                                                  |
 | `events`                        | `true`  | Callbacks, hooks, and event notifications from all the models          |
 | `exceptionOnFailedMetaDataSave` | `true`  | Throw an exception when there is a failed meta-data save               |
 | `exceptionOnFailedSave`         | `false` | Throw an exception when there is a failed `save()`                     |
-| `forceCasting`                  | `false` | Force casting bound parameters to their native types                   |
 | `ignoreUnknownColumns`          | `false` | Ignore unknown columns on the model                                    |
 | `lateStateBinding`              | `false` | Late state binding of the `Phalcon\Mvc\Model::cloneResultMap()` method |
 | `notNullValidations`            | `true`  | Automatically validate the not `null` columns present                  |
@@ -4285,6 +4282,8 @@ The available options are:
 | `prefetchRecords`               |   `0`   | Largest resultset, in rows, held in memory (`0` = read row by row)     |                       
 | `updateSnapshotOnSave`          | `true`  | Update snapshots on `save()`                                           |
 | `virtualForeignKeys`            | `true`  | Virtual foreign keys                                                   |
+
+There is no option for the implicit joins of PHQL: use `Settings::set('orm.enable_implicit_joins', false)`. The option `forceCasting` is for the `setup()` method of the database adapter.
 
 **Using `Phalcon\Support\Settings`**
 
@@ -4429,7 +4428,7 @@ use Phalcon\Di\Di;
 use Phalcon\Mvc\Model;
 use Phalcon\Mvc\Model\Manager;
 use Phalcon\Db\Adapter\Pdo\Sqlite;
-use Phalcon\Mvc\Model\Metadata\Memory;
+use Phalcon\Mvc\Model\MetaData\Memory;
 
 $container = new Di();
 

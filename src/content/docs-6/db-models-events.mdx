@@ -4,7 +4,7 @@ title: "Model Events"
 
 ## Overview
 
-Models allow you to implement events that will be thrown while performing an insert/update/delete which can be used to define business rules. The following are the events supported by [Phalcon\Mvc\Model][mvc-model-query] and their order of execution:
+Models allow you to implement events that will be thrown while performing an insert/update/delete which can be used to define business rules. The following are the events supported by [Phalcon\Mvc\Model][mvc-model] and their order of execution:
 
 | Operation     | Name                       | Stop? | Explanation                                                                                           |
 |---------------|----------------------------|:-----:|-------------------------------------------------------------------------------------------------------|
@@ -25,7 +25,7 @@ Models allow you to implement events that will be thrown while performing an ins
 | Update        | `beforeValidationOnUpdate` |  Yes  | Is executed before the fields are validated for not `null`/empty strings or foreign keys on an update |
 | Delete        | `notDeleted`               |  No   | Runs when records are not deleted (fail)                                                              |
 | Save          | `notSaved`                 |  No   | Runs when records are not saved (fail)                                                                |
-| Insert/Update | `onValidationFails`        |  Yes  | Is executed after an integrity validator fails                                                        |
+| Insert/Update | `onValidationFails`        |  No   | Is executed after an integrity validator fails                                                        |
 | Insert/Update | `prepareSave`              |  No   | Is executed before saving and allows data manipulation                                                |
 | Insert/Update | `validation`               |  Yes  | Is executed before the fields are validated for not nulls/empty strings or foreign keys on an update  |
 
@@ -169,6 +169,7 @@ Additionally, this component is integrated with [Phalcon\Events\Manager][events-
 namespace MyApp\Models;
 
 use Phalcon\Mvc\Model;
+use Phalcon\Events\Event;
 use Phalcon\Events\Manager;
 
 /**
@@ -285,7 +286,7 @@ $container->setShared(
 );
 ```
 
-If a listener returns false that will stop the operation that is executing currently.
+If a listener returns false that will stop the operation that is executing currently. If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the operation continues.
 
 ### Subscribers
 
@@ -318,6 +319,8 @@ class InvoiceAuditSubscriber implements Subscriber
     public function rejectZeroTotals(Event $event, Model $invoice)
     {
         if ($invoice->inv_total < 1) {
+            $event->stop();
+
             return false;
         }
     }
@@ -409,7 +412,7 @@ if ($invoice->save() === false) {
 As above, the file */storage/logs/db.log* will contain something like this:
 
 :::info[Log]
-`[Mon, 30 Apr 12 13:47:18 -0500][DEBUG][Resource Id #77] INSERT INTO co_invoices` `(inv_cst_id, inv_title, inv_total) VALUES (10, 'Invoice for ACME Inc.', 10000)`
+`[Mon, 30 Apr 12 13:47:18 -0500][debug][Resource Id #77] INSERT INTO co_invoices` `(inv_cst_id, inv_title, inv_total) VALUES (10, 'Invoice for ACME Inc.', 10000)`
 :::
 
 ## Profiling SQL Statements
@@ -508,12 +511,11 @@ foreach ($profiles as $profile) {
 }
 ```
 
-Each generated profile contains the duration in milliseconds that each instruction takes to complete as well as the generated SQL statement.
+Each generated profile contains the duration of the instruction and the generated SQL statement. `getTotalElapsedSeconds()` returns the duration in seconds.
 
 [db]: /6/api/phalcon_db/
 [events-manager]: /6/api/phalcon_events/#eventsmanager
 [events-subscriber]: /6/api/phalcon_contracts/#contractseventssubscriber
 [logger]: /6/logger/
 [mvc-model]: /6/api/phalcon_mvc/#mvcmodel
-[mvc-model-query]: /6/api/phalcon_mvc/#mvcmodelquery
 [subscribers]: /6/events/#subscribers

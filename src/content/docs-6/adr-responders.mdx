@@ -89,6 +89,8 @@ return Payload::found(new Redirect('/invoices/42', 301));     // permanent
 
 `RedirectResponder` reacts to a `Redirect` result by setting the status code and the `Location` header; for any other result it does nothing.
 
+For a redirect to a different host, set the third parameter, `$external`, to `true`: `new Redirect('https://www.example.com/', 302, true)`. Without it, the `Location` header is `/` for an absolute URL and for a URL that starts with `//`.
+
 ## HTML responses
 
 `Phalcon\ADR\Responder\ViewResponder` renders a template and returns it as an HTML response. It is the HTML counterpart of `JsonResponder`: the status mapping is identical, only the body comes from a template instead of a serializer.

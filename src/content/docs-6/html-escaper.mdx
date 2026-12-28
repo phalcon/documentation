@@ -35,15 +35,15 @@ echo $escaper->html($title);
 
 $css = ';`(';
 echo $escaper->css($css);
-// &#x3c &#x2f style&#x3e
+// \3b \60 \28
 
 $fontName = 'Verdana\"</style>';
 echo $escaper->css($fontName);
-// Verdana\22 \3c \2f style\3e
+// Verdana\5c \22 \3c \2f style\3e
 
 $js = "';</script>Hello";
 echo $escaper->js($js);
-// \x27\x3b\x3c\2fscript\x3eHello
+// \x27;\x3c/script\x3eHello
 ```
 
 ## HTML
@@ -76,7 +76,7 @@ Volt syntax:
 
 ## HTML Attributes
 
-Escaping attributes is different from escaping HTML content. The escaper works by changing every non-alphanumeric character to a safe format. It uses [htmlspecialchars][htmlspecialchars] internally. This kind of escaping is intended escape excluding complex ones such as `href` or `url`. To escape attributes, you can use the `attributes()` method. This method has been renamed. The old method `escapeHtmlAttr()` will be removed in the future and emit a `@deprecated` warning.
+Escaping attributes is different from escaping HTML content. The escaper changes the characters `&`, `"`, `'`, `<` and `>` to a safe format. It uses [htmlspecialchars][htmlspecialchars] internally. This kind of escaping is intended escape excluding complex ones such as `href` or `url`. To escape attributes, you can use the `attributes()` method. This method has been renamed. The old method `escapeHtmlAttr()` will be removed in the future and emit a `@deprecated` warning.
 
 The method also accepts an array as a parameter. The keys are the attribute names and the values are attribute values. A value of `true` renders the attribute as a bare key, while a value of `null` or `false` skips the attribute entirely:
 
@@ -96,7 +96,7 @@ $escaper = new Escaper();
 
 $attr = '"><h1>Hello</table';
 echo $escaper->attributes($attr);
-// &#x22;&#x3e;&#x3c;h1&#x3e;Hello&#x3c;&#x2f;table
+// &quot;&gt;&lt;h1&gt;Hello&lt;/table
 ```
 
 HTML syntax:
@@ -137,7 +137,7 @@ HTML syntax:
 
 CSS identifiers/values can be escaped by using `css()`. This method has been renamed. The old method `escapeCss()` will be removed in the future and emits a `@deprecated` warning.
 
-When the input is an empty string, or contains only the null codepoint, `css()` returns an empty string instead of `false`.
+When the input is an empty string or `"0"`, or contains only the null codepoint, `css()` returns an empty string.
 
 ```php
 <?php
@@ -167,7 +167,9 @@ Volt syntax:
 
 Content printed into javascript code must be properly escaped. `js()` helps with this task. This method has been renamed. The old method `escapeJs()` will be removed in the future and emits a `@deprecated` warning.
 
-When the input is an empty string, or contains only the null codepoint, `js()` returns an empty string instead of `false`.
+When the input is an empty string or `"0"`, or contains only the null codepoint, `js()` returns an empty string. Thus do not use the method for a number: use `(int)` or `(float)`.
+
+`js()` also escapes the backslash.
 
 ```php
 <?php
@@ -195,7 +197,7 @@ Volt syntax:
 
 ## Encoding
 
-[Phalcon\Html\Escape][escaper] also offers methods regarding the encoding of the text to be escaped.
+[Phalcon\Html\Escaper][escaper] also offers methods regarding the encoding of the text to be escaped.
 
 ### `detectEncoding()`
 
@@ -332,7 +334,7 @@ use Phalcon\Html\Escaper\HtmlEscaper as PhalconHtmlEscaper;
 
 class LoggingHtmlEscaper extends PhalconHtmlEscaper
 {
-    public function escape(string $input): string
+    public function escape(?string $input = null): string
     {
         error_log('Escaping HTML: ' . $input);
 
@@ -381,6 +383,8 @@ $escaper->setDoubleEncode(false);
 
 // All five sub-escapers now share these settings.
 ```
+
+A sub-escaper that you set after these calls does not get the values.
 
 ### Direct Use Without the Façade
 
@@ -493,21 +497,45 @@ use Phalcon\Html\Escaper\EscaperInterface;
 
 class Custom implements EscaperInterface
 {
-    public function css(string $css): string;
+    public function css(string $css): string
+    {
+        // ...
+    }
 
-    public function html(string $text): string;
+    public function html(string $text): string
+    {
+        // ...
+    }
 
-    public function attributes(string $text): string;
+    public function attributes(string $text): string
+    {
+        // ...
+    }
 
-    public function js(string $js): string;
+    public function js(string $js): string
+    {
+        // ...
+    }
 
-    public function url(string $url): string;
+    public function url(string $url): string
+    {
+        // ...
+    }
 
-    public function getEncoding(): string;
+    public function getEncoding(): string
+    {
+        // ...
+    }
 
-    public function setEncoding(string $encoding): void;
+    public function setEncoding(string $encoding): EscaperInterface
+    {
+        // ...
+    }
 
-    public function setHtmlQuoteType(int $quoteType): void;
+    public function setFlags(int $flags): EscaperInterface
+    {
+        // ...
+    }
 }
 ```
 

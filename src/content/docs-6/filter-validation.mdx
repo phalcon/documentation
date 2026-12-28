@@ -88,7 +88,7 @@ public function bind(
 ): ValidationInterface
 ```
 
-Assigns the data to an entity. The entity is used to obtain the validation values. When `$whitelist` is supplied, only the fields listed in it will be assigned to the entity; all other fields are skipped.
+Assigns the data to an entity. The entity is used to obtain the validation values. When `$whitelist` is supplied, only the fields listed in it will be assigned to the entity; all other fields are skipped. This method, and `validate()` with an entity or with a filter from `setFilters()`, need a container with the `filter` service.
 
 ```php
 public static function getDefaultMessage(
@@ -1237,9 +1237,8 @@ $validator->add(
     "file",
     new Equal(
         [
-            "size"     => "2M",
-            "included" => true,
-            "message"  => ":field exceeds the size (:size)",
+            "size"    => "2M",
+            "message" => ":field does not have the size :size",
         ]
     )
 );
@@ -1254,10 +1253,6 @@ $validator->add(
             "size" => [
                 "file"        => "2M",
                 "anotherFile" => "4M",
-            ],
-            "included" => [
-                "file"        => false,
-                "anotherFile" => true,
             ],
             "message" => [
                 "file"        => "file does not have the correct size",
@@ -1317,7 +1312,9 @@ $validator->add(
 
 ### File Size Min
 
-Checks if a value has a correct file
+Checks that a file is not smaller than `size`. With `included` set to `true`, a file with exactly this size is also not valid.
+
+To accept only the files that are larger than the size:
 
 ```php
 <?php
@@ -1333,7 +1330,7 @@ $validator->add(
         [
             "size"     => "2M",
             "included" => true,
-            "message"  => ":field exceeds the min size (:size)",
+            "message"  => ":field must be larger than :size",
         ]
     )
 );
@@ -1354,8 +1351,8 @@ $validator->add(
                 "anotherFile" => true,
             ],
             "message" => [
-                "file"        => "file exceeds the min size 2M",
-                "anotherFile" => "anotherFile exceeds the min size 4M",
+                "file"        => "file must have a minimum size of 2M",
+                "anotherFile" => "anotherFile must be larger than 4M",
             ],
         ]
     )
@@ -2161,7 +2158,7 @@ $messages = $validation->validate(
 
 ### Custom Validators
 
-You can create your own validators by implementing the [Phalcon\Filter\Validation\ValidatorInterface][validation-validatorinterface] or [Phalcon\Filter\Validation\Validator\CompositeInterface][validation-validatorcompositeinterface]. You can also extend the [Phalcon\Filter\Validation\AbstractCombinedFieldsValidator][validation-abstractcombinedfieldsvalidator], [Phalcon\Filter\Validation\AbstractValidator][validation-abstractvalidator] or [Phalcon\Filter\Validation\AbstractValidatorComposite][validation-abstractvalidatorcomposite].
+You can create your own validators by implementing the [Phalcon\Filter\Validation\ValidatorInterface][validation-validatorinterface] or [Phalcon\Filter\Validation\ValidatorCompositeInterface][validation-validatorcompositeinterface]. You can also extend the [Phalcon\Filter\Validation\AbstractCombinedFieldsValidator][validation-abstractcombinedfieldsvalidator], [Phalcon\Filter\Validation\AbstractValidator][validation-abstractvalidator] or [Phalcon\Filter\Validation\AbstractValidatorComposite][validation-abstractvalidatorcomposite].
 
 ```php
 <?php
@@ -2191,7 +2188,7 @@ class IpValidator extends AbstractValidator
      *
      * @return boolean
      */
-    public function validate(Validation $validation, $field)
+    public function validate(Validation $validation, $field): bool
     {
         $value = $validation->getValue($field);
 
@@ -2367,7 +2364,7 @@ try {
 }
 ```
 
-The `appendMessages()` method accepts an array or any `Traversable`. Passing any other value throws `Phalcon\Messages\Exceptions\MessagesNotIterable`. The collection implements the `Phalcon\Contracts\Messages\Messages` contract. Type-hint against this contract when a method needs to accept the message collection without depending on the concrete class.
+The `appendMessages()` method accepts an array or an `Iterator`. An `IteratorAggregate` object, such as `ArrayObject`, gives a PHP `Error`: give the result of its `getIterator()` method. Passing any other value throws `Phalcon\Messages\Exceptions\MessagesNotIterable`. The collection implements the `Phalcon\Contracts\Messages\Messages` contract. Type-hint against this contract when a method needs to accept the message collection without depending on the concrete class.
 
 ## Whitelist
 
@@ -2376,16 +2373,23 @@ When validating data that will be applied to an entity (e.g. a model), you can r
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 
+// The validation uses the `filter` service of this container
+$container  = new FactoryDefault();
 $validation = new Validation();
 
 $validation->add('name',  new PresenceOf(['message' => 'Name is required']));
 $validation->add('email', new PresenceOf(['message' => 'Email is required']));
 $validation->add('role',  new PresenceOf(['message' => 'Role is required']));
 
-$entity = new stdClass();
+$entity = new class {
+    public $name;
+    public $email;
+    public $role;
+};
 
 // Only 'name' and 'email' are assigned to $entity even though 'role' is in the data
 $messages = $validation->validate(
@@ -2402,8 +2406,12 @@ Data can be filtered prior to the validation ensuring that malicious or incorrec
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Filter\Validation;
+use Phalcon\Filter\Validation\Validator\PresenceOf;
 
+// The validation uses the `filter` service of this container
+$container  = new FactoryDefault();
 $validation = new Validation();
 
 $validation->add(
@@ -2426,9 +2434,11 @@ $validation->add(
 
 $validation->setFilters('name', 'trim');
 $validation->setFilters('email', 'trim');
+
+$messages = $validation->validate($_POST);
 ```
 
-Filtering and sanitizing are performed using the [filter][filter-filter] component. You can add more filters to this component or use the built-in ones.
+`validate()` needs a container with the `filter` service if a field has a filter. Filtering and sanitizing are performed using the [filter][filter-filter] component. You can add more filters to this component or use the built-in ones.
 
 ## Events
 
@@ -2473,7 +2483,9 @@ class LoginValidation extends Validation
 }
 ```
 
-## Cancelling Validations
+If `beforeValidation()` returns `false`, `validate()` also returns `false`, and `getMessages()` returns the messages that you appended to the parameter `$messages`.
+
+## Canceling Validations
 
 By default, all validators assigned to a field are tested regardless if one of them has failed or not. You can change this behavior by telling the validation component which validator may stop the validation:
 
@@ -2525,22 +2537,24 @@ If you are creating custom validators you can dynamically stop the validation ch
 <?php
 
 use Phalcon\Filter\Validation;
-use Phalcon\Filter\Validation\Validator;
-use Phalcon\Messages\Message;
+use Phalcon\Filter\Validation\AbstractValidator;
 
-class MyValidator extends Validator
+class MyValidator extends AbstractValidator
 {
-    public function validate(Validation $validator, $attribute)
+    public function validate(Validation $validation, $field): bool
     {
-        // If the attribute value is `name` we must stop the chain
-        if ($attribute === 'name') {
-            $validator->setOption('cancelOnFail', true);
-        }
+        // The chain must stop only for the field `name`
+        $this->setOption('cancelOnFail', $field === 'name');
 
-        // ...
+        // ... for a value that is not valid, call `$validation->appendMessage()`
+        // and return `false`
+
+        return true;
     }
 }
 ```
+
+The chain stops only if `validate()` returns `false`.
 
 ## Empty Values
 

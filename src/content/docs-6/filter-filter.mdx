@@ -132,7 +132,7 @@ It also returns `false` if the value is:
 Email( mixed $input ): string
 ```
 
-Removes all characters except letters, digits and ``!#$%&*+-/=?^_`\{\|\}~@.[]``. Internally it uses [filter_var][filter_var] with `FILTER_FLAG_EMAIL_UNICODE`.
+Removes all characters except letters, digits and ``!#$%&'*+-=?^_`{|}~@.[]``. Internally it uses [filter_var][filter_var] with `FILTER_FLAG_EMAIL_UNICODE`.
 
 #### `float`
 
@@ -659,9 +659,7 @@ $locator = $factory->newInstance();
 
 $locator->set(
     'ipv4',
-    function () {
-        return new Ipv4();
-    }
+    new IPv4()
 );
 
 // Sanitize with the 'ipv4' filter
@@ -676,7 +674,7 @@ Every built-in sanitizer class in `Phalcon\Filter\Sanitize` implements the `Phal
 - Sanitizer-specific parameters (for example the pattern and replacement of `regex`) are declared after the value parameter. `Filter::sanitize()` forwards them in order.
 - A sanitizer operates on a single value. Array handling (see *Sanitizing Arrays*) is performed by `Filter::sanitize()`, not by the sanitizer.
 
-The interface intentionally declares no method. Implementations type their value parameter differently (`string` for text-only sanitizers, untyped for coercing ones), and PHP parameter variance does not allow an implementation to narrow a parameter declared by an interface. Implementing the interface on custom class-based sanitizers is recommended but not required; the locator accepts any callable.
+The interface intentionally declares no method. Implementations type their value parameter differently (`string` for text-only sanitizers, untyped for coercing ones), and PHP parameter variance does not allow an implementation to narrow a parameter declared by an interface. Implementing the interface on custom class-based sanitizers is recommended but not required; the locator accepts an invokable object, an anonymous function, an array callable or the name of a class. It reads each string as the name of a class: for the function `strrev`, use `fn ($input) => strrev($input)`.
 
 ## Exceptions
 

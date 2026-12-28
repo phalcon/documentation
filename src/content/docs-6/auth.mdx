@@ -453,6 +453,10 @@ A user that is authenticated but does not implement `Phalcon\Acl\RoleAwareInterf
 
 `except()` works as it does on the binary gates: the listed actions bypass the gate and are always allowed. `only()` differs: with the binary `auth`/`guest` gates an action not listed is denied, whereas with this gate an action not listed is allowed without an ACL check.
 
+:::warning[WARNING]
+Do not use `only()` with this gate. The gate compares the names exactly, but the dispatcher runs `editAction()` for `edit` and for `Edit`. With `only('edit')`, the action `Edit` is thus allowed without an ACL check. Set the default action of the ACL to `Enum::DENY`, as in the example above, and name the public actions with `except()`.
+:::
+
 ### Enforcing Gates
 
 Gates are enforced per dispatch by a listener. `Phalcon\Auth\Mvc\AuthDispatcherListener` guards MVC dispatch, `Phalcon\Auth\Cli\AuthDispatcherListener` guards CLI tasks, and `Phalcon\Auth\Micro\AuthMicroListener` guards [`Phalcon\Mvc\Micro`][micro] applications. Attach the dispatcher listener to the dispatcher events manager:
@@ -468,6 +472,8 @@ $eventsManager->attach('dispatch', new AuthDispatcherListener($manager));
 
 $dispatcher->setEventsManager($eventsManager);
 ```
+
+For a CLI application, attach `Phalcon\Auth\Cli\AuthDispatcherListener` to the events manager of `Phalcon\Cli\Dispatcher` in the same way.
 
 Enforcement is opt-in and fail-open: the listener is a no-op when no gate is active. With no gate activated (`$manager->getAccess()` is `null`) every dispatch is allowed, so a gate must be activated for protection to apply. A gate activated with `access()` stays active for the rest of the request - including forwards and nested dispatches - until it is replaced. When a gate denies the action, the listener forwards to the gate's `redirectTo()` target if one is provided; otherwise it throws `Phalcon\Auth\Exceptions\AccessDenied`. The default `redirectTo()` returns `null` - override a gate to supply a forward target.
 
@@ -569,6 +575,7 @@ The component raises granular subclasses of `Phalcon\Auth\Exception` so callers 
 | `Phalcon\Auth\Exceptions\FileDoesNotExist`            | `Phalcon\Auth\Exception` | The `stream` adapter file is missing.                                       |
 | `Phalcon\Auth\Exceptions\FileNotValidJson`            | `Phalcon\Auth\Exception` | The `stream` adapter file is not valid JSON.                                |
 | `Phalcon\Auth\Exceptions\GuardNotDefined`             | `Phalcon\Auth\Exception` | A guard is requested by a name that is not registered on the manager.       |
+| `Phalcon\Auth\Exceptions\InvalidCredentialKey`        | `Phalcon\Auth\Exception` | A credential key of the `model` adapter is not a plain name: only letters, digits and `_` are permitted, with no digit at the start. |
 | `Phalcon\Auth\Exceptions\MissingHandlerContext`       | `Phalcon\Auth\Exception` | The ACL access gate is invoked without a `handler` context key.             |
 | `Phalcon\Auth\Exceptions\OptionRequiresArray`         | `Phalcon\Auth\Exception` | A factory option that must be a non-empty array is missing or not an array. |
 | `Phalcon\Auth\Exceptions\OptionRequiresString`        | `Phalcon\Auth\Exception` | A factory option that must be a non-empty string is missing or empty.       |

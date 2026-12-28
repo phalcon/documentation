@@ -10,12 +10,12 @@ The domain component incorporates components that are used for the implementatio
 
 ## Payload
 
-The [Action Domain Responder][adr] requires a data transfer mechanism between the three layers to serve your application. The [Phalcon\Domain\Payload][payload-payload] is a data transfer object that is used to send data between the three layers of the pattern.
+The [Action Domain Responder][adr] requires a data transfer mechanism between the three layers to serve your application. The [Phalcon\Domain\Payload\Payload][payload-payload] is a data transfer object that is used to send data between the three layers of the pattern.
 
 ```php
 <?php
 
-use Phalcon\Domain\Payload;
+use Phalcon\Domain\Payload\Payload;
 
 $payload = new Payload();
 ```
@@ -35,16 +35,16 @@ The properties stored are:
 The component offers getters and setters for the above properties.
 
 :::info[NOTE]
-All the setters return a [Phalcon\Domain\Payload][payload-payload] object, which allows you to chain calls for a more fluent syntax.
+All the setters return a [Phalcon\Domain\Payload\Payload][payload-payload] object, which allows you to chain calls for a more fluent syntax.
 :::
 
 ## Factory
 
-[Phalcon\Domain\PayloadFactory][payload-payloadfactory] is also available, offering a way to generate new Payload objects.
+[Phalcon\Domain\Payload\PayloadFactory][payload-payloadfactory] is also available, offering a way to generate new Payload objects.
 
 ```php
 <?php
-use Phalcon\Domain\PayloadFactory;
+use Phalcon\Domain\Payload\PayloadFactory;
 
 $payloadFactory = new PayloadFactory();
 $payload = $payloadFactory->newInstance();
@@ -115,7 +115,7 @@ These statuses can be used at the display/view layer of your application to proc
 <?php
 
 use Application\Models\Reports;
-use Phalcon\Domain\PayloadFactory;
+use Phalcon\Domain\Payload\PayloadFactory;
 use Phalcon\Domain\Payload\Status;
 use Phalcon\Mvc\Controller;
 

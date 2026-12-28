@@ -21,7 +21,7 @@ $response->send();
 
 The above example demonstrates how we can send a 404 page back to the user.
 
-The component implements the [Phalcon\Http\ResponseInterface][http-responseinterface], [Phalcon\Di\InjectionAware][di-injectionawareinterface] and [Phalcon\Events\EventsAware][events-eventsawareinterface] interfaces.
+The component implements the [Phalcon\Http\ResponseInterface][http-responseinterface], [Phalcon\Di\InjectionAwareInterface][di-injectionawareinterface] and [Phalcon\Events\EventsAwareInterface][events-eventsawareinterface] interfaces.
 
 Upon instantiation, you can use the constructor to set your content, the code as well as the status if you need to.
 
@@ -407,8 +407,8 @@ There are several methods available to help you retrieve data from the component
 | `mixed $value = null`    | The value of the cookie             |
 | `int $expire = 0`        | The expiration of the cookie        |
 | `string $path = "/"`     | The path of the cookie              |
-| `bool $secure = null`    | Whether the cookie is secure or not |
-| `string $domain = null`  | The domain of the cookie            |
+| `bool $secure = false`   | Whether the cookie is secure or not |
+| `string $domain = ""`    | The domain of the cookie            |
 | `bool $httpOnly = false` | Whether to set http only or not     |
 
 ```php
@@ -744,12 +744,14 @@ class PostsController extends Controller
 
 ## Events
 
-The [Phalcon\Http\Response][http-response] object implements the [Phalcon\Events\EventsAware][events-eventsawareinterface] interfaces. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
+The [Phalcon\Http\Response][http-response] object implements the [Phalcon\Events\EventsAwareInterface][events-eventsawareinterface] interface. As a result `getEventsManager()` and `setEventsManager()` are available for you to use.
 
 | Event               | Description                             | Can stop operation |
 |---------------------|-----------------------------------------|:------------------:|
 | `afterSendHeaders`  | Fires after the headers have been sent  |         No         |
 | `beforeSendHeaders` | Fires before the headers have been sent |        Yes         |
+
+If a listener of `beforeSendHeaders` returns `false`, the headers are not sent. If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the headers are sent.
 
 [di-factorydefault]: /6/api/phalcon_di/#difactorydefault
 [di-injectionawareinterface]: /6/api/phalcon_di/#diinjectionawareinterface

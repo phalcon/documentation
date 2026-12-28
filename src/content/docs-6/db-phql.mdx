@@ -93,6 +93,7 @@ PHQL queries can be created by instantiating the class [Phalcon\Mvc\Model\Query]
 ```php
 <?php
 
+use Phalcon\Di\Di;
 use Phalcon\Mvc\Model\Query;
 
 $container = Di::getDefault();
@@ -410,7 +411,7 @@ $invoices = Invoices::find(
 );
 
 foreach ($invoices as $invoice) {
-    echo $invoice->inv_id, ' - ', $invoice->inv_name, PHP_EOL;
+    echo $invoice->inv_id, ' - ', $invoice->inv_title, PHP_EOL;
 }
 ```
 
@@ -432,7 +433,7 @@ $invoices  = $this
 ;
 
 foreach ($invoices as $invoice) {
-    echo $invoice->inv_id, ' - ', $invoice->inv_name, PHP_EOL;
+    echo $invoice->inv_id, ' - ', $invoice->inv_title, PHP_EOL;
 }
 ```
 
@@ -454,7 +455,7 @@ $invoices  = $this
 ;
 
 foreach ($invoices as $invoice) {
-    echo $invoice->inv_id, ' - ', $invoice->inv_name, PHP_EOL;
+    echo $invoice->inv_id, ' - ', $invoice->inv_title, PHP_EOL;
 }
 ```
 
@@ -509,13 +510,13 @@ The result in this case is a [Phalcon\Mvc\Model\Resultset\Complex][mvc-model-res
 foreach ($invoices as $invoice) {
     echo $invoice->status, 
          $invoice->i->inv_id, 
-         $invoice->i->inv_name, 
+         $invoice->i->inv_title, 
          PHP_EOL
     ;
 }
 ```
 
-Scalars are mapped as properties of each 'row', while complete objects are mapped as properties with the name of their related model. In the above example, the scalar `status` is accessed directly from the object, while the database row can be accessed by the `invoices` property, which is the same name as the name of the model.
+Each 'row' is a `Phalcon\Mvc\Model\Row` object. Scalars are mapped as properties of each 'row', while complete objects are mapped as properties too. With `i.*`, the property has the alias of the model. In the above example, the scalar `status` is accessed directly from the object, while the database row can be accessed by the `i` property. With `*`, or for a model without an alias, the property has the name of the model with a lowercase first letter (`invoices`). For a model in a namespace, with `*` or without an alias, the property has the full class name, for example `$invoice->{'MyApp\Models\Invoices'}`.
 
 If you mix `*` selections from one model with columns from another, you will end up with both scalars and objects.
 
@@ -525,7 +526,7 @@ If you mix `*` selections from one model with columns from another, you will end
 $phql = "
     SELECT 
         i.*, 
-        IF(i.inv_status_flag = 1, 'Paid', 'Unpaid') AS status
+        IF(i.inv_status_flag = 1, 'Paid', 'Unpaid') AS status,
         c.* 
     FROM 
         Invoices i
@@ -549,7 +550,7 @@ The above will produce:
 foreach ($invoices as $invoice) {
     echo $invoice->status, 
          $invoice->i->inv_id, 
-         $invoice->i->inv_name, 
+         $invoice->i->inv_title, 
          $invoice->c->cst_id, 
          $invoice->c->cst_name_last, 
          PHP_EOL
@@ -588,7 +589,7 @@ The above will produce:
 foreach ($invoices as $invoice) {
     echo $invoice->name_last, 
          $invoice->i->inv_id, 
-         $invoice->i->inv_name, 
+         $invoice->i->inv_title, 
          PHP_EOL
     ;
 }
@@ -789,6 +790,36 @@ ORDER BY
     co_products.prd_name
 ```
 
+### `WITH`
+
+The `WITH` clause follows a model in the `FROM` clause and names a relation of that model. PHQL adds an `INNER JOIN` to the related model for each name. Write one name after `WITH`, or a list of names in parentheses:
+
+```php
+<?php
+
+$phql = "
+    SELECT 
+        *
+    FROM 
+        Invoices
+    WITH 
+        customer";
+
+$records  = $this
+    ->modelsManager
+    ->executeQuery($phql)
+;
+```
+
+PHQL resolves each name in this sequence:
+
+1. A relation alias on the model in the `FROM` clause
+2. The name of the related model. The two models must have exactly one relation.
+
+A name that matches no relation throws `RelationshipNotFound`. A model name that has more than one relation to the model in the `FROM` clause throws `AmbiguousJoinRelation`. For example, when `Customers` has two `hasMany` relations to `Invoices`, `WITH Invoices` throws `AmbiguousJoinRelation`.
+
+When a model has two relations to the same model, the alias of one of them after `WITH` also throws an exception. To select one of the relations, write a `JOIN` with its condition.
+
 ### Aggregations
 
 The following examples show how to use aggregations in PHQL:
@@ -802,7 +833,7 @@ What is the average amount of invoices for a customer with `inv_cst_id = 1`
 
 $phql = "
     SELECT 
-        AVERAGE(inv_total) AS invoice_average
+        AVG(inv_total) AS invoice_average
     FROM 
         Invoices
     WHERE 
@@ -813,7 +844,7 @@ $results  = $this
     ->executeQuery($phql)
 ;
 
-echo $results['invoice_average'], PHP_EOL;
+echo $results->getFirst()->invoice_average, PHP_EOL;
 ```
 
 **Count**
@@ -849,18 +880,16 @@ foreach ($records as $record) {
 
 **Count Distinct**
 
-How many invoices does each customer have
+How many customers have invoices
 
 ```php
 <?php
 
 $phql = "
     SELECT 
-        COUNT(DISTINCT inv_cst_id) AS customer_id
+        COUNT(DISTINCT inv_cst_id) AS customer_count
     FROM 
-        Invoices
-    ORDER BY 
-        Invoices.inv_cst_id";
+        Invoices";
 
 $records  = $this
     ->modelsManager
@@ -868,7 +897,7 @@ $records  = $this
 ;
 
 foreach ($records as $record) {
-    echo $record->inv_cst_id, 
+    echo $record->customer_count, 
          PHP_EOL
     ;
 }
@@ -894,7 +923,7 @@ $results  = $this
     ->executeQuery($phql)
 ;
 
-echo $results['invoice_max'], PHP_EOL;
+echo $results->getFirst()->invoice_max, PHP_EOL;
 ```
 
 **Min**
@@ -917,7 +946,7 @@ $results  = $this
     ->executeQuery($phql)
 ;
 
-echo $results['invoice_min'], PHP_EOL;
+echo $results->getFirst()->invoice_min, PHP_EOL;
 ```
 
 **Sum**
@@ -940,7 +969,7 @@ $results  = $this
     ->executeQuery($phql)
 ;
 
-echo $results['invoice_total'], PHP_EOL;
+echo $results->getFirst()->invoice_total, PHP_EOL;
 ```
 
 ### Conditions
@@ -1117,6 +1146,53 @@ $records  = $this
     ->modelsManager
     ->executeQuery($phql)
 ;
+```
+
+### String Literals
+
+A PHQL string literal is enclosed in single quotes or double quotes. PHQL resolves these escape sequences in a string literal:
+
+| Sequence | Result          |
+|----------|-----------------|
+| `\n`     | Line feed       |
+| `\r`     | Carriage return |
+| `\t`     | Tab             |
+| `\\`     | Backslash       |
+| `\'`     | Single quote    |
+| `\"`     | Double quote    |
+
+Any other sequence keeps its backslash. Thus a `LIKE` pattern such as `'100\%'` reaches the database as `100\%`.
+
+In the example below, the literal `'\n'` reaches the database as a line feed. `REPLACE()` changes each line feed in the title to `<br>`:
+
+```php
+<?php
+
+$phql = <<<'PHQL'
+    SELECT 
+        REPLACE(Invoices.inv_title, '\n', '<br>') AS title
+    FROM 
+        Invoices
+    WHERE 
+        Invoices.inv_id = 1
+PHQL;
+
+$records  = $this
+    ->modelsManager
+    ->executeQuery($phql)
+;
+```
+
+Write the PHQL in a nowdoc when it contains escape sequences, because PHP does not change the text of a nowdoc. In a double-quoted PHP string or a heredoc, PHP resolves its own escape sequences, such as `\n` and `\\`, before PHQL reads the string. In a single-quoted PHP string, PHP resolves `\\` and `\'`.
+
+After PHQL resolves the sequences, the dialect quotes the value for the database. All dialects double a single quote. PostgreSQL and SQLite do not change the backslash. MySQL also doubles each backslash, because MySQL uses the backslash as an escape character. For the PHQL condition `Invoices.inv_title LIKE '100\%'`, the dialects emit:
+
+```sql
+-- MySQL
+`co_invoices`.`inv_title` LIKE '100\\%'
+
+-- PostgreSQL and SQLite
+"co_invoices"."inv_title" LIKE '100\%'
 ```
 
 ### Dialect-Specific Operators
@@ -1895,19 +1971,19 @@ $builder = new Builder($params);
 | `autoescape(string $identifier): string` | Automatically escapes identifiers but only if they need to be escaped. |
 | `getBindParams(): array`                 | Returns default bind params                                            |
 | `getBindTypes(): array`                  | Returns default [bind types][pdo-constants]                            |
-| `getColumns(): string                    | array`                                                                 | Return the columns to be queried                                         |
+| `getColumns(): string \| array`          | Return the columns to be queried                                       |
 | `getDistinct(): bool`                    | Returns the `SELECT DISTINCT` / `SELECT ALL` clause                    | 
-| `getFrom(): string                       | array`                                                                 | Return the models for the query                                          |
+| `getFrom(): string \| array`             | Return the models for the query                                        |
 | `getGroupBy(): array`                    | Returns the `GROUP BY` clause                                          |
-| `getHaving(): string`                    | Returns the `HAVING` clause                                            |
+| `getHaving(): string \| null`            | Returns the `HAVING` clause                                            |
 | `getJoins(): array`                      | Returns `JOIN` join parts of the query                                 |
-| `getLimit(): string                      | array`                                                                 | Returns the current `LIMIT` clause                                       |
-| `getModels(): string                     | array                                                                  |null` | Returns the models involved in the query                                 |
+| `getLimit(): string \| array`            | Returns the current `LIMIT` clause                                     |
+| `getModels(): string \| array \| null`   | Returns the models involved in the query                               |
 | `getOffset(): int`                       | Returns the current `OFFSET` clause                                    |
-| `getOrderBy(): string                    | array`                                                                 | Returns the `ORDER BY` clause                                            |
+| `getOrderBy(): string \| array`          | Returns the `ORDER BY` clause                                          |
 | `getPhql(): string`                      | Returns the generated PHQL statement                                   |
 | `getQuery(): QueryInterface`             | Returns the query built                                                |
-| `getWhere(): string                      | array`                                                                 | Return the conditions for the query                                      |
+| `getWhere(): string \| array`            | Return the conditions for the query                                    |
 
 ### Methods
 
@@ -3087,6 +3163,8 @@ Model::setup(
 );
 ```
 
+Disallow literals in the bootstrap of the application, before the first query. The parser keeps the statements that it read until the end of the request (for a CLI script or a worker, until the end of the run). Thus a statement with literals that ran before gives no exception.
+
 You can (and should) use bound parameters whether literals are disabled or not.
 
 ## Reserved Words
@@ -3114,8 +3192,8 @@ For the example below, we are using the `MATCH_AGAINST` method for MySQL.
 ```php
 <?php
 
-use Phalcon\Db\Dialect\MySQL as Dialect;
-use Phalcon\Db\Adapter\Pdo\MySQL as Connection;
+use Phalcon\Db\Dialect\Mysql as Dialect;
+use Phalcon\Db\Adapter\Pdo\Mysql as Connection;
 
 $dialect = new Dialect();
 $dialect->registerCustomFunction(
@@ -3164,8 +3242,8 @@ Another example showcasing `GROUP_CONCAT`:
 ```php
 <?php
 
-use Phalcon\Db\Dialect\MySQL as Dialect;
-use Phalcon\Db\Adapter\Pdo\MySQL as Connection;
+use Phalcon\Db\Dialect\Mysql as Dialect;
+use Phalcon\Db\Adapter\Pdo\Mysql as Connection;
 
 $dialect = new Dialect();
 $dialect->registerCustomFunction(
@@ -3380,7 +3458,6 @@ The PHQL `Query` raises these classes (namespace `Phalcon\Mvc\Model\Query\Except
 | `MultipleSqlStatementsNotSupported` | `Phalcon\Mvc\Model\Exception` | A raw PHQL string contains more than one statement separated by `;`.                |
 | `NoModelForAlias`                   | `Phalcon\Mvc\Model\Exception` | A model alias used in the query is not defined.                                     |
 | `PhqlColumnNotInMap`                | `Phalcon\Mvc\Model\Exception` | A column returned by the underlying SQL cannot be mapped to a model attribute.      |
-| `QueryOperationNotSupported`        | `Phalcon\Mvc\Model\Exception` | A PHQL operation is requested that the adapter does not implement.                  |
 | `ReadConnectionMissing`             | `Phalcon\Mvc\Model\Exception` | The query cannot acquire a read connection from the model manager.                  |
 | `RelationshipNotFound`              | `Phalcon\Mvc\Model\Exception` | A join references a relation that is not defined on the joined model.               |
 | `ResultsetClassNotFound`            | `Phalcon\Mvc\Model\Exception` | A configured custom resultset class cannot be autoloaded.                           |

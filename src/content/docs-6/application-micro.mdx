@@ -32,15 +32,15 @@ To initialize a Micro application, use the [Phalcon\Mvc\Micro][mvc-micro] class.
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Micro;
 
-$container = new Di();
+$container = new FactoryDefault();
 $app       = new Micro($container);
 ```
 
 :::warning[WARNING]
-Starting from Phalcon v5.3.0, the `Micro` object is no longer automatically registered in the dependency injection container with the name `application`. Developers are required to manage the application instance explicitly.
+The `Micro` object is not automatically registered in the dependency injection container with the name `application`. Developers are required to manage the application instance explicitly.
 :::
 
 ## Methods
@@ -390,29 +390,30 @@ $app->get(
 
 **Router object**
 
-Alternatively, you can create a [Phalcon\Mvc\Router][mvc-router] object, define the routes, and then inject it into the dependency injection container.
+Alternatively, you can create a [Phalcon\Mvc\Router][mvc-router] object, or an object of your own router class, and inject it into the dependency injection container before you define the routes.
 
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Micro;
 use Phalcon\Mvc\Router;
 
-
-$router = new Router();
-$router->addGet(
-    '/invoices/view/{id}',
-    'InvoicesClass::view'
-);
-
-$container   = new Di();
+$router      = new Router(false);
+$container   = new FactoryDefault();
 $application = new Micro($container);
 
 $application->setService('router', $router, true);
+
+$application->get(
+    '/invoices/view/{id}',
+    function ($id) {
+        echo "<h1>#{$id}!</h1>";
+    }
+);
 ```
 
-Setting up routes using the [Phalcon\Mvc\Micro][mvc-micro] application's HTTP methods (`get`, `post`, etc.) is simpler than configuring a router object with relevant routes and injecting it into the application. The choice between the two approaches depends on the design and requirements of your application.
+Define the routes with the methods of the [Phalcon\Mvc\Micro][mvc-micro] application (`get`, `post`, etc.). A route that you add to the router object has no handler, thus the application throws a `Phalcon\Mvc\Micro\Exception` for it. The application also deletes the routes of the router object when you define the first route.
 
 ### Rewrite Rules
 
@@ -794,8 +795,7 @@ With this simple change, all handlers remain uninstantiated until requested by a
 For large applications, there's no need to mount all collections, even if they are lazy-loaded. Phalcon uses `regex` to match routes and to speed up the routing process, a _pre-filter_ can be run. For instance:
 
 ```php
-$uri = new \Phalcon\Http\Message\Uri($_SERVER['REQUEST_URI']);
-$path = $uri->getPath();
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $parts = explode("/", $path);
 $collection = $parts[1];
 
@@ -1352,7 +1352,7 @@ $invoices
 $app->mount($invoices);
 ```
 
-Lastly, you need the [Phalcon\Url][mvc-url] component to generate URLs for the named routes.
+Lastly, you need the [Phalcon\Mvc\Url][mvc-url] component to generate URLs for the named routes.
 
 ```php
 <?php
@@ -1405,11 +1405,11 @@ You can also create a DI container yourself and assign it to the micro applicati
 ```php
 <?php
 
-use Phalcon\Di\Di;
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Micro;
 use Phalcon\Config\Adapter\Ini;
 
-$container = new Di();
+$container = new FactoryDefault();
 
 $container->set(
     'config',
@@ -1634,9 +1634,9 @@ The following events are supported:
 
 | Event Name           | Triggered                                                         | Can stop |
 |----------------------|-------------------------------------------------------------------|:--------:|
-| `afterBinding`       | Triggered after models are bound but before executing the handler |   Yes    |
+| `afterBinding`       | Triggered after models are bound and the handler has run          |   Yes    |
 | `afterExecuteRoute`  | Handler finished running                                     |    No    |
-| `afterHandleRoute`   | Route finished executing                                     |   Yes    |
+| `afterHandleRoute`   | Route finished executing                                     |    No    |
 | `beforeExecuteRoute` | Route matched, Handler valid, Handler has not been executed yet   |   Yes    |
 | `beforeHandleRoute`  | Main method called; Routes have not been checked yet              |   Yes    |
 | `beforeNotFound`     | Route has not been found                                          |   Yes    |
@@ -1657,7 +1657,7 @@ $manager = new Manager();
 $manager->attach(
     'micro:beforeExecuteRoute',
     function (Event $event, $app) {
-        if ($app->session->get('auth') === false) {
+        if (true === empty($app->session->get('auth'))) {
             $app->flashSession->error(
                 "The user is not authenticated"
             );
@@ -1674,6 +1674,10 @@ $app = new Micro();
 
 $app->setEventsManager($manager);
 ```
+
+If the user did not log in, the session has no key `auth`, and `get()` returns `null`. `empty()` finds this value and also `false`.
+
+The listener runs before each route. If the target of the redirect is a route of the same application, the check must permit this route. If not, the browser gets a redirect without an end. `$app->router->getMatchedRoute()->getPattern()` returns the pattern of the route.
 
 ### Not found example
 
@@ -1694,7 +1698,9 @@ $manager->attach(
         $app->response->redirect('/404');
         $app->response->sendHeaders();
 
-        return $app->response;
+        $event->stop();
+
+        return false;
     }
 );
 
@@ -1702,6 +1708,8 @@ $app = new Micro();
 
 $app->setEventsManager($manager);
 ```
+
+The application must have a route for `/404`. If not, the redirect has no end.
 
 ## Middleware
 
@@ -1734,7 +1742,7 @@ Multiple middleware classes can be attached to each of the above events, and the
 
 $app->before(
     function () use ($app) {
-        if (false === $app['session']->get('auth')) {
+        if (true === empty($app['session']->get('auth'))) {
             $app
                 ->flashSession
                 ->error("The user is not authenticated")
@@ -1743,7 +1751,10 @@ $app->before(
             $app
                 ->response
                 ->redirect('/error')
+                ->send()
             ;
+
+            $app->stop();
 
             return false;
         }
@@ -1753,7 +1764,7 @@ $app->before(
 );
 ```
 
-The code above executes before every route and returning `false` cancels the route execution.
+The code above executes before every route. `stop()` cancels the route execution. If the function returns `false` without `stop()`, the handler still runs. After `stop()`, the application does not send the response, thus the code calls `send()`. If the application has a route `/error`, the check must permit this route, or the browser gets a redirect without an end.
 
 `after` Event
 
@@ -1817,14 +1828,17 @@ Attaching middleware to your application is straightforward using the `before`, 
 
 $app->before(
     function () use ($app) {
-        if (false === $app['session']->get('auth')) {
+        if (true === empty($app['session']->get('auth'))) {
             $app['flashSession']
                 ->error("The user is not authenticated")
             ;
 
             $app['response']
                 ->redirect('/error')
+                ->send()
             ;
+
+            $app->stop();
 
             return false;
         }
@@ -1841,6 +1855,8 @@ $app->after(
     }
 );
 ```
+
+If the application has a route `/error`, the check must permit this route.
 
 Alternatively, classes can be used and attached to the Events Manager as listeners, providing more flexibility and reducing the bootstrap file size.
 
@@ -1918,18 +1934,16 @@ class CacheMiddleware implements MiddlewareInterface
      */
     public function call(Micro $application)
     {
-        $cache  = $application['cache'];
-        $router = $application['router'];
+        $cache   = $application['cache'];
+        $request = $application['request'];
 
-        $key = preg_replace(
-            '/^[a-zA-Z0-9]/',
-            '',
-            $router->getRewriteUri()
-        );
+        $key = 'page-' . sha1($request->getURI());
 
         // Check if the request is cached
-        if ($cache->exists($key)) {
+        if ($cache->has($key)) {
             echo $cache->get($key);
+
+            $application->stop();
 
             return false;
         }
@@ -1938,6 +1952,8 @@ class CacheMiddleware implements MiddlewareInterface
     }
 }
 ```
+
+The key is a hash, because an address has characters that are not permitted in a key, for example `/`. `getURI()` returns the address with its query string, thus each address has its own key. Use the same key when you store the page in the cache. `stop()` prevents the handler from running: the value `false` alone does not. The key does not contain the user or the method of the request: use this middleware only for `GET` routes that have the same output for all the users.
 
 ### Middleware Events
 
@@ -1953,6 +1969,8 @@ Suppose we have implemented an API with the Micro application. Different Middlew
 * CORS
 * Request
 * Response
+
+If a class refuses a request in an event method, it calls `$event->stop()` and then returns `false`. `stop()` prevents a subsequent listener from replacing the `false`: see [Propagation](/6/events/#propagation). If a listener replaces it, the application continues after the refusal, and the handler can run. For `beforeNotFound`, `stop()` is necessary. For `beforeHandleRoute` and `beforeExecuteRoute`, the `false` is final also without `stop()`.
 
 ##### Firewall
 
@@ -1998,11 +2016,13 @@ class FirewallMiddleware implements MiddlewareInterface
         ;
 
         if (true !== in_array($ipAddress, $whitelist)) {
-            $this
+            $application
                 ->response
-                ->redirect('/401')
+                ->setStatusCode(403, 'Forbidden')
                 ->send()
             ;
+
+            $event->stop();
 
             return false;
         }
@@ -2024,11 +2044,12 @@ class FirewallMiddleware implements MiddlewareInterface
 
 ##### Not Found (404)
 
-This middleware is executed when the requesting IP is allowed to access our application. If the application fails to find a matching route, the `beforeNotFound` event is triggered. At this point, the processing is halted, and a relevant 404 response is sent back to the user. This middleware is attached to the `before` event of our Micro application.
+This middleware is executed when the requesting IP is allowed to access our application. If the application fails to find a matching route, the `beforeNotFound` event is triggered. At this point, the processing is halted, and the user gets a redirect to `/404`. The application must have a route for `/404`. If not, the redirect has no end. This middleware is attached to the `before` event of our Micro application.
 
 ```php
 <?php
 
+use Phalcon\Events\Event;
 use Phalcon\Http\Response;
 use Phalcon\Mvc\Micro;
 use Phalcon\Mvc\Micro\MiddlewareInterface;
@@ -2053,6 +2074,8 @@ class NotFoundMiddleware implements MiddlewareInterface
             ->redirect('/404')
             ->send()
         ;
+
+        $event->stop();
 
         return false;
     }
@@ -2102,12 +2125,14 @@ class RedirectMiddleware implements MiddlewareInterface
         Event $event, 
         Micro $application
     ) {
-        if ('github' === $application->request->getURI()) {
+        if ('/github' === $application->request->getURI()) {
             $application
                 ->response
-                ->redirect('https://github.com')
+                ->redirect('https://github.com', true)
                 ->send()
             ;
+
+            $event->stop();
 
             return false;
         }
@@ -2158,13 +2183,19 @@ class CORSMiddleware implements MiddlewareInterface
         Event $event, 
         Micro $application
     ) {
-        if ($application->request->getHeader('ORIGIN')) {
-            $origin = $application
-                ->request
-                ->getHeader('ORIGIN')
-            ;
-        } else {
-            $origin = '*';
+        $origins = [
+            'https://www.example.com',
+        ];
+
+        $origin = $application
+            ->request
+            ->getHeader('ORIGIN')
+        ;
+
+        $application->response->setHeader('Vary', 'Origin');
+
+        if (true !== in_array($origin, $origins)) {
+            return true;
         }
 
         $application
@@ -2187,6 +2218,8 @@ class CORSMiddleware implements MiddlewareInterface
                 'true'
             )
         ;
+
+        return true;
     }
 
     /**
@@ -2201,9 +2234,11 @@ class CORSMiddleware implements MiddlewareInterface
 }
 ```
 
+The middleware sends the `Access-Control-*` headers only to the origins in the list. It always sets the header `Vary: Origin`, also for an origin that is not in the list. Thus a cache does not use the response for one origin again for a different origin. Do not send back each origin that the client sends: with `Access-Control-Allow-Credentials`, each site could then read the responses with the cookies of the user.
+
 ##### Request
 
-This middleware receives a JSON payload and validates it. If the JSON payload is not valid, it halts the execution.
+This middleware receives a JSON payload and validates it. If the JSON payload is not valid, it halts the execution. It does not check a request without a body, for example a `GET` request.
 
 ```php
 <?php
@@ -2232,18 +2267,21 @@ class RequestMiddleware implements MiddlewareInterface
         Event $event, 
         Micro $application
     ) {
-        json_decode(
-            $application
-                ->request
-                ->getRawBody()
-        );
+        $body = $application
+            ->request
+            ->getRawBody()
+        ;
 
-        if (JSON_ERROR_NONE !== json_last_error()) {
+        json_decode($body);
+
+        if ('' !== $body && JSON_ERROR_NONE !== json_last_error()) {
             $application
                 ->response
-                ->redirect('/malformed')
+                ->setStatusCode(400, 'Bad Request')
                 ->send()
             ;
+
+            $event->stop();
 
             return false;
         }

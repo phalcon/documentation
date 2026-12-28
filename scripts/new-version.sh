@@ -1,8 +1,9 @@
 #!/bin/bash
 
-# Start a new documentation version from an existing one.
+# Start the documentation of a new major from an existing one. A minor has
+# no folder of its own: see "Start a new version" in README.md.
 #
-#   scripts/new-version.sh 5.20 5.21
+#   scripts/new-version.sh 6 7
 #
 # Copies the content, the sidebar and the redirects of the source version,
 # rewrites the version prefix of internal links, and registers the routes
@@ -48,4 +49,4 @@ docker run --rm -v "$PWD":/docs phalcon-docs-converter resources/nimbus/convert.
 
 echo "Version ${TO} created from ${FROM}: src/content/docs-${TO}, src/sidebar/${TO}.mjs, src/redirects/${TO}.mjs, src/pages/${TO}"
 echo "Don't forget to update STABLE_VERSIONS or PRERELEASES in src/lib/site.mjs"
-echo "Run 'pnpm run update-changelog' to write src/content/docs-${TO}/changelog.md"
+echo "When the changelog of ${TO} has a release, add ${TO} to CHANGELOG in src/lib/site.mjs, then run 'pnpm run update-changelog' to write src/content/docs-${TO}/changelog.md"

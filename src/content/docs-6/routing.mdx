@@ -9,9 +9,11 @@ The [Phalcon\Mvc\Router][mvc-router] component allows you to define routes that 
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 $router->add(
     '/admin/invoices/list',
@@ -251,6 +253,12 @@ public function getParams(): array
 Returns the processed parameters
 
 ```php
+public function getRewriteUri(): string
+```
+
+Returns the URI of the request without the query string, or `/` if there is no URI. The source of the URI is `$_GET['_url']`, or the source that you set with `setUriSource()`
+
+```php
 public function getRouteById(
     mixed $id
 ): RouteInterface | bool
@@ -276,7 +284,7 @@ Returns all the routes defined in the router
 public function handle(string $uri): void
 ```
 
-Handles routing information received from the rewrite engine
+Handles routing information received from the rewrite engine. The router must have a container with the `request` service: call `setDI()` before this method if the router does not come from the container.
 
 ```php
 $router->handle("/posts/edit/1");
@@ -368,6 +376,18 @@ public function getDefaults(): array
 Returns an array of default parameters
 
 ```php
+public function setUriSource(int $uriSource): Router
+```
+
+Sets the source of the URI for `getRewriteUri()`: `Router::URI_SOURCE_GET_URL` (default) for `$_GET['_url']`, or `Router::URI_SOURCE_SERVER_REQUEST_URI` for `$_SERVER['REQUEST_URI']`
+
+```php
+$router->setUriSource(Router::URI_SOURCE_SERVER_REQUEST_URI);
+
+$router->handle($router->getRewriteUri());
+```
+
+```php
 public function wasMatched(): bool
 ```
 
@@ -380,9 +400,11 @@ Check if the router matches any of the defined routes
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 $router->add(
     '/admin/invoices/list',
@@ -447,7 +469,7 @@ These placeholders make the route expressions more readable and easier to unders
 | `/:module`     | `/([a-zA-Z0-9\_\-]+)` | Valid module name with alpha-numeric characters only                                         |
 | `/:controller` | `/([a-zA-Z0-9\_\-]+)` | Valid controller name with alpha-numeric characters only                                     |
 | `/:action`     | `/([a-zA-Z0-9_-]+)`   | Valid action name with alpha-numeric characters only                                         |
-| `/:params`     | `(/.*)*`              | List of optional words separated by slashes. Only use this placeholder at the end of a route |
+| `/:params`     | `(/.*)?`              | List of optional words separated by slashes. Only use this placeholder at the end of a route |
 | `/:namespace`  | `/([a-zA-Z0-9\_\-]+)` | Single level namespace name                                                                  |
 | `/:int`        | `/([0-9]+)`           | Integer parameter                                                                            |
 
@@ -872,7 +894,7 @@ The configuration array (or `Config` object) accepts the following top-level key
 
 | Key                  | Type                     | Description                                                                                                                                                                           |
 |----------------------|--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `defaultRoutes`      | `bool`                   | Only honored by `RouterFactory::load()`. When `false`, the two built-in catch-all routes (`/:controller/:action` and `/:controller/:action/:params`) are skipped. Defaults to `true`. |
+| `defaultRoutes`      | `bool`                   | Only honored by `RouterFactory::load()`. When `false`, the two built-in catch-all routes (`/:controller` and `/:controller/:action/:params`) are skipped. Defaults to `true`. |
 | `removeExtraSlashes` | `bool`                   | Calls `Router::removeExtraSlashes()`. When `true`, trailing slashes in the request URI are stripped before matching.                                                                  |
 | `defaults`           | `array`                  | Calls `Router::setDefaults()`. Accepts the same keys as that method: `namespace`, `module`, `controller`, `action`, `params`.                                                         |
 | `notFound`           | `array` or `string`      | Calls `Router::notFound()`. Specifies the controller/action pair used when no route matches.                                                                                          |
@@ -899,14 +921,15 @@ Each entry in `groups` builds a [`Phalcon\Mvc\Router\Group`][mvc-router-group] u
 |------------|---------------------|----------|----------------------------------------------------------------------------------------------|
 | `prefix`   | `string`            | No       | URI prefix applied to every route in the group (e.g. `/api/v1`).                             |
 | `hostname` | `string`            | No       | Hostname restriction applied to every route in the group through `Router::mount()`.          |
-| `paths`    | `array` or `string` | No       | Common paths merged into each child route's `paths` (same semantics as `new Group($paths)`). |
-| `routes`   | `array`             | No       | List of route entries in the same shape described above.                                     |
+| `paths`    | `array` or `string` | No       | Common paths merged into each child route's `paths` (same semantics as `new Group($paths)`). A string has no effect. |
+| `routes`   | `array`             | No       | List of route entries in the same shape described above, but without the key `hostname`.     |
 
 #### Quick Example
 
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router\RouterFactory;
 
 $config = [
@@ -952,6 +975,7 @@ $config = [
 
 $router = (new RouterFactory())->load($config);
 
+$router->setDI(new FactoryDefault());
 $router->handle($_SERVER['REQUEST_URI']);
 ```
 
@@ -1210,7 +1234,7 @@ class RouterProvider implements ServiceProviderInterface
 
 #### Building a Router Without Routes
 
-The factory's `newInstance()` method returns a bare router without loading any configuration. This is occasionally useful when you want the factory's construction signature but plan to attach routes imperatively afterwards:
+The factory's `newInstance()` method returns a bare router without loading any configuration. This is occasionally useful when you want the factory's construction signature but plan to attach routes imperatively afterward:
 
 ```php
 <?php
@@ -1230,7 +1254,7 @@ Both `loadFromConfig()` and `RouterFactory::load()` validate their input and thr
 
 | Condition                                               | Exception message                                                                 |
 |---------------------------------------------------------|-----------------------------------------------------------------------------------|
-| Top-level argument is not an array or `ConfigInterface` | `loadFromConfig requires an array or Phalcon\Config\ConfigInterface instance`     |
+| Top-level argument is not an array or `ConfigInterface` | `loadFromConfig requires an array or Phalcon\Config\ConfigInterface instance`. For `RouterFactory::load()`, the message starts with `RouterFactory::load` |
 | `defaults` is not an array                              | `'defaults' must be an array`                                                     |
 | `routes` is not an array                                | `'routes' must be an array`                                                       |
 | `groups` is not an array                                | `'groups' must be an array`                                                       |
@@ -1239,7 +1263,7 @@ Both `loadFromConfig()` and `RouterFactory::load()` validate their input and thr
 | A route entry specifies an unsupported `method`         | `Unknown HTTP method '<name>' in route config`                                    |
 | A group entry's `routes` is not an array                | `Group 'routes' must be an array`                                                 |
 | A group route entry is missing `pattern` or `paths`     | `Group route entry is missing 'pattern'` / `Group route entry is missing 'paths'` |
-| A group route entry specifies an unsupported `method`   | `Unknown HTTP method '<name>' in group route config`                              |
+| A group route entry specifies an unsupported `method` | `Unknown HTTP method '<name>' in route config`                                    |
 
 ## Matching Routes
 
@@ -1257,9 +1281,11 @@ In this configuration, any requests to files or folders that do not exist will b
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 // ...
 
@@ -1290,7 +1316,7 @@ $route = $router->add(
 $route->setName('invoices-view');
 ```
 
-Then, using for example the component [Phalcon\Url][mvc-url] we can build routes from the defined name:
+Then, using for example the component [Phalcon\Mvc\Url][mvc-url] we can build routes from the defined name:
 
 ```php
 <?php
@@ -1433,8 +1459,8 @@ $route = $router->add(
 
 $route->beforeMatch(
     function ($uri, $route) {
-        if (true === isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
-            $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest'
+        if (true !== isset($_SERVER['HTTP_X_REQUESTED_WITH']) || 
+            $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest'
         ) {
             return false;
         }
@@ -1455,7 +1481,7 @@ class AjaxFilter
 {
     public function check()
     {
-        return $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+        return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
     }
 }
 ```
@@ -1548,7 +1574,7 @@ $route = $router->add(
     ]
 );
 
-$route->setHostName('([a-z]+).phalcon.ld');
+$route->setHostName('([a-z]+)\.phalcon\.ld');
 ```
 
 When using groups of routes, you can set the hostname constraints that apply to every route in the group.
@@ -1594,11 +1620,12 @@ $router->mount($invoices);
 
 ## Testing
 
-This component does not have any dependencies. As such you can create unit tests to test your routes.
+The router needs only a container with the `request` service. As such you can create unit tests to test your routes.
 
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Router;
 
 $testRoutes = [
@@ -1612,6 +1639,7 @@ $testRoutes = [
 ];
 
 $router = new Router();
+$router->setDI(new FactoryDefault());
 
 foreach ($testRoutes as $testRoute) {
     // Handle the route
@@ -1749,6 +1777,40 @@ For annotations that add routes, the following parameters are supported:
 | `name`       | The name for the route                         | `@Route('/api/products', name='get-products')`                      |
 | `paths`      | Paths array for the route                      | `@Route('/invoices/view/{id}/{slug}', paths={module='backend'})`    |
 
+If you are using modules in your application, it is better to use the `addModuleResource()` method:
+
+```php
+<?php
+
+use Phalcon\Mvc\Router\Annotations;
+
+$container['router'] = function () {
+    $router = new Annotations(false);
+
+    $router->addModuleResource(
+        'admin', 
+        'Admin\Controllers\Invoices', 
+        '/admin/invoices'
+    );
+
+    return $router;
+};
+```
+
+In the above, we will read the annotations from `Admin\Controllers\InvoicesController` if the URI starts with `/admin/invoices`.
+
+The `controllerSuffix` (default `Controller`) is stripped from the resolved class name before the annotated routes are emitted. If the registered handler is already a fully-qualified class name that ends in the suffix (e.g. `App\Controllers\InvoicesController`), the suffix is not appended a second time, so the route handler is registered as `Invoices` rather than `InvoicesController`.
+
+The router also understands prefixes to ensure that the routes are resolved as fast as possible. For instance for the following routes:
+
+```
+/clients/{clientId:[0-9]+}/
+/clients/{clientId:[0-9]+}/robots
+/clients/{clientId:[0-9]+}/parts
+```
+
+only the `/clients` prefix can be used in all controllers, thus speeding up the lookup.
+
 ### PHP Attributes
 
 The same routes can be written as PHP attributes. `Phalcon\Annotations\Router` holds one class for each annotation of the table above. The router reads the two forms in the same way and produces the same routes.
@@ -1839,40 +1901,6 @@ class InvoicesController
 ```
 
 A class carries the docblock form or the attribute form. A reader reads one of the two, so a class that carries both gives its routes once, from the reader in use. For the naming rule that applies to an attribute outside the `Phalcon\Annotations` namespace, see the [annotations][annotations] page.
-
-If you are using modules in your application, it is better to use the `addModuleResource()` method:
-
-```php
-<?php
-
-use Phalcon\Mvc\Router\Annotations;
-
-$container['router'] = function () {
-    $router = new Annotations(false);
-
-    $router->addModuleResource(
-        'admin', 
-        'Invoices', 
-        '/admin/invoices'
-    );
-
-    return $router;
-};
-```
-
-In the above, we will read the annotations from `Admin\Controllers\InvoicesController` if the URI starts with `/admin/invoices`.
-
-The `controllerSuffix` (default `Controller`) is stripped from the resolved class name before the annotated routes are emitted. If the registered handler is already a fully-qualified class name that ends in the suffix (e.g. `App\Controllers\InvoicesController`), the suffix is not appended a second time, so the route handler is registered as `Invoices` rather than `InvoicesController`.
-
-The router also understands prefixes to ensure that the routes are resolved as fast as possible. For instance for the following routes:
-
-```
-/clients/{clientId:[0-9]+}/
-/clients/{clientId:[0-9]+}/robots
-/clients/{clientId:[0-9]+}/parts
-```
-
-only the `/clients` prefix can be used in all controllers, thus speeding up the lookup.
 
 ## Dependency Injection
 
@@ -2060,6 +2088,6 @@ The component raises granular subclasses of `Phalcon\Mvc\Router\Exception` so ca
 [mvc-router-route]: /6/api/phalcon_mvc/#mvcrouterroute
 [mvc-router-routeinterface]: /6/api/phalcon_mvc/#mvcrouterrouteinterface
 [mvc-routerinterface]: /6/api/phalcon_mvc/#mvcrouterinterface
-[mvc-url]: /6/mvc/
+[mvc-url]: /6/mvc-url/
 [pcre]: https://www.php.net/manual/en/book.pcre.php
 [transformers]: https://transformers.hasbro.com/en-us

@@ -684,8 +684,10 @@ Module definition classes must implement two methods: `registerAutoloaders()` an
 | `afterStartModule`    | After initializing a module, only when modules are registered  |
 | `beforeHandleRequest` | Before execute the dispatch loop                               |
 | `afterHandleRequest`  | After execute the dispatch loop                                |
+| `viewRender`          | Before the automatic render of the view                        |
+| `beforeSendResponse`  | Before `handle()` sends the headers and the cookies            |
 
-Returning `false` from a listener cancels further processing for the `boot`, `beforeStartModule`, and `beforeHandleRequest` events. The `afterStartModule` and `afterHandleRequest` events are notifications fired after the work has completed; their return values are not honored. This differs from the CLI console, where a `false` returned from `afterStartModule` aborts handling.
+Returning `false` from a listener cancels further processing for the `boot`, `beforeStartModule`, and `beforeHandleRequest` events. If more than one listener is attached, call `$event->stop()` before `return false;`. Without this call, a subsequent listener can replace the `false`, and the processing continues. The `afterStartModule` and `afterHandleRequest` events are notifications fired after the work has completed; their return values are not honored. This differs from the CLI console, where a `false` returned from `afterStartModule` aborts handling. For `viewRender`, `false` cancels only the automatic render of the view. The return value of `beforeSendResponse` is not honored.
 
 Here's an example of how to attach listeners to this component:
 

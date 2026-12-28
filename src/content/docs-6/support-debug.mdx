@@ -93,7 +93,7 @@ There are a few getters available that offer information about the component. Ex
 | `getRenderer()`   | `Renderer` | Returns the active renderer used to produce the output               |
 | `getVersion()`    | `string`   | Returns the link to the current version documentation                |
 
-The output CSS classes are based on [Bootstrap CSS][bootstrap]. To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below.
+The output has its own CSS classes. To change the appearance of the output, supply a custom renderer with `setRenderer()` rather than subclassing the component. See the Renderer section below.
 
 ## Setters
 
@@ -168,7 +168,7 @@ $debug = new Debug();
 
 $time = time();
 $debug
-    ->debugVar('time', $time)
+    ->debugVar($time)
     ->listen();
 ```
 
@@ -380,39 +380,68 @@ The [Exception class][exception], exposes the following:
 ```php
 <?php
 
-class Exception
+class Exception implements Throwable
 {
-    protected int $code;
+    protected $code = 0;
 
-    protected string $file;
+    protected string $file = '';
 
-    protected int $line;
+    protected int $line = 0;
 
-    protected string $message;
+    protected $message = '';
 
     public function __construct(
-        string $message = ''
-        [, int $code = 0
-        [, Exception $previous = null ]]]
-    );
+        string $message = '',
+        int $code = 0,
+        ?Throwable $previous = null
+    ) {
+        // ...
+    }
 
-    public function __toString(): string;
+    public function __toString(): string
+    {
+        // ...
+    }
 
-    final public function getCode(): int;
+    final public function getCode()
+    {
+        // ...
+    }
 
-    final public function getFile(): string;
+    final public function getFile(): string
+    {
+        // ...
+    }
 
-    final public function getLine(): int;
+    final public function getLine(): int
+    {
+        // ...
+    }
 
-    final public function getMessage(): string;
+    final public function getMessage(): string
+    {
+        // ...
+    }
 
-    final public function getPrevious(): Exception;
+    final public function getPrevious(): ?Throwable
+    {
+        // ...
+    }
 
-    final public function getTrace(): array;
+    final public function getTrace(): array
+    {
+        // ...
+    }
 
-    final public function getTraceAsString(): string;
+    final public function getTraceAsString(): string
+    {
+        // ...
+    }
 
-    final private function __clone(): void;
+    private function __clone(): void
+    {
+        // ...
+    }
 }
 ```
 
@@ -438,42 +467,39 @@ try {
 You can therefore find which file and line of the application's code generated the exception, as well as the components involved in generating the exception:
 
 ```html
-PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost'
+PDOException: SQLSTATE[HY000] [1045] Access denied for user 'root'@'localhost'
     (using password: NO)
- File=/app/public/index.php
- Line=74
-#0 [internal function]: PDO->__construct('mysql:host=loca...', 'root', '', Array)
-#1 [internal function]: Phalcon\Db\Adapter\Pdo->connect(Array)
-#2 /app/public/index.php(74):
-    Phalcon\Db\Adapter\Pdo->__construct(Array)
-#3 [internal function]: {closure}()
-#4 [internal function]: call_user_func_array(Object(Closure), Array)
-#5 [internal function]: Phalcon\Di->_factory(Object(Closure), Array)
-#6 [internal function]: Phalcon\Di->get('db', Array)
-#7 [internal function]: Phalcon\Di->getShared('db')
-#8 [internal function]: Phalcon\Mvc\Model->getConnection()
-#9 [internal function]: Phalcon\Mvc\Model::_getOrCreateResultset('Users', Array, true)
-#10 /app/app/controllers/SessionController.php(83):
-    Phalcon\Mvc\Model::findFirst('email='demo@pha...')
-#11 [internal function]: SessionController->startAction()
-#12 [internal function]: call_user_func_array(Array, Array)
-#13 [internal function]: Phalcon\Mvc\Dispatcher->dispatch()
-#14 /app/public/index.php(114): Phalcon\Mvc\Application->handle()
-#15 {main}
+ File=/app/vendor/phalcon/phalcon/src/Support/Traits/WeakTypesTrait.php
+ Line=131
+#0 /app/vendor/phalcon/phalcon/src/Support/Traits/WeakTypesTrait.php(131): PDO->__construct('mysql:host=loca...', 'root', '', Array)
+#1 /app/vendor/phalcon/phalcon/src/Db/Adapter/Pdo/AbstractPdo.php(394): Phalcon\Db\Adapter\Pdo\AbstractPdo::weakNew('PDO', Array)
+#2 /app/vendor/phalcon/phalcon/src/Db/Adapter/Pdo/AbstractPdo.php(114): Phalcon\Db\Adapter\Pdo\AbstractPdo->connect(Array)
+#3 /app/public/index.php(74): Phalcon\Db\Adapter\Pdo\AbstractPdo->__construct(Array)
+#4 /app/vendor/phalcon/phalcon/src/Di/Service.php(163): Closure->{closure}()
+#5 /app/vendor/phalcon/phalcon/src/Di/Di.php(257): Phalcon\Di\Service->resolve(NULL, Object(Phalcon\Di\FactoryDefault))
+#6 /app/vendor/phalcon/phalcon/src/Di/Di.php(395): Phalcon\Di\Di->get('db', NULL)
+#7 /app/vendor/phalcon/phalcon/src/Mvc/Model/Manager.php(2290): Phalcon\Di\Di->getShared('db')
+...
+#22 /app/app/controllers/SessionController.php(83): Phalcon\Mvc\Model::findFirst('email='demo@pha...')
+#23 /app/vendor/phalcon/phalcon/src/Support/Traits/WeakTypesTrait.php(57): SessionController->startAction()
+#24 /app/vendor/phalcon/phalcon/src/Dispatcher/AbstractDispatcher.php(212): Phalcon\Dispatcher\AbstractDispatcher::weakCallArray(Array, Array)
+#25 /app/vendor/phalcon/phalcon/src/Dispatcher/AbstractDispatcher.php(667): Phalcon\Dispatcher\AbstractDispatcher->callActionMethod(Object(SessionController), 'startAction', Array)
+#26 /app/vendor/phalcon/phalcon/src/Mvc/Application.php(321): Phalcon\Dispatcher\AbstractDispatcher->dispatch()
+#27 /app/public/index.php(114): Phalcon\Mvc\Application->handle('/session/start')
+#28 {main}
 ```
 
 As demonstrated above, the exception information contains parameters and method calls that were involved in the call that generated the exception fragment above. [Exception::getTrace()][exception_gettrace] provides additional information if necessary.
 
 ### Granular Exceptions
 
-The component raises granular subclasses of `Phalcon\Support\Debug\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Support\Debug\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\Support\Debug\Exception $e)` blocks continue to catch `RequestHalted`. They do not catch `RuntimeWarning`, which extends the native `\ErrorException`.
 
 | Class                                             | Parent                            | Thrown when                                                             |
 |---------------------------------------------------|-----------------------------------|-------------------------------------------------------------------------|
 | `Phalcon\Support\Debug\Exceptions\RequestHalted`  | `Phalcon\Support\Debug\Exception` | The debug handler aborts the current request after rendering the trace. |
-| `Phalcon\Support\Debug\Exceptions\RuntimeWarning` | `Phalcon\Support\Debug\Exception` | A non-fatal runtime warning is converted into a typed exception.        |
+| `Phalcon\Support\Debug\Exceptions\RuntimeWarning` | `\ErrorException`                 | A non-fatal runtime warning is converted into a typed exception.        |
 
-[bootstrap]: https://getbootstrap.com/
 [debug]: /6/api/phalcon_support/#supportdebug
 [debug-exception]: /6/api/phalcon_support/#supportdebugexception
 [exception]: https://www.php.net/manual/en/language.exceptions.php

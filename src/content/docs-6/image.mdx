@@ -192,7 +192,7 @@ $image->save('flip-image.jpg');
 
 ### `liquidRescale()`
 
-This method is only available in the [Phalcon\Image\Imagick][image-adapter-imagick] adapter. It uses the [liquid][imagick-liquidrescale] rescaling method to rescale the image. The method accepts the following parameters:
+This method is only available in the [Phalcon\Image\Adapter\Imagick][image-adapter-imagick] adapter. It uses the [liquid][imagick-liquidrescale] rescaling method to rescale the image. The method accepts the following parameters:
 
 | Parameter       | Description                                                                                                     |
 |-----------------|-----------------------------------------------------------------------------------------------------------------|
@@ -215,7 +215,9 @@ $image->save('liquidrescale-image.jpg');
 
 ### `mask()`
 
-Creates a composite image from two images. Accepts the first image as a parameter.
+Creates a composite image from two images. Accepts the second image, the mask, as a parameter.
+
+The mask changes only the transparency of the image, thus save the result in a format with transparency, for example PNG. With the `Gd` adapter, use a black and white mask: the image stays below the white parts and becomes transparent below the black parts. With the `Imagick` adapter, the image becomes transparent below the transparent parts of the mask, and the colors of the mask have no effect.
 
 The mask is read through its `render()` output, so a mask produced by a different adapter (for example an Imagick mask applied to a GD image) composites correctly. Each call performs one encode/decode round trip.
 
@@ -227,9 +229,9 @@ use Phalcon\Image\Adapter\Gd;
 $front = new Gd('front.jpg');
 $back  = new Gd('back.jpg');
 
-$front->mask($front);
+$front->mask($back);
 
-$front->save('mask-image.jpg');
+$front->save('mask-image.png');
 ```
 
 ### `pixelate()`
@@ -511,8 +513,8 @@ You can add text to your image by calling `text()`. The available parameters are
 | Property           | Description                                                 |
 |--------------------|-------------------------------------------------------------|
 | `string $text`     | the text                                                    |
-| `int               | false $offsetX`                                             | the X offset, `false` to disable                            | 
-| `int               | false $offsetY`                                             | the Y offset, `false` to disable                            | 
+| `int \| false $offsetX` | the X offset, `false` to disable                          |
+| `int \| false $offsetY` | the Y offset, `false` to disable                          |
 | `int $opacity`     | the opacity of the text (optional - default `100`)          |
 | `string $color`    | the color for the text (optional - default `"000000"`)      |
 | `int $size`        | the size of the font for the text (optional - default `12`) |
@@ -552,6 +554,8 @@ Adds a watermark to an image. The available parameters are:
 | `int $opacity`                | the opacity of the image (optional - default `100`) |
 
 The watermark is read through its `render()` output, so a watermark produced by a different adapter composites correctly. Each call performs one encode/decode round trip.
+
+With the `Imagick` adapter, `$opacity` has an effect only if the watermark has transparent pixels. A watermark without them, for example a JPEG file, is always fully opaque.
 
 The following example puts the watermark in the top left corner of the image:
 
@@ -674,12 +678,17 @@ class MyImageAdapter implements AdapterInterface
     public function background(
         string $color, 
         int $opacity = 100
-    );
+    ): AdapterInterface {
+        // ...
+    }
 
     /**
      * Blur the image
      */
-    public function blur(int $radius);
+    public function blur(int $radius): AdapterInterface
+    {
+        // ...
+    }
 
     /**
      * Crop the image
@@ -689,22 +698,49 @@ class MyImageAdapter implements AdapterInterface
         int $height, 
         int $offsetX = null, 
         int $offsetY = null
-    );
+    ): AdapterInterface {
+        // ...
+    }
 
     /**
      * Flip the image
      */
-    public function flip(int $direction);
+    public function flip(int $direction): AdapterInterface
+    {
+        // ...
+    }
+
+    /**
+     * Return the height of the image
+     */
+    public function getHeight(): int
+    {
+        // ...
+    }
+
+    /**
+     * Return the width of the image
+     */
+    public function getWidth(): int
+    {
+        // ...
+    }
 
     /**
      * Add a mask to the image
      */
-    public function mask(AdapterInterface $watermark);
+    public function mask(AdapterInterface $watermark): AdapterInterface
+    {
+        // ...
+    }
 
     /**
      * Pixelate the image
      */
-    public function pixelate(int $amount);
+    public function pixelate(int $amount): AdapterInterface
+    {
+        // ...
+    }
 
     /**
      * Add a reflection to the image
@@ -713,7 +749,9 @@ class MyImageAdapter implements AdapterInterface
         int $height, 
         int $opacity = 100, 
         bool $fadeIn = false
-    );
+    ): AdapterInterface {
+        // ...
+    }
 
     /**
      * Render the image
@@ -721,7 +759,9 @@ class MyImageAdapter implements AdapterInterface
     public function render(
         string $ext = null, 
         int $quality = 100
-    );
+    ): string {
+        // ...
+    }
 
     /**
      * Resize the image
@@ -730,22 +770,33 @@ class MyImageAdapter implements AdapterInterface
         int $width = null, 
         int $height = null, 
         int $master = Enum::AUTO
-    );
+    ): AdapterInterface {
+        // ...
+    }
 
     /**
      * Rotate the image
      */
-    public function rotate(int $degrees);
+    public function rotate(int $degrees): AdapterInterface
+    {
+        // ...
+    }
 
     /**
      * Save the image
      */
-    public function save(string $file = null, int $quality = 100);
+    public function save(string $file = null, int $quality = 100): AdapterInterface
+    {
+        // ...
+    }
 
     /**
      * Sharpen the image
      */
-    public function sharpen(int $amount);
+    public function sharpen(int $amount): AdapterInterface
+    {
+        // ...
+    }
 
     /**
      * Add text to the image
@@ -758,7 +809,9 @@ class MyImageAdapter implements AdapterInterface
         string $color = "000000", 
         int $size = 12, 
         string $fontfile = null
-    );
+    ): AdapterInterface {
+        // ...
+    }
 
     /**
      * Add a watermark to the image
@@ -768,13 +821,15 @@ class MyImageAdapter implements AdapterInterface
         int $offsetX = 0, 
         int $offsetY = 0, 
         int $opacity = 100
-    );
+    ): AdapterInterface {
+        // ...
+    }
 }
 ```
 
 ## Exceptions
 
-Any exceptions thrown in the Image components will be of type [Phalcon\Image\Exception][image-exception]. You can use this exception to selectively catch exceptions thrown only from this component.
+Most exceptions thrown in the Image components are of type [Phalcon\Image\Exception][image-exception]. You can use this exception to selectively catch exceptions thrown only from this component.
 
 ```php
 <?php
@@ -807,7 +862,8 @@ The component raises granular subclasses of `Phalcon\Image\Exception` so callers
 |-------------------------------------------------|---------------------------|----------------------------------------------------------------------------|
 | `Phalcon\Image\Exceptions\CompositeFailed`      | `Phalcon\Image\Exception` | A composite/overlay operation fails inside GD or Imagick.                  |
 | `Phalcon\Image\Exceptions\ExtensionNotLoaded`   | `Phalcon\Image\Exception` | The required PHP extension (`gd` or `imagick`) is not loaded.              |
-| `Phalcon\Image\Exceptions\ImageLoadFailed`      | `Phalcon\Image\Exception` | The image file cannot be opened or decoded.                                |
+| `Phalcon\Image\Exceptions\ImageLoadFailed`      | `Phalcon\Image\Exception` | The image file cannot be opened or decoded. The `Gd` adapter also throws it for an existing file that is not an image. For such a file, the `Imagick` adapter does not throw it: the PHP extension throws an `ImagickException`, which is not a `Phalcon\Image\Exception`. |
+| `Phalcon\Image\Exceptions\ImageTooLarge`        | `Phalcon\Image\Exception` | The image has more pixels than `$maxPixels`, the last parameter of the constructor of the adapter (default `50000000`). |
 | `Phalcon\Image\Exceptions\InvalidColor`         | `Phalcon\Image\Exception` | A hex color passed to `background()` or `text()` is not valid.             |
 | `Phalcon\Image\Exceptions\MissingDimensions`    | `Phalcon\Image\Exception` | An operation needs both width and height but neither has been computed.    |
 | `Phalcon\Image\Exceptions\MissingHeight`        | `Phalcon\Image\Exception` | An operation needs a height value and none has been supplied.              |

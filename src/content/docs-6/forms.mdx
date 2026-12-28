@@ -195,13 +195,13 @@ public function bind(
 ): Form
 ```
 
-Binds data to the entity. The first parameter `data` is an array of key/values. This usually is the `$_POST` array. The second parameter `entity` is an entity object. If the properties of the entity object contain properties that match the names of the `data` elements defined in the form, those elements will be populated with the values of the corresponding properties of the entity. The entity can be an object such as a [Phalcon\Mvc\Model][db-models] or even a `\stdClass`. The third parameter `whitelist` is an array of whitelisted elements. Any element in the `whitelist` array that has the same name as an element in the `data` array will be ignored.
+Binds data to the entity. The first parameter `data` is an array of key/values. This usually is the `$_POST` array. The second parameter `entity` is an entity object. If the properties of the entity object contain properties that match the names of the `data` elements defined in the form, those elements will be populated with the values of the corresponding properties of the entity. The entity can be an object such as a [Phalcon\Mvc\Model][db-models] or even a `\stdClass`. The third parameter `whitelist` is an array of names. Only the elements of the `data` array with a name in the `whitelist` array are used, and all the other elements are ignored. If this array is empty, the default whitelist of the form is used (`setWhitelist()`). If this is also empty, all the elements are used.
 
 The `bind` method takes the first array (e.g. `$_POST`) and an entity object (e.g. `Invoices`). It loops through the array and if it finds an array key that exists in the form, it applies the necessary filters (defined in the form) to the value of the array. After that, it checks the entity object (`Invoices`) and assigns this value to any property that matches the array key. If a method exists as a setter with the same name as an array key, it will be called first (i.e. `name` -> `setName()`). This method allows us to quickly filter input and assign this input to the passed entity object.
 
 When the data key does not match any registered form-element identifier directly, `bind()` will fall back to scanning the registered elements for one whose HTML `name` attribute matches the data key. This makes it possible to register multiple `Radio` elements under distinct identifiers (`r0`, `r1`) that share the same HTML `name` (`status`) and still have the value posted under `status` bind correctly. See the [Radios](#radios) section for details.
 
-For `Check` elements, browsers omit unchecked checkboxes from the submitted payload, which previously left the entity property untouched. Calling [`Check::setUncheckedValue($value)`](#checkboxes) opts the element into an "unchecked default": when the element's key is missing from the bind payload, `bind()` injects `$value` so it flows through whitelist, filters, and entity setters exactly like a submitted value. Elements without an explicit `setUncheckedValue()` preserve the previous behavior (entity untouched).
+For `Check` elements, browsers omit unchecked checkboxes from the submitted payload, which leaves the entity property untouched. Calling [`Check::setUncheckedValue($value)`](#checkboxes) opts the element into an "unchecked default": when the element's key is missing from the bind payload, `bind()` injects `$value` so it flows through whitelist, filters, and entity setters exactly like a submitted value.
 
 ```php
 <?php
@@ -329,7 +329,7 @@ Returns the validator object registered in the form
 public function getValue(string $name): mixed
 ```
 
-Gets a value from the internal related entity or from the default value
+Gets a value from the internal related entity, from the data of the form, from `$_POST`, or from the default value.
 
 ```php
 public function has(string $name): bool
@@ -357,10 +357,16 @@ The second optional parameter is `entity` (object). If passed, internally the co
 
 - Loop through the passed `data`
 - Check if the element from the `data` exists (with the same name) in the `entity`
-- If yes, check the form's whitelist array. If the element exists there, it will not be changed
+- If there is a whitelist, check if the name of the element is in it. If it is not there, the element is ignored
 - The value of the element (from the `data` array) will be sanitized based on the defined filters (if any)
 - Call any setters on the `entity` if present
 - Assign the value to the property with the same name on the `entity`.
+
+:::warning[WARNING]
+With an entity, `isValid()` also writes the keys of the data that have no element in the form, and the whitelist has no effect. A form that already has an entity does the same.
+
+To write only the elements of the form, use a form without an entity: call `isValid($data)`, and then `bind($data, $entity)`. If you use a whitelist, give it to `bind()` as the third parameter.
+:::
 
 Once the `bind()` process finishes, the modified `entity` will be passed in the `beforeValidation` event (if events are enabled) and after that, all the validators will be called on the form using the modified `entity` object.
 
@@ -461,7 +467,7 @@ Set form attributes collection
 public function setTagFactory(TagFactory $tagFactory): Form
 ```
 
-Sets the `Phalcon\Html\TagFactory` for the form. Element rendering looks for a `TagFactory` first on the element (via `setTagFactory()`) and falls back to the parent form's factory. When neither is available, `getLocalTagFactory()` throws `Phalcon\Forms\Exception::tagFactoryNotFound()` rather than silently constructing a default `TagFactory` - this surfaces a missing DI registration early instead of producing an inconsistent escaper chain.
+Sets the `Phalcon\Html\TagFactory` for the form. Element rendering looks for a `TagFactory` on the element (via `setTagFactory()`), then on the parent form, and then in the `tag` service of the default DI container. When none of them is available, the element throws a `Phalcon\Forms\Exception` (`tagFactoryNotFound()`).
 
 ```php
 public function setValidation(
@@ -809,13 +815,13 @@ For more information regarding HTML elements, you can check our [TagFactory docu
 :::
 
 :::warning[WARNING]
-The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now use the `Phalcon\Html\Helper\Input\Checkbox` and `Phalcon\Html\Helper\Input\Radio` respectively. The classes use `checked` and `unchecked` parameters to set the state of each control. If the `checked` parameter is identical to the `$value` then the control will be checked. If the `unchecked` parameter is present, it will be set if the `$value` is not the same as the `checked` parameter. [more][tagfactory]
+The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now use the `Phalcon\Html\Helper\Input\Checkbox` and `Phalcon\Html\Helper\Input\Radio` respectively. The classes use `checked` and `unchecked` parameters to set the state of each control. If the `checked` parameter is equal (`==`) to the `$value` then the control will be checked. If the `unchecked` parameter is present, it will be set if the `$value` is not the same as the `checked` parameter. [more][tagfactory]
 :::
 
 The [Phalcon\Forms\Element\Select][forms-element-select] supports the `useEmpty` option to enable the use of a blank element within the list of available options. The options `emptyText` and `emptyValue` are optional, which allow you to customize, respectively, the text and the value of the empty element
 
 :::info[NOTE]
-`Phalcon\Forms\Element\Select::render()` delegates to `Phalcon\Tag\Select::selectField()` for backwards compatibility with multiselect (`array` values). The newer `Phalcon\Html\Helper\Input\Select` only supports a single selected value and is not used by `Forms\Element\Select` directly. If you need optgroup support or per-option attributes, use `TagFactory`'s `inputSelect` helper with `fromData()` and `SelectDataInterface` instead.
+`Phalcon\Forms\Element\Select::render()` delegates to `Phalcon\Tag\Select::selectField()` for backward compatibility with multiselect (`array` values). The newer `Phalcon\Html\Helper\Input\Select` only supports a single selected value and is not used by `Forms\Element\Select` directly. An option whose value is an array makes an option group. If you need per-option attributes, use `TagFactory`'s `inputSelect` helper with `fromData()` and a class that implements `Phalcon\Contracts\Html\Helper\Input\SelectData` instead.
 :::
 
 You can also create your own elements by extending the [Phalcon\Forms\Element\AbstractElement][forms-element-abstractelement] abstract class.
@@ -827,7 +833,7 @@ use Phalcon\Forms\Element\AbstractElement;
 
 class MyElement extends AbstractElement
 {
-    public function render($attributes = null)
+    public function render(array $attributes = []): string
     {
         $html = '';// HTML
 
@@ -1053,17 +1059,20 @@ public function getUncheckedValue(): mixed
 public function hasUncheckedValue(): bool
 ```
 
-The injected value flows through the regular `bind()` pipeline: whitelist filtering, configured `setFilters()` filters, setter detection on the entity, and the `form.strict_entity_property_check` setting all apply. Elements that never call `setUncheckedValue()` keep the legacy behavior (entity unchanged on missing key).
+The injected value flows through the regular `bind()` pipeline: whitelist filtering, configured `setFilters()` filters, setter detection on the entity, and the `form.strict_entity_property_check` setting all apply. For elements that never call `setUncheckedValue()`, a missing key does not change the entity.
 
 ### Checkbox groups
 
-`Phalcon\Forms\Element\CheckGroup` renders a set of related checkboxes that all share the same HTML name. The field name is automatically suffixed with `[]` (unless it already contains `[`), so PHP collects the checked values into an array on submission:
+`Phalcon\Forms\Element\CheckGroup` renders a set of related checkboxes that all share the same HTML name. The field name is automatically suffixed with `[]` (unless it already contains `[`), so PHP collects the checked values into an array on submission. The form uses the name with the suffix as the identifier of the element:
 
 ```php
 <?php
 
+use Phalcon\Di\FactoryDefault;
 use Phalcon\Forms\Element\CheckGroup;
 use Phalcon\Forms\Form;
+
+$container = new FactoryDefault();
 
 $form = new Form();
 $form->add(
@@ -1077,7 +1086,7 @@ $form->add(
     )
 );
 
-echo $form->render('roles');
+echo $form->render('roles[]');
 // <input type="checkbox" id="roles_admin"  name="roles[]" value="admin">
 // <label for="roles_admin">Administrator</label>
 // <input type="checkbox" id="roles_editor" name="roles[]" value="editor">
@@ -1086,7 +1095,7 @@ echo $form->render('roles');
 // <label for="roles_viewer">Viewer</label>
 ```
 
-Selected values are passed as an array (or scalar coerced into one) via the form's entity or default value. Per-option attributes follow the same `[label, ...attrs]` map as `RadioGroup`:
+Selected values are passed as an array (or scalar coerced into one) via the default value of the element (`setDefault()`). The form does not read the property `roles` of the entity for this element, and `bind()` does not write it: do this in your code. Per-option attributes follow the same `[label, ...attrs]` map as `RadioGroup`:
 
 ```php
 $form->add(
@@ -1209,7 +1218,7 @@ foreach ($messages as $message) {
 
 ### Empty Values
 
-You can pass the option `allowEmpty` to any of the built-in validators to ignore empty values. The `allowEmpty` option can also be an array of field names. The fields matching the elements of the array will validate `true` if they have empty values.
+You can pass the option `allowEmpty` to any of the built-in validators to ignore empty values. The `allowEmpty` option can also be a list of the values to ignore, for example `[null, '']`, or an array with the field names as keys, for example `['telephone' => true]`: see [Empty Values](/6/filter-validation/#empty-values).
 
 ```php
 <?php
@@ -1714,7 +1723,7 @@ Using the unique name, forms can be accessed in any part of the application:
 
 $loginForm = $this->forms->get('login');
 
-echo $loginForm->render();
+echo $loginForm->render('email');
 ```
 
 If a form is not found in the manager, a [Phalcon\Forms\Exception][forms-exception] will be thrown.
@@ -1753,10 +1762,10 @@ $form     = $manager
 ```php
 <?php
 
+use Phalcon\Encryption\Security;
 use Phalcon\Forms\Element\Hidden;
 use Phalcon\Forms\Element\Text;
 use Phalcon\Forms\Form;
-use Phalcon\Security;
 
 /**
  * @property Security $security
@@ -1796,7 +1805,7 @@ class ContactForm extends Form
 
 ## Exceptions
 
-Any exceptions thrown in the `Phalcon\Forms` namespace will be [Phalcon\Forms\Exception][forms-exception]. You can use these exceptions to selectively catch exceptions thrown only from this component.
+Most exceptions thrown in the `Phalcon\Forms` namespace are of type [Phalcon\Forms\Exception][forms-exception]. You can use these exceptions to selectively catch exceptions thrown only from this component. An element without a name throws an exception of the native type `\InvalidArgumentException`.
 
 ```php
 <?php
@@ -1823,15 +1832,15 @@ class IndexController extends Controller
 
 ### Granular Exceptions
 
-The component raises granular subclasses of `Phalcon\Forms\Exception` so callers can catch a specific failure mode. Existing `catch (Phalcon\Forms\Exception $e)` blocks continue to work unchanged.
+The component raises granular exceptions so callers can catch a specific failure mode. Existing `catch (Phalcon\Forms\Exception $e)` blocks continue to catch the subclasses of `Phalcon\Forms\Exception`. They do not catch `FormElementNameRequired`, which extends the native `\InvalidArgumentException`.
 
 | Class                                              | Parent                    | Thrown when                                                                      |
 |----------------------------------------------------|---------------------------|----------------------------------------------------------------------------------|
 | `Phalcon\Forms\Exceptions\ElementNotInForm`        | `Phalcon\Forms\Exception` | A named element is requested from a form but has not been added.                 |
-| `Phalcon\Forms\Exceptions\FormElementNameRequired` | `Phalcon\Forms\Exception` | An element is added without a name.                                              |
+| `Phalcon\Forms\Exceptions\FormElementNameRequired` | `\InvalidArgumentException` | An element is added without a name.                                              |
 | `Phalcon\Forms\Exceptions\FormNotInLocator`        | `Phalcon\Forms\Exception` | A named form is requested from the locator but has not been registered.          |
 | `Phalcon\Forms\Exceptions\FormNotRegistered`       | `Phalcon\Forms\Exception` | A form name lookup fails after the locator is fully built.                       |
-| `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | `bind()` is given a value that is not an object.                                 |
+| `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | The entity that the constructor of the form gets is not an object.               |
 | `Phalcon\Forms\Exceptions\InvalidFilterType`       | `Phalcon\Forms\Exception` | A filter set on an element is not a string or array of strings.                  |
 | `Phalcon\Forms\Exceptions\InvalidJsonSchema`       | `Phalcon\Forms\Exception` | A JSON schema fed to the builder is not decodable.                               |
 | `Phalcon\Forms\Exceptions\JsonSchemaNotArray`      | `Phalcon\Forms\Exception` | A JSON schema decodes to a value that is not an array.                           |

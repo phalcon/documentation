@@ -13,7 +13,7 @@ export default [
         "collapsed": true,
         "items": [
           {
-            "label": "Current Version",
+            "label": "All Versions",
             "link": "/6/changelog/"
           },
           {
@@ -255,10 +255,6 @@ export default [
       {
         "label": "Events",
         "link": "/6/db-models-events/"
-      },
-      {
-        "label": "Events (PSR-14)",
-        "link": "/6/db-models-events-psr/"
       },
       {
         "label": "Metadata",
