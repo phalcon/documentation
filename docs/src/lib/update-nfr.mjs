@@ -2,15 +2,21 @@
  * Refresh the "New Feature Request List" page of every version from the
  * reactions on the comments of cphalcon issue #14608.
  *
- *   pnpm run update-nfr          (GITHUB_TOKEN raises the API rate limit)
+ *   pnpm run update-nfr                  by hand: a failure of GitHub stops it
+ *   node src/lib/update-nfr.mjs --ci     in `pnpm build`: only in GitHub Actions
+ *
+ * The build of a deploy gets the current list, and a build on a computer
+ * changes no page. When GitHub does not answer a deploy, the page of the
+ * commit stays: the list is not worth a stopped deploy.
  *
  * Each comment becomes one table row: its 👍 count and its first line,
  * linked to the comment. Rows are sorted by votes, then by comment id.
+ * GITHUB_TOKEN, if it is set, raises the API rate limit.
  */
 import { existsSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { dirname, join } from "node:path";
-import { versions } from "../src/versions.generated.mjs";
+
+import { versions } from "../versions.generated.mjs";
 
 const COMMENTS_URL = "https://api.github.com/repos/phalcon/cphalcon/issues/14608/comments";
 
@@ -68,19 +74,45 @@ export async function fetchComments(fetchImpl = fetch) {
   return comments;
 }
 
-async function main() {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const comments = await fetchComments();
+/**
+ * @param {object} [options]
+ * @param {boolean} [options.ci] - True for the build: no request on a computer, and a warning when GitHub does not answer.
+ * @param {URL} [options.contentDir] - The folder of the docs-<version> folders.
+ * @param {typeof fetch} [options.fetchImpl]
+ * @param {(message: string) => void} [options.warn]
+ */
+export async function main({
+  ci = false,
+  contentDir = new URL("../content/", import.meta.url),
+  fetchImpl = fetch,
+  warn = (message) => console.log(`::warning title=New feature request list::${message}`),
+} = {}) {
+  if (ci && process.env.GITHUB_ACTIONS !== "true") {
+    return;
+  }
+
+  let comments;
+  try {
+    comments = await fetchComments(fetchImpl);
+  } catch (error) {
+    if (!ci) {
+      throw error;
+    }
+    warn(`${error.message}. The page of the commit stays.`);
+
+    return;
+  }
+
   const page = formatList(comments);
   // Every version that has the page gets the same, current list.
   for (const version of versions) {
-    const target = join(root, "src", "content", `docs-${version}`, "new-feature-request-list.mdx");
+    const target = new URL(`docs-${version}/new-feature-request-list.mdx`, contentDir);
     if (!existsSync(target)) continue;
     writeFileSync(target, page, "utf8");
-    console.log(`Wrote ${comments.length} requests to ${target}`);
+    console.log(`Wrote ${comments.length} requests to ${fileURLToPath(target)}`);
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
+  await main({ ci: process.argv.includes("--ci") });
 }
