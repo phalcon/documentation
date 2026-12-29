@@ -63,7 +63,7 @@ export async function fetchComments(fetchImpl = fetch) {
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const comments = [];
   for (let page = 1; ; page++) {
-    const response = await fetchImpl(`${COMMENTS_URL}?per_page=100&page=${page}`, { headers });
+    const response = await fetchImpl(`${COMMENTS_URL}?per_page=100&page=${page}`, { headers, signal: AbortSignal.timeout(30_000) });
     if (!response.ok) throw new Error(`GitHub API: ${response.status} ${response.statusText}`);
     const data = await response.json();
     if (!Array.isArray(data)) break;

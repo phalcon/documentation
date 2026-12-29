@@ -29,8 +29,10 @@ test("rows are sorted by votes then id, with the first line linked", () => {
 
 test("comments are fetched page by page until a short page", async () => {
   const calls = [];
-  const fake = async (url) => {
+  const signals = [];
+  const fake = async (url, { signal }) => {
     calls.push(url);
+    signals.push(signal);
     const page = Number(new URL(url).searchParams.get("page"));
     const size = page === 1 ? 100 : 3;
     return { ok: true, json: async () => Array.from({ length: size }, (_, i) => ({ id: page * 1000 + i })) };
@@ -38,6 +40,9 @@ test("comments are fetched page by page until a short page", async () => {
   const comments = await fetchComments(fake);
   assert.equal(comments.length, 103);
   assert.equal(calls.length, 2);
+  // Each request has a time limit of its own: a deploy does not wait for a GitHub that does not answer.
+  assert.ok(signals.every((signal) => signal instanceof AbortSignal));
+  assert.notEqual(signals[0], signals[1]);
 });
 
 /** A content folder with a request list page, in docs/.tmp/ (git ignores it). Returns the address of the folder and the page. */
