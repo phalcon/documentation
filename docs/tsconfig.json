@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "paths": {
+      "@site/*": ["./src/*"],
+      "@/*": ["./node_modules/@phalcon/docs-kit/src/*"]
+    }
+  },
+  "include": [".astro/types.d.ts", "**/*", "node_modules/@phalcon/docs-kit/src/**/*"],
+  "exclude": ["dist", "node_modules/@phalcon/docs-kit/src/**/*.test.mjs"]
+}

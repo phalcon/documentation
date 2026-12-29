@@ -1,0 +1,22 @@
+{
+  "name": "phalcon-documentation",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.0",
+  "config": {
+    "port": "4321"
+  },
+  "scripts": {
+    "dev": "docs-kit register && docs-kit changelog && docs-kit astro dev",
+    "build": "docs-kit register && docs-kit changelog && node src/lib/update-nfr.mjs --ci && docs-kit astro build",
+    "typecheck": "docs-kit register && docs-kit astro check",
+    "test": "docs-kit register && docs-kit test",
+    "lint:docs": "docs-kit nimbus lint",
+    "update-nfr": "docs-kit register && node src/lib/update-nfr.mjs"
+  },
+  "dependencies": {
+    "@phalcon/docs-kit": "https://github.com/phalcon/assets/releases/download/kit-v2.7.0/phalcon-docs-kit-2.7.0.tgz",
+    "mermaid": "^12.1.0"
+  }
+}

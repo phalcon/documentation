@@ -2,9 +2,7 @@
 .idea/
 *.iml
 
-# Converter (Python) and its scratch space
-__pycache__/
-*.pyc
+# The work folder of the old converter
 resources/nimbus/work/
 
 # pnpm store created by the Docker builds
@@ -29,3 +27,16 @@ pnpm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .nimbus/
+
+# The site on the docs kit: the install, the build and the generated files
+docs/node_modules/
+docs/dist/
+docs/.astro/
+docs/.nimbus/
+docs/.tmp/
+docs/src/components.ts
+docs/src/content.config.ts
+docs/src/versions.generated.mjs
+docs/src/pages/
+docs/src/content/docs-*/changelog.md
+/.pnpm-store/
