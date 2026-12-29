@@ -215,6 +215,8 @@ if (true === $form->isValid()) {
 
 If there are no elements in the form, a [Phalcon\Forms\Exception][forms-exception] will be thrown.
 
+<Since v="5.26" type="changed" /> If `bind()` has a value to write, and the `entity` is neither an object nor `null`, it throws `Phalcon\Forms\Exceptions\InvalidEntity`. Before 5.26 (5.24 and 5.25), a number or an array gave a PHP `Error`. Before 5.24, with the default settings, it gave only a PHP warning. In all these versions, the name of a class that does not exist stopped PHP with a fatal error.
+
 <Since v="5.14" /> A form subclass can run logic before and after the binding process by defining `beforeBind()` and `afterBind()` methods. See [Bind Hooks](#bind-hooks).
 
 ```php
@@ -361,6 +363,8 @@ The second optional parameter is `entity` (object). If passed, internally the co
 - The value of the element (from the `data` array) will be sanitized based on the defined filters (if any)
 - Call any setters on the `entity` if present
 - Assign the value to the property with the same name on the `entity`.
+
+<Since v="5.26" type="changed" /> If the form has no entity, and the `entity` argument is neither an object nor `null`, the call to `bind()` throws `Phalcon\Forms\Exceptions\InvalidEntity`, as the description of `bind()` explains. Before 5.26, it gave the PHP error or warning that `bind()` gave.
 
 :::warning[WARNING]
 <Since v="5.10" type="changed" /> With an entity, `isValid()` also writes the keys of the data that have no element in the form, and the whitelist has no effect. A form that already has an entity does the same. Before 5.10, `isValid()` wrote only the elements of the form and used the whitelist.
@@ -1857,7 +1861,7 @@ The component raises granular exceptions so callers can catch a specific failure
 | `Phalcon\Forms\Exceptions\FormElementNameRequired` | `\InvalidArgumentException` | An element is added without a name.                                              |
 | `Phalcon\Forms\Exceptions\FormNotInLocator`        | `Phalcon\Forms\Exception` | A named form is requested from the locator but has not been registered.          |
 | `Phalcon\Forms\Exceptions\FormNotRegistered`       | `Phalcon\Forms\Exception` | A form name lookup fails after the locator is fully built.                       |
-| `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | The entity that the constructor of the form gets is not an object.               |
+| `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | The entity that the constructor of the form gets is not an object. <Since v="5.26" /> The same is true for the entity of `bind()` and `isValid()`. |
 | `Phalcon\Forms\Exceptions\InvalidFilterType`       | `Phalcon\Forms\Exception` | A filter set on an element is not a string or array of strings.                  |
 | `Phalcon\Forms\Exceptions\InvalidJsonSchema`       | `Phalcon\Forms\Exception` | A JSON schema fed to the builder is not decodable.                               |
 | `Phalcon\Forms\Exceptions\JsonSchemaNotArray`      | `Phalcon\Forms\Exception` | A JSON schema decodes to a value that is not an array.                           |
