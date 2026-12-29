@@ -347,8 +347,8 @@ Check if messages were generated for a specific element
 
 ```php
 public function isValid(
-    array $data = null, 
-    object $entity = null,
+    mixed $data = null,
+    mixed $entity = null,
     array $whitelist = []
 ): bool
 ```
@@ -364,7 +364,11 @@ The second optional parameter is `entity` (object). If passed, internally the co
 - Call any setters on the `entity` if present
 - Assign the value to the property with the same name on the `entity`.
 
-<Since v="6.2" type="changed" /> If the form has no entity, and the `entity` argument is neither an object nor `null`, the call to `bind()` throws `Phalcon\Forms\Exceptions\InvalidEntity`, as the description of `bind()` explains. Before 6.2, it gave the PHP `Error` that `bind()` gave.
+<Since v="6.2" type="changed" /> If the `data` argument is not an array, `isValid()` uses the data of the earlier `bind()` call. If the `entity` argument is not an object, it uses the entity of the form. Before 6.2, it also used the earlier data if `data` was an empty array, and it used the entity of the form only if the `entity` argument was `null`.
+
+<Since v="6.2" type="changed" /> If there is a value to write, the form has no entity, and the `entity` argument is neither an object nor `null`, the call to `bind()` throws `Phalcon\Forms\Exceptions\InvalidEntity`, as the description of `bind()` explains. Before 6.2, it gave the PHP `Error` that `bind()` gave.
+
+If there is no value to write, the same `entity` argument gives a `Phalcon\Filter\Validation\Exception`.
 
 :::warning[WARNING]
 With an entity, `isValid()` also writes the keys of the data that have no element in the form, and the whitelist has no effect. A form that already has an entity does the same.
