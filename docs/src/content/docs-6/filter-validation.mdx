@@ -2364,7 +2364,11 @@ try {
 }
 ```
 
-The `appendMessages()` method accepts an array or an `Iterator`. An `IteratorAggregate` object, such as `ArrayObject`, gives a PHP `Error`: give the result of its `getIterator()` method. Passing any other value throws `Phalcon\Messages\Exceptions\MessagesNotIterable`. The collection implements the `Phalcon\Contracts\Messages\Messages` contract. Type-hint against this contract when a method needs to accept the message collection without depending on the concrete class.
+The `appendMessages()` method accepts an array or an `Iterator`. <Since v="6.2" type="changed" /> It also accepts an `IteratorAggregate` object, such as `ArrayObject`. Before 6.2, this object gave a PHP `Error`: give the result of its `getIterator()` method.
+
+Passing any other value throws `Phalcon\Messages\Exceptions\MessagesNotIterable`.
+
+The collection implements the `Phalcon\Contracts\Messages\Messages` contract. Type-hint against this contract when a method needs to accept the message collection without depending on the concrete class.
 
 ## Whitelist
 

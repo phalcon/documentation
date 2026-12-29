@@ -153,7 +153,7 @@ Set Volt's options
 slice(mixed $value, int $start = 0, mixed $end = null)
 ```
 
-Extracts a slice from a string/array/traversable object value
+Extracts a slice from a string/array/traversable object value. <Since v="6.2" type="changed" /> The object can be an `IteratorAggregate`, such as `ArrayObject`. Before 6.2, this object gave a PHP `Error`.
 
 ```php
 sort(array $value): array
@@ -495,7 +495,7 @@ The available built-in filters are:
 | `nl2br`            | Changes newlines `\n` by line breaks (`<br />`). Uses the PHP function [`nl2br`][nl2br]                  |
 | `right_trim`       | Applies the [`rtrim`][rtrim] PHP function to the value. Removing extra spaces                            |
 | `slashes`          | Applies the [`addslashes`][addslashes] PHP function to the value.                                        |
-| `slice`            | Slices strings, arrays, or traversable objects                                                           |
+| `slice` <Since v="6.2" type="changed" /> | Slices strings, arrays, or traversable objects. The object can be an `IteratorAggregate`, such as `ArrayObject`. Before 6.2, this object gave a PHP `Error` |
 | `sort`             | Sorts an array using the PHP function [`asort`][asort]                                                   |
 | `stripslashes`     | Applies the [`stripslashes`][stripslashes] PHP function to the value. Removing escaped quotes            |
 | `striptags`        | Applies the [`striptags`][striptags] PHP function to the value. Removing HTML tags                       |

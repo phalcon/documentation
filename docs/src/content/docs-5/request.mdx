@@ -534,6 +534,10 @@ $language = $request->getBestLanguage();
 
 Get the best language accepted configured in the browser. ie. `en-us`
 
+`getBestAccept()`, `getBestCharset()` and `getBestLanguage()` return an empty string if the request does not have the header.
+
+<Since v="5.26" type="changed" /> These methods ignore each part of the header that has no name, for example `q=0.9`. If no part has a name, they return an empty string. Before 5.26, the result for such a header could be `null`, with a PHP warning: convert the result with `(string)`.
+
 ### Method
 
 `getMethod()` returns the HTTP method in which the request has been made. If the `X-HTTP-Method-Override` header is set, and if the method is a `POST`, then it is used to determine the "real" intended HTTP method. The `_method` request parameter can also be used to determine the HTTP method, `setHttpMethodParameterOverride(true)` has been called. The method always returns an uppercase string.
