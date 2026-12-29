@@ -392,16 +392,16 @@ export default [
         "collapsed": true,
         "items": [
           {
+            "label": "Response",
+            "link": "/6/response/"
+          },
+          {
             "label": "Cookies",
             "link": "/6/response/"
           },
           {
             "label": "Request",
             "link": "/6/request/"
-          },
-          {
-            "label": "Response",
-            "link": "/6/response/"
           }
         ]
       },
