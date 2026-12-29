@@ -826,7 +826,9 @@ For more information regarding HTML elements, you can check our [TagFactory docu
 :::
 
 :::warning[WARNING]
-The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now use the `Phalcon\Html\Helper\Input\Checkbox` and `Phalcon\Html\Helper\Input\Radio` respectively. The classes use `checked` and `unchecked` parameters to set the state of each control. <Since v="5.13" type="changed" /> If the `checked` parameter is equal (`==`) to the `$value` then the control will be checked. If the `unchecked` parameter is present, it will be set if the `$value` is not the same as the `checked` parameter. Before 5.13, the `checked` parameter had to be identical (`===`) to the `$value`. [more][tagfactory]
+The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now use the `Phalcon\Html\Helper\Input\Checkbox` and `Phalcon\Html\Helper\Input\Radio` respectively. The classes use the `checked` parameter to set the state of each control. <Since v="5.13" type="changed" /> If the `checked` parameter is equal (`==`) to the `$value` then the control will be checked. Before 5.13, the `checked` parameter had to be identical (`===`) to the `$value`.
+
+<Since v="5.26" type="changed" /> With the `unchecked` parameter, `Check` also renders a hidden input, so the browser sends this value if the box is not checked. `Radio` ignores this parameter. Before 5.26, browsers did not send this value for the two classes. [more][tagfactory]
 :::
 
 The [Phalcon\Forms\Element\Select][forms-element-select] supports the `useEmpty` option to enable the use of a blank element within the list of available options. The options `emptyText` and `emptyValue` are optional, which allow you to customize, respectively, the text and the value of the empty element
@@ -1075,6 +1077,8 @@ public function hasUncheckedValue(): bool
 ```
 
 The injected value flows through the regular `bind()` pipeline: whitelist filtering, configured `setFilters()` filters, setter detection on the entity, and the `phalcon.form.strict_entity_property_check` ini setting all apply. For elements that never call `setUncheckedValue()`, a missing key does not change the entity.
+
+<Since v="5.26" type="changed" /> If the element also has the `unchecked` attribute, the browser sends the value of this attribute for an unchecked box. The key is then in the payload, and `bind()` does not use the value of `setUncheckedValue()`. Before 5.26 (5.13 to 5.25), browsers did not send the value of `unchecked`, and `bind()` used the value of `setUncheckedValue()`.
 
 ### Checkbox groups
 

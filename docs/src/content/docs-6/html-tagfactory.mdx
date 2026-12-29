@@ -1265,6 +1265,13 @@ echo $helper('/my-url', $options);
 
 `Checkbox` and `Radio` both extend the shared [Phalcon\Html\Helper\Input\AbstractChecked][html-helper-input-abstractchecked] base. The `checked` attribute matches the `value` using a loose comparison (`==`) by default, so mixed `int`/`string` form input still round-trips correctly. Call `strict(true)` to opt back into strict (`===`) matching.
 
+<Since v="6.2" type="changed" /> The `unchecked` attribute is the value that the browser sends if the box is not checked. The helper renders a hidden input with this value before the checkbox. Before 6.2, the helper rendered a `<hidden>` tag, which browsers do not send, and it ignored the value `0`. These rules apply to the hidden input:
+
+- The value of `unchecked` must be a number, or a string that is not empty.
+- The hidden input has the same `disabled` and `form` attributes as the checkbox.
+- A name with `[]`, for example `emails[]`, gets no hidden input, because it would add an item to the array.
+- The field is in the request also if the box is not checked. Code that looks only for the field (`isset()`, `hasPost()`, `PresenceOf`) must check its value.
+
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|
 | `string $name`           | The name                          |
@@ -1302,7 +1309,7 @@ $options = [
 $result = $helper('my-name', 'yes', $options);
 
 echo $result;
-// <hidden name="my-name" value="no">
+// <input type="hidden" name="my-name" value="no">
 // <input type="checkbox"
 //     id="my-id"
 //     name="my-name"
@@ -1510,6 +1517,8 @@ The `inputPassword` factory name creates an `<input type="password">` tag. See [
 
 [Phalcon\Html\Helper\Input\Radio][html-helper-input-radio] creates a `<input type="radio">` tag. `Radio` does not extend `Checkbox`; both share the [Phalcon\Html\Helper\Input\AbstractChecked][html-helper-input-abstractchecked] base. The `checked` attribute matches `value` loosely (`==`) by default - call `strict(true)` to opt into strict (`===`) matching.
 
+<Since v="6.2" type="changed" /> `inputRadio` ignores the `unchecked` attribute, because a hidden input would replace the selected value of the group. Before 6.2, it rendered a `<hidden>` tag, which browsers do not send.
+
 | Parameter                | Description                       |
 |--------------------------|-----------------------------------|
 | `string $name`           | The name                          |
@@ -1539,15 +1548,13 @@ use Phalcon\Html\Helper\Input\Radio;
 $escaper = new Escaper();
 $helper  = new Radio($escaper);
 $options = [
-    'id'        => 'my-id',
-    'unchecked' => 'no',
-    'checked'   => 'yes',
+    'id'      => 'my-id',
+    'checked' => 'yes',
 ];
 
 $result = $helper('my-name', 'yes', $options);
 
 echo $result;
-// <hidden name="my-name" value="no">
 // <input type="radio"
 //     id="my-id"
 //     name="my-name"
