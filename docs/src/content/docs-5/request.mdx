@@ -517,7 +517,7 @@ $userAgent = $request->getUserAgent();
 Get the User Agent (`HTTP_USER_AGENT`)
 
 ```php
-$contentType = $request->getAcceptableContent();
+$contentType = $request->getBestAccept();
 ```
 
 Get the best acceptable content by the browser. ie text/xml
