@@ -540,6 +540,8 @@ The adapter receives a [Phalcon\Cache\AdapterFactory][cache-adapter-factory] cla
 
 The default prefix is `ph-mm-apcu-` and the lifetime is `172800` seconds (48 hours).
 
+<Since v="5.26" type="changed" /> You can create the adapter without the options. Before 5.26, this gave a `TypeError`: use `new Apcu($adapterFactory, [])`.
+
 ```php
 <?php
 
