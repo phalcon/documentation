@@ -365,6 +365,8 @@ $console
     ->handle();
 ```
 
+<Since v="5.26" type="changed" /> You can call `setArgument()` without arguments. The console then has no arguments and no options, and `handle()` runs the default task. Before 5.26, this call threw an exception: use `setArgument([])`.
+
 <Since v="5.25" type="changed" /> The dispatcher sends an option to the action only if the action can accept it:
 
 - An option goes to the action parameter that has the same name.
