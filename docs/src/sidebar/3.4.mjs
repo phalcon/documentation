@@ -379,6 +379,10 @@ export default [
     ]
   },
   {
+    "label": "API",
+    "link": "/3.4/api/"
+  },
+  {
     "label": "Discussions",
     "link": "https://github.com/orgs/phalcon/discussions"
   },
