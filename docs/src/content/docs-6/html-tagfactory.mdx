@@ -702,11 +702,13 @@ Returns the current template
 public function remove(int $index): void
 ```
 
-Removes a crumb by index.
+Removes a crumb by index. The first crumb has the index `1`. The other crumbs keep their index, and `toArray()` returns the crumbs with their index as the key.
 
 ```php
 $breadcrumbs->remove(2);
 ```
+
+<Since v="6.2" type="changed" /> After `remove()`, `add()` puts the new crumb after the last one and keeps all the other crumbs. Before 6.2, the new crumb could replace a different crumb: call `remove()` only after the last call to `add()`.
 
 ```php
 public function render(): string
