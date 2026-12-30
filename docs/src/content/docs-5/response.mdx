@@ -161,6 +161,8 @@ $response
     ->send();
 ```
 
+<Since v="5.26" type="changed" /> A payload that is deeper than the depth, or a resource, throws an `InvalidArgumentException`. Before 5.26, the method ignored the depth, and a resource stopped PHP with a segmentation fault.
+
 For applications that need to add content to the response based on certain criteria (various `if` statements for instance), you can use the `appendContent()` method, which will add the new content to the existing one stored in the component.
 
 ## Headers

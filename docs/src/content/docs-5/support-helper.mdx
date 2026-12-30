@@ -904,7 +904,7 @@ echo $result; // 'ελληνικά.txt'
 
 ### `decode`
 
-`decode(string $data, bool $associative = false, int $depth = 512, int $options = 79): mixed`
+`decode(string $data, bool $associative = false, int $depth = 512, int $options = 77): mixed`
 
 Decodes a string using `json_decode` and throws an exception if the JSON data cannot be decoded
 
@@ -924,6 +924,24 @@ var_dump($result);
 //     'one' => 'two',
 //     'three',
 // ];
+```
+
+With the default options, an integer that is too large for PHP becomes a float.
+
+<Since v="5.26" type="changed" /> The method gives `$depth` and `$options` to `json_decode`. Data that is deeper than `$depth` throws the exception. The option `JSON_BIGINT_AS_STRING` gives a large integer as text. Before 5.26, the method ignored the two arguments: the depth was always `512`, and a large integer was always a float.
+
+```php
+<?php
+
+use Phalcon\Support\HelperFactory;
+
+$helper = new HelperFactory();
+
+$source = '{"id":12345678901234567890}';
+
+$result = $helper->decode($source, true, 512, JSON_BIGINT_AS_STRING);
+
+echo $result['id']; // '12345678901234567890'
 ```
 
 ### `encode`
@@ -956,6 +974,8 @@ $result = $helper->encode($source);
 
 echo $result; // '{"one":"two","0":"three"}'
 ```
+
+<Since v="5.26" type="changed" /> The method gives `$depth` to `json_encode`. Data that is deeper than `$depth`, or a resource, throws the exception. Before 5.26, the method ignored `$depth`, and a resource stopped PHP with a segmentation fault.
 
 ### `isBetween`
 

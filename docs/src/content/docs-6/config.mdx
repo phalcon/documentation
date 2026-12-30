@@ -670,6 +670,8 @@ Requires PHP's `json` extension to be present in the system
 
 JSON is a widely used format, suitable for transporting data between applications and storing configuration data. [Phalcon\Config\Adapter\Json][json] internally uses `json_decode()` to convert a JSON file to a PHP native array and parse it accordingly.
 
+<Since v="6.2" type="changed" /> An integer that is too large for PHP becomes a float. Before 6.2, it became text. To keep all the digits, write the number as text in the file.
+
 Example JSON file:
 
 ```json

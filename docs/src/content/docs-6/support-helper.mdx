@@ -904,7 +904,7 @@ echo $result; // 'ελληνικά.txt'
 
 ### `decode`
 
-`decode(string $data, bool $associative = false, int $depth = 512, int $options = 79): mixed`
+`decode(string $data, bool $associative = false, int $depth = 512, int $options = 77): mixed`
 
 Decodes a string using `json_decode` and throws an exception if the JSON data cannot be decoded
 
@@ -924,6 +924,24 @@ var_dump($result);
 //     'one' => 'two',
 //     'three',
 // ];
+```
+
+<Since v="6.2" type="changed" /> With the default options, an integer that is too large for PHP becomes a float. Before 6.2, the default value of `$options` was `79`, which includes `JSON_BIGINT_AS_STRING`, and the integer became text.
+
+To get a large integer as text, use the option `JSON_BIGINT_AS_STRING`:
+
+```php
+<?php
+
+use Phalcon\Support\HelperFactory;
+
+$helper = new HelperFactory();
+
+$source = '{"id":12345678901234567890}';
+
+$result = $helper->decode($source, true, 512, JSON_BIGINT_AS_STRING);
+
+echo $result['id']; // '12345678901234567890'
 ```
 
 ### `encode`

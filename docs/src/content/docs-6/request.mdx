@@ -439,7 +439,7 @@ Give the addresses of all your proxies to `setTrustedProxies()`. Without this li
 | `getAcceptableContent()` | Gets an array with mime/types and their quality accepted by the browser/client |
 | `getBestAccept()`        | Gets the best mime/type accepted by the browser/client                         |
 | `getContentType()`       | Gets content type which request has been made                                  |
-| `getJsonRawBody()`       | Gets decoded JSON HTTP raw request body. <Since v="6.1" type="changed" /> The body can also be a number, a string or `null`. In 6.0, such a body caused a `TypeError`. |
+| `getJsonRawBody()`       | Gets decoded JSON HTTP raw request body. <Since v="6.1" type="changed" /> The body can also be a number, a string or `null`. In 6.0, such a body caused a `TypeError`. <Since v="6.2" type="changed" /> An integer that is too large for PHP becomes a float. Before 6.2, it became text. |
 | `getRawBody()`           | Gets HTTP raw request body                                                     |
 
 ### i18n
