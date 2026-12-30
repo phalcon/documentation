@@ -15,6 +15,6 @@ test("the site has one set for each of v5 and v6, and no folder of their minors"
 test("CHANGELOG has the source of 5.x and of 6.x", () => {
   assert.deepEqual(CHANGELOG.map((source) => [source.major, source.repository, source.branch, source.file]), [
     ["5", "https://github.com/phalcon/cphalcon", "master", "CHANGELOG-5.0.md"],
-    ["6", "https://github.com/phalcon/phalcon", "v6.0.x", "CHANGELOG.md"],
+    ["6", "https://github.com/phalcon/phalcon", "v6.0.x", "CHANGELOG-6.0.md"],
   ]);
 });

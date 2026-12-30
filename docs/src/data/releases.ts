@@ -6,7 +6,7 @@
  *
  * The dates come from the changelogs, which is the source that the release
  * announcements use: `resources/changelogs/` and `CHANGELOG-5.0.md` of
- * `cphalcon`, and `CHANGELOG.md` of `phalcon` for the 6.0 previews. Do not
+ * `cphalcon`, and `CHANGELOG-6.0.md` of `phalcon` for the 6.0 previews. Do not
  * use the git tags. Some tags disagree with the changelog by a day, the tag
  * of 6.0.0alpha1 is on a commit from 2020, and 5.12.0 has no tag at all.
  *

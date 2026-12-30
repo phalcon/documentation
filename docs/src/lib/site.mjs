@@ -66,5 +66,5 @@ export const DEPRECATED = ["4.2", "3.4"];
  */
 export const CHANGELOG = [
   { major: "5", repository: "https://github.com/phalcon/cphalcon", branch: "master", file: "CHANGELOG-5.0.md" },
-  { major: "6", repository: "https://github.com/phalcon/phalcon", branch: "v6.0.x", file: "CHANGELOG.md" },
+  { major: "6", repository: "https://github.com/phalcon/phalcon", branch: "v6.0.x", file: "CHANGELOG-6.0.md" },
 ];
