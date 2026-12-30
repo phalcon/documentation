@@ -503,6 +503,17 @@ $rows = new Collection([
 print_r($rows->column('name')); // [0 => 'Alice', 1 => 'Bob']
 ```
 
+<Since v="5.26" type="changed" /> For an item that is a collection, for example a nested configuration object, `column()` returns the value of the key. The key comes before a method or a property with the same name. Before 5.26 (5.13 to 5.25), `column()` did not look for the key: it called the method with this name, or returned `null`.
+
+```php
+$users = new Collection([
+    'alice' => new Collection(['name' => 'Alice']),
+    'bob'   => new Collection(['name' => 'Bob']),
+]);
+
+print_r($users->column('name')); // ['alice' => 'Alice', 'bob' => 'Bob']
+```
+
 ## Filtering and Transforming
 
 <Since v="5.13" />
@@ -617,7 +628,7 @@ $byLength = $collection
 
 ### `where(string $propertyOrMethod, mixed $value)`
 
-Returns a new collection containing only the items whose `$propertyOrMethod` (resolved through the same logic as `column()`) is strictly equal (`===`) to `$value`.
+Returns a new collection containing only the items whose `$propertyOrMethod` (resolved through the same logic as `column()`) is strictly equal (`===`) to `$value`. <Since v="5.26" type="changed" /> This includes the keys of items that are collections. Before 5.26 (5.13 to 5.25), `where()` did not find these keys.
 
 ```php
 <?php

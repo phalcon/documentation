@@ -416,6 +416,30 @@ echo $collection->toJson(74 + JSON_PRETTY_PRINT);
 */
 ```
 
+## Collection Methods
+
+[Phalcon\Support\Registry][registry] inherits the methods `filter()`, `map()`, `sort()` and `where()` of [Phalcon\Support\Collection][support-collection]. Each method returns a new `Registry` and does not change the original object.
+
+```php
+<?php
+
+use Phalcon\Support\Registry;
+
+$registry = new Registry(
+    [
+        'products'  => 120,
+        'customers' => 45,
+        'invoices'  => 310,
+    ]
+);
+
+$large = $registry->filter(
+    fn ($value) => $value > 100
+);
+
+print_r($large->toArray()); // ['products' => 120, 'invoices' => 310]
+```
+
 [registry]: /6/api/phalcon_support/#supportregistry
 [rfc4327]: https://www.ietf.org/rfc/rfc4627.txt
 [support-collection]: /6/support-collection/
