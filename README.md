@@ -65,7 +65,7 @@ The `releases` page of every version reads `docs/src/data/releases.ts`, so one e
 
 ```bash
 grep -m1 '5\.21\.0' ../cphalcon/CHANGELOG-5.0.md    # 5.x
-grep -m1 '6\.1\.0'  ../phalcon/CHANGELOG.md         # 6.x
+grep -m1 '6\.1\.0'  ../phalcon/CHANGELOG-6.0.md     # 6.x
 ```
 
 For a new minor of v5 or v6, 5.26 or 6.2 for example:

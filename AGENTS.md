@@ -140,7 +140,7 @@ The site compiles MDX with `satteri` (through `@astrojs/mdx`), not with `@mdx-js
 
 ## The changelog pages
 
-`docs-kit changelog` writes `changelog.md` in `docs-5` and `docs-6` before each build. git ignores the two pages. The sources are in `CHANGELOG` in `docs/src/lib/site.mjs`: `CHANGELOG-5.0.md` of cphalcon (branch `master`, which has only released versions) for 5, and `CHANGELOG.md` of phalcon (branch `v6.0.x`) for 6. 4.2 and 3.4 have no changelog page.
+`docs-kit changelog` writes `changelog.md` in `docs-5` and `docs-6` before each build. git ignores the two pages. The sources are in `CHANGELOG` in `docs/src/lib/site.mjs`: `CHANGELOG-5.0.md` of cphalcon (branch `master`, which has only released versions) for 5, and `CHANGELOG-6.0.md` of phalcon (branch `v6.0.x`) for 6. 4.2 and 3.4 have no changelog page.
 
 - To change an entry, change the changelog of cphalcon or phalcon. The next deploy shows it: a push to `master`, a run by hand, or the run of each Monday.
 - A release that is not out is not shown: a release named `Unreleased`, or a heading with no date, for example `(2026-xx-xx)`.
