@@ -4,16 +4,9 @@ title: "Service Locator"
 
 ## Overview
 
-`Phalcon\Support\AbstractLocator` is an abstract base class for building service locators on top of a dependency injection container. A locator maps short names (for example `session`, `token`) to fully-qualified class names, validates that each class implements a required interface, and resolves shared instances from the container on demand.
+`Phalcon\Support\AbstractLocator` is an abstract base class for service locators. It maps short names (for example `session`, `token`) to fully-qualified class names, and validates that each class implements a required interface. It does not create objects and does not need a container.
 
 It backs the `Phalcon\Auth` locators - `Phalcon\Auth\Guard\GuardLocator`, `Phalcon\Auth\Adapter\AdapterLocator`, and `Phalcon\Auth\Access\AccessLocator` - and can be extended for any "named service" use case.
-
-The constructor accepts either container implementation:
-
-- `Phalcon\Contracts\Container\Service\Collection` - the modern `Phalcon\Container\Container`.
-- `Phalcon\Di\DiInterface` - the legacy `Phalcon\Di\Di`.
-
-Any other type throws a `TypeError`.
 
 ---
 
@@ -28,7 +21,6 @@ Extend `AbstractLocator` and implement the three abstract methods:
 ```php
 <?php
 
-use Phalcon\Container\Container;
 use Phalcon\Support\AbstractLocator;
 
 interface PaymentGateway
@@ -36,7 +28,7 @@ interface PaymentGateway
     public function charge(int $amountCents): bool;
 }
 
-final class PaymentGatewayLocator extends AbstractLocator
+class PaymentGatewayLocator extends AbstractLocator
 {
     protected function getServices(): array
     {
@@ -57,25 +49,43 @@ final class PaymentGatewayLocator extends AbstractLocator
     }
 }
 
-$container = new Container();
-$locator   = new PaymentGatewayLocator($container);
+$locator = new PaymentGatewayLocator();
 
-$gateway = $locator->newInstance('stripe');
+$className = $locator->getClass('stripe');     // 'StripeGateway'
 ```
 
 ---
 
-## Resolving Services
+## Creating Objects
 
-`newInstance()` resolves a shared instance from the container by looking up the class-string mapped to the given name. The service must be available in the container; otherwise the locator throws its configured exception class.
+`AbstractLocator` gives only the class name. If your locator must also give objects, add your own method. This locator gets them from a [container][container]:
 
 ```php
 <?php
 
-$gateway = $locator->newInstance('paypal');
+use Phalcon\Container\Container;
+
+final class PaymentGatewayInstanceLocator extends PaymentGatewayLocator
+{
+    public function __construct(
+        private Container $container,
+        array $services = []
+    ) {
+        parent::__construct($services);
+    }
+
+    public function getInstance(string $name): PaymentGateway
+    {
+        return $this->container->get($this->getClass($name));
+    }
+}
+
+$locator = new PaymentGatewayInstanceLocator(new Container());
+
+$gateway = $locator->getInstance('stripe');
 ```
 
-When the container is a `Phalcon\Di\DiInterface`, the instance is resolved with `getShared()`. When it is a `Phalcon\Container\Container`, it is resolved with `get()`.
+`Phalcon\Container\Container::get()` returns the same object at each call. If each call must give a new object, use `Phalcon\Container\Container::new()`, and give your method the name `newInstance()`. `Phalcon\Auth\Access\AccessLocator` does this, because an access gate keeps the action filters of one activation.
 
 ---
 
@@ -93,20 +103,16 @@ $locator->getClass('adyen');     // 'AdyenGateway'
 $locator->getAll();              // ['stripe' => ..., 'paypal' => ..., 'adyen' => ...]
 ```
 
-Extra mappings can also be supplied to the constructor as a second argument. They are registered on top of the defaults:
+Extra mappings can also be supplied to the constructor. They are registered on top of the defaults:
 
 ```php
 <?php
 
-$locator = new PaymentGatewayLocator(
-    $container,
-    ['adyen' => AdyenGateway::class]
-);
+$locator = new PaymentGatewayLocator(['adyen' => AdyenGateway::class]);
 ```
 
 | Method | Returns | Purpose |
 |---|---|---|
-| `newInstance(string $name)` | `object` | Resolve a shared instance from the container |
 | `register(string $name, string $definition)` | `static` | Add or override a `name => class-string` mapping |
 | `has(string $name)` | `bool` | Whether a name is registered |
 | `getClass(string $name)` | `string` | The class-string registered under a name |
@@ -116,7 +122,7 @@ $locator = new PaymentGatewayLocator(
 
 ## Errors
 
-`register()` rejects a class that does not implement `getInterfaceClass()`, throwing the locator's `getExceptionClass()`. `getClass()` and `newInstance()` throw the same exception class when the requested name is not registered, and `newInstance()` also throws when the resolved class is not available in the container.
+`register()` rejects a class that does not implement `getInterfaceClass()`, throwing the locator's `getExceptionClass()`. `getClass()` throws the same exception class when the requested name is not registered.
 
 [abstract-locator]: /7/api/phalcon_support/#supportabstractlocator
 [container]: /7/container/

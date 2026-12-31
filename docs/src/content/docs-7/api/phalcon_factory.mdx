@@ -107,3 +107,65 @@ Initialize services/add new services
     - **`Phalcon\Factory\Exception`**
 
 </ApiTree>
+
+
+## Factory\Traits\ConfigTrait
+
+<ApiBadge variant="trait">Trait</ApiBadge>
+<SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Factory/Traits/ConfigTrait.zep" />
+
+<ApiTree>
+
+- **`Phalcon\Factory\Traits\ConfigTrait`**
+
+</ApiTree>
+
+<ApiUses>`Phalcon\Config\ConfigInterface`</ApiUses>
+
+<ApiUsedBy>[`Phalcon\Annotations\AnnotationsFactory`](/7/api/phalcon_annotations/#annotationsannotationsfactory) · [`Phalcon\Auth\ManagerFactory`](/7/api/phalcon_auth/#authmanagerfactory) · [`Phalcon\Cache\CacheFactory`](/7/api/phalcon_cache/#cachecachefactory) · [`Phalcon\Db\Adapter\PdoFactory`](/7/api/phalcon_db/#dbadapterpdofactory) · [`Phalcon\Image\ImageFactory`](/7/api/phalcon_image/#imageimagefactory) · [`Phalcon\Logger\LoggerFactory`](/7/api/phalcon_logger/#loggerloggerfactory) · [`Phalcon\Mvc\Router\RouterFactory`](/7/api/phalcon_mvc/#mvcrouterrouterfactory) · [`Phalcon\Paginator\PaginatorFactory`](/7/api/phalcon_paginator/#paginatorpaginatorfactory) · [`Phalcon\Queue\QueueFactory`](/7/api/phalcon_queue/#queuequeuefactory) · [`Phalcon\Translate\TranslateFactory`](/7/api/phalcon_translate/#translatetranslatefactory)</ApiUsedBy>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#factorytraitsconfigtrait-checkconfig" visibility="protected" name="checkConfig" returnType="array" params={[{"type":"mixed","name":"config","default":null}]}>
+</ApiItem>
+<ApiItem href="#factorytraitsconfigtrait-checkconfigelement" visibility="protected" name="checkConfigElement" returnType="array" params={[{"type":"array","name":"config","default":null},{"type":"string","name":"element","default":null}]}>
+Checks if the config has a specific element
+</ApiItem>
+<ApiItem href="#factorytraitsconfigtrait-getnameandoptions" visibility="protected" name="getNameAndOptions" returnType="array" params={[{"type":"mixed","name":"config","default":null},{"type":"string","name":"element","default":"\"adapter\""}]}>
+Returns the name and the options from the factory configuration. The
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Protected" count="3" />
+
+<h4 id="factorytraitsconfigtrait-checkconfig"><code>checkConfig()</code></h4>
+
+```php
+protected function checkConfig( mixed $config ): array;
+```
+
+<h4 id="factorytraitsconfigtrait-checkconfigelement"><code>checkConfigElement()</code></h4>
+
+```php
+protected function checkConfigElement(
+    array $config,
+    string $element
+): array;
+```
+
+Checks if the config has a specific element
+
+<h4 id="factorytraitsconfigtrait-getnameandoptions"><code>getNameAndOptions()</code></h4>
+
+```php
+protected function getNameAndOptions(
+    mixed $config,
+    string $element = "adapter"
+): array;
+```
+
+Returns the name and the options from the factory configuration. The
+options are optional, but they must be an array.

@@ -212,11 +212,13 @@ class builder).
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Auth\Exception` · `Phalcon\Auth\Internal\ContainerResolver` · `Phalcon\Contracts\Auth\Access\Access` · `Phalcon\Support\AbstractLocator`</ApiUses>
+<ApiUses>`Phalcon\Auth\Exception` · `Phalcon\Auth\Internal\ContainerResolver` · `Phalcon\Contracts\Auth\Access\Access` · `Phalcon\Contracts\Container\Service\Collection` · `Phalcon\Di\DiInterface` · `Phalcon\Support\AbstractLocator`</ApiUses>
 
 ### Method Summary
 
 <ApiList>
+<ApiItem href="#authaccessaccesslocator-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"Collection|DiInterface","name":"container","default":null},{"type":"array","name":"services","default":"[]"}]}>
+</ApiItem>
 <ApiItem href="#authaccessaccesslocator-newinstance" visibility="public" name="newInstance" returnType="object" params={[{"type":"string","name":"name","default":null}]}>
 Resolve a fresh gate instance from the container.
 </ApiItem>
@@ -228,9 +230,25 @@ Resolve a fresh gate instance from the container.
 </ApiItem>
 </ApiList>
 
+### Properties
+
+<ApiList>
+<ApiItem kind="property" visibility="protected" name="container" type="mixed" default="">
+</ApiItem>
+</ApiList>
+
 ### Methods
 
-<ApiGroup label="Public" count="1" />
+<ApiGroup label="Public" count="2" />
+
+<h4 id="authaccessaccesslocator-__construct"><code>__construct()</code></h4>
+
+```php
+public function __construct(
+    Collection|DiInterface $container,
+    array $services = []
+);
+```
 
 <h4 id="authaccessaccesslocator-newinstance"><code>newInstance()</code></h4>
 
@@ -655,10 +673,8 @@ match the string input that arrives from an HTTP request.
 <ApiBadge variant="class">Class</ApiBadge>
 <SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Auth/Adapter/AdapterLocator.zep" />
 
-Service locator for Phalcon\Auth adapters. Utilizes the container to
-obtain the service. For the Phalcon\Container\Container one can use
-autowiring. For the Phalcon\Di\Di, one needs to register the gates in it
-to be used here.
+Service locator for Phalcon\Auth adapters. It gives the class name of an
+adapter; Phalcon\Auth\ManagerFactory creates the object with its options.
 
 @extends AbstractLocator&lt;Adapter>
 
@@ -2357,9 +2373,8 @@ public function getStorageKey(): string;
 <ApiBadge variant="class">Class</ApiBadge>
 <SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Auth/Guard/GuardLocator.zep" />
 
-Service locator for Phalcon\Auth guards. Utilizes the container to obtain
-the service. For Phalcon\Container\Container one can use autowiring; for
-Phalcon\Di\Di, register the guards in it before resolution.
+Service locator for Phalcon\Auth guards. It gives the class name of a
+guard; Phalcon\Auth\ManagerFactory creates the object with its options.
 
 @extends AbstractLocator&lt;Guard>
 
@@ -3045,7 +3060,7 @@ relevant capability interface (GuardStateful, BasicAuth, etc.).
 ### Method Summary
 
 <ApiList>
-<ApiItem href="#authmanager-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"AccessLocator","name":"accessFactory","default":null}]}>
+<ApiItem href="#authmanager-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"AccessLocator","name":"accessLocator","default":null}]}>
 </ApiItem>
 <ApiItem href="#authmanager-access" visibility="public" name="access" returnType="self" params={[{"type":"string","name":"accessName","default":null}]}>
 </ApiItem>
@@ -3088,7 +3103,7 @@ relevant capability interface (GuardStateful, BasicAuth, etc.).
 ### Properties
 
 <ApiList>
-<ApiItem kind="property" visibility="protected" name="accessFactory" type="AccessLocator" default="">
+<ApiItem kind="property" visibility="protected" name="accessLocator" type="AccessLocator" default="">
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="activeAccess" type="Access|null" default="null">
 </ApiItem>
@@ -3105,7 +3120,7 @@ relevant capability interface (GuardStateful, BasicAuth, etc.).
 <h4 id="authmanager-__construct"><code>__construct()</code></h4>
 
 ```php
-public function __construct( AccessLocator $accessFactory );
+public function __construct( AccessLocator $accessLocator );
 ```
 
 <h4 id="authmanager-access"><code>access()</code></h4>
@@ -3274,7 +3289,7 @@ not separately constructed copies.
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Auth\Access\AccessLocator` · `Phalcon\Auth\Adapter\AdapterLocator` · `Phalcon\Auth\Exceptions\UnknownAdapter` · `Phalcon\Auth\Exceptions\UnknownGuard` · `Phalcon\Auth\Guard\GuardLocator` · `Phalcon\Auth\Internal\Options` · `Phalcon\Config\ConfigInterface` · `Phalcon\Contracts\Auth\Access\Access` · `Phalcon\Contracts\Auth\Adapter\Adapter` · `Phalcon\Contracts\Auth\AuthTypes` · `Phalcon\Contracts\Auth\Guard\Guard` · `Phalcon\Contracts\Container\Service\Collection` · `Phalcon\Di\DiInterface` · `Phalcon\Encryption\Security` · `Phalcon\Traits\Factory\ConfigTrait` · `Throwable`</ApiUses>
+<ApiUses>`Phalcon\Auth\Access\AccessLocator` · `Phalcon\Auth\Adapter\AdapterLocator` · `Phalcon\Auth\Exceptions\UnknownAdapter` · `Phalcon\Auth\Exceptions\UnknownGuard` · `Phalcon\Auth\Guard\GuardLocator` · `Phalcon\Auth\Internal\Options` · `Phalcon\Config\ConfigInterface` · `Phalcon\Contracts\Auth\Access\Access` · `Phalcon\Contracts\Auth\Adapter\Adapter` · `Phalcon\Contracts\Auth\AuthTypes` · `Phalcon\Contracts\Auth\Guard\Guard` · `Phalcon\Contracts\Container\Service\Collection` · `Phalcon\Di\DiInterface` · `Phalcon\Encryption\Security` · `Phalcon\Factory\Traits\ConfigTrait` · `Throwable`</ApiUses>
 
 ### Method Summary
 

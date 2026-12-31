@@ -8,7 +8,7 @@ The `Phalcon\Traits` namespace is a collection of small, focused traits used thr
 
 Consolidating shared behavior in traits keeps the implementation in one place: a fix or improvement to a trait is immediately picked up by every class that uses it.
 
-The traits follow the layout of the components they support, so a trait lives under a namespace that mirrors its area of responsibility. For instance, array helper traits live under `Phalcon\Traits\Support\Helper\Arr`, while wrappers for native PHP functions live under `Phalcon\Traits\Php`.
+The traits follow the layout of the components they support, so a trait lives under a namespace that mirrors its area of responsibility. For instance, array helper traits live under `Phalcon\Traits\Support\Helper\Arr`, while wrappers for native PHP functions live under `Phalcon\Traits\Php`. One trait of this page is in a different namespace: `Phalcon\Factory\Traits\ConfigTrait`, which only factories use.
 
 :::info[NOTE]
 Trait methods are declared `protected`. Once a class does `use SomeTrait;`, the methods become part of that class and are called from inside it with `$this->methodName()`. They are primarily used internally by Phalcon, but are equally available to your own classes.
@@ -18,7 +18,7 @@ Trait methods are declared `protected`. Once a class does `use SomeTrait;`, the 
 
 | Group | Trait                                        | Description                                                             |
 |-------|----------------------------------------------|-------------------------------------------------------------------------|
-| Factory | `Phalcon\Traits\Factory\ConfigTrait` | Read and check the configuration of a factory (`adapter` or a different name, and `options`). |
+| Factory | `Phalcon\Factory\Traits\ConfigTrait` | Read and check the configuration of a factory (`adapter` or a different name, and `options`). |
 | APCu  | `Phalcon\Traits\Php\ApcuTrait`               | Overridable wrappers around PHP's APCu functions (`apcu_fetch`, `apcu_store`, `apcu_delete`, ...). |
 | Array | `Phalcon\Traits\Support\Helper\Arr\GetTrait` | Read an array element by key with a default value and an optional cast. |
 | Array | `Phalcon\Traits\Support\Helper\Arr\FilterTrait` | Filter a collection with `array_filter()` using an optional callable. |
@@ -50,7 +50,7 @@ Trait methods are declared `protected`. Once a class does `use SomeTrait;`, the 
 
 ### `ConfigTrait`
 
-`Phalcon\Traits\Factory\ConfigTrait`
+`Phalcon\Factory\Traits\ConfigTrait`
 
 Reads the configuration of a factory. The `load()` methods of the Phalcon factories use it. The class that uses the trait must have the method `getExceptionClass()`, which returns the name of the exception class. The trait throws this exception.
 
@@ -82,7 +82,7 @@ Returns an array with two items: the value of the element, and the array of the 
 ```php
 <?php
 
-use Phalcon\Traits\Factory\ConfigTrait;
+use Phalcon\Factory\Traits\ConfigTrait;
 
 class ReportFactory
 {

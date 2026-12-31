@@ -4180,7 +4180,7 @@ Check if upload is valid
 Check if uploaded file is larger than PHP allowed size
 </ApiItem>
 <ApiItem href="#filtervalidationvalidatorfileabstractfile-getfilesizeinbytes" visibility="public" name="getFileSizeInBytes" returnType="float" params={[{"type":"string","name":"size","default":null}]}>
-Convert a string like "2.5MB" in bytes
+Convert a string like "2.5MB" in bytes. The unit is case-insensitive.
 </ApiItem>
 <ApiItem href="#filtervalidationvalidatorfileabstractfile-getmessagefileempty" visibility="public" name="getMessageFileEmpty" returnType="string" params={[]}>
 Empty is empty
@@ -4285,7 +4285,7 @@ Check if uploaded file is larger than PHP allowed size
 public function getFileSizeInBytes( string $size ): float;
 ```
 
-Convert a string like "2.5MB" in bytes
+Convert a string like "2.5MB" in bytes. The unit is case-insensitive.
 
 <h4 id="filtervalidationvalidatorfileabstractfile-getmessagefileempty"><code>getMessageFileEmpty()</code></h4>
 

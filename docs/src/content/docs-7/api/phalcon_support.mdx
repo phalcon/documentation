@@ -14,8 +14,9 @@ All classes are prefixed with `Phalcon`
 
 Abstract base class for service locators.
 
-Provides a unified way to register, validate, and resolve services
-from a DI container, with support for both legacy Di and new Container.
+Keeps a map of names and class names, and validates each class name. It does
+not create objects: a locator that does, adds its own method for that. See
+`Auth\Access\AccessLocator`.
 
 @template T of object
 
@@ -28,12 +29,12 @@ from a DI container, with support for both legacy Di and new Container.
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Contracts\Container\Service\Collection` · `Phalcon\Di\DiInterface` · `Throwable`</ApiUses>
+<ApiUses>`Throwable`</ApiUses>
 
 ### Method Summary
 
 <ApiList>
-<ApiItem href="#supportabstractlocator-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"mixed","name":"container","default":null},{"type":"array","name":"services","default":"[]"}]}>
+<ApiItem href="#supportabstractlocator-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"array","name":"services","default":"[]"}]}>
 </ApiItem>
 <ApiItem href="#supportabstractlocator-getall" visibility="public" name="getAll" returnType="array" params={[]}>
 Returns the full registered service map (defaults plus any added via
@@ -43,9 +44,6 @@ Returns the class-string registered under the given name.
 </ApiItem>
 <ApiItem href="#supportabstractlocator-has" visibility="public" name="has" returnType="bool" params={[{"type":"string","name":"name","default":null}]}>
 Whether a service with the given name is registered.
-</ApiItem>
-<ApiItem href="#supportabstractlocator-newinstance" visibility="public" name="newInstance" returnType="object" params={[{"type":"string","name":"name","default":null}]}>
-Retrieve a service instance from the container.
 </ApiItem>
 <ApiItem href="#supportabstractlocator-register" visibility="public" name="register" returnType="static" params={[{"type":"string","name":"name","default":null},{"type":"string","name":"definition","default":null}]}>
 Register a service or override an existing one.
@@ -67,23 +65,18 @@ Get the default services for this locator.
 ### Properties
 
 <ApiList>
-<ApiItem kind="property" visibility="protected" name="container" type="Collection|DiInterface" default="">
-</ApiItem>
 <ApiItem kind="property" visibility="protected" name="services" type="array" default="[]">
 </ApiItem>
 </ApiList>
 
 ### Methods
 
-<ApiGroup label="Public" count="6" />
+<ApiGroup label="Public" count="5" />
 
 <h4 id="supportabstractlocator-__construct"><code>__construct()</code></h4>
 
 ```php
-public function __construct(
-    mixed $container,
-    array $services = []
-);
+public function __construct( array $services = [] );
 ```
 
 <h4 id="supportabstractlocator-getall"><code>getAll()</code></h4>
@@ -110,20 +103,6 @@ public function has( string $name ): bool;
 ```
 
 Whether a service with the given name is registered.
-
-<h4 id="supportabstractlocator-newinstance"><code>newInstance()</code></h4>
-
-```php
-public function newInstance( string $name ): object;
-```
-
-Retrieve a service instance from the container.
-
-On the `DiInterface` path this returns the container's **shared**
-instance (`getShared()`) - despite the name, it is not a fresh build.
-Locators whose services carry per-activation state should override this
-method to resolve a fresh instance; see `Auth\Access\AccessLocator`, which uses
-`ContainerResolver::resolveFresh` for exactly that reason.
 
 <h4 id="supportabstractlocator-register"><code>register()</code></h4>
 

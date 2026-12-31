@@ -190,6 +190,36 @@ Rector writes the class `Phalcon\Html\TagLocator` in your class. Change it to th
 
 ### Auth
 
+#### Adapter and Guard Locators
+
+`Phalcon\Auth\Adapter\AdapterLocator` and `Phalcon\Auth\Guard\GuardLocator` do not accept a container, and do not have the method `newInstance()`. They give only the class name:
+
+```php
+<?php
+
+// v5
+use Phalcon\Auth\Adapter\AdapterLocator;
+
+$locator = new AdapterLocator($container, ['ldap' => LdapAdapter::class]);
+$adapter = $locator->newInstance('ldap');
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Auth\Adapter\AdapterLocator;
+
+$locator = new AdapterLocator(['ldap' => LdapAdapter::class]);
+$adapter = $locator->getClass('ldap')::fromOptions($security, $options);
+```
+
+`Phalcon\Auth\ManagerFactory` creates the adapters and the guards in this way. `Phalcon\Auth\Access\AccessLocator` does not change: it accepts the container, and its method `newInstance()` returns a new object. Rector does not make these changes.
+
+#### Manager
+
+The parameter `$accessFactory` of the constructor of `Phalcon\Auth\Manager` and the protected property with the same name are renamed to `$accessLocator`. Change the name if your code uses the named argument, or if your class extends the manager and uses the property. Rector does not make this change.
+
 #### Session Guard
 
 `Phalcon\Auth\Guard\Session::fromOptions()` looks for a clock in the container. If your container has a service with the ID `Phalcon\Contracts\Time\Clock\Clock`, the guard uses this clock for the expiration time of the remember-me cookie. If it does not, the guard uses a system clock in UTC, the same as in v5. See [Session Guard][auth-session-guard].
@@ -203,7 +233,7 @@ Rector writes the class `Phalcon\Html\TagLocator` in your class. Change it to th
 | v5                                             | v7                                                                                |
 |------------------------------------------------|-----------------------------------------------------------------------------------|
 | `getExceptionClass()` is optional              | The method is abstract: add it to your class                                      |
-| `checkConfig()` and `checkConfigElement()`     | Add `use ConfigTrait;` (`Phalcon\Traits\Factory\ConfigTrait`) to your class       |
+| `checkConfig()` and `checkConfigElement()`     | Add `use ConfigTrait;` (`Phalcon\Factory\Traits\ConfigTrait`) to your class       |
 | `throw $this->getException($message)`          | `throw new` with your exception class                                             |
 | The property `$services`                       | Use `getServices()`                                                               |
 
@@ -249,7 +279,7 @@ class ReportFactory extends AbstractFactory
 
 // v7
 use Phalcon\Factory\AbstractFactory;
-use Phalcon\Traits\Factory\ConfigTrait;
+use Phalcon\Factory\Traits\ConfigTrait;
 
 class ReportFactory extends AbstractFactory
 {
@@ -298,6 +328,10 @@ See [ConfigTrait][config-trait] for the methods of the trait. Rector does not ma
 - If your class uses `FactoryTrait`, extend `Phalcon\Factory\AbstractFactory`.
 
 Rector does not make these changes.
+
+#### `ConfigTrait`
+
+`Phalcon\Traits\Factory\ConfigTrait` is moved to `Phalcon\Factory\Traits\ConfigTrait`. In v6, the name is `Phalcon\Support\Traits\ConfigTrait`. If your class uses the trait, change the name. Rector does not make this change.
 
 #### The `options` of a Configuration
 
@@ -399,6 +433,55 @@ public function get(string $routePattern, $handler, ?string $name = null): Colle
 The message of `Phalcon\Mvc\Router\Exceptions\InvalidRouterFactoryConfig` is `Config must be array or Phalcon\Config\Config object`. If your code compares the message, change the text. If your code creates this exception, give the message to the constructor.
 
 ### Support
+
+#### `AbstractLocator`
+
+`Phalcon\Support\AbstractLocator` does not have a container and the method `newInstance()`. If your locator creates objects, keep the container in your class and add your own method:
+
+```php
+<?php
+
+// v5
+use Phalcon\Support\AbstractLocator;
+
+class GatewayLocator extends AbstractLocator
+{
+    // getServices(), getInterfaceClass(), getExceptionClass()
+}
+
+$locator = new GatewayLocator($container);
+$gateway = $locator->newInstance('stripe');
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Container\Container;
+use Phalcon\Support\AbstractLocator;
+
+class GatewayLocator extends AbstractLocator
+{
+    public function __construct(
+        private Container $container,
+        array $services = []
+    ) {
+        parent::__construct($services);
+    }
+
+    public function getInstance(string $name): object
+    {
+        return $this->container->get($this->getClass($name));
+    }
+
+    // getServices(), getInterfaceClass(), getExceptionClass()
+}
+
+$locator = new GatewayLocator($container);
+$gateway = $locator->getInstance('stripe');
+```
+
+If you use `Phalcon\Di\Di`, call `getShared()` and not `get()`. Rector does not make this change. See [Service Locator][support-locator].
 
 #### `HelperFactory` Is `HelperLocator`
 
@@ -530,6 +613,7 @@ Phalcon v7 reads the `phalcon.*` settings from the INI configuration of PHP. `Ph
 [phalcon-rector]: https://github.com/phalcon/rector
 [rector]: https://getrector.com
 [support-helper]: /7/support-helper/
+[support-locator]: /7/support-locator/
 [support-settings]: /7/support-settings/
-[tag-locator]: /7/html-tagfactory/
+[tag-locator]: /7/html-taglocator/
 [time-clock]: /7/time-clock/
