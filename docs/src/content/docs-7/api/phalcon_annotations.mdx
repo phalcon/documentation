@@ -736,7 +736,7 @@ Factory to create annotations components
 <ApiItem href="#annotationsannotationsfactory-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"array","name":"services","default":"[]"}]}>
 AdapterFactory constructor.
 </ApiItem>
-<ApiItem href="#annotationsannotationsfactory-load" visibility="public" name="load" returnType="mixed" params={[{"type":"mixed","name":"config","default":null}]}>
+<ApiItem href="#annotationsannotationsfactory-load" visibility="public" name="load" returnType="AdapterInterface" params={[{"type":"mixed","name":"config","default":null}]}>
 Factory to create an instance from a Config object
 </ApiItem>
 <ApiItem href="#annotationsannotationsfactory-newinstance" visibility="public" name="newInstance" returnType="AdapterInterface" params={[{"type":"string","name":"name","default":null},{"type":"array","name":"options","default":"[]"}]}>
@@ -764,7 +764,7 @@ AdapterFactory constructor.
 <h4 id="annotationsannotationsfactory-load"><code>load()</code></h4>
 
 ```php
-public function load( mixed $config ): mixed;
+public function load( mixed $config ): AdapterInterface;
 ```
 
 Factory to create an instance from a Config object

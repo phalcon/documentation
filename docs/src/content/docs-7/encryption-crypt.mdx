@@ -468,12 +468,11 @@ The [Phalcon\Encryption\Crypt\PadFactory][pad-factory] is an object that instant
 | `iso10126` | `Phalcon\Encryption\Crypt\Padding\Iso10126` |
 | `isoiek`   | `Phalcon\Encryption\Crypt\Padding\IsoIek`   |
 | `noop`     | `Phalcon\Encryption\Crypt\Padding\Noop`     |
-| `pjcs7`    | `Phalcon\Encryption\Crypt\Padding\Pkcs7`    |
-| `pkcs7` | `Phalcon\Encryption\Crypt\Padding\Pkcs7` |
+| `pkcs7`    | `Phalcon\Encryption\Crypt\Padding\Pkcs7`    |
 | `space`    | `Phalcon\Encryption\Crypt\Padding\Space`    |
 | `zero`     | `Phalcon\Encryption\Crypt\Padding\Zero`     |
 
-`pkcs7` is the correctly-spelled alias of the original `pjcs7` service; both resolve to `Phalcon\Encryption\Crypt\Padding\Pkcs7`. The `padNumberToService()` method maps a `Crypt::PADDING_*` constant to its service name. It throws `Phalcon\Encryption\Crypt\Exception\Exception` when given a constant it does not recognize.
+The `padNumberToService()` method maps a `Crypt::PADDING_*` constant to its service name. It throws `Phalcon\Encryption\Crypt\Exception\Exception` when given a constant it does not recognize.
 
 [Phalcon\Encryption\Crypt\Padding\PadInterface][pad-interface] is also available, should you need to create your own padding strategy. Note that you will need to register the new padding class in the [Phalcon\Encryption\Crypt\PadFactory][pad-factory] and inject it into the constructor of the [Phalcon\Encryption\Crypt][crypt] component.
 

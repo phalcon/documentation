@@ -134,6 +134,45 @@ $collection->each('nope');
 
 Rector does not change this.
 
+### Annotations
+
+#### Annotations Factory
+
+`Phalcon\Annotations\AnnotationsFactory::load()` has the return type `Phalcon\Annotations\Adapter\AdapterInterface`. If your class extends the factory and replaces the method, add the return type. Without it, PHP stops with a fatal error when it loads your class.
+
+```php
+<?php
+
+// v5
+use Phalcon\Annotations\AnnotationsFactory;
+
+class AppAnnotationsFactory extends AnnotationsFactory
+{
+    public function load($config)
+    {
+        return parent::load($config);
+    }
+}
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Annotations\Adapter\AdapterInterface;
+use Phalcon\Annotations\AnnotationsFactory;
+
+class AppAnnotationsFactory extends AnnotationsFactory
+{
+    public function load($config): AdapterInterface
+    {
+        return parent::load($config);
+    }
+}
+```
+
+Rector makes this change.
+
 ### Assets and Forms
 
 #### Tag Locator
@@ -223,6 +262,32 @@ The parameter `$accessFactory` of the constructor of `Phalcon\Auth\Manager` and 
 #### Session Guard
 
 `Phalcon\Auth\Guard\Session::fromOptions()` looks for a clock in the container. If your container has a service with the ID `Phalcon\Contracts\Time\Clock\Clock`, the guard uses this clock for the expiration time of the remember-me cookie. If it does not, the guard uses a system clock in UTC, the same as in v5. See [Session Guard][auth-session-guard].
+
+### Encryption
+
+#### Padding Names
+
+`Phalcon\Encryption\Crypt\PadFactory` does not have the incorrect name `pjcs7`. Use `pkcs7`:
+
+```php
+<?php
+
+use Phalcon\Encryption\Crypt\PadFactory;
+
+$factory = new PadFactory();
+
+// v5
+$padding = $factory->newInstance('pjcs7');
+
+// v7
+$padding = $factory->newInstance('pkcs7');
+```
+
+:::warning[WARNING]
+If you give your own class for this padding to the constructor of the factory, change the key also: `new PadFactory(['pkcs7' => AppPadding::class])`. With the old key there is no error, but `Phalcon\Encryption\Crypt` uses its own class and not yours.
+:::
+
+Rector does not make this change. See [PadFactory][pad-factory].
 
 ### Factory
 
@@ -331,7 +396,7 @@ Rector does not make these changes.
 
 #### `ConfigTrait`
 
-`Phalcon\Traits\Factory\ConfigTrait` is moved to `Phalcon\Factory\Traits\ConfigTrait`. In v6, the name is `Phalcon\Support\Traits\ConfigTrait`. If your class uses the trait, change the name. Rector does not make this change.
+`Phalcon\Traits\Factory\ConfigTrait` is moved to `Phalcon\Factory\Traits\ConfigTrait`. In v6, the name is `Phalcon\Support\Traits\ConfigTrait`. Rector makes this change.
 
 #### The `options` of a Configuration
 
@@ -610,6 +675,7 @@ Phalcon v7 reads the `phalcon.*` settings from the INI configuration of PHP. `Ph
 [config-trait]: /7/traits/#configtrait
 [installation]: /7/installation/
 [logger-clock]: /7/logger/#clock
+[pad-factory]: /7/encryption-crypt/#padfactory
 [phalcon-rector]: https://github.com/phalcon/rector
 [rector]: https://getrector.com
 [support-helper]: /7/support-helper/
