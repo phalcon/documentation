@@ -1,0 +1,535 @@
+---
+title: "Upgrade Guide"
+---
+
+# Upgrading to V7
+
+So you have decided to upgrade to v7! **Congratulations**!!
+
+Phalcon v7 is a PHP extension that is written in C, the same as Phalcon v5. This guide shows the changes that can affect your application. [Rector][rector] can make many of these changes for you. See [Upgrade With Rector](#upgrade-with-rector).
+
+:::info[NOTE]
+If your application does not use the latest release of v5, first upgrade it to that release with the upgrade guide of v5. If your application uses v6, read also [Upgrading from v6 to v7](#upgrading-from-v6-to-v7).
+:::
+
+## Requirements
+
+### PHP 8.3
+
+Phalcon v7 supports only PHP 8.3 and above. PHP 8.1 and PHP 8.2 are not supported.
+
+Phalcon v5 also supports PHP 8.3. Thus, you can upgrade in two steps: first PHP, and then Phalcon.
+
+## Upgrade With Rector
+
+[phalcon/rector][phalcon-rector] is a Composer package with [Rector][rector] rules for Phalcon. The rules change the names of the classes and the methods in your PHP code.
+
+:::warning[WARNING]
+Run Rector before you install Phalcon v7. Rector reads the classes of the old version to find the code that it must change. If Rector does not know these classes, it ignores some rules and gives no message.
+:::
+
+**1. Install the package**
+
+```bash
+composer require --dev phalcon/rector
+```
+
+**2. Make sure that Rector knows Phalcon v5**
+
+Run `php --ri phalcon`. If PHP does not show the extension, load it in an INI file of PHP. The option `php -d extension=phalcon.so` is not sufficient, because Rector starts more PHP processes and they do not get the option.
+
+If you cannot load the extension, install the stubs with `composer require --dev phalcon/ide-stubs:^5.0`, and add this line to the configuration of the next step:
+
+```php
+->withAutoloadPaths([__DIR__ . '/vendor/phalcon/ide-stubs/src'])
+```
+
+**3. Write the configuration**
+
+Create `rector.php` in the root folder of your project. Change the paths to yours:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Phalcon\Rector\Set\PhalconSetList;
+use Rector\Config\RectorConfig;
+
+return RectorConfig::configure()
+    ->withPaths([__DIR__ . '/app', __DIR__ . '/tests'])
+    ->withImportNames()
+    ->withSets([PhalconSetList::V5_TO_V7]);
+```
+
+To upgrade from v6, use `PhalconSetList::V6_TO_V7`.
+
+**4. Change the code**
+
+Commit your project first, so that you can go back. Then look at the changes, and make them:
+
+```bash
+vendor/bin/rector process --dry-run
+vendor/bin/rector process
+```
+
+The changed code uses classes of v7. Thus, the project does not run until you install Phalcon v7.
+
+**5. Make the other changes**
+
+Rector does not change:
+
+- Class names in strings, for example `$container->get('Phalcon\Time\Clock\ClockInterface')`. Search your project for the old names.
+- Method calls on an object without a known type, for example `$this->tag->newInstance('a')` in a controller.
+- Volt templates, `composer.json` and the settings of PHP.
+- Behavior that is different in v7.
+
+The sections below say what Rector does for each change.
+
+## Installation
+
+Phalcon v5 and Phalcon v7 have the same extension name and the same file name (`phalcon.so`). Remove v5 before you install v7:
+
+| Phalcon v5 comes from           | How to remove it                                                         |
+|---------------------------------|--------------------------------------------------------------------------|
+| PIE                             | `pie uninstall phalcon/cphalcon`                                         |
+| PECL                            | `sudo pecl uninstall phalcon`                                            |
+| A package of the Linux system   | Find the package with `dpkg -l` or `rpm -qa`, and remove it              |
+| Homebrew or MacPorts            | `brew uninstall phalcon` or `sudo port uninstall` with the port name     |
+| The sources                     | Delete `phalcon.so` from the folder that `php -r 'echo ini_get("extension_dir");'` shows |
+
+Then install Phalcon v7 with PIE:
+
+```bash
+pie install phalcon/cphalcon:^7.0
+```
+
+For the other methods, see [Installation][installation]. PIE enables the extension. If you compile the sources, make sure that an INI file has the line `extension=phalcon.so`.
+
+Restart PHP-FPM or your web server. Then make sure that PHP loads the new version:
+
+```bash
+php --ri phalcon
+```
+
+If your `composer.json` requires `ext-phalcon`, change the version to `^7.0`.
+
+- - -
+
+## Upgrading from v5 to v7
+
+### Callable Parameters
+
+A parameter with the type `callable` throws `TypeError` immediately when the value cannot be called. In v5, the error came only when Phalcon called the value. For example, this call throws `TypeError` in v7, although the collection is empty:
+
+```php
+<?php
+
+use Phalcon\Support\Collection;
+
+$collection = new Collection();
+
+$collection->each('nope');
+```
+
+Rector does not change this.
+
+### Assets and Forms
+
+#### Tag Locator
+
+`Phalcon\Assets\Manager`, `Phalcon\Forms\Form` and `Phalcon\Forms\Element\AbstractElement` accept the contract `Phalcon\Contracts\Html\TagLocator`. In v5, they accept the class `Phalcon\Html\TagFactory`. The method names `getTagFactory()` and `setTagFactory()` do not change.
+
+If your class extends one of these classes and has the old type in a method or a property, use the contract:
+
+```php
+<?php
+
+// v5
+use Phalcon\Forms\Form;
+use Phalcon\Html\TagFactory;
+
+class InvoiceForm extends Form
+{
+    public function setTagFactory(TagFactory $tagFactory): static
+    {
+        return parent::setTagFactory($tagFactory);
+    }
+}
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Contracts\Html\TagLocator;
+use Phalcon\Forms\Form;
+
+class InvoiceForm extends Form
+{
+    public function setTagFactory(TagLocator $tagFactory): static
+    {
+        return parent::setTagFactory($tagFactory);
+    }
+}
+```
+
+The contract has only the methods `getInstance()` and `has()`. Thus, get the helper with `getInstance()`:
+
+```php
+<?php
+
+// v5
+echo $this->tagFactory->label($name);
+
+// v7
+echo $this->tagFactory->getInstance('label')($name);
+```
+
+Rector writes the class `Phalcon\Html\TagLocator` in your class. Change it to the contract, or PHP stops with a fatal error when it loads your class.
+
+### Auth
+
+#### Session Guard
+
+`Phalcon\Auth\Guard\Session::fromOptions()` looks for a clock in the container. If your container has a service with the ID `Phalcon\Contracts\Time\Clock\Clock`, the guard uses this clock for the expiration time of the remember-me cookie. If it does not, the guard uses a system clock in UTC, the same as in v5. See [Session Guard][auth-session-guard].
+
+### Factory
+
+#### `AbstractFactory`
+
+`Phalcon\Factory\AbstractFactory` has only the list of the services. The table shows what to do if your class extends it:
+
+| v5                                             | v7                                                                                |
+|------------------------------------------------|-----------------------------------------------------------------------------------|
+| `getExceptionClass()` is optional              | The method is abstract: add it to your class                                      |
+| `checkConfig()` and `checkConfigElement()`     | Add `use ConfigTrait;` (`Phalcon\Traits\Factory\ConfigTrait`) to your class       |
+| `throw $this->getException($message)`          | `throw new` with your exception class                                             |
+| The property `$services`                       | Use `getServices()`                                                               |
+
+```php
+<?php
+
+// v5
+use Phalcon\Factory\AbstractFactory;
+
+class ReportFactory extends AbstractFactory
+{
+    public function __construct(array $services = [])
+    {
+        $this->init($services);
+    }
+
+    public function load($config): object
+    {
+        $config = $this->checkConfig($config);
+        $config = $this->checkConfigElement($config, 'adapter');
+
+        return $this->newInstance($config['adapter'], $config['options'] ?? []);
+    }
+
+    public function newInstance(string $name, array $options = []): object
+    {
+        $class = $this->getService($name);
+
+        return new $class($options);
+    }
+
+    protected function getServices(): array
+    {
+        return [
+            'invoices' => InvoicesReport::class,
+        ];
+    }
+}
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Factory\AbstractFactory;
+use Phalcon\Traits\Factory\ConfigTrait;
+
+class ReportFactory extends AbstractFactory
+{
+    use ConfigTrait;
+
+    public function __construct(array $services = [])
+    {
+        $this->init($services);
+    }
+
+    public function load(mixed $config): object
+    {
+        [$name, $options] = $this->getNameAndOptions($config);
+
+        return $this->newInstance($name, $options);
+    }
+
+    public function newInstance(string $name, array $options = []): object
+    {
+        $class = $this->getService($name);
+
+        return new $class($options);
+    }
+
+    protected function getExceptionClass(): string
+    {
+        return InvalidArgumentException::class;
+    }
+
+    protected function getServices(): array
+    {
+        return [
+            'invoices' => InvoicesReport::class,
+        ];
+    }
+}
+```
+
+See [ConfigTrait][config-trait] for the methods of the trait. Rector does not make these changes.
+
+#### `AbstractConfigFactory` and `FactoryTrait`
+
+`Phalcon\Factory\AbstractConfigFactory` and `Phalcon\Traits\Factory\FactoryTrait` are removed.
+
+- If your class extends `AbstractConfigFactory`, remove the parent class. Add `use ConfigTrait;` and the method `getExceptionClass()` to your class.
+- If your class uses `FactoryTrait`, extend `Phalcon\Factory\AbstractFactory`.
+
+Rector does not make these changes.
+
+#### The `options` of a Configuration
+
+The method `load()` of these factories throws the exception of the factory when the `options` element is not an array. In v5, some of them ignored the value, and some stopped with a `TypeError`.
+
+| Factory                                 | Exception                                                |
+|-----------------------------------------|----------------------------------------------------------|
+| `Phalcon\Annotations\AnnotationsFactory` | `Phalcon\Annotations\Exception`                          |
+| `Phalcon\Cache\CacheFactory`             | `Phalcon\Cache\Exception\Exception`                      |
+| `Phalcon\Db\Adapter\PdoFactory`          | `Phalcon\Db\Exception`                                   |
+| `Phalcon\Logger\LoggerFactory`           | `Phalcon\Logger\Exception`                               |
+| `Phalcon\Paginator\PaginatorFactory`     | `Phalcon\Paginator\Exception`                            |
+| `Phalcon\Queue\QueueFactory`             | `Phalcon\Queue\Exceptions\Exception`                     |
+| `Phalcon\Translate\TranslateFactory`     | `Phalcon\Translate\Exceptions\TranslatorNotRegistered`   |
+
+The message is `The 'options' element of the factory config parameter must be an array.` If there are no options, remove the element, or set it to an empty array or `null`.
+
+### Html
+
+#### `TagFactory` Is `TagLocator`
+
+`Phalcon\Html\TagFactory` is renamed to `Phalcon\Html\TagLocator`, and its method `newInstance()` to `getInstance()`. The class returns the same object for the same name, so it is a locator and not a factory.
+
+```php
+<?php
+
+// v5
+use Phalcon\Html\Escaper;
+use Phalcon\Html\TagFactory;
+
+$tag    = new TagFactory(new Escaper());
+$anchor = $tag->newInstance('a');
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Html\Escaper;
+use Phalcon\Html\TagLocator;
+
+$tag    = new TagLocator(new Escaper());
+$anchor = $tag->getInstance('a');
+```
+
+These do not change:
+
+- Calls with the name of the helper, for example `$tag->inputText('name')`
+- The service name `tag` in the container
+- The Volt templates
+
+Rector changes the class name. It changes the method name when it knows the type of the object. If your class extends `TagFactory` and replaces `newInstance()`, change also the call to the parent: `parent::getInstance($name)`. See [Tag Locator][tag-locator].
+
+### Logger
+
+#### Clock
+
+`Phalcon\Logger\LoggerFactory::newInstance()` has a new last parameter for a [clock][logger-clock]. If your class extends `LoggerFactory` and replaces this method, add the parameter and give it to the parent:
+
+```php
+<?php
+
+// v7
+use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Logger\Logger;
+use Phalcon\Logger\LoggerFactory;
+
+class AppLoggerFactory extends LoggerFactory
+{
+    public function newInstance(
+        string $name,
+        array $adapters = [],
+        ?DateTimeZone $timezone = null,
+        ?Clock $clock = null
+    ): Logger {
+        return parent::newInstance('app-' . $name, $adapters, $timezone, $clock);
+    }
+}
+```
+
+Rector adds the parameter, but does not give it to the parent. If you do not do this, your logger ignores the clock.
+
+#### `$timezone`
+
+The protected property `$timezone` of `Phalcon\Logger\AbstractLogger` is removed. If your class extends `Phalcon\Logger\Logger` and reads `$this->timezone`, keep the time zone in your own property. Rector does not make this change.
+
+### Mvc
+
+#### Micro Collections
+
+`Phalcon\Mvc\Micro\Collection` and `Phalcon\Mvc\Micro\CollectionInterface` accept a callable or the name of a method for `$handler`, the same as in v5. If your class extends the collection or implements the interface, do not declare the parameter as `callable`:
+
+```php
+public function get(string $routePattern, $handler, ?string $name = null): CollectionInterface
+```
+
+#### Router Factory
+
+The message of `Phalcon\Mvc\Router\Exceptions\InvalidRouterFactoryConfig` is `Config must be array or Phalcon\Config\Config object`. If your code compares the message, change the text. If your code creates this exception, give the message to the constructor.
+
+### Support
+
+#### `HelperFactory` Is `HelperLocator`
+
+`Phalcon\Support\HelperFactory` is renamed to `Phalcon\Support\HelperLocator`, and its method `newInstance()` to `getInstance()`. The class returns the same object for the same name, so it is a locator and not a factory.
+
+```php
+<?php
+
+// v5
+use Phalcon\Support\HelperFactory;
+
+$helper = new HelperFactory();
+$upper  = $helper->newInstance('upper');
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Support\HelperLocator;
+
+$helper = new HelperLocator();
+$upper  = $helper->getInstance('upper');
+```
+
+Calls with the name of the helper, for example `$helper->upper($text)`, and the service name `helper` do not change.
+
+Rector changes the class name. It changes the method name when it knows the type of the object. If your class extends `HelperFactory` and replaces `newInstance()`, change also the call to the parent: `parent::getInstance($name)`. See [Helper][support-helper].
+
+### Time
+
+#### `ClockInterface` Is a Contract
+
+`Phalcon\Time\Clock\ClockInterface` is removed. Use `Phalcon\Contracts\Time\Clock\Clock`. The method `now()` is the same.
+
+```php
+<?php
+
+// v5
+use Phalcon\Time\Clock\ClockInterface;
+
+class InvoiceService
+{
+    public function __construct(
+        private ClockInterface $clock
+    ) {
+    }
+}
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Contracts\Time\Clock\Clock;
+
+class InvoiceService
+{
+    public function __construct(
+        private Clock $clock
+    ) {
+    }
+}
+```
+
+Rector makes this change. If your container has a service with the name of the old interface, search for the name in strings. See [Clock][time-clock].
+
+- - -
+
+## Upgrading from v6 to v7
+
+Phalcon v6 is a Composer package that is written in PHP. Phalcon v7 is a PHP extension. All the changes in [Upgrading from v5 to v7](#upgrading-from-v5-to-v7) also apply to v6. The changes below apply only to v6.
+
+### Remove Phalcon v6
+
+If the extension is loaded, PHP uses the classes of the extension and not the classes of the package. Remove the package, and require the extension:
+
+```bash
+composer remove phalcon/phalcon
+composer require "ext-phalcon:^7.0"
+```
+
+If your `composer.json` has `phalcon/annotations`, `phalcon/phql` or `phalcon/volt`, remove them also. Their parsers are part of the extension.
+
+### Volt and PHP Templates
+
+The template engines of v7 do not have the methods `withScope()`, `getScope()` and `setScope()`.
+
+- Delete the compiled Volt templates. The templates that Phalcon v6 compiled call these methods. The compiler makes the templates again.
+- Remove these calls from your `.phtml` templates. In v7, a partial without parameters uses the variables of the template that calls it:
+
+```php
+<!-- v6 -->
+<?php $this->withScope(get_defined_vars())->partial('partials/header'); ?>
+
+<!-- v7 -->
+<?php $this->partial('partials/header'); ?>
+```
+
+### Types of Properties
+
+Some properties have a type in v6 and no type in v7. If your class declares such a property again with a type, PHP stops with a fatal error when it loads your class. Remove the type:
+
+```php
+<?php
+
+use Phalcon\Http\Request as PhalconRequest;
+
+class Request extends PhalconRequest
+{
+    // v6: protected array $trustedProxies = ['10.0.0.1'];
+    protected $trustedProxies = ['10.0.0.1'];
+}
+```
+
+### INI Settings
+
+Phalcon v7 reads the `phalcon.*` settings from the INI configuration of PHP. `Phalcon\Support\Settings::set()` also works, and has priority over the INI configuration. See [Settings][support-settings].
+
+### Assets Filters
+
+`Phalcon\Assets\Filters\JsMin` and `Phalcon\Assets\Filters\CssMin` do not change the content in v7. In v6, they minify it. If your application uses these filters, minify the files with a different tool, or write your own [filter][assets-filters].
+
+[assets-filters]: /7/assets/#custom-filters
+[auth-session-guard]: /7/auth/#session-guard
+[config-trait]: /7/traits/#configtrait
+[installation]: /7/installation/
+[logger-clock]: /7/logger/#clock
+[phalcon-rector]: https://github.com/phalcon/rector
+[rector]: https://getrector.com
+[support-helper]: /7/support-helper/
+[support-settings]: /7/support-settings/
+[tag-locator]: /7/html-tagfactory/
+[time-clock]: /7/time-clock/
