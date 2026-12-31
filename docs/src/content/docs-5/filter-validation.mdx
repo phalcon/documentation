@@ -1302,6 +1302,8 @@ $validator->add(
 );
 ```
 
+The unit of `size` can be `B`, `K`, `M`, `G`, `T`, `KB`, `MB`, `GB` or `TB`. With no unit, the size is in bytes. <Since v="5.26" type="changed" /> The unit can also be in lowercase, for example `2mb`. Before 5.26, a lowercase unit gave a PHP warning and the size was read as bytes: use an uppercase unit.
+
 ### File Size Max
 
 Checks if a value has a correct file
@@ -1348,6 +1350,8 @@ $validator->add(
     )
 );
 ```
+
+The unit of `size` can be `B`, `K`, `M`, `G`, `T`, `KB`, `MB`, `GB` or `TB`. With no unit, the size is in bytes. <Since v="5.26" type="changed" /> The unit can also be in lowercase, for example `2mb`. Before 5.26, a lowercase unit gave a PHP warning and the size was read as bytes: use an uppercase unit.
 
 ### File Size Min
 
@@ -1397,6 +1401,8 @@ $validator->add(
     )
 );
 ```
+
+The unit of `size` can be `B`, `K`, `M`, `G`, `T`, `KB`, `MB`, `GB` or `TB`. With no unit, the size is in bytes. <Since v="5.26" type="changed" /> The unit can also be in lowercase, for example `2mb`. Before 5.26, a lowercase unit gave a PHP warning and the size was read as bytes: use an uppercase unit.
 
 ### Files
 
