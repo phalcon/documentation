@@ -30,14 +30,14 @@ $container = new FactoryDefault();
 $helper = $container->get('tag')->getInstance('a');
 ```
 
-[Phalcon\Container\Container][container] autowires. The provider `Phalcon\Container\Provider\Web` registers the locator with its class name and with the name `tag`. Each class that has a `TagLocator` parameter gets the locator:
+[Phalcon\Container\Container][container] autowires. The provider `Phalcon\Container\Provider\Web` registers the locator with the contract `Phalcon\Contracts\Html\TagLocator` and with the name `tag`. Each class that has a parameter of this type gets the locator:
 
 ```php
 <?php
 
 use Phalcon\Container\ContainerFactory;
 use Phalcon\Container\Provider\Web;
-use Phalcon\Html\TagLocator;
+use Phalcon\Contracts\Html\TagLocator;
 
 class InvoiceLinks
 {

@@ -973,6 +973,27 @@ $container->set(
 $export = $container->get(InvoiceExport::class);
 ```
 
+You can also give the class name, and the container creates the logger. If the container has a [clock][time-clock], the logger gets it. The providers `Phalcon\Container\Provider\Web`, `Phalcon\Container\Provider\Cli` and `Phalcon\ADR\Container\AdrProvider` register a clock in UTC, thus the time of the messages is in UTC, and the logger ignores the `timezone` argument. To use the time zone, set the `clock` argument to `null`:
+
+```php
+<?php
+
+use Phalcon\Container\ContainerFactory;
+use Phalcon\Container\Provider\Web;
+use Phalcon\Logger\Adapter\Stream;
+use Phalcon\Logger\Logger;
+
+$container = (new ContainerFactory())
+    ->addProvider(new Web())
+    ->newContainer();
+
+$container->set(Logger::class, Logger::class)
+          ->setArgument('name', 'messages')
+          ->setArgument('adapters', ['main' => new Stream('/storage/logs/main.log')])
+          ->setArgument('timezone', new DateTimeZone('Europe/Athens'))
+          ->setArgument('clock', null);
+```
+
 ### Di
 
 You can register as many loggers as you want in the [Phalcon\Di\FactoryDefault][factorydefault] container. An example of the registration of the service as well as accessing it is below:

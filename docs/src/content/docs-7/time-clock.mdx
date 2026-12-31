@@ -271,6 +271,8 @@ $container->set(
 $service = $container->get(InvoiceService::class);
 ```
 
+The providers `Phalcon\Container\Provider\Web`, `Phalcon\Container\Provider\Cli` and `Phalcon\ADR\Container\AdrProvider` register this clock for you: a system clock in UTC. To use a different clock, register it after the provider.
+
 ### Di
 
 [Phalcon\Di\Di][di] does not autowire. Register the clock and the service:

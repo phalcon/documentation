@@ -20,7 +20,7 @@ An ADR application is wired by the framework's autowiring [container][container]
 | `dispatcher`    | `Phalcon\ADR\Dispatcher` |
 | `emitter`       | `Phalcon\ADR\Emitter\SapiEmitter` |
 
-It also registers a default logger (a null logger, until you bind your own). Everything else (the application, the pipeline, your actions, your middleware) is autowired and needs no registration.
+It also registers a default logger (a null logger, until you bind your own), a system clock in UTC, the escaper and the tag locator. Everything else (the application, the pipeline, your actions, your middleware) is autowired and needs no registration.
 
 ## Registering the provider
 
