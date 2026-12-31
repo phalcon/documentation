@@ -8,6 +8,7 @@ import redirects34 from "../redirects/3.4.mjs";
 import redirects42 from "../redirects/4.2.mjs";
 import redirects5 from "../redirects/5.mjs";
 import redirects6 from "../redirects/6.mjs";
+import redirects7 from "../redirects/7.mjs";
 import { apiItemMarkdown } from "./api-item-markdown.mjs";
 import { mermaidFence } from "./mermaid-fence.ts";
 import mkdocsHeadingIds from "./mkdocs-heading-ids.mjs";
@@ -45,7 +46,7 @@ export const markdownComponents = { ApiItem: { revision: "1", render: apiItemMar
  * site, with no end slash.
  */
 export const redirects = Object.fromEntries(
-  Object.entries({ ...redirects6, ...redirects5, ...redirects42, ...redirects34 }).map(([from, to]) => [from, slashlessHref(to)]),
+  Object.entries({ ...redirects7, ...redirects6, ...redirects5, ...redirects42, ...redirects34 }).map(([from, to]) => [from, slashlessHref(to)]),
 );
 
 export const scripts = ["scripts/mermaid.ts"];

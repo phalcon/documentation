@@ -4,6 +4,7 @@ export default {
   "/6/db-models-events-psr/": "/6/db-models-events/",
   "/6/events-psr/": "/6/events/",
   "/6/helper/": "/6/support-helper/",
+  "/6/html-taglocator/": "/6/html-tagfactory/",
   "/6/http-factories/": "/6/request/",
   "/6/http-request/": "/6/request/",
   "/6/http-response/": "/6/request/",

@@ -305,7 +305,7 @@ export default [
             "label": "Link",
             "link": "/7/html-link/"
           },
-          "html-tagfactory"
+          "html-taglocator"
         ]
       },
       {

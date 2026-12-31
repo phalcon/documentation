@@ -2,6 +2,7 @@
 export default {
   "/5/collection/": "/5/support-collection/",
   "/5/helper/": "/5/support-helper/",
+  "/5/html-taglocator/": "/5/html-tagfactory/",
   "/5/http-factories/": "/5/request/",
   "/5/http-request/": "/5/request/",
   "/5/http-response/": "/5/request/",
