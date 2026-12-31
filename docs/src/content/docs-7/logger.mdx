@@ -937,6 +937,44 @@ There are three abstract classes that offer useful functionality when creating c
 
 ## Dependency Injection
 
+### Container
+
+[Phalcon\Container\Container][container] autowires. Register the logger with its class name. Each class that has a `Logger` parameter gets this logger:
+
+```php
+<?php
+
+use Phalcon\Container\Container;
+use Phalcon\Logger\Adapter\Stream;
+use Phalcon\Logger\Logger;
+
+class InvoiceExport
+{
+    public function __construct(
+        private Logger $logger
+    ) {
+    }
+}
+
+$container = new Container();
+
+$container->set(
+    Logger::class,
+    function () {
+        return new Logger(
+            'messages',
+            [
+                'main' => new Stream('/storage/logs/main.log'),
+            ]
+        );
+    }
+);
+
+$export = $container->get(InvoiceExport::class);
+```
+
+### Di
+
 You can register as many loggers as you want in the [Phalcon\Di\FactoryDefault][factorydefault] container. An example of the registration of the service as well as accessing it is below:
 
 ```php
@@ -1094,6 +1132,7 @@ The component raises granular subclasses of `Phalcon\Logger\Exception` so caller
 [config]: /7/api/phalcon_config/#configconfig
 [date-formats]: https://www.php.net/manual/en/function.date.php
 [debug-bar]: /7/debug-bar/
+[container]: /7/container/
 [factorydefault]: /7/api/phalcon_di/#difactorydefault
 [fifo]: https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics)
 [logger-abstractlogger]: /7/api/phalcon_logger/#loggerabstractlogger

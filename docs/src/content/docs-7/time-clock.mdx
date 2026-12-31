@@ -227,23 +227,6 @@ try {
 
 Because the clock is exposed through a small contract, it is a good candidate for dependency injection. Inject the contract into your services and pass the implementation that suits the context (system or frozen).
 
-```php
-<?php
-
-use Phalcon\Contracts\Time\Clock\Clock;
-use Phalcon\Di\Di;
-use Phalcon\Time\Clock\SystemClock;
-
-$container = new Di();
-
-$container->setShared(
-    Clock::class,
-    function () {
-        return SystemClock::fromUTC();
-    }
-);
-```
-
 In your services, type-hint against [Phalcon\Contracts\Time\Clock\Clock][contracts-clock]:
 
 ```php
@@ -264,6 +247,61 @@ class InvoiceService
     }
 }
 ```
+
+### Container
+
+[Phalcon\Container\Container][container] autowires: it finds the clock from the type of the parameter. Register only the clock:
+
+```php
+<?php
+
+use Phalcon\Container\Container;
+use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Time\Clock\SystemClock;
+
+$container = new Container();
+
+$container->set(
+    Clock::class,
+    function () {
+        return SystemClock::fromUTC();
+    }
+);
+
+$service = $container->get(InvoiceService::class);
+```
+
+### Di
+
+[Phalcon\Di\Di][di] does not autowire. Register the clock and the service:
+
+```php
+<?php
+
+use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Di\Di;
+use Phalcon\Time\Clock\SystemClock;
+
+$container = new Di();
+
+$container->setShared(
+    Clock::class,
+    function () {
+        return SystemClock::fromUTC();
+    }
+);
+
+$container->setShared(
+    InvoiceService::class,
+    function () {
+        return new InvoiceService($this->get(Clock::class));
+    }
+);
+
+$service = $container->get(InvoiceService::class);
+```
+
+### Tests
 
 In your tests, swap the implementation for a [FrozenClock][frozen-clock] so that time-dependent assertions become deterministic.
 
@@ -304,11 +342,13 @@ The component raises granular subclasses of `Phalcon\Time\Clock\Exception` so ca
 | `Phalcon\Time\Clock\Exceptions\InvalidModifier` | `Phalcon\Time\Clock\Exception` | `FrozenClock::adjust()` is given a modifier string that PHP cannot parse. |
 
 [auth-session-guard]: /7/auth/#session-guard
+[container]: /7/container/
 [contracts-clock]: /7/api/phalcon_contracts/#contractstimeclockclock
 [date-default-timezone-get]: https://www.php.net/manual/en/function.date-default-timezone-get.php
 [datetimeimmutable]: https://www.php.net/manual/en/class.datetimeimmutable.php
 [datetimeimmutable-modify]: https://www.php.net/manual/en/datetimeimmutable.modify.php
 [datetimezone]: https://www.php.net/manual/en/class.datetimezone.php
+[di]: /7/di/
 [exception]: /7/api/phalcon_time/#timeclockexception
 [frozen-clock]: /7/api/phalcon_time/#timeclockfrozenclock
 [jwt-validating-tokens]: /7/encryption-security-jwt/#validating-tokens

@@ -78,7 +78,7 @@ $manager = $factory->load([
 
 ## The Container
 
-Every entry point that takes a container - `ManagerFactory::__construct()`, the guards' `fromOptions()` factories, and the adapter, guard, and access locators - accepts either of two container types:
+Every entry point that takes a container - `ManagerFactory::__construct()`, the guards' `fromOptions()` factories, and `Phalcon\Auth\Access\AccessLocator` - accepts either of two container types:
 
 - `Phalcon\Container\Container`, the modern service container (it implements `Phalcon\Contracts\Container\Service\Collection`).
 - `Phalcon\Di\DiInterface`, the classic dependency-injection container (for example `Phalcon\Di\FactoryDefault`).
@@ -248,6 +248,15 @@ The guard uses a [clock][time-clock] to set the expiration time of the remember-
 use Phalcon\Contracts\Time\Clock\Clock;
 use Phalcon\Time\Clock\FrozenClock;
 
+// Phalcon\Container\Container
+$container->set(
+    Clock::class,
+    function () {
+        return new FrozenClock(new DateTimeImmutable('2026-01-01 12:00:00'));
+    }
+);
+
+// Phalcon\Di\Di
 $di->setShared(
     Clock::class,
     function () {

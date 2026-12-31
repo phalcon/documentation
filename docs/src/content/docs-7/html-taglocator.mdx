@@ -30,6 +30,36 @@ $container = new FactoryDefault();
 $helper = $container->get('tag')->getInstance('a');
 ```
 
+[Phalcon\Container\Container][container] autowires. The provider `Phalcon\Container\Provider\Web` registers the locator with its class name and with the name `tag`. Each class that has a `TagLocator` parameter gets the locator:
+
+```php
+<?php
+
+use Phalcon\Container\ContainerFactory;
+use Phalcon\Container\Provider\Web;
+use Phalcon\Html\TagLocator;
+
+class InvoiceLinks
+{
+    public function __construct(
+        private TagLocator $tag
+    ) {
+    }
+
+    public function getLink(int $id): string
+    {
+        return $this->tag->getInstance('a')('/invoices/view/' . $id, 'View');
+    }
+}
+
+$container = (new ContainerFactory())
+    ->addProvider(new Web())
+    ->newContainer();
+
+echo $container->get(InvoiceLinks::class)->getLink(1);
+// <a href="/invoices/view/1">View</a>
+```
+
 The registered names for respective helpers are:
 
 | Name                 | Class                                                       |
@@ -2505,6 +2535,7 @@ echo $result;
 ```
 
 [assets]: /7/assets/
+[container]: /7/container/
 [contracts-html-taglocator]: /7/api/phalcon_contracts/#contractshtmltaglocator
 [di-factorydefault]: /7/api/phalcon_di/#difactorydefault
 [forms]: /7/forms/
