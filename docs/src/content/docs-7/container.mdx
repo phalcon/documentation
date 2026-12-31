@@ -571,7 +571,7 @@ Phalcon ships two ready-made providers that register the standard framework serv
 | `Phalcon\Container\Provider\Web` | The standard set of services that `Phalcon\Di\FactoryDefault` pre-registers for web (MVC) applications. |
 | `Phalcon\Container\Provider\Cli` | The standard set of services that `Phalcon\Di\FactoryDefault\Cli` pre-registers for CLI applications. |
 
-The two providers also register a [clock][time-clock] with the contract `Phalcon\Contracts\Time\Clock\Clock`. It is a system clock in UTC, and it has no short name.
+The two providers also register a [clock][time-clock] with the contract `Phalcon\Contracts\Time\Clock`. It is a system clock in UTC, and it has no short name.
 
 `get()` also returns a service that implements `Phalcon\Di\InjectionAwareInterface`, such as the router or the dispatcher. The container does not call `setDI()` on it. For this reason, `get('transactionManager')` throws `Phalcon\Mvc\Model\Exceptions\ManagerOrmServicesUnavailable` when there is no default `Phalcon\Di\Di`.
 

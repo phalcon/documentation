@@ -261,7 +261,7 @@ The parameter `$accessFactory` of the constructor of `Phalcon\Auth\Manager` and 
 
 #### Session Guard
 
-`Phalcon\Auth\Guard\Session::fromOptions()` looks for a clock in the container. If your container has a service with the ID `Phalcon\Contracts\Time\Clock\Clock`, the guard uses this clock for the expiration time of the remember-me cookie. If it does not, the guard uses a system clock in UTC, the same as in v5. See [Session Guard][auth-session-guard].
+`Phalcon\Auth\Guard\Session::fromOptions()` looks for a clock in the container. If your container has a service with the ID `Phalcon\Contracts\Time\Clock`, the guard uses this clock for the expiration time of the remember-me cookie. If it does not, the guard uses a system clock in UTC, the same as in v5. See [Session Guard][auth-session-guard].
 
 ### Container
 
@@ -303,7 +303,7 @@ The class `Phalcon\Html\TagLocator` and the name `tag` give the same object. Rec
 
 #### Clock
 
-The same providers register a system clock in UTC with the contract `Phalcon\Contracts\Time\Clock\Clock`.
+The same providers register a system clock in UTC with the contract `Phalcon\Contracts\Time\Clock`.
 
 :::warning[WARNING]
 If the container creates your logger from its class name, the logger gets this clock. The time of the messages is then in UTC, and the logger ignores the `timezone` argument. There is no error.
@@ -525,7 +525,7 @@ Rector changes the class name. It changes the method name when it knows the type
 <?php
 
 // v7
-use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Contracts\Time\Clock;
 use Phalcon\Logger\Logger;
 use Phalcon\Logger\LoggerFactory;
 
@@ -645,7 +645,7 @@ Rector changes the class name. It changes the method name when it knows the type
 
 #### `ClockInterface` Is a Contract
 
-`Phalcon\Time\Clock\ClockInterface` is removed. Use `Phalcon\Contracts\Time\Clock\Clock`. The method `now()` is the same.
+`Phalcon\Time\Clock\ClockInterface` is removed. Use `Phalcon\Contracts\Time\Clock`. The method `now()` is the same.
 
 ```php
 <?php
@@ -666,7 +666,7 @@ class InvoiceService
 <?php
 
 // v7
-use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Contracts\Time\Clock;
 
 class InvoiceService
 {

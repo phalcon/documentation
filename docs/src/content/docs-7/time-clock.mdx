@@ -11,7 +11,7 @@ The component ships with two implementations:
 - [Phalcon\Time\Clock\SystemClock][system-clock] - returns the real, system time
 - [Phalcon\Time\Clock\FrozenClock][frozen-clock] - returns a fixed time, useful for testing
 
-Both implementations adhere to the [Phalcon\Contracts\Time\Clock\Clock][contracts-clock] contract:
+Both implementations adhere to the [Phalcon\Contracts\Time\Clock][contracts-clock] contract:
 
 ```php
 <?php
@@ -227,12 +227,12 @@ try {
 
 Because the clock is exposed through a small contract, it is a good candidate for dependency injection. Inject the contract into your services and pass the implementation that suits the context (system or frozen).
 
-In your services, type-hint against [Phalcon\Contracts\Time\Clock\Clock][contracts-clock]:
+In your services, type-hint against [Phalcon\Contracts\Time\Clock][contracts-clock]:
 
 ```php
 <?php
 
-use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Contracts\Time\Clock;
 
 class InvoiceService
 {
@@ -256,7 +256,7 @@ class InvoiceService
 <?php
 
 use Phalcon\Container\Container;
-use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Contracts\Time\Clock;
 use Phalcon\Time\Clock\SystemClock;
 
 $container = new Container();
@@ -280,7 +280,7 @@ The providers `Phalcon\Container\Provider\Web`, `Phalcon\Container\Provider\Cli`
 ```php
 <?php
 
-use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Contracts\Time\Clock;
 use Phalcon\Di\Di;
 use Phalcon\Time\Clock\SystemClock;
 
@@ -345,7 +345,7 @@ The component raises granular subclasses of `Phalcon\Time\Clock\Exception` so ca
 
 [auth-session-guard]: /7/auth/#session-guard
 [container]: /7/container/
-[contracts-clock]: /7/api/phalcon_contracts/#contractstimeclockclock
+[contracts-clock]: /7/api/phalcon_contracts/#contractstimeclock
 [date-default-timezone-get]: https://www.php.net/manual/en/function.date-default-timezone-get.php
 [datetimeimmutable]: https://www.php.net/manual/en/class.datetimeimmutable.php
 [datetimeimmutable-modify]: https://www.php.net/manual/en/datetimeimmutable.modify.php

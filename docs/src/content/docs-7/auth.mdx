@@ -102,7 +102,7 @@ This candidate order lets both container styles work without extra aliases. `Pha
 The session guard also uses a clock. It is optional, and it has no short name. The guard uses the first of these clocks:
 
 1. the service that the key `clock` of the `services` override names;
-2. the service with the ID `Phalcon\Contracts\Time\Clock\Clock`;
+2. the service with the ID `Phalcon\Contracts\Time\Clock`;
 3. a system clock in UTC.
 
 If the `services` override names a clock that the container does not have, the guard throws an exception.
@@ -245,7 +245,7 @@ The guard uses a [clock][time-clock] to set the expiration time of the remember-
 ```php
 <?php
 
-use Phalcon\Contracts\Time\Clock\Clock;
+use Phalcon\Contracts\Time\Clock;
 use Phalcon\Time\Clock\FrozenClock;
 
 // Phalcon\Container\Container

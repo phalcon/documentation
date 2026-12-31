@@ -116,7 +116,7 @@ The method has two optional parameters after the adapters: `$timezone` (a `DateT
 
 ### Clock
 
-A logger reads the time of each message from a clock: an object that implements `Phalcon\Contracts\Time\Clock\Clock` (see [Clock][time-clock]). By default, the logger creates its own system clock. It uses the time zone that you give, or the default time zone of PHP.
+A logger reads the time of each message from a clock: an object that implements `Phalcon\Contracts\Time\Clock` (see [Clock][time-clock]). By default, the logger creates its own system clock. It uses the time zone that you give, or the default time zone of PHP.
 
 Give a clock to the factory to control the time, for example in a test:
 
