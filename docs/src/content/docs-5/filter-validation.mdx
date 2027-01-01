@@ -2404,6 +2404,31 @@ foreach ($messages as $message) {
 echo $messages['database']->getMessage(); // "Reachable by offset only"
 ```
 
+`unset()` removes an entry by its position or by its string key. The entries after the removed one move one position to the front, and the string keys stay:
+
+```php
+<?php
+
+use Phalcon\Messages\Message;
+use Phalcon\Messages\Messages;
+
+$messages = new Messages();
+
+$messages['database'] = new Message('Database');
+$messages->appendMessage(new Message('First'));
+$messages->appendMessage(new Message('Second'));
+
+unset($messages[0]);
+
+echo $messages[0]->getMessage(); // "Second"
+
+unset($messages['database']);
+
+echo count($messages); // 1
+```
+
+<Since v="5.26" type="changed" /> A string key gives the correct result with `unset()`. Before 5.26, `unset()` with a string key gave a `TypeError`. An entry with a string key before the removed position also caused the removal of an incorrect entry.
+
 ### Message Type Enforcement
 Every entry in the collection must implement `Phalcon\Messages\MessageInterface`. Assigning a value of any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject`.
 
