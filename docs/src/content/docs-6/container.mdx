@@ -172,7 +172,7 @@ Three lifetimes are available via `Phalcon\Container\Definition\ServiceLifetime`
 | `SINGLETON` | Shared across all requests. Never cleared automatically.                                                                             |
 | `TRANSIENT` | Never cached. A new instance is created on every `get()` call - identical to always calling `new()`.                                 |
 
-In standard PHP (shared-nothing model), `SCOPED` and `SINGLETON` behave identically. The distinction matters only in long-running process environments.
+In standard PHP (shared-nothing model), `SCOPED` and `SINGLETON` behave identically. The distinction matters only in long-running process environments. See [Long-running Workers](/6/workers/).
 
 ```php
 <?php
