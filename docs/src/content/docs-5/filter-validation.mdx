@@ -179,6 +179,14 @@ public static function setDefaultMessages(
 <Since v="5.17" /> Registers default messages for validators, keyed by validator class name. Calls are merged with any previously registered defaults. Returns the full map of registered defaults.
 
 ```php
+public function setDataKeys(
+    array $dataKeys
+): static
+```
+
+<Since v="5.26" /> Sets the keys of the data for the fields that have a different name. With `['user_email' => 'email']`, the validators of `user_email` get the value of `email`
+
+```php
 public function setEntity(
     object $entity
 ): void
@@ -412,6 +420,8 @@ $validator->add(
 );
 ```
 
+<Since v="5.26" type="changed" /> A value that is not correct UTF-8 is not valid. Before 5.26, such a value passed.
+
 ### Between
 
 Validates that a value is between an inclusive range of two values. The validation passes if for a value `L`, the minimum is less or equal to `L`, and `L` is less or equal to the maximum. The boundaries are included in this validation. The formula is:
@@ -462,6 +472,8 @@ $validator->add(
     )
 );
 ```
+
+<Since v="5.26" type="changed" /> If the two limits are numbers, the value must also be a number. Before 5.26, text could pass, for example `1 item` for the limits `0` and `100`.
 
 ### Callback
 
@@ -1050,6 +1062,10 @@ $validator->add(
     )
 );
 ```
+
+:::warning[WARNING]
+This validator needs the `fileinfo` PHP extension. Without it, or if the extension cannot read the file, the validator uses the type that the browser sends, and the client can select this type. Give an uploaded file a new name, and do not save it in a folder where the web server runs PHP.
+:::
 
 By default the detected MIME type must match one of the configured `types` exactly. <Since v="5.17" /> Set the `allowWildcards` option to `true` to match each configured entry as an anchored regular expression instead, which accepts a whole MIME family without listing every subtype:
 
@@ -2150,6 +2166,10 @@ $validator->add(
 );
 ```
 
+:::warning[WARNING]
+The validator accepts each scheme, also `javascript:`. If you use the address for a link, check also that it starts with `http://` or `https://`.
+:::
+
 You can also pass the `flags` option in the array, defining `FILTER_FLAG_PATH_REQUIRED` or `FILTER_FLAG_QUERY_REQUIRED` if necessary.
 
 ```php
@@ -2283,6 +2303,8 @@ if (count($messages)) {
     }
 }
 ```
+
+<Since v="5.26" type="changed" /> `json_encode()` of a message gives only the name of the class for an object in the metadata, for example a model. Before 5.26, it gave the data of the object: in these versions, do not send such a message to the client as JSON.
 
 You can pass a `message` parameter to change/translate the default message in each validator. You can also use the placeholder `:field` in the message to be replaced by the label of the field:
 

@@ -445,7 +445,13 @@ public function setReturnedValue(
 ): void
 ```
 
-Sets the latest returned value by an action manually
+Sets the latest returned value by an action manually. <Since v="5.26" type="changed" /> `dispatch()` removes a value that you set before this call, so set it in a listener of `dispatch:beforeDispatchLoop`. Before 5.26, this value stayed.
+
+```php
+public function wasCanceled(): bool
+```
+
+<Since v="5.26" /> Checks if the last action did not run, because a listener, a method of the controller or a handled exception stopped it
 
 ```php
 public function wasForwarded(): bool
@@ -880,6 +886,12 @@ $dispatcher->setModelBinder(
 return $dispatcher;
 ```
 
+The binder uses the parameter as the value of the primary key. <Since v="5.26" type="changed" /> This is also true for text. If the primary key is a number, other text gives no record. Before 5.26, the binder used text as a PHQL condition: in these versions, use it only for a route that accepts numbers, for example `/invoices/view/{id:[0-9]+}`.
+
+To use a different condition, return an array with the parameters of `findFirst()` from a converter of the route.
+
+<Since v="5.26" type="changed" /> If there is no record, the action gets `null`. Declare the parameter as `?Invoices $invoice`, or PHP throws a `TypeError`. Before 5.26, the action could also get the text of the URL.
+
 :::warning[WARNING]
 The [Phalcon\Mvc\Model\Binder][mvc-model-binder] component uses PHP's Reflection API internally, which consumes additional processing cycles. For that reason, it has the ability to use a `cache` instance or a cache service name. To use this feature, you can pass the cache service name or instance as the second argument in the `setModelBinder()` method or by passing the cache instance in the `Binder` constructor.
 :::
@@ -1209,6 +1221,18 @@ $dispatcher->setEventsManager($eventsManager);
 
 :::info[NOTE]
 The `afterBinding` event and method are the one lifecycle point that does not route exceptions through the `beforeException` channel. By the time they run, the parameters are already bound and the action is about to execute, so an exception thrown from an `afterBinding` listener bubbles up unchanged. Returning `false` (cancel) and calling `forward()` are still honored.
+:::
+
+### Refused Actions
+
+A listener refuses an action if it returns `false` for `beforeDispatch`, `beforeExecuteRoute`, `afterInitialize` or `afterBinding`. The action does not run.
+
+<Since v="5.26" type="changed" /> `Phalcon\Mvc\Application` then does not render a view, and the answer has only the text that the listener printed. To show a page, forward to a different action, select a view with `pick()`, or set a response with `setReturnedValue()`. Before 5.26, the application rendered the view of the refused action: in these versions, forward to a different action or call `$view->disable()`.
+
+:::warning[WARNING]
+The dispatcher runs `deleteAction()` for the action names `delete`, `DELETE` and `de_lete`: PHP ignores the case of a method name, and the dispatcher changes the name to camel case. `getActionName()` returns the name as it is in the URL. Thus, do not make a list of refused names. Permit only the names in a list, and refuse all the others.
+
+With [Phalcon\Acl][acl], permit each action with its name. If you permit `*` and then deny `delete`, the action `DELETE` is permitted.
 :::
 
 ## Events Manager

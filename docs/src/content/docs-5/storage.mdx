@@ -23,7 +23,7 @@ The `Php` serializer uses PHP's native `unserialize()`, which instantiates any c
 
 Use 5.20.3 or later: 5.20.0 to 5.20.2 do not have all of these protections.
 
-The `Igbinary` serializer has no such option: it instantiates whatever class the stored bytes name, so use it only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
+The `Igbinary` and `Msgpack` serializers have no such option: they instantiate whatever class the stored bytes name, so use them only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
 :::
 
 The storage adapter can be configured to use a different serializer. The available serializers are:

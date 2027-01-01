@@ -46,6 +46,7 @@ Only the keys listed below are recognized. Calls to `set()` for any other key ar
 |-----------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------|
 | `db.escape_identifiers`                 | `bool` | Escape identifiers in generated SQL                                                                                    |
 | `db.force_casting`                      | `bool` | Force bind-parameter casting in PDO                                                                                    |
+| `form.bind_only_elements` <Since v="5.26" /> | `bool` | `Form::isValid()` writes only the elements of the form to the entity, and uses the whitelist |
 | `form.strict_entity_property_check`     | `bool` | Strict property-existence check in `Form::bind()`                                                                      |
 | `orm.cache_level` <Since v="5.24" /> | `int` | Cache of the PHQL parser: `-1` = no cache, `0` = cache of the parsed statements, `1` or more (default `3`) = also cache of the prepared queries |
 | `orm.call_setters_on_hydration` <Since v="5.16" /> | `bool` | Call model setters during ORM hydration (`find()` / `findFirst()`); `false` (default) skips them                       |

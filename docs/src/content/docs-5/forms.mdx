@@ -201,6 +201,8 @@ The `bind` method takes the first array (e.g. `$_POST`) and an entity object (e.
 
 <Since v="5.13" type="changed" /> When the data key does not match any registered form-element identifier directly, `bind()` will fall back to scanning the registered elements for one whose HTML `name` attribute matches the data key. This makes it possible to register multiple `Radio` elements under distinct identifiers (`r0`, `r1`) that share the same HTML `name` (`status`) and still have the value posted under `status` bind correctly. See the [Radios](#radios) section for details. Before 5.13, `bind()` ignored such a data key.
 
+<Since v="5.26" type="changed" /> The validators of an element and `getFilteredValue()` also use the `name` attribute. If the data has the identifier of the element and its `name` attribute, the form uses the value of the attribute. Before 5.26, the validators did not get the value of such an element, and `getFilteredValue()` could return it without filters.
+
 For `Check` elements, browsers omit unchecked checkboxes from the submitted payload, which leaves the entity property untouched. <Since v="5.13" /> Calling [`Check::setUncheckedValue($value)`](#checkboxes) opts the element into an "unchecked default": when the element's key is missing from the bind payload, `bind()` injects `$value` so it flows through whitelist, filters, and entity setters exactly like a submitted value.
 
 ```php
@@ -373,7 +375,9 @@ If there is no value to write, the same `entity` argument gives a `Phalcon\Filte
 :::warning[WARNING]
 <Since v="5.10" type="changed" /> With an entity, `isValid()` also writes the keys of the data that have no element in the form, and the whitelist has no effect. A form that already has an entity does the same. Before 5.10, `isValid()` wrote only the elements of the form and used the whitelist.
 
-To write only the elements of the form, use a form without an entity: call `isValid($data)`, and then `bind($data, $entity)`. If you use a whitelist, give it to `bind()` as the third parameter.
+<Since v="5.26" /> To write only the elements of the form and to use the whitelist, set `phalcon.form.bind_only_elements` to `1`. We recommend this setting.
+
+Without this setting, use a form without an entity: call `isValid($data)`, and then `bind($data, $entity)`. If you use a whitelist, give it to `bind()` as the third parameter.
 :::
 
 Once the `bind()` process finishes, the modified `entity` will be passed in the `beforeValidation` event (if events are enabled) and after that, all the validators will be called on the form using the modified `entity` object.
@@ -390,12 +394,18 @@ Passing an `entity` object will result in the object being modified by the user 
 <?php
 
 use MyApp\Models\Customers;
+use Phalcon\Forms\Element\Text;
 use Phalcon\Forms\Form;
 
 $customer = Customers::findFirst();
-$form = new Form($customer);
+$form     = new Form();
 
-if (true === $form->isValid($_POST, $customer)) {
+$form->add(new Text('name'));
+
+if (true === $form->isValid($_POST)) {
+    // Writes only the elements of the form
+    $form->bind($_POST, $customer);
+
     $customer->save();
 }
 ```
@@ -1801,9 +1811,6 @@ class ContactForm extends Form
 {
     public function initialize()
     {
-        // Set the same form as the entity
-        $this->setEntity($this);
-
         // Add a text element to capture the 'email'
         $this->add(
             new Text(
@@ -1825,6 +1832,12 @@ class ContactForm extends Form
     }
 }
 ```
+
+The form gets the value of the `csrf` element from `getCsrf()`.
+
+:::warning[WARNING]
+Do not use the form as its own entity, `$this->setEntity($this)`. The data of a request can then change the properties of the form.
+:::
 
 ## Additional Resources
 

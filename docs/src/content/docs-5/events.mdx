@@ -1031,7 +1031,11 @@ $result = $eventsManager->fire('orders:beforePay', $order);
 
 <Since v="5.13" />
 
-`halt()` engages a manager-level kill switch that survives across `fire()` calls. Once halted, every subsequent `fire()`, `fireAll()`, and `fireQueue()` call returns immediately (`null` or `[]`) without dispatching, until `resume()` clears the flag. Use this when a listener needs to abort all downstream event activity for the rest of a request - a failed authorization check, a fatal configuration error, or a circuit breaker tripping.
+`halt()` engages a manager-level kill switch that survives across `fire()` calls. Once halted, every subsequent `fire()`, `fireAll()`, and `fireQueue()` call returns immediately (`null` or `[]`) without dispatching, until `resume()` clears the flag. Use this when no listener must run for the rest of a request, for example after a fatal configuration error.
+
+:::danger[WARNING]
+`halt()` does not stop an action. After `halt()`, the listeners that check the access do not run, and the action runs. To refuse a request, return `false` or throw an exception in a listener of `dispatch:beforeExecuteRoute`.
+:::
 
 ```php
 <?php
@@ -1042,19 +1046,18 @@ use Phalcon\Events\Manager as EventsManager;
 $eventsManager = new EventsManager();
 
 $eventsManager->attach(
-    'app:beforeRequest',
-    function (Event $event, $app) use ($eventsManager) {
-        if (true !== $app->shouldContinue()) {
-            $eventsManager->halt();
-        }
+    'metrics:sendFailed',
+    function (Event $event, $metrics) use ($eventsManager) {
+        // The metrics server does not answer. Send no more events.
+        $eventsManager->halt();
     }
 );
 
-// After the listener trips halt(), no other event fires.
-$eventsManager->fire('app:beforeRequest', $app);
+// After the listener calls halt(), no other event fires.
+$eventsManager->fire('metrics:sendFailed', $metrics);
 
-$eventsManager->isHalted();                       // true
-$eventsManager->fire('app:somethingElse', $app);  // returns null, no dispatch
+$eventsManager->isHalted();                     // true
+$eventsManager->fire('metrics:send', $metrics); // returns null, no dispatch
 
 // Lift the kill switch when normal operation should resume.
 $eventsManager->resume();

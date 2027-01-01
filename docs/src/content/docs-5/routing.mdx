@@ -886,6 +886,8 @@ $router->mount(
 );
 ```
 
+A group can also have a hostname, with `setHostName()`, and a condition, with `beforeMatch()`. <Since v="5.26" type="changed" /> A route keeps its own hostname. If the route and its group have a condition, the two must accept the request. Before 5.26, the group replaced the hostname and the condition of its routes.
+
 ### Loading from Configuration
 
 <Since v="5.13" />
@@ -1699,6 +1701,8 @@ $container['router'] = function () {
 ```
 
 In the above example, we utilize the [Phalcon\Mvc\Router\Annotations][mvc-router-annotations] component to set up our routes. We pass `false` to remove the default behavior. After that, we are instructing the component to read the annotations from the `InvoicesController` if the URI matches `/admin/invoices`.
+
+<Since v="5.26" type="changed" /> If you call `handle()` more than one time, for example in a [worker](/5/workers/), each call replaces the routes of the last one. Before 5.26, each call added the routes again.
 
 The `InvoicesController` will need to have the following implementation:
 
