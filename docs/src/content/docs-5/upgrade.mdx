@@ -5,7 +5,7 @@ title: "Upgrade Guide"
 # Upgrading to V5
 
 :::info[Upgrading from a previous v5 version?]
-[Click here](#upgrading-from-v524-to-v525) for the changes from v5.24 to v5.25.
+[Click here](#upgrading-from-v525-to-v526) for the changes from v5.25 to v5.26.
 :::
 
 So you have decided to upgrade to v5! **Congratulations**!!
@@ -82,6 +82,113 @@ If you use the above method you will need to add the `extension=phalcon.so` in y
 :::warning[Zephir]
 Unless you are making changes to your local copy of the framework and wish to compile those changes, you do not need to use Zephir. However, if you want to, you will have to issue `zephir fullclean` and then `zephir build` with a released `zephir.phar`. `zephir fullclean` deletes the bundled C sources in `ext/`, and regenerates it. The changelog lists which version of Zephir was used to compile Phalcon, so you can download that particular phar file and compile the extension that way.
 :::
+
+- - -
+
+## Upgrading from v5.25 to v5.26
+
+Phalcon v5.26 has security corrections. Upgrade as soon as possible. Most of the changes below affect only an application that used the old, incorrect behavior.
+
+:::warning[WARNING]
+After the upgrade, delete the cache of the router and the cache of the model binder, if you use them.
+:::
+
+### Auth
+
+`Phalcon\Auth\Adapter\AbstractAdapter::burnHash()` makes a hash with the work factor of your application. The constant `DUMMY_HASH` is deprecated, and Phalcon does not use it. If you have your own adapter, call `burnHash()` only when the credentials have a `password`, as the adapters of Phalcon do.
+
+`Phalcon\Auth\Guard\Token::validate()` refuses an empty token.
+
+### Container
+
+- `Phalcon\Container\Container` gets the constructor parameters from the container for each new object. In v5.25, it kept the ones of the first object, so two objects shared a `TRANSIENT` service.
+- `Phalcon\Container\Definition\ServiceDefinition::getConstructorArgs()` returns the arguments of the definition, not the resolved objects.
+- With `Phalcon\ADR\Container\AdrProvider`, `Phalcon\Container\Provider\Cli` and `Phalcon\Container\Provider\Web`, the class name of a service, such as `Phalcon\Http\Response`, gives the same object as its interface. In v5.25, it gave a second object. If you bind the interface to a class that does not extend the Phalcon class, a constructor that has the Phalcon class as the type throws a `TypeError`: call `unsetAlias()` with the Phalcon class to get the second object again. If your code has `setAlias(Response::class, ResponseInterface::class)`, remove this line, because it throws `CircularAliasFound`.
+- `set()`, `setDefinition()` and `setInstance()` with the name of an alias change the service that the alias names. In v5.25, the container ignored the new service. The `get`, `has` and `unset` methods for definitions and instances also follow an alias.
+
+### DataMapper
+
+- A `Phalcon\DataMapper\Query\Select` with its own values in a condition of a different query throws `Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues`. In v5.25, it used the values of the outer query. Make the inner query with `subSelect()` of the outer query.
+- `Insert` and `Update` bind `null` for `columns(['x' => null])`, and for `column('x')` after an earlier `column('x', 1)`. In v5.25, the value of the last row stayed.
+- The type in a `[value, type]` array must be an integer, or PHP throws a `TypeError`. Use the `PDO::PARAM_*` constants.
+- `quote()` quotes the name of a table or a column. The documentation said that it quotes a value. If you use it for a value, bind the value with `perform()` (see [Values and SQL Text][datamapper-values]).
+
+### Dispatcher and Application
+
+- If a listener refuses an action and nobody selects a view, `Phalcon\Mvc\Application` gives an empty answer. In v5.25, it rendered the view of the refused action. To show a page, forward to a different action, call `pick()` or set a response with `setReturnedValue()` (see [Refused Actions][dispatcher-refused]). The application does not send `application:viewRender` for a refused action.
+- `dispatch()` removes a value that you set with `setReturnedValue()` before the call. Set it in a listener of `dispatch:beforeDispatchLoop`.
+- In the handler of `Phalcon\Mvc\Micro::notFound()`, `getActiveHandler()` and `getReturnedValue()` return `null`. In v5.25, they could return the ones of an earlier call of `handle()`.
+
+### Events
+
+`halt()` does not stop an action. An older example in the documentation used it for a failed authorization check. If you use it for this, return `false` or throw an exception in a listener of `dispatch:beforeExecuteRoute`.
+
+### Forms
+
+- A request cannot change the internal properties of a model. `Phalcon\Forms\Form`, `Phalcon\Filter\Validation` and `Phalcon\Mvc\Model::writeAttribute()` ignore the names of the properties of `Phalcon\Mvc\Model` itself, and do not call its own setters, such as `setSource()`.
+- `isValid()` with an entity also writes the keys of the data that have no element in the form. Set `phalcon.form.bind_only_elements` to `1` to write only the elements of the form. We recommend this setting. It will be the only behavior in the next major version.
+- The validators of an element with a different `name` attribute get its value. In v5.25, they did not get it, so the form can refuse data that it accepted before.
+- `bind()` throws `Phalcon\Forms\Exceptions\InvalidEntity` for an entity that is not an object. In v5.25, it gave a PHP `Error`.
+
+### Html
+
+`Phalcon\Html\Helper\Input\Checkbox` with the `unchecked` attribute renders `<input type="hidden">`, so browsers send this value. Code that checks only if the field is present (`isset()`, `hasPost()`, `PresenceOf`) must check its value. If a `Phalcon\Forms\Element\Check` has `unchecked` and also `setUncheckedValue()`, `bind()` uses the value of `unchecked`. An array name (`emails[]`) renders no hidden input. `Phalcon\Html\Helper\Input\Radio` ignores `unchecked`.
+
+### Http
+
+- `Phalcon\Http\Request::getClientAddress(true)` uses the header of `setTrustedProxyHeader()` only from a trusted proxy, and only if the value is one address. It ignores an address with a port, a list of addresses and other text.
+- `Phalcon\Http\Response::redirect()` and `Phalcon\ADR\Responder\RedirectResponder` refuse a local address that has a backslash or a control character before `?` or `#`, or a space at the start.
+
+### Image
+
+- `Phalcon\Image\Adapter\Imagick` adds the pixels of all frames and pages for the limit of 50,000,000 pixels. In v5.25, it used only one frame. A large animation, TIFF or PDF can throw `Phalcon\Image\Exceptions\ImageTooLarge`: set a larger `maxPixels`.
+- `Phalcon\Image\ImageFactory::newInstance()` has a fifth parameter, `int $maxPixels = 0`. If your class replaces this method, add the parameter. If you do not add it, PHP stops with a fatal error when it loads your class.
+
+### JWT
+
+`Phalcon\Encryption\Security\JWT\Validator` reads the time when it validates a token, and `setToken()` removes the errors of the last token. In v5.25, it kept the time of its constructor.
+
+### Models
+
+- `Phalcon\Mvc\Model\Binder` uses text as the value of the primary key. In v5.25, text was a PHQL condition. If a converter of a route gives a condition, return an array with the parameters of `findFirst()`.
+- If there is no record, the parameter of the action is always `null`. In v5.25, it could also be the text of the URL. Declare it as nullable, for example `?Invoices $invoice`.
+- The protected method `Phalcon\Mvc\Model\Query::refreshSchemasInIntermediate()` is removed.
+
+### Router
+
+- `Phalcon\Mvc\Router::mount()` keeps the condition and the hostname of a route. If the group also has a condition, the two must accept the request. In v5.25, the ones of the group replaced them.
+- `Phalcon\Mvc\Router\Annotations::handle()` replaces the routes of its last call. In v5.25, it added them again. Only the names of the routes of the last call are available for `Phalcon\Mvc\Url`.
+
+### Support
+
+- `Phalcon\Support\Collection::column()` and `where()` use a key of a nested collection before a method or a property with the same name. In v5.25, `column('count')` gave the number of items of each nested collection, also if it had the key `count`.
+- `Phalcon\Support\Helper\Json\Decode` obeys the `depth` and `options` arguments. In v5.25, it ignored them. A call with `JSON_BIGINT_AS_STRING` in `options` (also `79`, the old default value) returns a large integer as text. Data that is deeper than `depth` throws `JsonDecodeError`. Without `options`, the result does not change.
+- `Phalcon\Support\Helper\Json\Encode` and `Phalcon\Http\Response::setJsonContent()` obey the `depth` argument. Data that is deeper than `depth` throws `JsonEncodeError`.
+- A loop in the framework over a value that is not iterable, such as `null`, gives a PHP warning and is skipped, as with `foreach`. In v5.25, it threw an `Exception` with the message "The argument is not initialized or iterable()".
+
+### Translate
+
+`Phalcon\Translate\Interpolator\IndexedArray` returns the text unchanged if a format specifier has a width of more than three digits, such as `%1000s`, or a width that comes from a value, such as `%*d`. In v5.25, it filled the text with spaces to this width.
+
+### Url
+
+- Always call `setBaseUri()`. Without a base URI, `Phalcon\Mvc\Url` uses `SCRIPT_NAME` and `SCRIPT_FILENAME`. In v5.25, it used `PHP_SELF`, which can contain text of the client.
+- The component keeps the two leading slashes of a base URI such as `//cdn.example.com/`. In v5.25, `//app/` gave links that start with `/app/`. If your base URI is a local path, start it with one slash.
+
+### Validation
+
+- `Alpha` refuses a value that is not correct UTF-8. `Between` with numeric limits refuses a value that is not a number.
+- `File`, `Files` and `StringLength` use the `code` and `label` options in their messages. In v5.25, they ignored them. If you set these options, check the code that reads the message text or `getCode()`. `code` must be a number, and an array of codes or labels must have an entry for each field.
+- `json_encode()` of a `Phalcon\Messages\Message` gives the name of the class for an object in the metadata. `getMetaData()` still returns the object.
+
+### View
+
+- `Phalcon\Mvc\View::getRender()` does not use a view that you selected with `pick()` before the call. Call `pick()` in the callback of `getRender()`.
+- If a listener of `view:beforeRender` returns `false`, `Phalcon\Mvc\View\Simple::render()` gives empty content. In v5.25, it gave the content of the last render.
+
+### Workers
+
+If one PHP process serves more than one request, for example with FrankenPHP or RoadRunner, call the new method `Phalcon\Session\Manager::reset()` at the end of each request. See [Long-running Workers][workers].
 
 - - -
 
@@ -1897,6 +2004,8 @@ Since the `tag` service has changed from `Phalcon\Tag` to `Phalcon\Html\TagFacto
 
 If you wish to keep your Volt code the way it is, without changing method signatures, you will have to rename your `form()` calls to `formLegacy()`. `formLegacy()` will use the `Phalcon\Tag` component as before. However, if you wish to use the new `Phalcon\Html\TagFactory` component, you can keep the method call as is (i.e. `form()` but you will need to change the signature of the helper method. [more...][volt-tag-helpers]
 
+[datamapper-values]: /5/datamapper/#values-and-sql-text
+[dispatcher-refused]: /5/dispatcher/#refused-actions
 [phalcon-acl]: /5/acl/
 [phalcon-annotations]: /5/annotations/
 [phalcon-application]: /5/application/
@@ -1945,3 +2054,4 @@ If you wish to keep your Volt code the way it is, without changing method signat
 [support]: #support
 [volt-tag-helpers]: /5/volt/#tag-helpers
 [zephir-phar]: https://github.com/phalcon/zephir/releases
+[workers]: /5/workers/
