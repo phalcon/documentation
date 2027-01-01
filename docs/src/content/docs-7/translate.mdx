@@ -454,7 +454,23 @@ $options = [
 ];
 ```
 
-The `setLocale()` method accepts the same values: a string or a list of strings.
+The `setLocale()` method accepts the same values: a string or a list of strings. It returns the name of the locale that the system uses.
+
+If the system has none of the locales, the adapter throws `Phalcon\Translate\Exceptions\LocaleNotInstalled`. The message has the names:
+
+```php
+<?php
+
+use Phalcon\Translate\Exceptions\LocaleNotInstalled;
+
+try {
+    $translator->setLocale(LC_MESSAGES, ['de_DE.UTF-8', 'de_DE']);
+} catch (LocaleNotInstalled $ex) {
+    echo $ex->getMessage(); // The locale is not installed: de_DE.UTF-8, de_DE
+}
+```
+
+The command `locale -a` shows the locales of the system.
 
 :::note[NOTE]
 Creating the `Gettext` adapter changes the locale for the whole process. The adapter calls `setlocale()` and exports the `LC_ALL`, `LANG` and `LANGUAGE` environment variables. `LC_ALL` affects every locale-sensitive operation in the process - `(string)` casts of floats, `strtoupper()` and `strtolower()` tables, date formatting and more - not only translations.
@@ -790,8 +806,9 @@ The component raises granular subclasses of `Phalcon\Translate\Exception` so cal
 | `Phalcon\Translate\Exceptions\InterpolatorNotRegistered` | `Phalcon\Translate\Exception` | An adapter is asked for an interpolator that has not been registered.            |
 | `Phalcon\Translate\Exceptions\InvalidDataType`           | `Phalcon\Translate\Exception` | The adapter is constructed with `content` that is not an array.                  |
 | `Phalcon\Translate\Exceptions\KeyNotFound`               | `Phalcon\Translate\Exception` | A translation key is requested in `strict` mode but is not defined.              |
+| `Phalcon\Translate\Exceptions\LocaleNotInstalled`        | `Phalcon\Translate\Exception` | The system has none of the locales that the `Gettext` adapter gets.              |
 | `Phalcon\Translate\Exceptions\MissingGettextExtension`   | `Phalcon\Translate\Exception` | The `Gettext` adapter is used but the `gettext` PHP extension is not loaded.     |
-| `Phalcon\Translate\Exceptions\MissingRequiredParameter`  | `Phalcon\Translate\Exception` | A required option is missing, for example `content`, `directory` or `locale`.    |
+| `Phalcon\Translate\Exceptions\MissingRequiredParameter`  | `Phalcon\Translate\Exception` | A required option is missing or empty: `content`, `directory` or `locale`.       |
 | `Phalcon\Translate\Exceptions\TranslatorNotRegistered`   | `Phalcon\Translate\Exception` | The factory is asked for an adapter that has not been registered.                |
 
 [abstractadapter]: /7/api/phalcon_translate/#translateadapterabstractadapter

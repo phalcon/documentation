@@ -708,14 +708,34 @@ use Phalcon\Translate\Adapter\Gettext;
 
 class AppGettext extends Gettext
 {
-    public function setLocale(int $category, array | string $localeArray = []): false | string
+    public function setLocale(int $category, array | string $localeArray = []): string
     {
         return parent::setLocale($category, $localeArray);
     }
 }
 ```
 
-Rector makes this change. If your method uses `$localeArray` as an array, for example in a `foreach`, add the code for a string. See [Translate][translate].
+`getLocale()` and `setLocale()` always return a string. If your class replaces one of them, change the return type to `string` also.
+
+Rector makes these changes. If your method uses `$localeArray` as an array, for example in a `foreach`, add the code for a string. See [Translate][translate].
+
+#### A Locale That Is Not Installed
+
+In v5, `Phalcon\Translate\Adapter\Gettext` does not change the locale of the process if the system does not have the locale. `getLocale()` returns `false`, and the application can show the keys and not the translations. In v7, the constructor and `setLocale()` throw `Phalcon\Translate\Exceptions\LocaleNotInstalled`.
+
+```php
+<?php
+
+// The system does not have the locale "xx_XX.utf8"
+$translator->setLocale(LC_MESSAGES, 'xx_XX.utf8');
+
+// v5: returns false
+// v7: LocaleNotInstalled
+```
+
+`setLocale()` with no locale, and an empty `directory` option, throw `Phalcon\Translate\Exceptions\MissingRequiredParameter`.
+
+Rector does not make these changes. Before the upgrade, run `locale -a` on each server and compare the list with the locales of your application.
 
 #### `exists()` Is Removed
 
