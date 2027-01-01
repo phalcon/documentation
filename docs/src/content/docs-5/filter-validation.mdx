@@ -2324,6 +2324,74 @@ The message for a validator is resolved in the following order, from highest pri
 3. <Since v="5.17" /> A default registered for the validator class through `setDefaultMessages()`.
 4. The validator's built-in class default message.
 
+### Labels and Codes
+
+Each built-in validator accepts these two options for its messages:
+
+| Option  | Description                                                                             |
+|---------|-----------------------------------------------------------------------------------------|
+| `code`  | An integer that identifies the message. `getCode()` returns it. The default is `0`.     |
+| `label` | The text that replaces the `:field` placeholder.                                        |
+
+```php
+<?php
+
+use Phalcon\Filter\Validation;
+use Phalcon\Filter\Validation\Validator\PresenceOf;
+
+$validation = new Validation();
+
+$validation->add(
+    'name_last',
+    new PresenceOf(
+        [
+            'label' => 'Last name',
+            'code'  => 1001,
+        ]
+    )
+);
+
+$messages = $validation->validate([]);
+
+echo $messages[0]->getMessage(); // "Field Last name is required"
+echo $messages[0]->getCode();    // 1001
+```
+
+If the validator has more than one field, you can set an array for each option. The array must have an entry for each field:
+
+```php
+<?php
+
+use Phalcon\Filter\Validation\Validator\PresenceOf;
+
+$validation->add(
+    [
+        'name_last',
+        'name_first',
+    ],
+    new PresenceOf(
+        [
+            'label' => [
+                'name_last'  => 'Last name',
+                'name_first' => 'First name',
+            ],
+            'code'  => [
+                'name_last'  => 1001,
+                'name_first' => 1002,
+            ],
+        ]
+    )
+);
+```
+
+The label of a field is resolved in the following order, from highest priority to lowest:
+
+1. The `label` option of the validator.
+2. The label that `setLabels()` sets for the field, for example `$validation->setLabels(['name_last' => 'Last name'])`.
+3. The name of the field.
+
+<Since v="5.26" type="changed" /> `File`, `Files` and `StringLength` use the `code` and `label` options, and `Files` uses the labels of `setLabels()`. Before 5.26, the three validators ignored the two options, and the code was always `0`. For `File` and `StringLength`, set the label with `setLabels()`. `Files` (5.17 to 5.25) also ignored `setLabels()`: write the label in the text of its messages.
+
 ### Default Messages
 
 <Since v="5.17" />
