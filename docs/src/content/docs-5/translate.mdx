@@ -531,6 +531,8 @@ try {
 }
 ```
 
+<Since v="5.26" type="changed" /> The `Gettext` adapter finds a translation that is the same as its key, for example `msgid "OK"` with `msgstr "OK"`. An empty key is a missing key. Before 5.26, `has()` returned `false` for such a translation, and `query()` threw an exception for it in strict mode. An empty key returned the header of the translation file.
+
 Override the `notFound()` method on an adapter to change the value returned for a missing key when strict mode is off. <Since v="5.15" type="changed" /> All three adapters have this method. Before 5.15, only the `NativeArray` adapter had it.
 
 ## Custom
