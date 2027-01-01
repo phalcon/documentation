@@ -767,6 +767,34 @@ try {
 
 Rector makes this change. A `catch` with the parent class `Phalcon\Translate\Exception` does not change.
 
+#### Missing Keys
+
+`Phalcon\Translate\Adapter\NativeArray` replaces the placeholders in a key that has no translation. `Csv` and `Gettext` already do this in v5.
+
+```php
+<?php
+
+// "Bye %name%" has no translation
+echo $translator->t('Bye %name%', ['name' => 'Ann']);
+
+// v5: Bye %name%
+// v7: Bye Ann
+```
+
+`Phalcon\Translate\Adapter\Gettext::nquery()` obeys the option `triggerError`. In strict mode, a missing key throws `Phalcon\Translate\Exceptions\KeyNotFound`.
+
+```php
+<?php
+
+// "mouse" has no translation, and "triggerError" is true
+echo $translator->nquery('mouse', 'mice', 2);
+
+// v5: mice
+// v7: KeyNotFound
+```
+
+Rector does not make these changes. If you use the strict mode, make sure that your translation files have all the keys of your `nquery()` calls, or catch the exception. See [Translate][translate].
+
 - - -
 
 ## Upgrading from v6 to v7

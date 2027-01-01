@@ -329,7 +329,7 @@ $translator = new NativeArray($interpolator, $options);
 
 **Not Found**
 
-If the `triggerError` option is set to `true`, the adapter operates in strict mode. A missing key then throws an exception instead of returning the key. See [Missing Keys](#missing-keys) for the fallback behavior of each adapter. The same option is honored by the `Csv` and `Gettext` adapters.
+If the `triggerError` option is set to `true`, the adapter operates in strict mode. A missing key then throws an exception instead of returning the key. See [Missing Keys](#missing-keys). The same option is honored by the `Csv` and `Gettext` adapters.
 
 ```php
 <?php
@@ -495,15 +495,16 @@ $translator = new Gettext($interpolator, $options);
 
 ### Missing Keys
 
-Each adapter handles a missing translation key differently. By default the key is returned so the application keeps rendering. The difference is whether the returned key is interpolated.
+If a key has no translation, `query()`, `t()` and `_()` return the key, with the placeholders replaced. The application continues to show text. The result is the same for all adapters:
 
-| Adapter       | Missing key returns                | Strict mode |
-|---------------|------------------------------------|-------------|
-| `NativeArray` | The key, without interpolation     | Yes         |
-| `Csv`         | The key, with placeholders applied | Yes         |
-| `Gettext`     | The `gettext` fallback (the msgid) | Yes         |
+```php
+<?php
 
-All three adapters have the strict mode.
+// "Bye %name%" has no translation
+echo $translator->t('Bye %name%', ['name' => 'Ann']);
+
+// Bye Ann
+```
 
 Set the `triggerError` option to `true` to opt into strict mode. A missing key then throws an exception instead of falling back. The option defaults to `false`.
 
@@ -532,6 +533,17 @@ try {
 ```
 
 The `Gettext` adapter finds a translation that is the same as its key, for example `msgid "OK"` with `msgstr "OK"`. An empty key is a missing key.
+
+The method `nquery()` of the `Gettext` adapter returns the singular or the plural text of the call if the key is missing. In strict mode, it throws the same exception as `query()`:
+
+```php
+<?php
+
+// "mouse" has no translation
+echo $translator->nquery('mouse', 'mice', 2);
+
+// mice
+```
 
 Override the `notFound()` method on an adapter to change the value returned for a missing key when strict mode is off. All three adapters have this method.
 

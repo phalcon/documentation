@@ -216,16 +216,9 @@ public function query(
 
 Returns the translation related to the given key
 
-Missing-key semantics differ per adapter:
-
-| Adapter     | Missing key returns       | Strict mode (triggerError) |
-| ----------- | ------------------------- | -------------------------- |
-| NativeArray | the key, not interpolated | yes                        |
-| Csv         | the key, interpolated     | yes                        |
-| Gettext     | the msgid (gettext)       | yes                        |
-
-With strict mode enabled (the `triggerError` option) a missing key
-throws `KeyNotFound` instead of falling back.
+A missing key gives the key, with the placeholders replaced. With strict
+mode enabled (the `triggerError` option) a missing key throws
+`KeyNotFound`.
 
 <h4 id="translateadapteradapterinterface-t"><code>t()</code></h4>
 
@@ -474,6 +467,9 @@ public function nquery(
 The plural version of gettext().
 Some languages have more than one form for plural messages dependent on
 the count.
+
+A missing key gives the singular or the plural text of the call. With
+strict mode enabled (the `triggerError` option) it throws `KeyNotFound`.
 
 <h4 id="translateadaptergettext-query"><code>query()</code></h4>
 
