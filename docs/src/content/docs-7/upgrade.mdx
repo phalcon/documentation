@@ -515,6 +515,84 @@ These do not change:
 
 Rector changes the class name. It changes the method name when it knows the type of the object. If your class extends `TagFactory` and replaces `newInstance()`, change also the call to the parent: `parent::getInstance($name)`. See [Tag Locator][tag-locator].
 
+#### `Breadcrumbs` Is Removed
+
+`Phalcon\Html\Breadcrumbs` was deprecated, and is removed. Use the helper `breadcrumbs` of the tag locator. The helper has different markup. This template gives the markup of the old class:
+
+```php
+<?php
+
+// v5
+use Phalcon\Html\Breadcrumbs;
+
+$breadcrumbs = new Breadcrumbs();
+
+$breadcrumbs
+    ->add('Home', '/')
+    ->add('Users')
+;
+
+echo $breadcrumbs->render();
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Html\Escaper;
+use Phalcon\Html\TagLocator;
+
+$tag         = new TagLocator(new Escaper());
+$breadcrumbs = $tag
+    ->breadcrumbs('', '')
+    ->setTemplate(
+        '<dl>%items%</dl>',
+        '<dt><a href="%link%">%text%</a></dt>',
+        '<dt>%text%</dt>'
+    )
+    ->setSeparator('<dt> / </dt>')
+;
+
+$breadcrumbs
+    ->add('Home', '/')
+    ->add('Users')
+;
+
+echo $breadcrumbs->render();
+```
+
+The helper is different in these points:
+
+- `remove()` uses the index of the crumb, and not its link.
+- Crumbs with the same link all stay. The old class kept only the last one.
+- If there is only one crumb, it has no link. The old class showed it with a link.
+
+This change is manual.
+
+#### The Index of a Breadcrumb Starts at 0
+
+The crumbs of the helper `breadcrumbs` are now a list. In v5, the index of the first crumb was 1, and `remove()` left a gap. In v7, the index of the first crumb is 0, and the crumbs after the removed one get a new index.
+
+```php
+<?php
+
+// v5: 1 Home, 2 Admin, 3 Invoices, 4 View
+$breadcrumbs->remove(1);
+$breadcrumbs->remove(3);
+// 2 Admin, 4 View
+```
+
+```php
+<?php
+
+// v7: 0 Home, 1 Admin, 2 Invoices, 3 View
+$breadcrumbs->remove(2);
+$breadcrumbs->remove(0);
+// 0 Admin, 1 View
+```
+
+Subtract 1 from each index, and start with the highest one. In the other order, the second call removes a different crumb, with no error. The keys in the result of `toArray()` change also. The result of `render()` does not change. This change is manual. See [Tag Locator][tag-locator].
+
 ### Logger
 
 #### Clock

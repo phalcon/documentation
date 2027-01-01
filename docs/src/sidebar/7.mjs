@@ -296,10 +296,6 @@ export default [
             "label": "Attributes",
             "link": "/7/html-attributes/"
           },
-          {
-            "label": "Breadcrumbs",
-            "link": "/7/html-breadcrumbs/"
-          },
           "html-escaper",
           {
             "label": "Link",

@@ -151,142 +151,6 @@ public function render(): string;
 Generate a string representation
 
 
-## Html\Breadcrumbs
-
-<ApiBadge variant="class">Class</ApiBadge>
-<SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Html/Breadcrumbs.zep" />
-
-Phalcon\Html\Breadcrumbs
-
-This component offers an easy way to create breadcrumbs for your application.
-The resulting HTML when calling `render()` will have each breadcrumb enclosed
-in `<dt>` tags, while the whole string is enclosed in `<dl>` tags.
-
-<ApiTree>
-
-- **`Phalcon\Html\Breadcrumbs`**
-
-</ApiTree>
-
-<ApiUses>`Phalcon\Contracts\Html\HtmlTypes`</ApiUses>
-
-### Method Summary
-
-<ApiList>
-<ApiItem href="#htmlbreadcrumbs-add" visibility="public" name="add" returnType="static" params={[{"type":"string","name":"label","default":null},{"type":"string","name":"link","default":"\"\""}]}>
-Adds a new crumb.
-</ApiItem>
-<ApiItem href="#htmlbreadcrumbs-clear" visibility="public" name="clear" returnType="void" params={[]}>
-Clears the crumbs
-</ApiItem>
-<ApiItem href="#htmlbreadcrumbs-getseparator" visibility="public" name="getSeparator" returnType="string" params={[]}>
-Returns the separator
-</ApiItem>
-<ApiItem href="#htmlbreadcrumbs-remove" visibility="public" name="remove" returnType="void" params={[{"type":"string","name":"link","default":null}]}>
-Removes crumb by url.
-</ApiItem>
-<ApiItem href="#htmlbreadcrumbs-render" visibility="public" name="render" returnType="string" params={[]}>
-Renders and outputs breadcrumbs based on previously set template.
-</ApiItem>
-<ApiItem href="#htmlbreadcrumbs-setseparator" visibility="public" name="setSeparator" returnType="static" params={[{"type":"string","name":"separator","default":null}]}>
-Set the separator
-</ApiItem>
-<ApiItem href="#htmlbreadcrumbs-toarray" visibility="public" name="toArray" returnType="array" params={[]}>
-Returns the internal breadcrumbs array
-</ApiItem>
-</ApiList>
-
-### Methods
-
-<ApiGroup label="Public" count="7" />
-
-<h4 id="htmlbreadcrumbs-add"><code>add()</code></h4>
-
-```php
-public function add(
-    string $label,
-    string $link = ""
-): static;
-```
-
-Adds a new crumb.
-
-```php
-// Adding a crumb with a link
-$breadcrumbs->add("Home", "/");
-
-// Adding a crumb without a link (normally the last one)
-$breadcrumbs->add("Users");
-```
-
-Crumbs are stored keyed by their link, so adding two crumbs that share
-the same link - including two link-less crumbs, which share the empty
-string key - keeps only the last one.
-
-<h4 id="htmlbreadcrumbs-clear"><code>clear()</code></h4>
-
-```php
-public function clear(): void;
-```
-
-Clears the crumbs
-
-```php
-$breadcrumbs->clear()
-```
-
-<h4 id="htmlbreadcrumbs-getseparator"><code>getSeparator()</code></h4>
-
-```php
-public function getSeparator(): string;
-```
-
-Returns the separator
-
-<h4 id="htmlbreadcrumbs-remove"><code>remove()</code></h4>
-
-```php
-public function remove( string $link ): void;
-```
-
-Removes crumb by url.
-
-```php
-$breadcrumbs->remove("/admin/user/create");
-
-// remove a crumb without an url (last link)
-$breadcrumbs->remove();
-```
-
-<h4 id="htmlbreadcrumbs-render"><code>render()</code></h4>
-
-```php
-public function render(): string;
-```
-
-Renders and outputs breadcrumbs based on previously set template.
-
-```php
-echo $breadcrumbs->render();
-```
-
-<h4 id="htmlbreadcrumbs-setseparator"><code>setSeparator()</code></h4>
-
-```php
-public function setSeparator( string $separator ): static;
-```
-
-Set the separator
-
-<h4 id="htmlbreadcrumbs-toarray"><code>toArray()</code></h4>
-
-```php
-public function toArray(): array;
-```
-
-Returns the internal breadcrumbs array
-
-
 ## Html\Escaper
 
 <ApiBadge variant="class">Class</ApiBadge>
@@ -1938,7 +1802,7 @@ Returns the separator.
 Return the current template.
 </ApiItem>
 <ApiItem href="#htmlhelperbreadcrumbs-remove" visibility="public" name="remove" returnType="void" params={[{"type":"int","name":"index","default":null}]}>
-Removes a crumb by its index. The other crumbs keep their index.
+Removes a crumb by its index. The index of the first crumb is 0. The
 </ApiItem>
 <ApiItem href="#htmlhelperbreadcrumbs-render" visibility="public" name="render" returnType="string" params={[]}>
 Renders and outputs breadcrumbs based on previously set template.
@@ -2068,11 +1932,12 @@ Return the current template.
 public function remove( int $index ): void;
 ```
 
-Removes a crumb by its index. The other crumbs keep their index.
+Removes a crumb by its index. The index of the first crumb is 0. The
+crumbs after the removed one move one place to the front.
 
 ```php
-// Remove the crumb with index 2
-$breadcrumbs->remove(2);
+// Remove the first crumb
+$breadcrumbs->remove(0);
 ```
 
 <h4 id="htmlhelperbreadcrumbs-render"><code>render()</code></h4>

@@ -772,13 +772,24 @@ Returns the current template
 public function remove(int $index): void
 ```
 
-Removes a crumb by index. The first crumb has the index `1`. The other crumbs keep their index, and `toArray()` returns the crumbs with their index as the key.
+Removes a crumb by its index. The crumbs are a list, so the index of the first crumb is `0`. An index that does not exist changes nothing.
 
 ```php
-$breadcrumbs->remove(2);
+// 0 Home, 1 Admin, 2 Invoices, 3 View
+$breadcrumbs->remove(1);
+// 0 Home, 1 Invoices, 2 View
 ```
 
-After `remove()`, `add()` puts the new crumb after the last one and keeps all the other crumbs.
+The crumbs after the removed one move one place to the front, so an index is correct only until the next call to `remove()`. To remove more than one crumb, start with the highest index:
+
+```php
+// 0 Home, 1 Admin, 2 Invoices, 3 View
+$breadcrumbs->remove(3);
+$breadcrumbs->remove(1);
+// 0 Home, 1 Invoices
+```
+
+To remove all the crumbs, use `clear()`.
 
 ```php
 public function render(): string
@@ -822,7 +833,7 @@ Sets the HTML template
 public function toArray(): array
 ```
 
-Returns the internal breadcrumbs array
+Returns the crumbs as a list. The key of each crumb is its index for `remove()`.
 
 ### Subdirectory / Prefix Support
 
@@ -2542,7 +2553,6 @@ echo $result;
 [html-attributes]: /7/api/phalcon_html/#htmlattributes
 [html-attributes-attributesinterface]: /7/api/phalcon_html/#htmlattributesattributesinterface
 [html-attributes-renderinterface]: /7/api/phalcon_html/#htmlattributesrenderinterface
-[html-breadcrumbs]: /7/api/phalcon_html/#htmlbreadcrumbs
 [html-exception]: /7/api/phalcon_html/#htmlexception
 [html-helper-abstracthelper]: /7/api/phalcon_html/#htmlhelperabstracthelper
 [html-helper-abstractlist]: /7/api/phalcon_html/#htmlhelperabstractlist
