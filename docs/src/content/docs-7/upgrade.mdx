@@ -848,6 +848,51 @@ If the option `category` is not `LC_MESSAGES` or `LC_ALL`, change it. With a dif
 
 Rector does not make these changes. See [Translate][translate].
 
+#### The Interfaces Are Contracts
+
+`Phalcon\Translate\Adapter\AdapterInterface` and `Phalcon\Translate\Interpolator\InterpolatorInterface` are removed. Use `Phalcon\Contracts\Translate\Translator` and `Phalcon\Contracts\Translate\Interpolator`.
+
+```php
+<?php
+
+// v5
+use Phalcon\Translate\Adapter\AdapterInterface;
+
+class Labels
+{
+    public function __construct(
+        private AdapterInterface $translator
+    ) {
+    }
+}
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Contracts\Translate\Translator;
+
+class Labels
+{
+    public function __construct(
+        private Translator $translator
+    ) {
+    }
+}
+```
+
+Rector makes this change. The new contract also has the method `_()`. If your adapter does not extend `Phalcon\Translate\Adapter\AbstractAdapter`, add this method:
+
+```php
+<?php
+
+public function _(string $translateKey, array $placeholders = []): string
+{
+    return $this->t($translateKey, $placeholders);
+}
+```
+
 - - -
 
 ## Upgrading from v6 to v7

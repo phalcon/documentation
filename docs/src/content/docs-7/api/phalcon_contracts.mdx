@@ -10610,6 +10610,60 @@ public function now(): DateTimeImmutable;
 Returns the current time
 
 
+## Contracts\Translate\Interpolator
+
+<ApiBadge variant="interface">Interface</ApiBadge>
+<SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Contracts/Translate/Interpolator.zep" />
+
+Canonical contract for the interpolators of Phalcon\Translate\Interpolator.
+
+<ApiTree>
+
+- **`Phalcon\Contracts\Translate\Interpolator`**
+
+</ApiTree>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#contractstranslateinterpolator-replaceplaceholders" visibility="public" name="replacePlaceholders" returnType="string" params={[{"type":"string","name":"translation","default":null},{"type":"array","name":"placeholders","default":"[]"}]}>
+Replaces placeholders by the values passed
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Public" count="1" />
+
+<h4 id="contractstranslateinterpolator-replaceplaceholders"><code>replacePlaceholders()</code></h4>
+
+```php
+public function replacePlaceholders(
+    string $translation,
+    array $placeholders = []
+): string;
+```
+
+Replaces placeholders by the values passed
+
+
+## Contracts\Translate\TranslateThrowable
+
+<ApiBadge variant="interface">Interface</ApiBadge>
+<SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Contracts/Translate/TranslateThrowable.zep" />
+
+Canonical contract for the exceptions of Phalcon\Translate.
+
+<ApiTree>
+
+- `\Throwable`
+    - **`Phalcon\Contracts\Translate\TranslateThrowable`**
+
+</ApiTree>
+
+<ApiUses>`Throwable`</ApiUses>
+
+
 ## Contracts\Translate\TranslateTypes
 
 <ApiBadge variant="interface">Interface</ApiBadge>
@@ -10622,6 +10676,86 @@ Central registry of the array shapes used across the Translate namespace.
 - **`Phalcon\Contracts\Translate\TranslateTypes`**
 
 </ApiTree>
+
+
+## Contracts\Translate\Translator
+
+<ApiBadge variant="interface">Interface</ApiBadge>
+<SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Contracts/Translate/Translator.zep" />
+
+Canonical contract for the adapters of Phalcon\Translate\Adapter.
+
+<ApiTree>
+
+- **`Phalcon\Contracts\Translate\Translator`**
+
+</ApiTree>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#contractstranslatetranslator-_" visibility="public" name="_" returnType="string" params={[{"type":"string","name":"translateKey","default":null},{"type":"array","name":"placeholders","default":"[]"}]}>
+Returns the translation string of the given key (alias of method 't')
+</ApiItem>
+<ApiItem href="#contractstranslatetranslator-has" visibility="public" name="has" returnType="bool" params={[{"type":"string","name":"index","default":null}]}>
+Checks if the translator has a translation for the key
+</ApiItem>
+<ApiItem href="#contractstranslatetranslator-query" visibility="public" name="query" returnType="string" params={[{"type":"string","name":"translateKey","default":null},{"type":"array","name":"placeholders","default":"[]"}]}>
+Returns the translation related to the given key
+</ApiItem>
+<ApiItem href="#contractstranslatetranslator-t" visibility="public" name="t" returnType="string" params={[{"type":"string","name":"translateKey","default":null},{"type":"array","name":"placeholders","default":"[]"}]}>
+Returns the translation string of the given key
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Public" count="4" />
+
+<h4 id="contractstranslatetranslator-_"><code>_()</code></h4>
+
+```php
+public function _(
+    string $translateKey,
+    array $placeholders = []
+): string;
+```
+
+Returns the translation string of the given key (alias of method 't')
+
+<h4 id="contractstranslatetranslator-has"><code>has()</code></h4>
+
+```php
+public function has( string $index ): bool;
+```
+
+Checks if the translator has a translation for the key
+
+<h4 id="contractstranslatetranslator-query"><code>query()</code></h4>
+
+```php
+public function query(
+    string $translateKey,
+    array $placeholders = []
+): string;
+```
+
+Returns the translation related to the given key
+
+A missing key gives the key, with the placeholders replaced. With strict
+mode enabled (the `triggerError` option) a missing key throws
+`KeyNotFound`.
+
+<h4 id="contractstranslatetranslator-t"><code>t()</code></h4>
+
+```php
+public function t(
+    string $translateKey,
+    array $placeholders = []
+): string;
+```
+
+Returns the translation string of the given key
 
 
 ## Contracts\View\Renderer

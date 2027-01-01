@@ -16,14 +16,14 @@ All classes are prefixed with `Phalcon`
 
 <ApiTree>
 
-- **`Phalcon\Translate\Adapter\AbstractAdapter`** - implements [`Phalcon\Translate\Adapter\AdapterInterface`](#translateadapteradapterinterface), `\ArrayAccess`
+- **`Phalcon\Translate\Adapter\AbstractAdapter`** - implements `\ArrayAccess`, [`Phalcon\Contracts\Translate\Translator`](/7/api/phalcon_contracts/#contractstranslatetranslator)
     - [`Phalcon\Translate\Adapter\Csv`](#translateadaptercsv)
     - [`Phalcon\Translate\Adapter\Gettext`](#translateadaptergettext)
     - [`Phalcon\Translate\Adapter\NativeArray`](#translateadapternativearray)
 
 </ApiTree>
 
-<ApiUses>`ArrayAccess` · `Phalcon\Contracts\Translate\TranslateTypes` · `Phalcon\Translate\Exception` · `Phalcon\Translate\Exceptions\ImmutableObject` · `Phalcon\Translate\Exceptions\KeyNotFound` · `Phalcon\Translate\InterpolatorFactory` · `Phalcon\Translate\Interpolator\InterpolatorInterface`</ApiUses>
+<ApiUses>`ArrayAccess` · `Phalcon\Contracts\Translate\Interpolator` · `Phalcon\Contracts\Translate\TranslateTypes` · `Phalcon\Contracts\Translate\Translator` · `Phalcon\Translate\Exception` · `Phalcon\Translate\Exceptions\ImmutableObject` · `Phalcon\Translate\Exceptions\KeyNotFound` · `Phalcon\Translate\InterpolatorFactory`</ApiUses>
 
 ### Method Summary
 
@@ -62,7 +62,7 @@ Replaces placeholders by the values passed
 <ApiList>
 <ApiItem kind="property" visibility="protected" name="defaultInterpolator" type="string" default="&quot;&quot;">
 </ApiItem>
-<ApiItem kind="property" visibility="protected" name="interpolator" type="InterpolatorInterface|null" default="null">
+<ApiItem kind="property" visibility="protected" name="interpolator" type="Interpolator|null" default="null">
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="interpolatorFactory" type="InterpolatorFactory" default="">
 </ApiItem>
@@ -162,74 +162,6 @@ protected function replacePlaceholders(
 ```
 
 Replaces placeholders by the values passed
-
-
-## Translate\Adapter\AdapterInterface
-
-<ApiBadge variant="interface">Interface</ApiBadge>
-<SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Translate/Adapter/AdapterInterface.zep" />
-
-Phalcon\Translate\Adapter\AdapterInterface
-
-Interface for Phalcon\Translate adapters
-
-<ApiTree>
-
-- **`Phalcon\Translate\Adapter\AdapterInterface`**
-
-</ApiTree>
-
-### Method Summary
-
-<ApiList>
-<ApiItem href="#translateadapteradapterinterface-has" visibility="public" name="has" returnType="bool" params={[{"type":"string","name":"index","default":null}]}>
-Check whether is defined a translation key in the internal array
-</ApiItem>
-<ApiItem href="#translateadapteradapterinterface-query" visibility="public" name="query" returnType="string" params={[{"type":"string","name":"translateKey","default":null},{"type":"array","name":"placeholders","default":"[]"}]}>
-Returns the translation related to the given key
-</ApiItem>
-<ApiItem href="#translateadapteradapterinterface-t" visibility="public" name="t" returnType="string" params={[{"type":"string","name":"translateKey","default":null},{"type":"array","name":"placeholders","default":"[]"}]}>
-Returns the translation string of the given key
-</ApiItem>
-</ApiList>
-
-### Methods
-
-<ApiGroup label="Public" count="3" />
-
-<h4 id="translateadapteradapterinterface-has"><code>has()</code></h4>
-
-```php
-public function has( string $index ): bool;
-```
-
-Check whether is defined a translation key in the internal array
-
-<h4 id="translateadapteradapterinterface-query"><code>query()</code></h4>
-
-```php
-public function query(
-    string $translateKey,
-    array $placeholders = []
-): string;
-```
-
-Returns the translation related to the given key
-
-A missing key gives the key, with the placeholders replaced. With strict
-mode enabled (the `triggerError` option) a missing key throws
-`KeyNotFound`.
-
-<h4 id="translateadapteradapterinterface-t"><code>t()</code></h4>
-
-```php
-public function t(
-    string $translateKey,
-    array $placeholders = []
-): string;
-```
-
-Returns the translation string of the given key
 
 
 ## Translate\Adapter\Csv
@@ -344,7 +276,7 @@ Allows translations using gettext
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Contracts\Translate\TranslateTypes` · `Phalcon\Traits\Php\InfoTrait` · `Phalcon\Translate\Exception` · `Phalcon\Translate\Exceptions\MissingGettextExtension` · `Phalcon\Translate\Exceptions\MissingRequiredParameter` · `Phalcon\Translate\InterpolatorFactory`</ApiUses>
+<ApiUses>`Phalcon\Contracts\Translate\TranslateTypes` · `Phalcon\Traits\Php\InfoTrait` · `Phalcon\Translate\Exception` · `Phalcon\Translate\Exceptions\LocaleNotInstalled` · `Phalcon\Translate\Exceptions\MissingGettextExtension` · `Phalcon\Translate\Exceptions\MissingRequiredParameter` · `Phalcon\Translate\InterpolatorFactory`</ApiUses>
 
 ### Method Summary
 
@@ -358,7 +290,7 @@ Gettext constructor.
 </ApiItem>
 <ApiItem href="#translateadaptergettext-getdirectory" visibility="public" name="getDirectory" returnType="array|string" params={[]}>
 </ApiItem>
-<ApiItem href="#translateadaptergettext-getlocale" visibility="public" name="getLocale" returnType="false|string" params={[]}>
+<ApiItem href="#translateadaptergettext-getlocale" visibility="public" name="getLocale" returnType="string" params={[]}>
 </ApiItem>
 <ApiItem href="#translateadaptergettext-has" visibility="public" name="has" returnType="bool" params={[{"type":"string","name":"index","default":null}]}>
 Check whether is defined a translation key in the internal array
@@ -375,14 +307,14 @@ Sets the default domain
 <ApiItem href="#translateadaptergettext-setdefaultdomain" visibility="public" name="setDefaultDomain" returnType="void" params={[{"type":"string","name":"domain","default":null}]}>
 Sets the domain default to search within when calls are made to gettext()
 </ApiItem>
-<ApiItem href="#translateadaptergettext-setdirectory" visibility="public" name="setDirectory" returnType="void" params={[{"type":"mixed","name":"directory","default":null}]}>
+<ApiItem href="#translateadaptergettext-setdirectory" visibility="public" name="setDirectory" returnType="void" params={[{"type":"array|string","name":"directory","default":null}]}>
 Sets the path for a domain
 </ApiItem>
 <ApiItem href="#translateadaptergettext-setdomain" visibility="public" name="setDomain" returnType="string" params={[{"type":"string|null","name":"domain","default":"null"}]}>
 Changes the current domain (i.e. the translation file)
 </ApiItem>
-<ApiItem href="#translateadaptergettext-setlocale" visibility="public" name="setLocale" returnType="false|string" params={[{"type":"int","name":"category","default":null},{"type":"array|string","name":"localeArray","default":"[]"}]}>
-Sets locale information
+<ApiItem href="#translateadaptergettext-setlocale" visibility="public" name="setLocale" returnType="string" params={[{"type":"int","name":"category","default":null},{"type":"array|string","name":"localeArray","default":null}]}>
+Sets the locale for one category
 </ApiItem>
 <ApiItem href="#translateadaptergettext-getoptionsdefault" visibility="protected" name="getOptionsDefault" returnType="array" params={[]}>
 Gets default options
@@ -401,7 +333,7 @@ Validator for constructor
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="directory" type="mixed" default="">
 </ApiItem>
-<ApiItem kind="property" visibility="protected" name="locale" type="false|string" default="">
+<ApiItem kind="property" visibility="protected" name="locale" type="string" default="&quot;&quot;">
 </ApiItem>
 </ApiList>
 
@@ -441,7 +373,7 @@ public function getDirectory(): array|string;
 <h4 id="translateadaptergettext-getlocale"><code>getLocale()</code></h4>
 
 ```php
-public function getLocale(): false|string;
+public function getLocale(): string;
 ```
 
 <h4 id="translateadaptergettext-has"><code>has()</code></h4>
@@ -505,7 +437,7 @@ Sets the domain default to search within when calls are made to gettext()
 <h4 id="translateadaptergettext-setdirectory"><code>setDirectory()</code></h4>
 
 ```php
-public function setDirectory( mixed $directory ): void;
+public function setDirectory( array|string $directory ): void;
 ```
 
 Sets the path for a domain
@@ -536,25 +468,27 @@ Changes the current domain (i.e. the translation file)
 ```php
 public function setLocale(
     int $category,
-    array|string $localeArray = []
-): false|string;
+    array|string $localeArray
+): string;
 ```
 
-Sets locale information
+Sets the locale for one category
 
-Note: this method has process-global side effects. Besides calling
-`setlocale()`, it exports the `LC_ALL`, `LANG` and `LANGUAGE`
-environment variables via `putenv()`. `LC_ALL` affects every
-locale-sensitive operation in the process - `(string)` casts of floats,
-`strtoupper()`/`strtolower()` tables, date formatting and more - not
-just translations.
+The locale belongs to the process and not to the object: if an
+application has two adapters, the last one wins. The method changes only
+the given category. The translations need `LC_MESSAGES` or `LC_ALL`. For
+these two, the method also sets the environment variable `LANGUAGE`,
+because gettext uses it before the locale.
+
+`LC_ALL` also changes numbers and dates. With a German locale,
+`sprintf("%.2f", 1.5)` gives `1,50`.
 
 ```php
-// Set locale to Dutch
-$gettext->setLocale(LC_ALL, "nl_NL");
+// Set the language of the messages to Dutch
+$gettext->setLocale(LC_MESSAGES, "nl_NL");
 
 // Try different possible locale names for German
-$gettext->setLocale(LC_ALL, ["de_DE@euro", "de_DE", "de", "ge"]);
+$gettext->setLocale(LC_MESSAGES, ["de_DE@euro", "de_DE", "de", "ge"]);
 ```
 
 <ApiGroup label="Protected" count="2" />
@@ -662,17 +596,20 @@ Class for exceptions thrown by Phalcon\Translate
 <ApiTree>
 
 - `\Exception`
-    - **`Phalcon\Translate\Exception`**
+    - **`Phalcon\Translate\Exception`** - implements [`Phalcon\Contracts\Translate\TranslateThrowable`](/7/api/phalcon_contracts/#contractstranslatetranslatethrowable)
         - [`Phalcon\Translate\Exceptions\FileOpenError`](#translateexceptionsfileopenerror)
         - [`Phalcon\Translate\Exceptions\ImmutableObject`](#translateexceptionsimmutableobject)
         - [`Phalcon\Translate\Exceptions\InterpolatorNotRegistered`](#translateexceptionsinterpolatornotregistered)
         - [`Phalcon\Translate\Exceptions\InvalidDataType`](#translateexceptionsinvaliddatatype)
         - [`Phalcon\Translate\Exceptions\KeyNotFound`](#translateexceptionskeynotfound)
+        - [`Phalcon\Translate\Exceptions\LocaleNotInstalled`](#translateexceptionslocalenotinstalled)
         - [`Phalcon\Translate\Exceptions\MissingGettextExtension`](#translateexceptionsmissinggettextextension)
         - [`Phalcon\Translate\Exceptions\MissingRequiredParameter`](#translateexceptionsmissingrequiredparameter)
         - [`Phalcon\Translate\Exceptions\TranslatorNotRegistered`](#translateexceptionstranslatornotregistered)
 
 </ApiTree>
+
+<ApiUses>`Phalcon\Contracts\Translate\TranslateThrowable`</ApiUses>
 
 
 ## Translate\Exceptions\FileOpenError
@@ -823,6 +760,39 @@ public function __construct( string $key );
 ```
 
 
+## Translate\Exceptions\LocaleNotInstalled
+
+<ApiBadge variant="class">Class</ApiBadge>
+<SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Translate/Exceptions/LocaleNotInstalled.zep" />
+
+<ApiTree>
+
+- `\Exception`
+    - [`Phalcon\Translate\Exception`](#translateexception)
+        - **`Phalcon\Translate\Exceptions\LocaleNotInstalled`**
+
+</ApiTree>
+
+<ApiUses>`Phalcon\Translate\Exception`</ApiUses>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#translateexceptionslocalenotinstalled-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"string","name":"locale","default":null}]}>
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Public" count="1" />
+
+<h4 id="translateexceptionslocalenotinstalled-__construct"><code>__construct()</code></h4>
+
+```php
+public function __construct( string $locale );
+```
+
+
 ## Translate\Exceptions\MissingGettextExtension
 
 <ApiBadge variant="class">Class</ApiBadge>
@@ -925,14 +895,14 @@ public function getParameter(): string;
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Factory\AbstractFactory` · `Phalcon\Translate\Exceptions\InterpolatorNotRegistered` · `Phalcon\Translate\Interpolator\AssociativeArray` · `Phalcon\Translate\Interpolator\IndexedArray` · `Phalcon\Translate\Interpolator\InterpolatorInterface`</ApiUses>
+<ApiUses>`Phalcon\Contracts\Translate\Interpolator` · `Phalcon\Factory\AbstractFactory` · `Phalcon\Translate\Exceptions\InterpolatorNotRegistered` · `Phalcon\Translate\Interpolator\AssociativeArray` · `Phalcon\Translate\Interpolator\IndexedArray`</ApiUses>
 
 ### Method Summary
 
 <ApiList>
 <ApiItem href="#translateinterpolatorfactory-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"array","name":"services","default":"[]"}]}>
 </ApiItem>
-<ApiItem href="#translateinterpolatorfactory-newinstance" visibility="public" name="newInstance" returnType="InterpolatorInterface" params={[{"type":"string","name":"name","default":null}]}>
+<ApiItem href="#translateinterpolatorfactory-newinstance" visibility="public" name="newInstance" returnType="Interpolator" params={[{"type":"string","name":"name","default":null}]}>
 Create a new instance of the adapter
 </ApiItem>
 <ApiItem href="#translateinterpolatorfactory-getexceptionclass" visibility="protected" name="getExceptionClass" returnType="string" params={[]}>
@@ -955,7 +925,7 @@ public function __construct( array $services = [] );
 <h4 id="translateinterpolatorfactory-newinstance"><code>newInstance()</code></h4>
 
 ```php
-public function newInstance( string $name ): InterpolatorInterface;
+public function newInstance( string $name ): Interpolator;
 ```
 
 Create a new instance of the adapter
@@ -986,11 +956,11 @@ Class AssociativeArray
 
 <ApiTree>
 
-- **`Phalcon\Translate\Interpolator\AssociativeArray`** - implements [`Phalcon\Translate\Interpolator\InterpolatorInterface`](#translateinterpolatorinterpolatorinterface)
+- **`Phalcon\Translate\Interpolator\AssociativeArray`** - implements [`Phalcon\Contracts\Translate\Interpolator`](/7/api/phalcon_contracts/#contractstranslateinterpolator)
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Traits\Support\Helper\Str\InterpolateTrait`</ApiUses>
+<ApiUses>`Phalcon\Contracts\Translate\Interpolator` · `Phalcon\Contracts\Translate\TranslateTypes` · `Phalcon\Traits\Support\Helper\Str\InterpolateTrait`</ApiUses>
 
 ### Method Summary
 
@@ -1023,9 +993,11 @@ Replaces placeholders by the values passed
 
 <ApiTree>
 
-- **`Phalcon\Translate\Interpolator\IndexedArray`** - implements [`Phalcon\Translate\Interpolator\InterpolatorInterface`](#translateinterpolatorinterpolatorinterface)
+- **`Phalcon\Translate\Interpolator\IndexedArray`** - implements [`Phalcon\Contracts\Translate\Interpolator`](/7/api/phalcon_contracts/#contractstranslateinterpolator)
 
 </ApiTree>
+
+<ApiUses>`Phalcon\Contracts\Translate\Interpolator` · `Phalcon\Contracts\Translate\TranslateTypes`</ApiUses>
 
 ### Method Summary
 
@@ -1051,45 +1023,6 @@ public function replacePlaceholders(
 Replaces placeholders by the values passed
 
 
-## Translate\Interpolator\InterpolatorInterface
-
-<ApiBadge variant="interface">Interface</ApiBadge>
-<SourceLink href="https://github.com/phalcon/cphalcon/blob/7.0.x/phalcon/Translate/Interpolator/InterpolatorInterface.zep" />
-
-Phalcon\Translate\InterpolatorInterface
-
-Interface for Phalcon\Translate interpolators
-
-<ApiTree>
-
-- **`Phalcon\Translate\Interpolator\InterpolatorInterface`**
-
-</ApiTree>
-
-### Method Summary
-
-<ApiList>
-<ApiItem href="#translateinterpolatorinterpolatorinterface-replaceplaceholders" visibility="public" name="replacePlaceholders" returnType="string" params={[{"type":"string","name":"translation","default":null},{"type":"array","name":"placeholders","default":"[]"}]}>
-Replaces placeholders by the values passed
-</ApiItem>
-</ApiList>
-
-### Methods
-
-<ApiGroup label="Public" count="1" />
-
-<h4 id="translateinterpolatorinterpolatorinterface-replaceplaceholders"><code>replacePlaceholders()</code></h4>
-
-```php
-public function replacePlaceholders(
-    string $translation,
-    array $placeholders = []
-): string;
-```
-
-Replaces placeholders by the values passed
-
-
 ## Translate\TranslateFactory
 
 <ApiBadge variant="class">Class</ApiBadge>
@@ -1102,17 +1035,17 @@ Replaces placeholders by the values passed
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Config\ConfigInterface` · `Phalcon\Contracts\Translate\TranslateTypes` · `Phalcon\Factory\AbstractFactory` · `Phalcon\Factory\Traits\ConfigTrait` · `Phalcon\Translate\Adapter\AdapterInterface` · `Phalcon\Translate\Adapter\Csv` · `Phalcon\Translate\Adapter\Gettext` · `Phalcon\Translate\Adapter\NativeArray` · `Phalcon\Translate\Exceptions\TranslatorNotRegistered`</ApiUses>
+<ApiUses>`Phalcon\Config\ConfigInterface` · `Phalcon\Contracts\Translate\TranslateTypes` · `Phalcon\Contracts\Translate\Translator` · `Phalcon\Factory\AbstractFactory` · `Phalcon\Factory\Traits\ConfigTrait` · `Phalcon\Translate\Adapter\Csv` · `Phalcon\Translate\Adapter\Gettext` · `Phalcon\Translate\Adapter\NativeArray` · `Phalcon\Translate\Exceptions\TranslatorNotRegistered`</ApiUses>
 
 ### Method Summary
 
 <ApiList>
 <ApiItem href="#translatetranslatefactory-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"InterpolatorFactory","name":"interpolator","default":null},{"type":"array","name":"services","default":"[]"}]}>
 </ApiItem>
-<ApiItem href="#translatetranslatefactory-load" visibility="public" name="load" returnType="AdapterInterface" params={[{"type":"mixed","name":"config","default":null}]}>
+<ApiItem href="#translatetranslatefactory-load" visibility="public" name="load" returnType="Translator" params={[{"type":"mixed","name":"config","default":null}]}>
 Factory to create an instance from a Config object
 </ApiItem>
-<ApiItem href="#translatetranslatefactory-newinstance" visibility="public" name="newInstance" returnType="AdapterInterface" params={[{"type":"string","name":"name","default":null},{"type":"array","name":"options","default":"[]"}]}>
+<ApiItem href="#translatetranslatefactory-newinstance" visibility="public" name="newInstance" returnType="Translator" params={[{"type":"string","name":"name","default":null},{"type":"array","name":"options","default":"[]"}]}>
 Create a new instance of the adapter
 </ApiItem>
 <ApiItem href="#translatetranslatefactory-getexceptionclass" visibility="protected" name="getExceptionClass" returnType="string" params={[]}>
@@ -1138,7 +1071,7 @@ public function __construct(
 <h4 id="translatetranslatefactory-load"><code>load()</code></h4>
 
 ```php
-public function load( mixed $config ): AdapterInterface;
+public function load( mixed $config ): Translator;
 ```
 
 Factory to create an instance from a Config object
@@ -1149,7 +1082,7 @@ Factory to create an instance from a Config object
 public function newInstance(
     string $name,
     array $options = []
-): AdapterInterface;
+): Translator;
 ```
 
 Create a new instance of the adapter

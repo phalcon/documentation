@@ -584,14 +584,14 @@ Override the `notFound()` method on an adapter to change the value returned for 
 
 ## Custom
 
-The [Phalcon\Translate\Adapter\AdapterInterface][adapterinterface] interface must be implemented in order to create your own translation adapters or extend the existing ones:
+To create your own translation adapter, implement the contract [Phalcon\Contracts\Translate\Translator][translator], or extend one of the adapters:
 
 ```php
 <?php
 
-use Phalcon\Translate\Adapter\AdapterInterface;
+use Phalcon\Contracts\Translate\Translator;
 
-class MyTranslateAdapter implements AdapterInterface
+class MyTranslateAdapter implements Translator
 {
     /**
      * @param array $options
@@ -762,14 +762,14 @@ It does the same for a specifier with a width of more than three digits, such as
 
 ### Custom Interpolators
 
-The [Phalcon\Translate\Interpolator\InterpolatorInterface][interpolatorinterface] interface must be implemented in order to create your own interpolators or extend the existing ones:
+To create your own interpolator, implement the contract [Phalcon\Contracts\Translate\Interpolator][interpolator], or extend one of the interpolators:
 
 ```php
 <?php
 
-use Phalcon\Translate\Interpolator\InterpolatorInterface;
+use Phalcon\Contracts\Translate\Interpolator;
 
-class MyInterpolator implements InterpolatorInterface
+class MyInterpolator implements Interpolator
 {
     /**
      * @param  string $translation
@@ -812,7 +812,21 @@ $translator = $factory->newInstance(
 
 ## Exceptions
 
-Any exception thrown in the Translate component will be of type [Phalcon\Translate\Exception][exception]. You can use this exception to selectively catch exceptions thrown only from this component.
+All exceptions of the Translate component implement the contract [Phalcon\Contracts\Translate\TranslateThrowable][translatethrowable]. Use it to catch only the exceptions of this component:
+
+```php
+<?php
+
+use Phalcon\Contracts\Translate\TranslateThrowable;
+
+try {
+    $translator = $factory->newInstance('csv', $options);
+} catch (TranslateThrowable $ex) {
+    echo $ex->getMessage();
+}
+```
+
+The exceptions also extend [Phalcon\Translate\Exception][exception].
 
 ### Granular Exceptions
 
@@ -831,7 +845,6 @@ The component raises granular subclasses of `Phalcon\Translate\Exception` so cal
 | `Phalcon\Translate\Exceptions\TranslatorNotRegistered`   | `Phalcon\Translate\Exception` | The factory is asked for an adapter that has not been registered.                |
 
 [abstractadapter]: /7/api/phalcon_translate/#translateadapterabstractadapter
-[adapterinterface]: /7/api/phalcon_translate/#translateadapteradapterinterface
 [associativearray]: /7/api/phalcon_translate/#translateinterpolatorassociativearray
 [csv]: /7/api/phalcon_translate/#translateadaptercsv
 [di]: /7/di/
@@ -840,8 +853,8 @@ The component raises granular subclasses of `Phalcon\Translate\Exception` so cal
 [incubator]: https://github.com/phalcon/incubator/tree/master/Library/Phalcon/Translate/Adapter
 [indexedarray]: /7/api/phalcon_translate/#translateinterpolatorindexedarray
 [interpolation]: /7/api/phalcon_support/#supporthelperstrinterpolate
+[interpolator]: /7/api/phalcon_contracts/#contractstranslateinterpolator
 [interpolatorfactory]: /7/api/phalcon_translate/#translateinterpolatorfactory
-[interpolatorinterface]: /7/api/phalcon_translate/#translateinterpolatorinterpolatorinterface
 [nativearray]: /7/api/phalcon_translate/#translateadapternativearray
 [php-gettext]: https://www.php.net/manual/book.gettext.php
 [poedit]: https://poedit.net/
@@ -850,4 +863,6 @@ The component raises granular subclasses of `Phalcon\Translate\Exception` so cal
 [sprintf]: https://www.php.net/manual/en/function.sprintf.php
 [translate]: /7/api/phalcon_translate/
 [translate-factory]: /7/api/phalcon_translate/#translatetranslatefactory
+[translatethrowable]: /7/api/phalcon_contracts/#contractstranslatetranslatethrowable
+[translator]: /7/api/phalcon_contracts/#contractstranslatetranslator
 [wiki-gettext]: https://en.wikipedia.org/wiki/Gettext
