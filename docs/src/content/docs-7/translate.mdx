@@ -420,7 +420,7 @@ The [gettext][wiki-gettext] format has been around for years and many applicatio
 | `locale`        | The locale that you need: a string, or a list of strings                                                                             |
 | `defaultDomain` | The domain for the files. This is the actual name of the files. Both `po` and `mo` files must have the same name.                    |
 | `directory`     | The directory where the translation files are located                                                                                |
-| `category`      | A `LC*` PHP variable defining what category should be used. This maps to a folder (as seen below in the sample directory structure). |
+| `category`      | The locale category that the adapter changes. The default is `LC_MESSAGES`, or `LC_ALL` on Windows.                                  |
 
 ```php
 <?php
@@ -473,8 +473,27 @@ try {
 The command `locale -a` shows the locales of the system.
 
 :::note[NOTE]
-Creating the `Gettext` adapter changes the locale for the whole process. The adapter calls `setlocale()` and exports the `LC_ALL`, `LANG` and `LANGUAGE` environment variables. `LC_ALL` affects every locale-sensitive operation in the process - `(string)` casts of floats, `strtoupper()` and `strtolower()` tables, date formatting and more - not only translations.
+The locale belongs to the process and not to the adapter. If an application creates two `Gettext` adapters with different locales, the last one wins, and the two adapters give the texts of the last locale.
 :::
+
+The adapter changes only the locale of its `category`:
+
+- With `LC_MESSAGES`, it changes the language of the translations. Numbers and dates do not change.
+- With `LC_ALL`, it changes all the locale categories. With a German locale, `sprintf('%.2f', 1.5)` gives `1,50`.
+
+For these two categories, the adapter also sets the environment variable `LANGUAGE`, because gettext uses it before the locale. It does not set `LC_ALL` or `LANG`.
+
+To use the locale also for numbers, call `setlocale()` of PHP:
+
+```php
+<?php
+
+$translator = $factory->newInstance('gettext', $options);
+
+setlocale(LC_NUMERIC, $translator->getLocale());
+```
+
+The adapter gives all translations in UTF-8.
 
 A sample directory structure for the translation files is:
 

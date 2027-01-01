@@ -815,6 +815,39 @@ echo $translator->nquery('mouse', 'mice', 2);
 
 Rector does not make these changes. If you use the strict mode, make sure that your translation files have all the keys of your `nquery()` calls, or catch the exception. See [Translate][translate].
 
+#### The Locale Category
+
+In v5, `Phalcon\Translate\Adapter\Gettext` changes the locale for all categories and sets the environment variables `LC_ALL`, `LANG` and `LANGUAGE`. In v7, it changes only the locale of its option `category`, and the default is `LC_MESSAGES`. It sets only `LANGUAGE`.
+
+```php
+<?php
+
+$translator = new Gettext(
+    $interpolator,
+    [
+        'locale'    => 'de_DE.UTF-8',
+        'directory' => '/path/to/application/locales',
+    ]
+);
+
+echo sprintf('%.2f', 1.5);
+
+// v5: 1,50
+// v7: 1.50
+```
+
+If your application needs the locale for numbers or dates, add the option `'category' => LC_ALL`, or call `setlocale()` for the category that you need:
+
+```php
+<?php
+
+setlocale(LC_NUMERIC, $translator->getLocale());
+```
+
+If the option `category` is not `LC_MESSAGES` or `LC_ALL`, change it. With a different category, the language of the translations does not change.
+
+Rector does not make these changes. See [Translate][translate].
+
 - - -
 
 ## Upgrading from v6 to v7
