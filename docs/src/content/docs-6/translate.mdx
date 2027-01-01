@@ -705,6 +705,10 @@ $translator->_(
 ); // Hello Henry, it's 8 o'clock
 ```
 
+If the format specifiers do not match the values, the interpolator returns the text unchanged.
+
+<Since v="6.2" type="changed" /> It does the same for a specifier with a width of more than three digits, such as `%1000s`, and for a width that comes from a value, such as `%*d`. Before 6.2, it filled the text with spaces to this width.
+
 ### Custom Interpolators
 
 The [Phalcon\Translate\Interpolator\InterpolatorInterface][interpolatorinterface] interface must be implemented in order to create your own interpolators or extend the existing ones:
