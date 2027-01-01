@@ -417,7 +417,7 @@ The [gettext][wiki-gettext] format has been around for years and many applicatio
 
 | Option          | Description                                                                                                                          |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| `locale`        | The language locale you need                                                                                                         |
+| `locale`        | The locale that you need: a string, or a list of strings                                                                             |
 | `defaultDomain` | The domain for the files. This is the actual name of the files. Both `po` and `mo` files must have the same name.                    |
 | `directory`     | The directory where the translation files are located                                                                                |
 | `category`      | A `LC*` PHP variable defining what category should be used. This maps to a folder (as seen below in the sample directory structure). |
@@ -440,6 +440,21 @@ $options = [
 
 $translator = $factory->newInstance('gettext', $options);
 ```
+
+The name of a locale can be different on each system. To support more than one system, give a list of names. The adapter uses the first locale that the system has:
+
+```php
+<?php
+
+$options = [
+    'locale'        => ['de_DE.UTF-8', 'de_DE.utf8', 'de_DE'],
+    'defaultDomain' => 'translations',
+    'directory'     => '/path/to/application/locales',
+    'category'      => LC_MESSAGES,
+];
+```
+
+<Since v="6.2" type="changed" /> The `locale` option accepts a string. Before 6.2, it accepted only an array, and a string threw a `TypeError`.
 
 :::note[NOTE]
 Creating the `Gettext` adapter changes the locale for the whole process. The adapter calls `setlocale()` and exports the `LC_ALL`, `LANG` and `LANGUAGE` environment variables. `LC_ALL` affects every locale-sensitive operation in the process - `(string)` casts of floats, `strtoupper()` and `strtolower()` tables, date formatting and more - not only translations.
