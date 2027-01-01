@@ -717,6 +717,56 @@ class AppGettext extends Gettext
 
 Rector makes this change. If your method uses `$localeArray` as an array, for example in a `foreach`, add the code for a string. See [Translate][translate].
 
+#### `exists()` Is Removed
+
+The method `exists()` of the adapters is removed. Use `has()`. The result is the same.
+
+```php
+<?php
+
+// v5
+$translator->exists('hi');
+
+// v7
+$translator->has('hi');
+```
+
+Rector makes this change where it knows the type of the variable. Search your project, your views and your Volt templates for the other calls, for example `$this->translate->exists('hi')`.
+
+#### `MissingContent` Is Removed
+
+`Phalcon\Translate\Exceptions\MissingContent` is removed. `Phalcon\Translate\Adapter\NativeArray` throws `Phalcon\Translate\Exceptions\MissingRequiredParameter` for a missing `content` option, as `Csv` does. The message is `Parameter 'content' is required`.
+
+```php
+<?php
+
+// v5
+use Phalcon\Translate\Adapter\NativeArray;
+use Phalcon\Translate\Exceptions\MissingContent;
+
+try {
+    $translator = new NativeArray($interpolator, $options);
+} catch (MissingContent $ex) {
+    echo $ex->getMessage();
+}
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Translate\Adapter\NativeArray;
+use Phalcon\Translate\Exceptions\MissingRequiredParameter;
+
+try {
+    $translator = new NativeArray($interpolator, $options);
+} catch (MissingRequiredParameter $ex) {
+    echo $ex->getMessage();
+}
+```
+
+Rector makes this change. A `catch` with the parent class `Phalcon\Translate\Exception` does not change.
+
 - - -
 
 ## Upgrading from v6 to v7
