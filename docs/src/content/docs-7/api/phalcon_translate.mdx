@@ -340,8 +340,10 @@ Phalcon\Translate\Adapter\Gettext
 
 ```php
 use Phalcon\Translate\Adapter\Gettext;
+use Phalcon\Translate\InterpolatorFactory;
 
 $adapter = new Gettext(
+    new InterpolatorFactory(),
     [
         "locale"        => "de_DE.UTF-8",
         "defaultDomain" => "translations",
@@ -400,7 +402,7 @@ Sets the path for a domain
 <ApiItem href="#translateadaptergettext-setdomain" visibility="public" name="setDomain" returnType="string" params={[{"type":"string|null","name":"domain","default":"null"}]}>
 Changes the current domain (i.e. the translation file)
 </ApiItem>
-<ApiItem href="#translateadaptergettext-setlocale" visibility="public" name="setLocale" returnType="false|string" params={[{"type":"int","name":"category","default":null},{"type":"array","name":"localeArray","default":"[]"}]}>
+<ApiItem href="#translateadaptergettext-setlocale" visibility="public" name="setLocale" returnType="false|string" params={[{"type":"int","name":"category","default":null},{"type":"array|string","name":"localeArray","default":"[]"}]}>
 Sets locale information
 </ApiItem>
 <ApiItem href="#translateadaptergettext-getoptionsdefault" visibility="protected" name="getOptionsDefault" returnType="array" params={[]}>
@@ -560,7 +562,7 @@ Changes the current domain (i.e. the translation file)
 ```php
 public function setLocale(
     int $category,
-    array $localeArray = []
+    array|string $localeArray = []
 ): false|string;
 ```
 
@@ -575,7 +577,7 @@ just translations.
 
 ```php
 // Set locale to Dutch
-$gettext->setLocale(LC_ALL, ["nl_NL"]);
+$gettext->setLocale(LC_ALL, "nl_NL");
 
 // Try different possible locale names for German
 $gettext->setLocale(LC_ALL, ["de_DE@euro", "de_DE", "de", "ge"]);

@@ -679,6 +679,44 @@ class InvoiceService
 
 Rector makes this change. If your container has a service with the name of the old interface, search for the name in strings. See [Clock][time-clock].
 
+### Translate
+
+#### `Gettext::setLocale()`
+
+`Phalcon\Translate\Adapter\Gettext::setLocale()` accepts a string or an array. If your class extends `Gettext` and replaces this method, change the type of `$localeArray` to `array | string`. Without this change, PHP stops with a fatal error.
+
+```php
+<?php
+
+// v5
+use Phalcon\Translate\Adapter\Gettext;
+
+class AppGettext extends Gettext
+{
+    public function setLocale(int $category, array $localeArray = []): false | string
+    {
+        return parent::setLocale($category, $localeArray);
+    }
+}
+```
+
+```php
+<?php
+
+// v7
+use Phalcon\Translate\Adapter\Gettext;
+
+class AppGettext extends Gettext
+{
+    public function setLocale(int $category, array | string $localeArray = []): false | string
+    {
+        return parent::setLocale($category, $localeArray);
+    }
+}
+```
+
+Rector makes this change. If your method uses `$localeArray` as an array, for example in a `foreach`, add the code for a string. See [Translate][translate].
+
 - - -
 
 ## Upgrading from v6 to v7
@@ -749,3 +787,4 @@ Phalcon v7 reads the `phalcon.*` settings from the INI configuration of PHP. `Ph
 [support-settings]: /7/support-settings/
 [tag-locator]: /7/html-taglocator/
 [time-clock]: /7/time-clock/
+[translate]: /7/translate/
