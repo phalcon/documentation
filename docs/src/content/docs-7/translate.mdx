@@ -531,6 +531,8 @@ try {
 }
 ```
 
+The `Gettext` adapter finds a translation that is the same as its key, for example `msgid "OK"` with `msgstr "OK"`. An empty key is a missing key.
+
 Override the `notFound()` method on an adapter to change the value returned for a missing key when strict mode is off. All three adapters have this method.
 
 ## Custom
