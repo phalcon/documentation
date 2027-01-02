@@ -1,0 +1,988 @@
+<!DOCTYPE html><html lang="en"><head><!--
+
+Phalcon Framework
+
+A full-stack PHP framework delivered as a PHP extension,
+offering lower resource consumption and high performance.
+
+<3 Phalcon Team
+
+                         ..
+                         ....
+   %                  ,   ......
+     %%%               ,,  .......
+      %%%%%%           ,,,,.........
+       %%%%%%%%&        ,,,,,.........,
+    /    %%%%%%%%%%      ,,,,,,..........
+      //  %%%%%%%%%%%%%    ,,,,,,..........
+       //// %%%%%%%%%%%%%%%  ,,,,,,..........,
+         ////%%%%%%%%%%%%%%%%%%,,,,,,...........
+          ///////%%%%%%%%%%%%%%%%%%,,,,...........
+            ////////%%%%%%%%%%%%%%%%%%/,,...........
+          %%%%/////////(%%%%%%%%%%%%%%%%%%,..........
+            %%%%%//////////%%%%%%%%%%%%%%%%%%........(
+               %%%%///////////(%%%%%%%%%%%%%%%%.......(
+                 %%%%%////////////%%%%%%%%%%%%%%%.....//
+                ....%%%%%////////////#%%%%%%%%%%%%%....//
+                   .......(%/////////////%%%%%%%%%%%%..  /
+                      ...........///////********/%%%%%..
+                     ,,,,.............,/***************.
+                         ,,,,,.............************......,/(
+                               ,,,,,,..........********.....//////////
+                              ((((((((**((((((((((((((*.....///////////
+                                  %*********.../(((((((..........///(/#/
+                               **********..........#%%%           ..*%%%
+                            *********(..........%%%                  %%%
+                         *********/..........%%%                     %%
+                   %    *******%%.........%%%%
+                  %   ******%%%%...../.*((((((   %%%%
+                     ****%%%%%%.....///* (((((((%%%%%
+                    ***&%%%%%%.....////* ((((((((%%  %
+                    *  &%%%%%#..../////*  (((     %
+                       &%%%%%....//////*           %
+                        %%%% ....//////***   %%%
+                     (  %%%   ...*/////*****%%%%
+                     (   %     ...  //(*****/%%
+                      (  &      ..   // ***  %%
+                                 .     /      %
+-->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="nimbus-webmcp" content="{&quot;search&quot;:&quot;pagefind&quot;,&quot;versions&quot;:[&quot;latest&quot;,&quot;6&quot;,&quot;5&quot;,&quot;4.2&quot;,&quot;3.4&quot;],&quot;site&quot;:&quot;https://docs.phalcon.io&quot;,&quot;title&quot;:&quot;Phalcon Documentation&quot;,&quot;base&quot;:&quot;/&quot;,&quot;bundle&quot;:&quot;/pagefind/&quot;,&quot;merge&quot;:[]}"><script type="module" src="/_astro/WebMCP.astro_astro_type_script_index_0_lang.DQLlubFL.js"></script><script>
+      (() => {
+        const KEY = "ui-mode";
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        // A choice storage refused, kept until the page unloads.
+        let unsaved = null;
+
+        const readPref = () => {
+          if (unsaved) return unsaved;
+          try {
+            const v = localStorage.getItem(KEY);
+            return v === "dark" || v === "light" ? v : null;
+          } catch {
+            return null;
+          }
+        };
+
+        const resolveMode = () => readPref() ?? (media.matches ? "dark" : "light");
+
+        const applyTheme = () => {
+          const root = document.documentElement;
+          const mode = resolveMode();
+          const switching = root.style.colorScheme !== "" && root.style.colorScheme !== mode;
+          const still = switching ? document.createElement("style") : null;
+          if (still) {
+            still.textContent = "*,*::before,*::after{transition:none!important}";
+            document.head.appendChild(still);
+          }
+          if (mode === "dark") root.setAttribute("data-mode", "dark");
+          else root.removeAttribute("data-mode");
+          root.style.colorScheme = mode;
+          document.querySelectorAll("[data-nb-theme-toggle]").forEach((b) => {
+            b.setAttribute("data-nb-state", mode);
+            b.setAttribute("aria-pressed", String(mode === "dark"));
+          });
+          // Two frames: the next one is drawn with transitions off.
+          if (still) requestAnimationFrame(() => requestAnimationFrame(() => still.remove()));
+        };
+
+        applyTheme();
+        document.addEventListener("astro:after-swap", applyTheme);
+        media.addEventListener("change", () => {
+          if (!readPref()) applyTheme();
+        });
+        window.addEventListener("storage", (e) => {
+          if (e.key === KEY) applyTheme();
+        });
+
+        // The toggle passes a mode only when storage refused it.
+        window.__nbApplyTheme = (mode) => {
+          if (mode === "dark" || mode === "light") unsaved = mode;
+          applyTheme();
+        };
+      })();
+    </script><title>Cache | Phalcon Documentation</title><meta name="generator" content="Astro v7.5.3"><meta name="description" content="Phalcon Framework. A full-stack PHP framework delivered as a PHP extension, offering lower resource consumption and high performance."><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/_nimbus/shiki.css"><link rel="canonical" href="https://docs.phalcon.io/4.2/cache"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="text/markdown" href="https://docs.phalcon.io/4.2/cache/index.md"><link rel="alternate" type="text/plain" href="https://docs.phalcon.io/4.2/llms.txt" title="LLM index"><link rel="alternate" data-version="6" href="https://docs.phalcon.io/6/cache"><link rel="alternate" data-version="5" href="https://docs.phalcon.io/5/cache"><link rel="alternate" data-version="3.4" href="https://docs.phalcon.io/3.4/cache"><meta property="og:title" content="Cache | Phalcon Documentation"><meta property="og:type" content="article"><meta property="og:site_name" content="Phalcon Documentation"><meta property="og:locale" content="en_US"><meta property="og:description" content="Phalcon Framework. A full-stack PHP framework delivered as a PHP extension, offering lower resource consumption and high performance."><meta property="og:url" content="https://docs.phalcon.io/4.2/cache"><meta property="og:image" content="https://docs.phalcon.io/og/cache.png"><meta property="og:image:alt" content="Phalcon documentation preview"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="article:modified_time" content="2026-12-28T23:14:58.000Z"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Cache | Phalcon Documentation"><meta name="twitter:description" content="Phalcon Framework. A full-stack PHP framework delivered as a PHP extension, offering lower resource consumption and high performance."><meta name="twitter:image" content="https://docs.phalcon.io/og/cache.png"><meta name="twitter:image:alt" content="Phalcon documentation preview"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Cache | Phalcon Documentation","description":"Phalcon Framework. A full-stack PHP framework delivered as a PHP extension, offering lower resource consumption and high performance.","url":"https://docs.phalcon.io/4.2/cache","inLanguage":"en","image":"https://docs.phalcon.io/og/cache.png","isPartOf":{"@type":"WebSite","name":"Phalcon Documentation","url":"https://docs.phalcon.io/"},"dateModified":"2026-12-28T23:14:58.000Z"}</script><link rel="icon" href="/favicon.ico" sizes="32x32"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/><link rel="manifest" href="/site.webmanifest"/><meta name="theme-color" content="#070d0c"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-JR4REKBKH3"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-JR4REKBKH3');</script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.C-p_3Nro.js"></script><link rel="stylesheet" href="/_astro/components.FaUY1Pvg.css"><link rel="stylesheet" href="/_astro/version-sidebar.r5IJr1JK.css"><link rel="stylesheet" href="/_astro/Header.C9L_AGiS.css"><script type="module" src="/_astro/page.DygoyXTF.js"></script><style>[data-astro-transition-scope="astro-zlwjk2jx-1"] { view-transition-name: nb-content; }@layer astro { ::view-transition-old(nb-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(nb-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(nb-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(nb-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-zlwjk2jx-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-zlwjk2jx-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-zlwjk2jx-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-zlwjk2jx-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-zlwjk2jx-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-zlwjk2jx-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-zlwjk2jx-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-zlwjk2jx-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body class="min-h-screen bg-background text-foreground antialiased"><a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-100 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:no-underline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">Skip to content</a><aside class="sr-only" aria-label="For AI agents" data-ai-agent-directive>
+        This page is available in Markdown format. Markdown is recommended for AI
+        consumption. See <a tabindex="-1" href="https://docs.phalcon.io/4.2/cache/index.md">https://docs.phalcon.io/4.2/cache/index.md</a> for this page, or
+        <a tabindex="-1" href="https://docs.phalcon.io/4.2/llms.txt">https://docs.phalcon.io/4.2/llms.txt</a> for the full documentation index.
+      </aside><div class="flex flex-col min-h-screen"><nav class="ph-nav" data-mode="dark"><div class="ph-nav__bar"><div class="flex items-center gap-3"><a href="/" class="ph-nav__brand"><img src="/falcon.svg" alt="" class="ph-nav__logo"><span class="ph-nav__name">Phalcon Docs</span></a><div data-slot="version-switcher" class="relative hidden md:inline-block" data-popover-root data-popover-id="popover-00000001"><button data-slot="popover-trigger" type="button" data-popover-trigger class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors aria-[expanded=true]:bg-accent aria-[expanded=true]:text-foreground" aria-label="4.2, switch version"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-3.5 h-3.5" data-icon="ph:git-branch"><path fill="currentColor" d="M232 64a32 32 0 1 0-40 31v17a8 8 0 0 1-8 8H96a23.8 23.8 0 0 0-8 1.38V95a32 32 0 1 0-16 0v66a32 32 0 1 0 16 0v-17a8 8 0 0 1 8-8h88a24 24 0 0 0 24-24V95a32.06 32.06 0 0 0 24-31M64 64a16 16 0 1 1 16 16a16 16 0 0 1-16-16m32 128a16 16 0 1 1-16-16a16 16 0 0 1 16 16M200 80a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></svg><span>4.2</span><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-3 h-3 opacity-60" data-icon="ph:caret-down"><path fill="currentColor" d="m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32"/></svg></button><div data-slot="popover-content" data-popover-content data-placement="bottom-end" popover="auto" class="z-50 rounded-lg border border-border bg-card shadow-lg min-w-[12rem] p-1" data-astro-cid-znfnpg2d><ul class="flex flex-col list-none m-0 p-0" aria-label="Versions"><li><a href="/6/cache" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm no-underline transition-colors text-muted-foreground hover:bg-accent/60 hover:text-foreground"><span class="flex items-center gap-2"><span>6</span><span class="text-[0.6875rem] uppercase tracking-wide text-muted-foreground">stable</span></span></a></li><li><a href="/5/cache" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm no-underline transition-colors text-muted-foreground hover:bg-accent/60 hover:text-foreground"><span class="flex items-center gap-2"><span>5</span><span class="text-[0.6875rem] uppercase tracking-wide text-muted-foreground">latest</span></span></a></li><li><a href="/4.2/cache" aria-current="page" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm no-underline transition-colors bg-accent text-foreground font-medium"><span class="flex items-center gap-2"><span>4.2</span></span><span class="text-[0.6875rem] uppercase tracking-wide font-mono px-1.5 py-0.5 rounded-md bg-warning/15 text-warning border border-warning/20">deprecated</span></a></li><li><a href="/3.4/cache" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm no-underline transition-colors text-muted-foreground hover:bg-accent/60 hover:text-foreground"><span class="flex items-center gap-2"><span>3.4</span></span><span class="text-[0.6875rem] uppercase tracking-wide font-mono px-1.5 py-0.5 rounded-md bg-warning/15 text-warning border border-warning/20">deprecated</span></a></li></ul></div></div><script type="module" src="/_astro/Popover.astro_astro_type_script_index_0_lang.CNLEf62z.js"></script></div><div class="ph-nav__end"><div class="ph-nav__links max-[84rem]:hidden"><a href="https://phalcon.io/download" class="ph-nav__link">Download</a><a href="https://docs.phalcon.io" class="ph-nav__link">Docs</a><a href="https://phalcon.io/#features" class="ph-nav__link">Features</a><div class="ph-nav__menu"><button class="ph-nav__menu-button" aria-haspopup="true">Community <span aria-hidden="true" class="ph-nav__caret">▾</span></button><div class="ph-nav__dropdown"><ul class="ph-nav__dropdown-list"><li><a href="https://phalcon.io/discord" class="ph-nav__dropdown-link">Discord</a></li><li><a href="https://github.com/phalcon/cphalcon/discussions" class="ph-nav__dropdown-link">Discussions (v5)</a></li><li><a href="https://github.com/phalcon/phalcon/discussions" class="ph-nav__dropdown-link">Discussions (v6)</a></li><li><a href="https://phalcon.io/so" class="ph-nav__dropdown-link">Stack Overflow</a></li><li><a href="https://phalcon.io/blog" class="ph-nav__dropdown-link">Blog</a></li><li><a href="https://phalcon.io/support" class="ph-nav__dropdown-link">Support</a></li></ul></div></div><div class="ph-nav__menu"><button class="ph-nav__menu-button" aria-haspopup="true">Project <span aria-hidden="true" class="ph-nav__caret">▾</span></button><div class="ph-nav__dropdown"><ul class="ph-nav__dropdown-list"><li><a href="https://phalcon.io/contribute" class="ph-nav__dropdown-link">Contribute</a></li><li><a href="https://phalcon.io/team" class="ph-nav__dropdown-link">Team</a></li><li><a href="https://phalcon.io/testimonials" class="ph-nav__dropdown-link">Testimonials</a></li><li><a href="https://phalcon.io/built-with" class="ph-nav__dropdown-link">Built with Phalcon</a></li><li><a href="https://phalcon.io/sponsors" class="ph-nav__dropdown-link">Sponsors</a></li><li><a href="https://phalcon.io/hosting" class="ph-nav__dropdown-link">Hosting</a></li></ul></div></div><a href="https://phalcon.io/download" class="ph-nav__cta">Get Phalcon</a><button type="button" class="nav-search" data-search-trigger aria-label="Search documentation" aria-keyshortcuts="Control+K">Search...</button><a href="https://github.com/phalcon/cphalcon" class="ph-nav__github" aria-label="GitHub, 10.8k stars"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg><span class="ph-nav__stars">★ 10.8k</span></a></div><a href="https://phalcon.io/discord" class="ph-nav__discord max-sm:hidden" aria-label="Discord"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"></path></svg></a><button data-slot="search-trigger" data-search-trigger type="button" class="flex items-center gap-2 rounded-md border border-border bg-card text-sm leading-5 text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground p-2 sm:px-2.5 sm:py-1.5 min-[84rem]:hidden" data-nb-shortcut-for="Mod+K"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="h-4 w-4" data-icon="ph:magnifying-glass"><path fill="currentColor" d="m229.66 218.34l-50.07-50.06a88.11 88.11 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32M40 112a72 72 0 1 1 72 72a72.08 72.08 0 0 1-72-72"/></svg><span class="sr-only md:not-sr-only">Search</span><span class="sr-only"> documentation</span><kbd aria-hidden="true" dir="ltr" data-nb-shortcut-hint="Mod+K" class="hidden sm:inline-flex items-center gap-0.5 whitespace-nowrap rounded border border-border bg-muted px-1.5 py-0.5 text-[0.625rem] leading-4 font-medium text-muted-foreground">Ctrl K</kbd></button><script type="module" src="/_astro/SearchTrigger.astro_astro_type_script_index_0_lang.Nr8-NwZ1.js"></script><button data-slot="theme-toggle" type="button" data-nb-theme-toggle class="group flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Dark mode" aria-pressed="false"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-[1.125rem] h-[1.125rem] hidden [html[data-mode=dark]_&amp;]:block" data-icon="ph:sun"><path fill="currentColor" d="M120 40V16a8 8 0 0 1 16 0v24a8 8 0 0 1-16 0m72 88a64 64 0 1 1-64-64a64.07 64.07 0 0 1 64 64m-16 0a48 48 0 1 0-48 48a48.05 48.05 0 0 0 48-48M58.34 69.66a8 8 0 0 0 11.32-11.32l-16-16a8 8 0 0 0-11.32 11.32Zm0 116.68l-16 16a8 8 0 0 0 11.32 11.32l16-16a8 8 0 0 0-11.32-11.32M192 72a8 8 0 0 0 5.66-2.34l16-16a8 8 0 0 0-11.32-11.32l-16 16A8 8 0 0 0 192 72m5.66 114.34a8 8 0 0 0-11.32 11.32l16 16a8 8 0 0 0 11.32-11.32ZM48 128a8 8 0 0 0-8-8H16a8 8 0 0 0 0 16h24a8 8 0 0 0 8-8m80 80a8 8 0 0 0-8 8v24a8 8 0 0 0 16 0v-24a8 8 0 0 0-8-8m112-88h-24a8 8 0 0 0 0 16h24a8 8 0 0 0 0-16"/></svg><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-[1.125rem] h-[1.125rem] [html[data-mode=dark]_&amp;]:hidden" data-icon="ph:moon"><path fill="currentColor" d="M233.54 142.23a8 8 0 0 0-8-2a88.08 88.08 0 0 1-109.8-109.8a8 8 0 0 0-10-10a104.84 104.84 0 0 0-52.91 37A104 104 0 0 0 136 224a103.1 103.1 0 0 0 62.52-20.88a104.84 104.84 0 0 0 37-52.91a8 8 0 0 0-1.98-7.98m-44.64 48.11A88 88 0 0 1 65.66 67.11a89 89 0 0 1 31.4-26A106 106 0 0 0 96 56a104.11 104.11 0 0 0 104 104a106 106 0 0 0 14.92-1.06a89 89 0 0 1-26.02 31.4"/></svg></button><script type="module" src="/_astro/ThemeToggle.astro_astro_type_script_index_0_lang.BSbRScC8.js"></script><button data-slot="button" data-variant="ghost" type="button" class="group inline-flex max-w-full shrink-0 items-center justify-center rounded-lg text-center font-medium no-underline [text-wrap:balance] transition-all cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent shadow-none hover:bg-accent gap-1 text-xs p-0 size-8 min-[84rem]:hidden text-muted-foreground" aria-label="Open navigation" data-menu-btn="true"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="h-3.5 w-3.5" data-icon="ph:list"><path fill="currentColor" d="M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8M40 72h176a8 8 0 0 0 0-16H40a8 8 0 0 0 0 16m176 112H40a8 8 0 0 0 0 16h176a8 8 0 0 0 0-16"/></svg></button></div></div></nav><div class="flex-1 mx-auto w-full"><div class="flex"><main data-astro-transition-scope="astro-zlwjk2jx-1" id="main-content" tabindex="-1" class="flex-1 min-w-0"><div class="mx-auto max-w-(--nb-content-max) px-4 md:px-6 pt-6 pb-12"><div data-slot="banner" role="alert" class="banner-card my-4 flex w-full items-start gap-3 rounded-lg px-4 py-3 text-sm leading-normal text-foreground" style="--_c: var(--nb-warning); --_t: var(--nb-warning-muted);" data-astro-cid-5tbw3ee4><div data-slot="banner-content" class="banner-card-body min-w-0 flex-1" data-astro-cid-5tbw3ee4>This is the <strong>4.2</strong> version of the docs and is no longer maintained. See the <a href="/">current docs</a> for up-to-date content.</div></div><script type="module" src="/_astro/Banner.astro_astro_type_script_index_0_lang.B3yg0hxc.js"></script><nav aria-label="Breadcrumb" data-slot="breadcrumbs" class="text-xs font-medium pb-2"><ol data-slot="breadcrumbs-list" class="flex flex-wrap items-center gap-y-0.5 text-muted-foreground"><li data-slot="breadcrumbs-item" class="flex min-w-0 items-center"><a href="/4.2/introduction" title="Home" class="hover:text-foreground transition-colors truncate max-w-[12rem]">Home</a></li><li data-slot="breadcrumbs-item" class="flex min-w-0 items-center"><span aria-hidden="true" data-slot="breadcrumbs-separator" class="mx-1.5 text-muted-foreground/50">/</span><span title="Services" class="text-foreground truncate max-w-[12rem]">Services</span></li><li data-slot="breadcrumbs-item" class="flex min-w-0 items-center"><span aria-hidden="true" data-slot="breadcrumbs-separator" class="mx-1.5 text-muted-foreground/50">/</span><span aria-current="page" title="Cache" class="text-foreground truncate max-w-[12rem]">Cache</span></li></ol></nav><div data-pagefind-body data-pagefind-filter="version:4.2"><span hidden data-pagefind-filter="status:deprecated"></span><div data-slot="page-header" class="mt-6"><div class="flex items-center gap-3 flex-wrap"><h1 class="text-foreground mb-0 [overflow-wrap:anywhere] [text-wrap:balance]" style="font-size:var(--nb-h1-size);line-height:var(--nb-h1-leading);font-weight:var(--nb-h1-weight);letter-spacing:var(--nb-h1-tracking)">Cache</h1></div><nav aria-label="Page actions" data-nb-page-actions data-slot="page-actions" data-pagefind-ignore data-md-url="/4.2/cache/index.md" class="not-prose -ms-2 flex flex-wrap items-center gap-y-1 text-[0.8125rem] leading-5 mt-3"><span class="inline-flex items-center gap-1.5 px-2 py-1 text-muted-foreground"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-3.5 h-3.5" data-icon="ph:clock"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m64-88a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8V72a8 8 0 0 1 16 0v48h48a8 8 0 0 1 8 8"/></svg><span class="sr-only sm:not-sr-only">Updated</span> <time datetime="2026-12-28T23:14:58.000Z">Dec 28, 2026</time></span><span aria-hidden="true" data-slot="page-actions-separator" class="hidden select-none text-muted-foreground/40 sm:inline">|</span><button type="button" data-nb-page-actions-copy class="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-transparent px-2 py-1 text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-3.5 h-3.5" data-nb-page-actions-copy-icon="true" data-icon="ph:copy"><path fill="currentColor" d="M216 32H88a8 8 0 0 0-8 8v40H40a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-40h40a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8m-56 176H48V96h112Zm48-48h-32V88a8 8 0 0 0-8-8H96V48h112Z"/></svg><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="hidden w-3.5 h-3.5 text-success" data-nb-page-actions-check-icon="true" data-icon="ph:check"><path fill="currentColor" d="m229.66 77.66l-128 128a8 8 0 0 1-11.32 0l-56-56a8 8 0 0 1 11.32-11.32L96 188.69L218.34 66.34a8 8 0 0 1 11.32 11.32"/></svg><span data-nb-page-actions-label aria-live="polite">Copy page</span></button><span aria-hidden="true" data-slot="page-actions-separator" class="hidden select-none text-muted-foreground/40 sm:inline">|</span><a href="/4.2/cache/index.md" target="_blank" rel="noopener noreferrer" aria-label="View as Markdown" class="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-transparent px-2 py-1 text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-3.5 h-3.5" data-icon="ph:markdown-logo"><path fill="currentColor" d="M232 48H24A16 16 0 0 0 8 64v128a16 16 0 0 0 16 16h208a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16m0 144H24V64h208zm-104-88v48a8 8 0 0 1-16 0v-28.69l-18.34 18.35a8 8 0 0 1-11.32 0L64 123.31V152a8 8 0 0 1-16 0v-48a8 8 0 0 1 13.66-5.66L88 124.69l26.34-26.35A8 8 0 0 1 128 104m77.66 18.34a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L168 132.69V104a8 8 0 0 1 16 0v28.69l10.34-10.35a8 8 0 0 1 11.32 0"/></svg><span class="sm:hidden" aria-hidden="true">Markdown</span><span class="hidden sm:inline" aria-hidden="true">View as Markdown</span></a></nav><script type="module" src="/_astro/PageActions.astro_astro_type_script_index_0_lang.DYuuBDAQ.js"></script></div><div class="border-border bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-(--nb-header-height) z-20 -mx-4 mt-3 mb-6 border-y px-4 py-2 backdrop-blur md:-mx-6 md:px-6 xl:hidden"><nav data-slot="mobile-toc" data-nb-mobile-toc aria-label="On this page" class="relative"><select data-nb-mobile-toc-select aria-label="Jump to section" class="w-full appearance-none rounded-md border border-border bg-background py-2.5 ps-3 pe-9 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><option value="_top">Overview</option><option value="overview">Overview</option><option value="cache_1">Cache</option><option value="operations"> Operations</option><option value="get-getmultiple"> get - getMultiple</option><option value="has"> has</option><option value="set-setmultiple"> set - setMultiple</option><option value="delete-deletemultiple-clear"> delete - deleteMultiple - clear</option><option value="factory">Factory</option><option value="newinstance"> newInstance</option><option value="load"> load</option><option value="exceptions">Exceptions</option><option value="serializers">Serializers</option><option value="base64"> Base64</option><option value="igbinary"> Igbinary</option><option value="json"> Json</option><option value="msgpack"> Msgpack</option><option value="none"> None</option><option value="php"> Php</option><option value="custom"> Custom</option><option value="serializer-factory">Serializer Factory</option><option value="adapters">Adapters</option><option value="apcu"> Apcu</option><option value="libmemcached"> Libmemcached</option><option value="memory"> Memory</option><option value="redis"> Redis</option><option value="stream"> Stream</option><option value="custom_1"> Custom</option><option value="adapter-factory">Adapter Factory</option></select><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" data-icon="ph:caret-down"><path fill="currentColor" d="m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32"/></svg></nav><script type="module" src="/_astro/MobileTOC.astro_astro_type_script_index_0_lang.BMzWz_yq.js"></script></div><div class="mt-3 mb-6 h-px w-full bg-border hidden xl:block" role="none"></div><article class="docs-content max-w-none"><h2 id="overview">Overview</h2>
+<p>The <a href="/4.2/api/phalcon_cache#cache">Phalcon\Cache</a> namespace offers a Cache component, that implements the <a href="https://www.php-fig.org/psr/psr-16/">PSR-16</a> interface, making it compatible with any component that requires that interface for its cache.</p>
+<p><img src="/assets/images/implements-psr--16-blue.svg" alt=""></p>
+<p>Frequently used data or already processed/calculated data, can be stored in a cache storage for easier and faster retrieval. Since <a href="/4.2/api/phalcon_cache#cache">Phalcon\Cache</a> components are written in Zephir, and therefore compiled as C code, they can achieve higher performance, while reducing the overhead that comes with getting data from any storage container. Some examples that warrant the use of cache are:</p>
+<ul>
+<li>You are making complex calculations and the output does not change frequently</li>
+<li>You are producing HTML using the same data all the time (same HTML)</li>
+<li>You are accessing database data constantly which does not change often.</li>
+</ul>
+<aside role="note" aria-label="Caution: NOTE" data-slot="aside" data-type="caution" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-6" data-astro-cid-lew4iefd><span data-slot="aside-icon" class="aside-card-icon shrink-0 flex items-center h-6" aria-hidden="true" data-astro-cid-lew4iefd><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="size-4" data-astro-cid-lew4iefd="true" data-icon="ph:warning"><path fill="currentColor" d="M236.8 188.09L149.35 36.22a24.76 24.76 0 0 0-42.7 0L19.2 188.09a23.51 23.51 0 0 0 0 23.72A24.35 24.35 0 0 0 40.55 224h174.9a24.35 24.35 0 0 0 21.33-12.19a23.51 23.51 0 0 0 .02-23.72m-13.87 15.71a8.5 8.5 0 0 1-7.48 4.2H40.55a8.5 8.5 0 0 1-7.48-4.2a7.59 7.59 0 0 1 0-7.72l87.45-151.87a8.75 8.75 0 0 1 15 0l87.45 151.87a7.59 7.59 0 0 1-.04 7.72M120 144v-40a8 8 0 0 1 16 0v40a8 8 0 0 1-16 0m20 36a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/></svg></span><div class="flex min-w-0 flex-1 flex-col text-sm leading-6" data-astro-cid-lew4iefd><p data-slot="aside-title" class="aside-card-title m-0 font-semibold" data-astro-cid-lew4iefd>NOTE</p><div data-slot="aside-content" class="aside-card-body" data-astro-cid-lew4iefd><p>Even after implementing the cache, you should always check the hit ratio of your cache backend over a period of time, to ensure that your cache strategy is optimal.</p></div></div></aside>
+<p><a href="/4.2/api/phalcon_cache#cache">Phalcon\Cache</a> components rely on <code>Phalcon\Storage</code> components. <code>Phalcon\Storage</code> is split into two categories: Serializers and Adapters.</p>
+<h2 id="cache_1">Cache</h2>
+<p>In order to instantiate a new <a href="/4.2/api/phalcon_cache#cache">Phalcon\Cache</a> component, you will need to pass a <code>Phalcon\Cache\Adapter\*</code> class in it or one that implements the <a href="/4.2/api/phalcon_cache#cache-adapter-adapterinterface">Phalcon\Cache\Adapter\AdapterInterface</a>. For a detailed explanation on adapters and serializers, see below.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\AdapterFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"><span style="color:var(--code-text)">$adapterFactory    </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> AdapterFactory</span><span style="color:var(--code-text)">($serializerFactory);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $adapterFactory</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">newInstance</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'apcu'</span><span style="color:var(--code-text)">, $options);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$cache </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Cache</span><span style="color:var(--code-text)">($adapter);</span></span></code></pre></figure>
+<h3 id="operations">Operations</h3>
+<p>Since the cache component is <a href="https://www.php-fig.org/psr/psr-16/">PSR-16</a> compatible it implements all the necessary methods to satisfy the PSR-16 interfaces. Each Cache component contains a supplied Cache adapter which in turn is responsible for all operations.</p>
+<h3 id="get-getmultiple"><code>get</code> - <code>getMultiple</code></h3>
+<p>To get data from the cache you need to call the <code>get()</code> method with a key and a default value. If the key exists or it has not been expired, the data stored in it will be returned. Alternatively the passed <code>defaultValue</code> will be returned (default <code>null</code>).</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$value </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">get</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$value </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">get</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">, </span><span style="color:var(--code-string)">'default'</span><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<p>If you wish to retrieve more than one key with one call, you can call <code>getMultiple()</code>, passing an array with the keys needed. The method will return an array of <code>key</code> =&gt; <code>value</code> pairs. Cache keys that do not exist or have expired will have <code>defaultValue</code> as a value (default <code>null</code>).</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$value </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">getMultiple</span><span style="color:var(--code-text)">([</span><span style="color:var(--code-string)">'my-key1'</span><span style="color:var(--code-text)">, </span><span style="color:var(--code-string)">'my-key2'</span><span style="color:var(--code-text)">]);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$value </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">getMultiple</span><span style="color:var(--code-text)">([</span><span style="color:var(--code-string)">'my-key1'</span><span style="color:var(--code-text)">, </span><span style="color:var(--code-string)">'my-key2'</span><span style="color:var(--code-text)">], </span><span style="color:var(--code-string)">'default'</span><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<h3 id="has"><code>has</code></h3>
+<p>To check whether a key exists in the cache (or it has not expired) you can call the <code>has()</code> method. The method will return <code>true</code> if the key exists, or <code>false</code> otherwise.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$exists </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">has</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<h3 id="set-setmultiple"><code>set</code> - <code>setMultiple</code></h3>
+<p>To save the data in the cache, you will need to use the <code>set()</code> method. The method accepts the key we wish to store the data under and the value of the item to store. The data needs to be of a type that supports serialization i.e. PHP type or an object that implements serialization. The last (optional) parameter is the TTL (time to live) value for this item. This option might not always be available, if the underlying adapter does not support it. The method will return <code>true</code> if the key exists, or <code>false</code> otherwise. If even one key is not successfully stored, the method will return <code>false</code>.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$result </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">set</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">, $data);</span></span></code></pre></figure>
+<p>If you wish to store more than one element with one call, you can call <code>setMultiple()</code>, passing an array of key =&gt; value pairs for the multiple-set operation. As with <code>set</code> the last (optional) parameter is the TTL (time to live). The method will return <code>true</code> if the key exists, or <code>false</code> otherwise.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$value </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">setMultiple</span><span style="color:var(--code-text)">(</span></span>
+<span class="line"><span style="color:var(--code-text)">    [</span></span>
+<span class="line"><span style="color:var(--code-string)">        'my-key1'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-text)"> $data1, </span></span>
+<span class="line"><span style="color:var(--code-string)">        'my-key2'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-text)"> $data2,</span></span>
+<span class="line"><span style="color:var(--code-text)">    ],</span></span>
+<span class="line"><span style="color:var(--code-constant)">    9600</span></span>
+<span class="line"><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<h3 id="delete-deletemultiple-clear"><code>delete</code> - <code>deleteMultiple</code> - <code>clear</code></h3>
+<p>To delete an item from the cache you need to call the <code>delete()</code> method with a key. The method returns <code>true</code> on success and <code>false</code> on failure.
+`</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$result </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">delete</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<p>If you wish to delete more than one key with one call, you can call <code>deleteMultiple()</code>, passing an array with the keys needed. The method returns <code>true</code> on success and <code>false</code> on failure. If even one key is not successfully deleted, the method will return <code>false</code>.
+`</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$result </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">deleteMultiple</span><span style="color:var(--code-text)">([</span><span style="color:var(--code-string)">'my-key1'</span><span style="color:var(--code-text)">, </span><span style="color:var(--code-string)">'my-key2'</span><span style="color:var(--code-text)">]);</span></span></code></pre></figure>
+<p>If you wish to clear all the keys, you can call the <code>clear()</code> method. The method returns <code>true</code> on success and <code>false</code> on failure.</p>
+<h2 id="factory">Factory</h2>
+<h3 id="newinstance"><code>newInstance</code></h3>
+<p>We can easily create a <a href="/4.2/api/phalcon_cache#cache">Phalcon\Cache</a> class using the <code>new</code> keyword. However Phalcon offers the <a href="/4.2/api/phalcon_cache#cache-cachefactory">Phalcon\Cache\CacheFactory</a> class, so that developers can easily instantiate cache objects. The factory will accept a <a href="/4.2/api/phalcon_cache#cache-adapterfactory">Phalcon\Cache\AdapterFactory</a> object which will in turn be used to instantiate the necessary Cache class with the selected adapter and options. The factory always returns a new instance of <a href="/4.2/api/phalcon_cache#cache">Phalcon\Cache</a>.</p>
+<p>The example below shows how you can create a cache object using the <code>Apcu</code> adapter and <code>Json</code> serializer:</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\CacheFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\AdapterFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"><span style="color:var(--code-text)">$adapterFactory    </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> AdapterFactory</span><span style="color:var(--code-text)">(</span></span>
+<span class="line"><span style="color:var(--code-text)">    $serializerFactory,</span></span>
+<span class="line"><span style="color:var(--code-text)">    $options</span></span>
+<span class="line"><span style="color:var(--code-text)">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$cacheFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> CacheFactory</span><span style="color:var(--code-text)">($adapterFactory);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$cache </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cacheFactory</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">newInstance</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'apcu'</span><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<h3 id="load"><code>load</code></h3>
+<p>The Cache Factory also offers the <code>load</code> method, which accepts a configuration object. This object can be an array or a <a href="/4.2/config">Phalcon\Config</a> object, with directives that are used to set up the cache. The object requires the <code>adapter</code> element, as well as the <code>options</code> element with the necessary directives.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\CacheFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\AdapterFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"><span style="color:var(--code-text)">$adapterFactory    </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> AdapterFactory</span><span style="color:var(--code-text)">(</span></span>
+<span class="line"><span style="color:var(--code-text)">    $serializerFactory,</span></span>
+<span class="line"><span style="color:var(--code-text)">    $options</span></span>
+<span class="line"><span style="color:var(--code-text)">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$cacheFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> CacheFactory</span><span style="color:var(--code-text)">($adapterFactory);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$cacheOptions </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'adapter'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'apcu'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'options'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">        'prefix'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'my-prefix'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">    ],</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$cache </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $cacheFactory</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">load</span><span style="color:var(--code-text)">($cacheOptions);</span></span></code></pre></figure>
+<h2 id="exceptions">Exceptions</h2>
+<p>Any exceptions thrown in the Cache component will be of type <a href="/4.2/api/phalcon_cache#cache-exception-exception">Phalcon\Cache\Exception\Exception</a> which implements <a href="https://www.php-fig.org/psr/psr-16/#22-cacheexception">Psr\SimpleCache\CacheException</a>. Additionally the <a href="/4.2/api/phalcon_cache#cache-exception-invalidargumentexception">Phalcon\Cache\Exception\InvalidArgumentException</a> which implements also the <a href="https://www.php-fig.org/psr/psr-16/#23-invalidargumentexception">Psr\SimpleCache\CacheException</a>. It is thrown when the data supplied to the component or any sub components is not valid. You can use these exceptions to selectively catch exceptions thrown only from this component.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\Exception\Exception</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Mvc\Controller</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">class</span><span style="color:var(--code-parameter)"> IndexController</span><span style="color:var(--code-keyword)"> extends</span><span style="color:var(--code-constant)"> Controller</span></span>
+<span class="line"><span style="color:var(--code-text)">{</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> index</span><span style="color:var(--code-text)">()</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-keyword)">        try</span><span style="color:var(--code-text)"> {</span></span>
+<span class="line"><span style="color:var(--code-comment)">            // Get some configuration values</span></span>
+<span class="line"><span style="color:var(--code-constant)">            $this</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-text)">cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">get</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'some-key'</span><span style="color:var(--code-text)">);</span></span>
+<span class="line"><span style="color:var(--code-text)">        } </span><span style="color:var(--code-keyword)">catch</span><span style="color:var(--code-text)"> (</span><span style="color:var(--code-constant)">Exception</span><span style="color:var(--code-text)"> $ex) {</span></span>
+<span class="line"><span style="color:var(--code-constant)">            echo</span><span style="color:var(--code-text)"> $ex</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">getMessage</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"><span style="color:var(--code-text)">        }</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"><span style="color:var(--code-text)">}</span></span></code></pre></figure>
+<h2 id="serializers">Serializers</h2>
+<p>The <code>Phalcon\Storage\Serializer</code> namespace offers classes that implement the <a href="https://www.php.net/manual/en/class.serializable.php">Serializable</a> interface and thus expose the <code>serialize</code> and <code>unserialize</code> methods. The purpose of these classes is to transform the data before saving it to the storage and after retrieving it from the storage.</p>
+<aside role="note" aria-label="Note: NOTE" data-slot="aside" data-type="note" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-6" data-astro-cid-lew4iefd><span data-slot="aside-icon" class="aside-card-icon shrink-0 flex items-center h-6" aria-hidden="true" data-astro-cid-lew4iefd><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="size-4" data-astro-cid-lew4iefd="true" data-icon="ph:info"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m16-40a8 8 0 0 1-8 8a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 8 8m-32-92a12 12 0 1 1 12 12a12 12 0 0 1-12-12"/></svg></span><div class="flex min-w-0 flex-1 flex-col text-sm leading-6" data-astro-cid-lew4iefd><p data-slot="aside-title" class="aside-card-title m-0 font-semibold" data-astro-cid-lew4iefd>NOTE</p><div data-slot="aside-content" class="aside-card-body" data-astro-cid-lew4iefd><p>The default serializer for all adapters is <code>Phalcon\Storage\Serializer\Php</code> which uses PHP’s <code>serialize</code> and <code>unserialize</code> methods. These methods can suit most applications. However the developer might want to use something more efficient such as <a href="https://github.com/igbinary/igbinary7">igbinary</a> which is faster and achieves a better compression.</p></div></div></aside>
+<p>The cache adapter can be configured to use a different serializer. The available serializers are:</p>
+<h3 id="base64"><code>Base64</code></h3>
+<p>This serializer uses the <code>base64_encode</code> and <code>base64_decode</code> methods to serialize data. The input must be of type <code>string</code>, therefore this serializer has obvious limitations</p>
+<h3 id="igbinary"><code>Igbinary</code></h3>
+<p>The <code>igbinary</code> serializes relies on the <code>igbinary_serialize</code> and <code>igbinary_unserialize</code> methods. Those methods are exposed via the <a href="https://github.com/igbinary/igbinary7">igbinary</a> PHP extension, which has to be installed and loaded on the target system.</p>
+<h3 id="json"><code>Json</code></h3>
+<p>The <code>JSON</code> serializer uses <code>json_encode</code> and <code>json_decode</code>. The target system must have JSON support available for PHP.</p>
+<h3 id="msgpack"><code>Msgpack</code></h3>
+<p>Similar to <code>igbinary</code> the <code>msgpack</code> serializer uses <code>msgpack_pack</code> and <code>msgpack_unpack</code> for serializing and unserializing data. This, along with <code>igbinary</code> is one of the fastest and most efficient serializers. However, it requires that the <a href="https://msgpack.org/">msgpack</a> PHP extension is loaded on the target system.</p>
+<h3 id="none"><code>None</code></h3>
+<p>This serializer does not transform the data at all. Both its <code>serialize</code> and <code>unserialize</code> get and set the data without altering it.</p>
+<h3 id="php"><code>Php</code></h3>
+<p>This is the default serializer. It uses PHP’s <code>serialize</code> and <code>unserialize</code> methods for data transformations.</p>
+<h3 id="custom">Custom</h3>
+<p>Phalcon also offers the <a href="/4.2/api/phalcon_storage#storage-serializer-serializerinterface">Phalcon\Storage\Serializer\SerializerInterface</a>` which can be implemented in a custom class. The class can offer the serialization you require.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">namespace</span><span style="color:var(--code-parameter)"> MyApp\Storage\Serializer</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerInterface</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">class</span><span style="color:var(--code-parameter)"> Garble</span><span style="color:var(--code-keyword)"> implements</span><span style="color:var(--code-constant)"> SerializerInterface</span></span>
+<span class="line"><span style="color:var(--code-text)">{</span></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Data storage</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * </span></span>
+<span class="line"><span style="color:var(--code-comment)">     * </span><span style="color:var(--code-keyword)">@var</span><span style="color:var(--code-keyword)"> string</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    private</span><span style="color:var(--code-text)"> $data </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-string)"> ''</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-text)">    </span></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Return the stored data</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * </span></span>
+<span class="line"><span style="color:var(--code-comment)">     * </span><span style="color:var(--code-keyword)">@return</span><span style="color:var(--code-keyword)"> string</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> getData</span><span style="color:var(--code-text)">()</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> string</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-keyword)">        return</span><span style="color:var(--code-constant)"> $this</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-text)">data;</span></span>
+<span class="line"><span style="color:var(--code-text)">    }       </span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">    * Serializes data</span></span>
+<span class="line"><span style="color:var(--code-comment)">    */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> serialize</span><span style="color:var(--code-text)">()</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> string</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-keyword)">        return</span><span style="color:var(--code-function)"> rot13</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-constant)">$this</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-text)">data);</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Set the data</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * </span></span>
+<span class="line"><span style="color:var(--code-comment)">     * </span><span style="color:var(--code-keyword)">@var</span><span style="color:var(--code-constant)"> Garble</span></span>
+<span class="line"><span style="color:var(--code-comment)">     *</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * </span><span style="color:var(--code-keyword)">@return</span><span style="color:var(--code-constant)"> Garble</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> setData</span><span style="color:var(--code-text)">($data)</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-constant)"> Garble</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-constant)">        $this</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-text)">data </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> (</span><span style="color:var(--code-keyword)">string</span><span style="color:var(--code-text)">) $data;</span></span>
+<span class="line"><span style="color:var(--code-text)">        </span></span>
+<span class="line"><span style="color:var(--code-keyword)">        return</span><span style="color:var(--code-constant)"> $this</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-text)">    }       </span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Unserializes data</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> unserialize</span><span style="color:var(--code-text)">($data)</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> void</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-constant)">        $this</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-text)">data </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-constant)"> str_rot13</span><span style="color:var(--code-text)">($data);</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"><span style="color:var(--code-text)">}</span></span></code></pre></figure>
+<p>Using it:</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">namespace</span><span style="color:var(--code-parameter)"> MyApp</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> MyApp\Storage\Serializer\Garble</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$data </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-string)"> 'I came, I saw, I conquered.'</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-text)">$garble </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Garble</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$garble</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    -&gt;</span><span style="color:var(--code-function)">setData</span><span style="color:var(--code-text)">($data)</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    -&gt;</span><span style="color:var(--code-function)">serialize</span><span style="color:var(--code-text)">()  </span></span>
+<span class="line"><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-constant)">echo</span><span style="color:var(--code-text)"> $garble</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">getData</span><span style="color:var(--code-text)">(); </span><span style="color:var(--code-comment)">// "V pnzr, V fnj, V pbadhrerq."</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$encrypted </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-string)"> 'V pnzr, V fnj, V pbadhrerq.'</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$garble</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">unserialize</span><span style="color:var(--code-text)">($encrypted);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-constant)">echo</span><span style="color:var(--code-text)"> $garble</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">getData</span><span style="color:var(--code-text)">(); </span><span style="color:var(--code-comment)">// "I came, I saw, I conquered."</span></span></code></pre></figure>
+<h2 id="serializer-factory">Serializer Factory</h2>
+<p>Although all serializer classes can be instantiated using the <code>new</code> keyword, Phalcon offers the <a href="/4.2/api/phalcon_storage#storage-serializerfactory">Phalcon\Storage\SerializerFactory</a> class, so that developers can easily instantiate serializer classes. All the above serializers are registered in the factory and lazy loaded when called. The factory also allows you to register additional (custom) serializer classes. The only thing to consider is choosing the name of the serializer in comparison to the existing ones. If you define the same name, you will overwrite the built-in one.The objects are cached in the factory so if you call the <code>newInstance()</code> method with the same parameters during the same request, you will get the same object back.</p>
+<p>The example below shows how you can create a <code>Json</code> serializer either using the <code>new</code> keyword or the factory:</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\Serializer\Json</span><span style="color:var(--code-text)">; </span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$jsonSerializer </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Json</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$factory        </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"><span style="color:var(--code-text)">$jsonSerializer </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $factory</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">newInstance</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'json'</span><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<p>The parameters you can use for the factory are:</p>
+<ul>
+<li><code>base64</code> for <a href="/4.2/api/phalcon_storage#storage-serializer-base64">Phalcon\Storage\Serializer\Base64</a></li>
+<li><code>igbinary</code> for <a href="/4.2/api/phalcon_storage#storage-serializer-igbinary">Phalcon\Storage\Serializer\Igbinary</a></li>
+<li><code>json</code> for <a href="/4.2/api/phalcon_storage#storage-serializer-json">Phalcon\Storage\Serializer\Json</a></li>
+<li><code>msgpack</code> for <a href="/4.2/api/phalcon_storage#storage-serializer-msgpack">Phalcon\Storage\Serializer\Msgpack</a></li>
+<li><code>none</code> for <a href="/4.2/api/phalcon_storage#storage-serializer-none">Phalcon\Storage\Serializer\None</a></li>
+<li><code>php</code> for <a href="/4.2/api/phalcon_storage#storage-serializer-php">Phalcon\Storage\Serializer\Php</a></li>
+</ul>
+<h2 id="adapters">Adapters</h2>
+<p>The <code>Phalcon\Cache\Adapter</code> namespace offers classes that implement the <a href="/4.2/api/phalcon_cache#cache-adapter-adapterinterface">Phalcon\Cache\Adapter\AdapterInterface</a> interface. It exposes common methods that are used to perform operations on the storage adapter or cache backend. These adapters act as wrappers to respective backend code.</p>
+<p>The available methdods are:</p>
+<div class="nb-table-scroll" tabindex="0" role="region" aria-label="Table: Method, Description"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clear</code></td>
+<td>Flushes/clears the cache</td>
+</tr>
+<tr>
+<td><code>decrement</code></td>
+<td>Decrements a stored number</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td>Deletes data from the adapter</td>
+</tr>
+<tr>
+<td><code>get</code></td>
+<td>Reads data from the adapter</td>
+</tr>
+<tr>
+<td><code>getAdapter</code></td>
+<td>Returns the already connected adapter or connects to the backend server(s)</td>
+</tr>
+<tr>
+<td><code>getKeys</code></td>
+<td>Returns all the keys stored (optional filter parameter)</td>
+</tr>
+<tr>
+<td><code>getPrefix</code></td>
+<td>Returns the prefix for the keys</td>
+</tr>
+<tr>
+<td><code>has</code></td>
+<td>Checks if an element exists in the cache</td>
+</tr>
+<tr>
+<td><code>increment</code></td>
+<td>Increments a stored number</td>
+</tr>
+<tr>
+<td><code>set</code></td>
+<td>Stores data in the adapter</td>
+</tr>
+</tbody>
+</table></div>
+<aside role="note" aria-label="Note: NOTE" data-slot="aside" data-type="note" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-6" data-astro-cid-lew4iefd><span data-slot="aside-icon" class="aside-card-icon shrink-0 flex items-center h-6" aria-hidden="true" data-astro-cid-lew4iefd><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="size-4" data-astro-cid-lew4iefd="true" data-icon="ph:info"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m16-40a8 8 0 0 1-8 8a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 8 8m-32-92a12 12 0 1 1 12 12a12 12 0 0 1-12-12"/></svg></span><div class="flex min-w-0 flex-1 flex-col text-sm leading-6" data-astro-cid-lew4iefd><p data-slot="aside-title" class="aside-card-title m-0 font-semibold" data-astro-cid-lew4iefd>NOTE</p><div data-slot="aside-content" class="aside-card-body" data-astro-cid-lew4iefd><p>The <code>getAdapter()</code> method returns the connected adapter. This offers more flexibility to the developer, since it can be used to execute additional methods that each adapter offers. For instance for the <code>Redis</code> adapter you can use the <code>getAdapter()</code> to obtain the connected object and call <code>zAdd</code>, <code>zRange</code> and other methods not exposed by the Phalcon adapter.</p></div></div></aside>
+<p>To construct one of these objects, you will need to pass a <a href="/4.2/api/phalcon_storage#storage-serializerfactory">Phalcon\Storage\SerializerFactory</a> object in the constructor and optionally some parameters required for the adapter of your choice. The list of options is outlined below.</p>
+<p>The available adapters are:</p>
+<h3 id="apcu"><code>Apcu</code></h3>
+<p>This adapter uses <code>Apcu</code> to store the data. In order to use this adapter, you will need to have <a href="https://www.php.net/manual/en/book.apcu.php">apcu</a> enabled in your target system. This class does not use an actual <em>adapter</em>, since the <code>apcu</code> functionality is exposed using the <code>apcu_*</code> PHP functions.</p>
+<div class="nb-table-scroll" tabindex="0" role="region" aria-label="Table: Option, Default"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defaultSerializer</code></td>
+<td><code>Php</code></td>
+</tr>
+<tr>
+<td><code>lifetime</code></td>
+<td><code>3600</code></td>
+</tr>
+<tr>
+<td><code>serializer</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td><code>ph-apcu-</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The following example demonstrates how to create a new <code>Apcu</code> cache adapter, which will use the <a href="/4.2/api/phalcon_storage#storage-serializer-json">Phalcon\Storage\Serializer\Json</a> serializer and have a default lifetime of 7200.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\Adapter\Apcu</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Apcu</span><span style="color:var(--code-text)">($serializerFactory, $options);</span></span></code></pre></figure>
+<p>The above example used a <a href="/4.2/api/phalcon_storage#storage-serializerfactory">Phalcon\Storage\SerializerFactory</a> object and the <code>defaultSerializer</code> option to tell the adapter to instantiate the relevant serializer.</p>
+<h3 id="libmemcached"><code>Libmemcached</code></h3>
+<p>This adapter utilizes PHP’s <a href="https://www.php.net/manual/en/book.memcached.php">memcached</a> extension to connect to Memcached servers. The adapter used is an instance of the <code>Memcached</code> class, created after the first event that requires the connection to be active.</p>
+<div class="nb-table-scroll" tabindex="0" role="region" aria-label="Table: Option, Default"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defaultSerializer</code></td>
+<td><code>Php</code></td>
+</tr>
+<tr>
+<td><code>lifetime</code></td>
+<td><code>3600</code></td>
+</tr>
+<tr>
+<td><code>serializer</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td><code>ph-memc-</code></td>
+</tr>
+<tr>
+<td><code>servers[0]['host']</code></td>
+<td><code>127.0.0.1</code></td>
+</tr>
+<tr>
+<td><code>servers[0]['port']</code></td>
+<td><code>11211</code></td>
+</tr>
+<tr>
+<td><code>servers[0]['weight']</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>persistentId</code></td>
+<td><code>ph-mcid-</code></td>
+</tr>
+<tr>
+<td><code>saslAuthData['user']</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>saslAuthData['pass']</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>client[\Memcached::OPT_CONNECT_TIMEOUT]</code></td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td><code>client[\Memcached::OPT_DISTRIBUTION]</code></td>
+<td><code>\Memcached::DISTRIBUTION_CONSISTENT</code></td>
+</tr>
+<tr>
+<td><code>client[\Memcached::OPT_SERVER_FAILURE_LIMIT]</code></td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td><code>client[\Memcached::OPT_REMOVE_FAILED_SERVERS]</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>client[\Memcached::OPT_RETRY_TIMEOUT]</code></td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>You can specify more than one server in the options array passed in the constructor. If <code>SASL</code> data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options or the class cannot add one or more servers in the pool, a <code>Phalcon\Storage\Exception</code> will be thrown.</p>
+<p>The following example demonstrates how to create a new <code>Libmemcached</code> cache adapter, which will use the <a href="/4.2/api/phalcon_storage#storage-serializer-json">Phalcon\Storage\Serializer\Json</a> serializer and have a default lifetime of 7200. It will use the <code>10.4.13.100</code> as the first server with weight <code>1</code> connecting to port <code>11211</code> and <code>10.4.13.110</code> as the second server with weight <code>5</code> again connecting to port <code>11211</code>.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\Adapter\Libmemcached</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'servers'</span><span style="color:var(--code-keyword)">           =&gt;</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-constant)">        0</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">            'host'</span><span style="color:var(--code-keyword)">   =&gt;</span><span style="color:var(--code-string)"> '10.4.13.100'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">            'port'</span><span style="color:var(--code-keyword)">   =&gt;</span><span style="color:var(--code-constant)"> 11211</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">            'weight'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-constant)"> 1</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">        ],</span></span>
+<span class="line"><span style="color:var(--code-constant)">        1</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">            'host'</span><span style="color:var(--code-keyword)">   =&gt;</span><span style="color:var(--code-string)"> '10.4.13.110'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">            'port'</span><span style="color:var(--code-keyword)">   =&gt;</span><span style="color:var(--code-constant)"> 11211</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">            'weight'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-constant)"> 5</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">        ],</span></span>
+<span class="line"><span style="color:var(--code-text)">    ],</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Libmemcached</span><span style="color:var(--code-text)">($serializerFactory, $options);</span></span></code></pre></figure>
+<p>The above example used a <a href="/4.2/api/phalcon_storage#storage-serializerfactory">Phalcon\Storage\SerializerFactory</a> object and the <code>defaultSerializer</code> option to tell the adapter to instantiate the relevant serializer.</p>
+<p><strong>Serializers</strong>: The <code>Memcached</code> class which is the adapter that the <a href="/4.2/api/phalcon_cache#cache-adapter-libmemcached">Phalcon\Cache\Adapter\Libmemcached</a> uses, offers support for serializing out of the box. The built-in serializers are:</p>
+<ul>
+<li><code>\Memcached::SERIALIZER_PHP</code></li>
+<li><code>\Memcached::SERIALIZER_JSON</code></li>
+<li><code>\Memcached::SERIALIZER_IGBINARY</code></li>
+</ul>
+<p>The <a href="https://github.com/igbinary/igbinary7">igbinary</a> built-in serializer is only available if <code>igbinary</code> is present in the target system and <a href="https://www.php.net/manual/en/book.memcached.php">Memcached</a> extension is compiled with it.</p>
+<aside role="note" aria-label="Note: NOTE" data-slot="aside" data-type="note" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-6" data-astro-cid-lew4iefd><span data-slot="aside-icon" class="aside-card-icon shrink-0 flex items-center h-6" aria-hidden="true" data-astro-cid-lew4iefd><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="size-4" data-astro-cid-lew4iefd="true" data-icon="ph:info"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m16-40a8 8 0 0 1-8 8a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 8 8m-32-92a12 12 0 1 1 12 12a12 12 0 0 1-12-12"/></svg></span><div class="flex min-w-0 flex-1 flex-col text-sm leading-6" data-astro-cid-lew4iefd><p data-slot="aside-title" class="aside-card-title m-0 font-semibold" data-astro-cid-lew4iefd>NOTE</p><div data-slot="aside-content" class="aside-card-body" data-astro-cid-lew4iefd><p>If the <code>defaultSerializer</code> or the selected serializer for <code>Libmemcached</code> is supported as a built-in serializer (<code>PHP</code>, <code>JSON</code>, <code>IGBINARY</code>), the built-in one will be used, resulting in more speed and less resource utilization.</p></div></div></aside>
+<h3 id="memory"><code>Memory</code></h3>
+<p>This adapter uses the computer’s memory to store the data. As all data is stored in memory, there is no persistence, meaning that once the request is completed, the data is lost. This adapter can be used for testing or temporary storage during a particular request. The options available for the constructor are:</p>
+<div class="nb-table-scroll" tabindex="0" role="region" aria-label="Table: Option, Default"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defaultSerializer</code></td>
+<td><code>Php</code></td>
+</tr>
+<tr>
+<td><code>lifetime</code></td>
+<td><code>3600</code></td>
+</tr>
+<tr>
+<td><code>serializer</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td><code>ph-memo-</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The following example demonstrates how to create a new <code>Memory</code> cache adapter, which will use the <a href="/4.2/api/phalcon_storage#storage-serializer-json">Phalcon\Storage\Serializer\Json</a> serializer and have a default lifetime of 7200.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\Adapter\Memory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Memory</span><span style="color:var(--code-text)">($serializerFactory, $options);</span></span></code></pre></figure>
+<p>The above example used a <a href="/4.2/api/phalcon_storage#storage-serializerfactory">Phalcon\Storage\SerializerFactory</a> object and the <code>defaultSerializer</code> option to tell the adapter to instantiate the relevant serializer.</p>
+<h3 id="redis"><code>Redis</code></h3>
+<p>This adapter utilizes PHP’s <a href="https://github.com/phpredis/phpredis">redis</a> extension to connect to a Redis server. The adapter used is an instance of the <code>Redis</code> class, created after the first event that requires the connection to be active.</p>
+<div class="nb-table-scroll" tabindex="0" role="region" aria-label="Table: Option, Default"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defaultSerializer</code></td>
+<td><code>Php</code></td>
+</tr>
+<tr>
+<td><code>lifetime</code></td>
+<td><code>3600</code></td>
+</tr>
+<tr>
+<td><code>serializer</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td><code>ph-reds-</code></td>
+</tr>
+<tr>
+<td><code>host</code></td>
+<td><code>127.0.0.1</code></td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td><code>6379</code></td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>persistent</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>auth</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>socket</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>If <code>auth</code> data is defined, the adapter will try to authenticate using the passed data. If there is an error in the options, or the server cannot connect or authenticate, a <code>Phalcon\Storage\Exception</code> will be thrown.</p>
+<p>The following example demonstrates how to create a new <code>Redis</code> cache adapter, which will use the <a href="/4.2/api/phalcon_storage#storage-serializer-json">Phalcon\Storage\Serializer\Json</a> serializer and have a default lifetime of 7200. It will use the <code>10.4.13.100</code> as the host, connect to port <code>6379</code> and select the index <code>1</code>.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\Adapter\Redis</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'host'</span><span style="color:var(--code-keyword)">              =&gt;</span><span style="color:var(--code-string)"> '10.4.13.100'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'port'</span><span style="color:var(--code-keyword)">              =&gt;</span><span style="color:var(--code-constant)"> 6379</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'index'</span><span style="color:var(--code-keyword)">             =&gt;</span><span style="color:var(--code-constant)"> 1</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Redis</span><span style="color:var(--code-text)">($serializerFactory, $options);</span></span></code></pre></figure>
+<p>The above example used a <a href="/4.2/api/phalcon_storage#storage-serializerfactory">Phalcon\Storage\SerializerFactory</a> object and the <code>defaultSerializer</code> option to tell the adapter to instantiate the relevant serializer.</p>
+<p><strong>Serializers</strong>: The <code>Redis</code> class which is the adapter that the <a href="/4.2/api/phalcon_cache#cache-adapter-redis">Phalcon\Cache\Adapter\Redis</a> uses, offers support for serializing out of the box. The built-in serializers are:</p>
+<ul>
+<li><code>\Redis::SERIALIZER_NONE</code></li>
+<li><code>\Redis::SERIALIZER_PHP</code></li>
+<li><code>\Redis::SERIALIZER_IGBINARY</code></li>
+<li><code>\Redis::SERIALIZER_MSGPACK</code></li>
+</ul>
+<p>The <a href="https://github.com/igbinary/igbinary7">igbinary</a> and built-in serializer is only available if <code>igbinary</code> is present in the target system and <a href="https://github.com/phpredis/phpredis">Redis</a> extension is compiled with it. The same applies to <a href="https://msgpack.org/">msgpack</a> built-in serializer. It is only available if <code>msgpack</code> is present in the target system and the <a href="https://github.com/phpredis/phpredis">Redis</a> extension is compiled with it.</p>
+<aside role="note" aria-label="Note: NOTE" data-slot="aside" data-type="note" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-6" data-astro-cid-lew4iefd><span data-slot="aside-icon" class="aside-card-icon shrink-0 flex items-center h-6" aria-hidden="true" data-astro-cid-lew4iefd><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="size-4" data-astro-cid-lew4iefd="true" data-icon="ph:info"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m16-40a8 8 0 0 1-8 8a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 8 8m-32-92a12 12 0 1 1 12 12a12 12 0 0 1-12-12"/></svg></span><div class="flex min-w-0 flex-1 flex-col text-sm leading-6" data-astro-cid-lew4iefd><p data-slot="aside-title" class="aside-card-title m-0 font-semibold" data-astro-cid-lew4iefd>NOTE</p><div data-slot="aside-content" class="aside-card-body" data-astro-cid-lew4iefd><p>If the <code>defaultSerializer</code> or the selected serializer for <code>Redis</code> is supported as a built-in serializer (<code>NONE</code>, <code>PHP</code>, <code>IGBINARY</code>, <code>MSGPACK</code>), the built-in one will be used, resulting in more speed and less resource utilization.</p></div></div></aside>
+<p><code>increment</code> - <code>decrement</code></p>
+<p>At this point in time there is an issue with <code>Redis</code>, where the internal <code>Redis</code> serializer does not skip scalar values because it can only store strings. As a result, if you use <code>increment</code> after a <code>set</code> for a number, will not return a number:</p>
+<p>The way to store numbers and use the <code>increment</code> (or <code>decrement</code>) is to either remove the internal serializer for <code>Redis</code></p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">getAdapter</span><span style="color:var(--code-text)">()</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">setOption</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-constant)">\Redis</span><span style="color:var(--code-keyword)">::</span><span style="color:var(--code-constant)">OPT_SERIALIZER</span><span style="color:var(--code-text)">, </span><span style="color:var(--code-constant)">\Redis</span><span style="color:var(--code-keyword)">::</span><span style="color:var(--code-constant)">SERIALIZER_NONE</span><span style="color:var(--code-text)">);</span></span></code></pre></figure>
+<p>or you could use <code>increment</code> instead of using <code>set</code> at the first setting of the value to the key:</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-text)">$cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">delete</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">);</span></span>
+<span class="line"><span style="color:var(--code-text)">$cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">increment</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">, </span><span style="color:var(--code-constant)">2</span><span style="color:var(--code-text)">);</span></span>
+<span class="line"><span style="color:var(--code-constant)">echo</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">get</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">);      </span><span style="color:var(--code-comment)">// 2</span></span>
+<span class="line"><span style="color:var(--code-text)">$cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">increment</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">, </span><span style="color:var(--code-constant)">3</span><span style="color:var(--code-text)">);</span></span>
+<span class="line"><span style="color:var(--code-constant)">echo</span><span style="color:var(--code-text)"> $cache</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">get</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">);      </span><span style="color:var(--code-comment)">// 3</span></span></code></pre></figure>
+<h3 id="stream"><code>Stream</code></h3>
+<p>This adapter is the simplest to setup since it uses the target system’s file system (it only requires a cache path that is writeable). It is one of the slowest cache adapters since the data has to be written to the file system. Each file created corresponds to a key stored. The file contains additional metadata to calculate the lifetime of the cache element, resulting in additional reads and writes to the file system.</p>
+<div class="nb-table-scroll" tabindex="0" role="region" aria-label="Table: Option, Default"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defaultSerializer</code></td>
+<td><code>Php</code></td>
+</tr>
+<tr>
+<td><code>lifetime</code></td>
+<td><code>3600</code></td>
+</tr>
+<tr>
+<td><code>serializer</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td><code>phstrm-</code></td>
+</tr>
+<tr>
+<td><code>storageDir</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>If the <code>storageDir</code> is not defined a <code>Phalcon\Storage\Exception</code> will be thrown.</p>
+<aside role="note" aria-label="Note: NOTE" data-slot="aside" data-type="note" class="aside-card flex items-start gap-3 rounded-lg px-4 py-3 my-6" data-astro-cid-lew4iefd><span data-slot="aside-icon" class="aside-card-icon shrink-0 flex items-center h-6" aria-hidden="true" data-astro-cid-lew4iefd><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="size-4" data-astro-cid-lew4iefd="true" data-icon="ph:info"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m16-40a8 8 0 0 1-8 8a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 8 8m-32-92a12 12 0 1 1 12 12a12 12 0 0 1-12-12"/></svg></span><div class="flex min-w-0 flex-1 flex-col text-sm leading-6" data-astro-cid-lew4iefd><p data-slot="aside-title" class="aside-card-title m-0 font-semibold" data-astro-cid-lew4iefd>NOTE</p><div data-slot="aside-content" class="aside-card-body" data-astro-cid-lew4iefd><p>The adapter utilizes logic to store files in separate sub directories based on the name of the key passed, thus avoiding the <code>too many files in one folder</code> limit present in Windows or Linux based systems.</p></div></div></aside>
+<p>The following example demonstrates how to create a new <code>Stream</code> cache adapter, which will use the <a href="/4.2/api/phalcon_storage#storage-serializer-json">Phalcon\Storage\Serializer\Json</a> serializer and have a default lifetime of 7200. It will store the cached data in <code>/data/storage/cache</code>.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\Adapter\Stream</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'storageDir'</span><span style="color:var(--code-keyword)">        =&gt;</span><span style="color:var(--code-string)"> '/data/storage/cache'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Stream</span><span style="color:var(--code-text)">($serializerFactory, $options);</span></span></code></pre></figure>
+<p>The above example used a <a href="/4.2/api/phalcon_storage#storage-serializerfactory">Phalcon\Storage\SerializerFactory</a> object and the <code>defaultSerializer</code> option to tell the adapter to instantiate the relevant serializer.</p>
+<h3 id="custom_1">Custom</h3>
+<p>Phalcon also offers the <a href="/4.2/api/phalcon_cache#cache-adapter-adapterinterface">Phalcon\Cache\Adapter\AdapterInterface</a> which can be implemented in a custom class. The class can offer the cache adapter functionality you require.</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">namespace</span><span style="color:var(--code-parameter)"> MyApp\Cache\Adapter</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\Adapter\AdapterInterface</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">class</span><span style="color:var(--code-parameter)"> Custom</span><span style="color:var(--code-keyword)"> implements</span><span style="color:var(--code-constant)"> AdapterInterface</span></span>
+<span class="line"><span style="color:var(--code-text)">{</span></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Flushes/clears the cache</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> clear</span><span style="color:var(--code-text)">()</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> bool</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Decrements a stored number</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> decrement</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-keyword)">string</span><span style="color:var(--code-text)"> $key, </span><span style="color:var(--code-keyword)">int</span><span style="color:var(--code-text)"> $value </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-constant)"> 1</span><span style="color:var(--code-text)">)</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Deletes data from the adapter</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> delete</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-keyword)">string</span><span style="color:var(--code-text)"> $key)</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> bool</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Reads data from the adapter</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> get</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-keyword)">string</span><span style="color:var(--code-text)"> $key)</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Returns the already connected adapter or connects to the backend</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * server(s)</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> getAdapter</span><span style="color:var(--code-text)">()</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Returns all the keys stored. If a filter has been passed the keys that </span></span>
+<span class="line"><span style="color:var(--code-comment)">     * match the filter will be returned </span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> getKeys</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-keyword)">string</span><span style="color:var(--code-text)"> $prefix </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-string)"> ""</span><span style="color:var(--code-text)">)</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> array</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Returns the prefix for the keys</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> getPrefix</span><span style="color:var(--code-text)">()</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> string</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Checks if an element exists in the cache</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> has</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-keyword)">string</span><span style="color:var(--code-text)"> $key)</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> bool</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Increments a stored number</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> increment</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-keyword)">string</span><span style="color:var(--code-text)"> $key, </span><span style="color:var(--code-keyword)">int</span><span style="color:var(--code-text)"> $value </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-constant)"> 1</span><span style="color:var(--code-text)">)</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-comment)">    /**</span></span>
+<span class="line"><span style="color:var(--code-comment)">     * Stores data in the adapter</span></span>
+<span class="line"><span style="color:var(--code-comment)">     */</span></span>
+<span class="line"><span style="color:var(--code-keyword)">    public</span><span style="color:var(--code-keyword)"> function</span><span style="color:var(--code-function)"> set</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-keyword)">string</span><span style="color:var(--code-text)"> $key, $value, $ttl </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-constant)"> null</span><span style="color:var(--code-text)">)</span><span style="color:var(--code-keyword)">:</span><span style="color:var(--code-keyword)"> bool</span></span>
+<span class="line"><span style="color:var(--code-text)">    {</span></span>
+<span class="line"><span style="color:var(--code-comment)">        // Custom implementation</span></span>
+<span class="line"><span style="color:var(--code-text)">    }</span></span>
+<span class="line"><span style="color:var(--code-text)">}</span></span></code></pre></figure>
+<p>Using it:</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">namespace</span><span style="color:var(--code-parameter)"> MyApp</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> MyApp\Cache\Adapter\Custom</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$custom </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Custom</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$custom</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">set</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'my-key'</span><span style="color:var(--code-text)">, $data);</span></span></code></pre></figure>
+<h2 id="adapter-factory">Adapter Factory</h2>
+<p>Although all adapter classes can be instantiated using the <code>new</code> keyword, Phalcon offers the <a href="/4.2/api/phalcon_cache#cache-adapterfactory">Phalcon\Cache\AdapterFactory</a> class, so that you can easily instantiate cache adapter classes. All the above adapters are registered in the factory and lazy loaded when called. The factory also allows you to register additional (custom) adapter classes. The only thing to consider is choosing the name of the adapter in comparison to the existing ones. If you define the same name, you will overwrite the built-in one. The objects are cached in the factory so if you call the <code>newInstance()</code> method with the same parameters during the same request, you will get the same object back.</p>
+<p>The example below shows how you can create a <code>Apcu</code> cache adapter with the <code>new</code> keyword or the factory:</p>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\Adapter\Apcu</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\Serializer\Json</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$jsonSerializer </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Json</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'serializer'</span><span style="color:var(--code-keyword)">        =&gt;</span><span style="color:var(--code-text)"> $jsonSerializer,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> Apcu</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-constant)">null</span><span style="color:var(--code-text)">, $options);</span></span></code></pre></figure>
+<figure class="nb-code-figure" data-nb-lang="php"><pre class="astro-code phalcon" style="background-color:var(--code-bg);color:var(--code-text); overflow-x: auto;" tabindex="0" data-language="php" data-nb-lang="php"><code><span class="line"><span style="color:var(--code-keyword)">&lt;?</span><span style="color:var(--code-constant)">php</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Cache\AdapterFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"><span style="color:var(--code-keyword)">use</span><span style="color:var(--code-constant)"> Phalcon\Storage\SerializerFactory</span><span style="color:var(--code-text)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$serializerFactory </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> SerializerFactory</span><span style="color:var(--code-text)">();</span></span>
+<span class="line"><span style="color:var(--code-text)">$adapterFactory    </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-keyword)"> new</span><span style="color:var(--code-constant)"> AdapterFactory</span><span style="color:var(--code-text)">($serializerFactory);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$options </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> [</span></span>
+<span class="line"><span style="color:var(--code-string)">    'defaultSerializer'</span><span style="color:var(--code-keyword)"> =&gt;</span><span style="color:var(--code-string)"> 'Json'</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-string)">    'lifetime'</span><span style="color:var(--code-keyword)">          =&gt;</span><span style="color:var(--code-constant)"> 7200</span><span style="color:var(--code-text)">,</span></span>
+<span class="line"><span style="color:var(--code-text)">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--code-text)">$adapter </span><span style="color:var(--code-keyword)">=</span><span style="color:var(--code-text)"> $adapterFactory</span><span style="color:var(--code-keyword)">-&gt;</span><span style="color:var(--code-function)">newInstance</span><span style="color:var(--code-text)">(</span><span style="color:var(--code-string)">'apcu'</span><span style="color:var(--code-text)">, $options);</span></span></code></pre></figure>
+<p>The parameters you can use for the factory are:</p>
+<ul>
+<li><code>apcu</code> for <a href="/4.2/api/phalcon_cache#cache-adapter-apcu">Phalcon\Cache\Adapter\Apcu</a></li>
+<li><code>libmemcached</code> for <a href="/4.2/api/phalcon_cache#cache-adapter-libmemcached">Phalcon\Cache\Adapter\Libmemcached</a></li>
+<li><code>memory</code> for <a href="/4.2/api/phalcon_cache#cache-adapter-memory">Phalcon\Cache\Adapter\Memory</a></li>
+<li><code>redis</code> for <a href="/4.2/api/phalcon_cache#cache-adapter-redis">Phalcon\Cache\Adapter\Redis</a></li>
+<li><code>stream</code> for <a href="/4.2/api/phalcon_cache#cache-adapter-stream">Phalcon\Cache\Adapter\Stream</a></li>
+</ul><script type="module" src="/_astro/_...slug_.astro_astro_type_script_index_0_lang.D_kaK3Qv.js"></script></article></div><nav aria-label="Pagination" data-slot="pagination" class="mt-12" data-astro-cid-v565u6y3><div data-nb-pagination data-slot="pagination-bar" data-nb-page-nav class="nb-pagination-bar group/pager relative flex min-h-14 items-stretch rounded-full border border-border bg-card p-1 shadow-sm" data-astro-cid-v565u6y3><span data-slot="pagination-highlight" data-state="hidden" aria-hidden="true" class="nb-pagination-highlight pointer-events-none absolute top-1 bottom-1 rounded-full bg-accent" data-astro-cid-v565u6y3></span><a href="/4.2/validation" rel="prev" data-nb-pagination-item data-nb-shortcut-for="[" data-slot="pagination-link" class="nb-pagination-link relative flex min-w-0 flex-1 items-center gap-3 rounded-full py-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring pe-5 ps-2.5" data-astro-cid-v565u6y3="true" data-astro-cid-frmixehv><kbd aria-hidden="true" dir="ltr" data-slot="pagination-key" data-nb-pagination-cap class="nb-pagination-key pointer-coarse:hidden" data-nb-shortcut-hint="[" data-astro-cid-frmixehv="true" data-astro-cid-rpsmzwnq>[</kbd><span class="min-w-0" data-astro-cid-frmixehv><span data-slot="pagination-label" class="block text-[0.6875rem] leading-4 text-muted-foreground" data-astro-cid-frmixehv>Previous</span><span data-slot="pagination-title" class="nb-pagination-title block text-sm leading-5 font-medium text-foreground" data-astro-cid-frmixehv>Validation</span></span></a><a href="/4.2/config" rel="next" data-nb-pagination-item data-nb-shortcut-for="]" data-slot="pagination-link" class="nb-pagination-link relative flex min-w-0 flex-1 items-center gap-3 rounded-full py-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring justify-end pe-2.5 ps-5 text-end" data-astro-cid-v565u6y3="true" data-astro-cid-frmixehv><span class="min-w-0" data-astro-cid-frmixehv><span data-slot="pagination-label" class="block text-[0.6875rem] leading-4 text-muted-foreground" data-astro-cid-frmixehv>Next</span><span data-slot="pagination-title" class="nb-pagination-title block text-sm leading-5 font-medium text-foreground" data-astro-cid-frmixehv>Config</span></span><kbd aria-hidden="true" dir="ltr" data-slot="pagination-key" data-nb-pagination-cap class="nb-pagination-key pointer-coarse:hidden" data-nb-shortcut-hint="]" data-astro-cid-frmixehv="true" data-astro-cid-rpsmzwnq>]</kbd></a></div></nav><script type="module" src="/_astro/Pagination.astro_astro_type_script_index_0_lang.D6pzptT2.js"></script></div></main><aside id="desktop-sidebar" aria-label="Sidebar" data-nb-desktop-sidebar class="order-first hidden md:flex w-60 lg:w-(--nb-sidebar-width) shrink-0 border-e border-border bg-background sticky top-(--nb-header-height) h-[calc(100vh-var(--nb-header-height))] flex-col relative"><div data-nb-sidebar-tree class="flex-1 min-h-0 overflow-y-auto overscroll-contain"><nav aria-label="Documentation" class="px-4 pb-12 pt-5"><div data-slot="sidebar-filter" class="relative mb-3"><input data-nb-sidebar-filter-input type="search" placeholder="Filter…" class="peer w-full rounded-md border border-border bg-card py-1.5 ps-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-ring pe-9 [&amp;:not(:placeholder-shown)]:pe-2" aria-label="Filter navigation" data-nb-shortcut-for="/" autocomplete="off"><kbd aria-hidden="true" data-nb-shortcut-hint="/" class="pointer-events-none absolute end-2 top-1/2 flex h-5 min-w-5 -translate-y-1/2 items-center justify-center rounded border border-border bg-muted px-1 font-mono text-[0.6875rem] font-medium leading-none text-muted-foreground transition-opacity duration-150 peer-focus:opacity-0 peer-[:not(:placeholder-shown)]:opacity-0 motion-reduce:transition-none">/</kbd></div><div data-slot="sidebar" data-nb-sidebar data-nb-sidebar-hash="0ej7zz6" data-nb-sidebar-persist class><ul class="top-level flex list-none flex-col gap-0.5 p-0"><li><details data-slot="sidebar-group"><summary>Home</summary><ul><li><a href="/4.2/introduction">Introduction</a></li><li><details data-slot="sidebar-group"><summary>Changelog</summary><ul><li><a href="https://github.com/phalcon/cphalcon/blob/5.0.x/CHANGELOG-5.0.md" target="_blank" rel="noopener">Current Version</a></li><li><a href="/4.2/releases">Releases</a></li><li><a href="/4.2/upgrade">How to upgrade</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Contributing</summary><ul><li><a href="/4.2/contributions">Contributions</a></li><li><a href="https://phalcon.io/discussions" target="_blank" rel="noopener">Asking a question</a></li><li><a href="/4.2/new-feature-request">Requesting a change</a></li><li><a href="/4.2/new-pull-request">Issuing a Pull Request</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Guides</summary><ul><li><a href="/4.2/generating-backtrace">Backtrace Generation</a></li><li><a href="/4.2/reproducible-tests">Reproducible Tests</a></li><li><a href="/4.2/testing-environment">Testing environment</a></li><li><a href="/4.2/coding-standard">Coding Standard</a></li></ul></details></li><li><a href="/4.2/sponsors">Sponsoring</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Getting Started</summary><ul><li><a href="/4.2/installation">Installation</a></li><li><a href="/4.2/webserver-setup">Webserver Setup</a></li><li><details data-slot="sidebar-group"><summary>Environments</summary><ul><li><a href="/4.2/environments-devilbox">Devilbox</a></li><li><a href="/4.2/environments-nanobox">Nanobox</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Development Tools</summary><ul><li><a href="/4.2/devtools">Devtools</a></li><li><a href="/4.2/unit-testing">Unit Testing</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Tutorials</summary><ul><li><a href="/4.2/tutorial-basic">Basic</a></li><li><a href="/4.2/tutorial-invo">Invo</a></li><li><a href="/4.2/tutorial-rest">REST</a></li><li><a href="/4.2/tutorial-vokuro">Vokuro</a></li><li><a href="/4.2/use-case">Use case</a></li><li><a href="/4.2/performance">Performance</a></li></ul></details></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Core</summary><ul><li><a href="/4.2/application">Application</a></li><li><a href="/4.2/application-micro">Micro</a></li><li><a href="/4.2/application-cli">CLI</a></li><li><a href="/4.2/di">DI Container</a></li><li><a href="/4.2/mvc">MVC</a></li><li><a href="/4.2/namespaces">Namespaces</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Database</summary><ul><li><a href="/4.2/db-layer">Layer</a></li><li><a href="/4.2/db-phql">PHQL</a></li><li><a href="/4.2/db-odm">ODM</a></li><li><a href="/4.2/db-models">Models</a></li><li><a href="/4.2/db-models-behaviors">Behaviors</a></li><li><a href="/4.2/db-models-cache">Cache</a></li><li><a href="/4.2/db-models-events">Events</a></li><li><a href="/4.2/db-models-metadata">Metadata</a></li><li><a href="/4.2/db-models-relationships">Relationships</a></li><li><a href="/4.2/db-models-transactions">Transactions</a></li><li><a href="/4.2/db-models-validation">Validators</a></li><li><a href="/4.2/pagination">Pagination</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Front End</summary><ul><li><a href="/4.2/assets">Assets</a></li><li><a href="/4.2/flash">Flash Messenger</a></li><li><a href="/4.2/forms">Forms</a></li><li><a href="/4.2/image">Image</a></li><li><a href="/4.2/tag">Tag</a></li><li><a href="/4.2/views">View</a></li><li><a href="/4.2/volt">Volt</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Business Logic</summary><ul><li><a href="/4.2/acl">Access Control Lists</a></li><li><a href="/4.2/annotations">Annotations</a></li><li><a href="/4.2/controllers">Controllers</a></li><li><a href="/4.2/dispatcher">Dispatcher</a></li><li><a href="/4.2/events">Event Manager</a></li><li><a href="/4.2/filter">Filters</a></li><li><a href="/4.2/routing">Routing</a></li><li><a href="/4.2/session">Sessions</a></li><li><a href="/4.2/url">Url</a></li><li><a href="/4.2/validation">Validation</a></li></ul></details></li><li><details data-slot="sidebar-group" open><summary data-nb-active>Services</summary><ul><li><a href="/4.2/cache" aria-current="page">Cache</a></li><li><a href="/4.2/config">Config</a></li><li><a href="/4.2/escaper">Escaper</a></li><li><details data-slot="sidebar-group"><summary>HTTP</summary><ul><li><a href="/4.2/request">Request</a></li><li><a href="/4.2/response">Response</a></li></ul></details></li><li><a href="/4.2/loader">Loader</a></li><li><a href="/4.2/logger">Logger</a></li><li><details data-slot="sidebar-group"><summary>i18n</summary><ul><li><a href="/4.2/i18n">Internationalization</a></li><li><a href="/4.2/translate">Translate</a></li></ul></details></li><li><a href="/4.2/queue">Queue</a></li><li><details data-slot="sidebar-group"><summary>PSR</summary><ul><li><a href="/4.2/logger">PSR-3 Logger</a></li><li><a href="/4.2/loader">PSR-0, PSR-4 Loader</a></li><li><a href="/4.2/container">PSR-11 Container</a></li><li><a href="/4.2/html-link">PSR-13 HTML Links</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Security</summary><ul><li><a href="/4.2/crypt">Cryptography</a></li><li><a href="/4.2/security">Security</a></li><li><a href="/4.2/security-jwt">JWT</a></li></ul></details></li><li><details data-slot="sidebar-group"><summary>Utility</summary><ul><li><a href="/4.2/collection">Collection</a></li><li><a href="/4.2/domain">Domain</a></li><li><a href="/4.2/helper">Helper</a></li><li><a href="/4.2/registry">Registry</a></li></ul></details></li></ul></details></li><li><a href="/4.2/api">API</a></li><li><a href="https://github.com/orgs/phalcon/discussions" target="_blank" rel="noopener">Discussions</a></li><li><a href="https://github.com/phalcon/phalcon/discussions" target="_blank" rel="noopener">Discussions(v6)</a></li><li><a href="https://blog.phalcon.io/" target="_blank" rel="noopener">Blog</a></li></ul></div><script type="module" src="/_astro/Sidebar.astro_astro_type_script_index_0_lang.BRjGaQqb.js"></script></nav></div><div class="pointer-events-none sticky bottom-0 h-8 bg-gradient-to-t from-background to-transparent"></div></aside><script aria-hidden="true">
+          (function () {
+            function centerActive(sidebar, active) {
+              const sr = sidebar.getBoundingClientRect();
+              const ar = active.getBoundingClientRect();
+              sidebar.scrollTop += ar.top - sr.top - sr.height / 2 + ar.height / 2;
+            }
+
+            function setGroupOpen(group, open) {
+              group.open = open;
+            }
+
+            function restore() {
+              try {
+                const sidebar = document.querySelector("[data-nb-sidebar-tree]");
+                if (!sidebar) return;
+                const content = sidebar.querySelector("[data-nb-sidebar]");
+                if (!content) return;
+
+                // State saved for a different sidebar is ignored entirely.
+                const raw = JSON.parse(sessionStorage.getItem("sidebar-state") || "null");
+                const state = raw && content.dataset.nbSidebarHash === raw.hash ? raw : null;
+                if (state) {
+                  const groups = content.querySelectorAll("details");
+                  for (let i = 0; i < groups.length; i++) {
+                    if (typeof state.open[i] === "boolean") {
+                      setGroupOpen(groups[i], state.open[i]);
+                    }
+                  }
+                }
+
+                const active = sidebar.querySelector("[aria-current='page']");
+                if (active) {
+                  let d = active.closest("details");
+                  while (d) {
+                    setGroupOpen(d, true);
+                    d = d.parentElement && d.parentElement.closest("details");
+                  }
+                }
+
+                // Scroll only applies while the tree is visible (the rail
+                // on desktop); the drawer restores it again when it opens.
+                if (sidebar.clientHeight === 0) return;
+                if (state && typeof state.scroll === "number") {
+                  sidebar.scrollTop = state.scroll;
+                  if (active) {
+                    const sr = sidebar.getBoundingClientRect();
+                    const ar = active.getBoundingClientRect();
+                    if (ar.top < sr.top || ar.bottom > sr.bottom) centerActive(sidebar, active);
+                  }
+                } else if (active) {
+                  centerActive(sidebar, active);
+                }
+              } catch (_) {}
+            }
+
+            restore();
+            if (!window.__nbSidebarRestoreBound) {
+              window.__nbSidebarRestoreBound = true;
+              document.addEventListener("astro:after-swap", restore);
+            }
+          })();
+          </script><aside aria-label="On this page" data-nb-toc-scroll-host class="hidden xl:block w-(--nb-toc-width) shrink-0 sticky top-(--nb-header-height) h-[calc(100vh-var(--nb-header-height))] overflow-y-auto"><div class="pt-6 pb-8 ps-8 pe-6"><div data-slot="toc" data-nb-toc class="toc-container"><h2 class="mb-2 text-sm font-semibold text-foreground">On this page</h2><nav aria-label="Table of contents" class="relative"><svg data-nb-toc-rail aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none"><path data-nb-toc-rail-active class="stroke-brand opacity-0 transition-[stroke-dasharray,stroke-dashoffset,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-[ready=true]:opacity-100 data-[initial=true]:transition-opacity motion-reduce:transition-opacity" stroke-width="2" stroke-linecap="round"></path></svg><ul class="flex list-none flex-col m-0 p-0"><li><a href="#overview" data-nb-toc-link data-nb-slug="overview" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(0rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Overview</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Overview</span></a></li><li><a href="#cache_1" data-nb-toc-link data-nb-slug="cache_1" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(0rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Cache</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Cache</span></a></li><li><svg aria-hidden="true" class="block h-2 text-border rtl:-scale-x-100" style="margin-inline-start: calc(0rem - 0.0625rem); width: 1rem;" viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" overflow="visible"><path d="M 0 0 C 0 0.5, 1 0.5, 1 1" vector-effect="non-scaling-stroke"></path></svg><a href="#operations" data-nb-toc-link data-nb-slug="operations" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Operations</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Operations</span></a></li><li><a href="#get-getmultiple" data-nb-toc-link data-nb-slug="get-getmultiple" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">get - getMultiple</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">get - getMultiple</span></a></li><li><a href="#has" data-nb-toc-link data-nb-slug="has" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">has</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">has</span></a></li><li><a href="#set-setmultiple" data-nb-toc-link data-nb-slug="set-setmultiple" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">set - setMultiple</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">set - setMultiple</span></a></li><li><a href="#delete-deletemultiple-clear" data-nb-toc-link data-nb-slug="delete-deletemultiple-clear" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">delete - deleteMultiple - clear</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">delete - deleteMultiple - clear</span></a><svg aria-hidden="true" class="block h-2 text-border rtl:-scale-x-100" style="margin-inline-start: calc(0rem - 0.0625rem); width: 1rem;" viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" overflow="visible"><path d="M 1 0 C 1 0.5, 0 0.5, 0 1" vector-effect="non-scaling-stroke"></path></svg></li><li><a href="#factory" data-nb-toc-link data-nb-slug="factory" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(0rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Factory</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Factory</span></a></li><li><svg aria-hidden="true" class="block h-2 text-border rtl:-scale-x-100" style="margin-inline-start: calc(0rem - 0.0625rem); width: 1rem;" viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" overflow="visible"><path d="M 0 0 C 0 0.5, 1 0.5, 1 1" vector-effect="non-scaling-stroke"></path></svg><a href="#newinstance" data-nb-toc-link data-nb-slug="newinstance" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">newInstance</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">newInstance</span></a></li><li><a href="#load" data-nb-toc-link data-nb-slug="load" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">load</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">load</span></a><svg aria-hidden="true" class="block h-2 text-border rtl:-scale-x-100" style="margin-inline-start: calc(0rem - 0.0625rem); width: 1rem;" viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" overflow="visible"><path d="M 1 0 C 1 0.5, 0 0.5, 0 1" vector-effect="non-scaling-stroke"></path></svg></li><li><a href="#exceptions" data-nb-toc-link data-nb-slug="exceptions" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(0rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Exceptions</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Exceptions</span></a></li><li><a href="#serializers" data-nb-toc-link data-nb-slug="serializers" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(0rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Serializers</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Serializers</span></a></li><li><svg aria-hidden="true" class="block h-2 text-border rtl:-scale-x-100" style="margin-inline-start: calc(0rem - 0.0625rem); width: 1rem;" viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" overflow="visible"><path d="M 0 0 C 0 0.5, 1 0.5, 1 1" vector-effect="non-scaling-stroke"></path></svg><a href="#base64" data-nb-toc-link data-nb-slug="base64" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Base64</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Base64</span></a></li><li><a href="#igbinary" data-nb-toc-link data-nb-slug="igbinary" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Igbinary</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Igbinary</span></a></li><li><a href="#json" data-nb-toc-link data-nb-slug="json" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Json</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Json</span></a></li><li><a href="#msgpack" data-nb-toc-link data-nb-slug="msgpack" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Msgpack</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Msgpack</span></a></li><li><a href="#none" data-nb-toc-link data-nb-slug="none" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">None</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">None</span></a></li><li><a href="#php" data-nb-toc-link data-nb-slug="php" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Php</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Php</span></a></li><li><a href="#custom" data-nb-toc-link data-nb-slug="custom" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Custom</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Custom</span></a><svg aria-hidden="true" class="block h-2 text-border rtl:-scale-x-100" style="margin-inline-start: calc(0rem - 0.0625rem); width: 1rem;" viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" overflow="visible"><path d="M 1 0 C 1 0.5, 0 0.5, 0 1" vector-effect="non-scaling-stroke"></path></svg></li><li><a href="#serializer-factory" data-nb-toc-link data-nb-slug="serializer-factory" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(0rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Serializer Factory</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Serializer Factory</span></a></li><li><a href="#adapters" data-nb-toc-link data-nb-slug="adapters" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(0rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Adapters</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Adapters</span></a></li><li><svg aria-hidden="true" class="block h-2 text-border rtl:-scale-x-100" style="margin-inline-start: calc(0rem - 0.0625rem); width: 1rem;" viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" overflow="visible"><path d="M 0 0 C 0 0.5, 1 0.5, 1 1" vector-effect="non-scaling-stroke"></path></svg><a href="#apcu" data-nb-toc-link data-nb-slug="apcu" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Apcu</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Apcu</span></a></li><li><a href="#libmemcached" data-nb-toc-link data-nb-slug="libmemcached" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Libmemcached</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Libmemcached</span></a></li><li><a href="#memory" data-nb-toc-link data-nb-slug="memory" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Memory</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Memory</span></a></li><li><a href="#redis" data-nb-toc-link data-nb-slug="redis" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Redis</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Redis</span></a></li><li><a href="#stream" data-nb-toc-link data-nb-slug="stream" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Stream</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Stream</span></a></li><li><a href="#custom_1" data-nb-toc-link data-nb-slug="custom_1" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(1rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Custom</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Custom</span></a><svg aria-hidden="true" class="block h-2 text-border rtl:-scale-x-100" style="margin-inline-start: calc(0rem - 0.0625rem); width: 1rem;" viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" overflow="visible"><path d="M 1 0 C 1 0.5, 0 0.5, 0 1" vector-effect="non-scaling-stroke"></path></svg></li><li><a href="#adapter-factory" data-nb-toc-link data-nb-slug="adapter-factory" class="grid grid-cols-1 border-s-2 border-border ps-5 py-1.5 text-[0.8125rem] leading-5 text-muted-foreground no-underline transition-colors duration-150 hover:border-foreground/20 hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground" style="margin-inline-start: calc(0rem - 0.125rem);"><span class="col-start-1 row-start-1 [overflow-wrap:anywhere]">Adapter Factory</span><span aria-hidden="true" class="col-start-1 row-start-1 invisible font-medium [overflow-wrap:anywhere]">Adapter Factory</span></a></li></ul></nav></div><script type="module" src="/_astro/TOC.astro_astro_type_script_index_0_lang.DG3o6MLb.js"></script></div></aside></div></div><footer class="ph-footer"><div class="ph-footer__grid"><div><div class="ph-footer__brand"><img src="/falcon.svg" alt="" class="ph-footer__logo"><span class="ph-footer__name">Phalcon</span></div><p class="ph-footer__tagline">A full-stack PHP framework, delivered as a C extension or as pure PHP.</p></div><div><p class="ph-footer__title">Framework</p><div class="ph-footer__links"><a href="https://docs.phalcon.io" class="ph-footer__link">Documentation</a><a href="https://phalcon.io/download" class="ph-footer__link">Download</a><a href="https://phalcon.io/download/stubs" class="ph-footer__link">IDE Stubs</a><a href="https://phalcon.io/hosting" class="ph-footer__link">Hosting</a><a href="https://license.phalcon.io" class="ph-footer__link">License</a></div></div><div><p class="ph-footer__title">Project</p><div class="ph-footer__links"><a href="https://phalcon.io/contribute" class="ph-footer__link">Contribute</a><a href="https://phalcon.io/team" class="ph-footer__link">Team</a><a href="https://phalcon.io/testimonials" class="ph-footer__link">Testimonials</a><a href="https://phalcon.io/sponsors" class="ph-footer__link">Sponsors</a><a href="https://phalcon.io/consulting" class="ph-footer__link">Consulting</a><a href="https://phalcon.io/built-with" class="ph-footer__link">Built with Phalcon</a></div></div><div><p class="ph-footer__title">Community</p><div class="ph-footer__links"><a href="https://phalcon.io/discord" class="ph-footer__link">Discord</a><a href="https://github.com/phalcon/cphalcon/discussions" class="ph-footer__link">Discussions (v5)</a><a href="https://github.com/phalcon/phalcon/discussions" class="ph-footer__link">Discussions (v6)</a><a href="https://github.com/phalcon/cphalcon" class="ph-footer__link">GitHub (v5)</a><a href="https://github.com/phalcon/phalcon" class="ph-footer__link">GitHub (v6)</a><a href="https://phalcon.io/so" class="ph-footer__link">Stack Overflow</a><a href="https://phalcon.io/blog" class="ph-footer__link">Blog</a><a href="https://phalcon.io/support" class="ph-footer__link">Support</a></div></div></div><div class="ph-footer__socials"><a href="https://phalcon.io/telegram" class="ph-footer__social">Telegram</a><a href="https://phalcon.io/gab" class="ph-footer__social">Gab</a><a href="https://phalcon.io/mewe" class="ph-footer__social">MeWe</a><a href="https://phalcon.io/fb" class="ph-footer__social">Facebook</a><a href="https://phalcon.io/t" class="ph-footer__social">X (Twitter)</a><a href="https://phalcon.io/bitchute" class="ph-footer__social">BitChute</a><a href="https://phalcon.io/brighteon" class="ph-footer__social">Brighteon</a><a href="https://phalcon.io/youtube" class="ph-footer__social">YouTube</a><a href="https://phalcon.io/linkedin" class="ph-footer__social">LinkedIn</a><a href="https://phalcon.io/reddit" class="ph-footer__social">Reddit</a></div><div class="ph-footer__bottom"><div class="ph-footer__bottom-inner"><span class="ph-footer__copyright">(c) 2027 Phalcon Team · BSD-3-Clause</span></div></div></footer></div><dialog data-slot="image-zoom" data-nb-image-zoom aria-label="Enlarged image" class="nb-zoom"><img alt="" class="nb-zoom-img"><button type="button" data-nb-zoom-close aria-label="Close" class="nb-zoom-close"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="h-5 w-5" data-icon="ph:x"><path fill="currentColor" d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128L50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/></svg></button></dialog><script type="module" src="/_astro/ImageZoom.astro_astro_type_script_index_0_lang.D31EYk5K.js"></script><dialog data-mobile-sidebar data-state="closed" class="group fixed inset-0 m-0 h-full w-full max-h-full max-w-full border-0 bg-transparent p-0 transition-[background-color] duration-250 ease-out data-[state=open]:bg-black/40 motion-reduce:transition-none [&amp;::backdrop]:bg-transparent" aria-label="Site navigation"><div data-mobile-sidebar-panel class="flex h-full w-(--nb-sidebar-width) max-w-[85vw] -translate-x-full flex-col border-e border-border bg-card transition-transform duration-250 ease-out group-data-[state=open]:translate-x-0 rtl:translate-x-full rtl:group-data-[state=open]:translate-x-0 motion-reduce:transition-none"><div class="sticky top-0 z-[1] flex items-center justify-between border-b border-border bg-card px-4 py-3"><a href="/" class="flex items-center gap-2 text-foreground no-underline transition-opacity hover:opacity-70"><img src="/falcon.svg" alt="" class="h-6 w-6 shrink-0"><span class="font-semibold text-sm">Phalcon Documentation</span></a><button data-close-sidebar class="flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors" aria-label="Close sidebar"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-5 h-5" data-icon="ph:x"><path fill="currentColor" d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128L50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/></svg></button></div><div class="min-h-0 flex-1 overflow-y-auto overscroll-contain"><div class="px-4 pt-5"><section class="mb-4 pb-4 border-b border-border" aria-labelledby="nb-version-picker-p6wnu4j"><div data-slot="collapsible" data-nb-collapsible class data-nb-version-picker="true"><h3 id="nb-version-picker-p6wnu4j" class="m-0"><button data-slot="collapsible-trigger" type="button" data-nb-collapsible-trigger class="w-full text-start cursor-pointer select-none flex items-center justify-between gap-3 px-2 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent/60 hover:text-foreground transition-colors" aria-label="4.2, switch version"><span class="flex items-center gap-2 min-w-0"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="w-3 h-3 shrink-0" data-icon="ph:git-branch"><path fill="currentColor" d="M232 64a32 32 0 1 0-40 31v17a8 8 0 0 1-8 8H96a23.8 23.8 0 0 0-8 1.38V95a32 32 0 1 0-16 0v66a32 32 0 1 0 16 0v-17a8 8 0 0 1 8-8h88a24 24 0 0 0 24-24V95a32.06 32.06 0 0 0 24-31M64 64a16 16 0 1 1 16 16a16 16 0 0 1-16-16m32 128a16 16 0 1 1-16-16a16 16 0 0 1 16 16M200 80a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></svg><span class="text-[0.6875rem] uppercase tracking-wide font-semibold text-muted-foreground">Version</span><span class="font-medium text-foreground truncate">4.2</span></span><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" data-nb-caret="true" class="w-3.5 h-3.5 shrink-0 opacity-60 transition-[rotate] duration-200 motion-reduce:transition-none" data-icon="ph:caret-right"><path fill="currentColor" d="m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32"/></svg></button></h3><div data-slot="collapsible-content" data-nb-collapsible-content inert class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-250 ease-[cubic-bezier(0.87,0,0.13,1)] data-[nb-state=open]:grid-rows-[1fr] motion-reduce:transition-none" data-nb-state="closed"><div class="overflow-hidden min-h-0"><ul class="flex flex-col list-none m-0 p-0 mt-1 max-h-[50vh] overflow-y-auto overscroll-contain" aria-label="Versions"><li><a href="/6/cache" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm no-underline transition-colors text-muted-foreground hover:bg-accent/60 hover:text-foreground"><span class="flex items-center gap-2"><span>6</span><span class="text-[0.6875rem] uppercase tracking-wide text-muted-foreground">stable</span></span></a></li><li><a href="/5/cache" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm no-underline transition-colors text-muted-foreground hover:bg-accent/60 hover:text-foreground"><span class="flex items-center gap-2"><span>5</span><span class="text-[0.6875rem] uppercase tracking-wide text-muted-foreground">latest</span></span></a></li><li><a href="/4.2/cache" aria-current="page" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm no-underline transition-colors bg-accent text-foreground font-medium"><span class="flex items-center gap-2"><span>4.2</span></span><span class="text-[0.6875rem] uppercase tracking-wide font-mono px-1.5 py-0.5 rounded-md bg-warning/15 text-warning border border-warning/20">deprecated</span></a></li><li><a href="/3.4/cache" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm no-underline transition-colors text-muted-foreground hover:bg-accent/60 hover:text-foreground"><span class="flex items-center gap-2"><span>3.4</span></span><span class="text-[0.6875rem] uppercase tracking-wide font-mono px-1.5 py-0.5 rounded-md bg-warning/15 text-warning border border-warning/20">deprecated</span></a></li></ul></div></div></div><script type="module" src="/_astro/Collapsible.astro_astro_type_script_index_0_lang.m-pOzwRZ.js"></script></section></div><div data-nb-sidebar-drawer-slot></div><div class="border-t border-border px-4 pb-8 pt-2" data-site-links><p class="px-3 pb-1 pt-4 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground/70">Phalcon</p><ul class="m-0 list-none p-0"><li><a href="https://phalcon.io/download" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Download</a></li><li><a href="https://docs.phalcon.io" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Docs</a></li><li><a href="https://phalcon.io/#features" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Features</a></li><li><a href="https://github.com/phalcon/cphalcon" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">GitHub ★ 10.8k</a></li></ul><p class="px-3 pb-1 pt-4 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground/70">Community</p><ul class="m-0 list-none p-0"><li><a href="https://phalcon.io/discord" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Discord</a></li><li><a href="https://github.com/phalcon/cphalcon/discussions" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Discussions (v5)</a></li><li><a href="https://github.com/phalcon/phalcon/discussions" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Discussions (v6)</a></li><li><a href="https://phalcon.io/so" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Stack Overflow</a></li><li><a href="https://phalcon.io/blog" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Blog</a></li><li><a href="https://phalcon.io/support" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Support</a></li></ul><p class="px-3 pb-1 pt-4 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground/70">Project</p><ul class="m-0 list-none p-0"><li><a href="https://phalcon.io/contribute" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Contribute</a></li><li><a href="https://phalcon.io/team" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Team</a></li><li><a href="https://phalcon.io/testimonials" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Testimonials</a></li><li><a href="https://phalcon.io/built-with" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Built with Phalcon</a></li><li><a href="https://phalcon.io/sponsors" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Sponsors</a></li><li><a href="https://phalcon.io/hosting" class="flex min-h-[2rem] items-center rounded-lg px-3 py-1 text-[0.8125rem] font-medium text-muted-foreground no-underline transition-colors duration-150 hover:bg-accent hover:text-foreground">Hosting</a></li></ul><a href="https://phalcon.io/download" class="mx-3 mt-4 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground no-underline transition-colors hover:bg-primary-hover">Get Phalcon</a></div></div></div></dialog><script type="module" src="/_astro/DocsLayout.astro_astro_type_script_index_0_lang.OZ5-jA9z.js"></script><dialog data-slot="search-dialog" data-dialog class="fixed inset-0 z-50 m-0 h-full w-full max-h-full max-w-full bg-transparent p-0 backdrop:bg-black/40" aria-label="Search documentation" data-search-dialog="true" data-search-version="4.2"><div data-slot="dialog-content" class="flex items-start justify-center pt-[10vh] px-4 pointer-events-none"><div class="pointer-events-auto flex max-h-[70vh] w-full flex-col overflow-y-auto rounded-lg ring-1 max-w-xl bg-muted shadow-xl ring-border"><div class="flex flex-col overflow-hidden rounded-t-lg bg-card border-b border-border"><div class="flex items-center gap-3 border-b border-border px-4 py-3"><svg width="1em" height="1em" viewBox="0 0 256 256" aria-hidden="true" class="h-4 w-4 shrink-0 text-muted-foreground" data-icon="ph:magnifying-glass"><path fill="currentColor" d="m229.66 218.34l-50.07-50.06a88.11 88.11 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32M40 112a72 72 0 1 1 72 72a72.08 72.08 0 0 1-72-72"/></svg><input data-search-input role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-autocomplete="list" aria-controls="search-listbox" type="text" placeholder="Search documentation…" class="min-w-0 flex-1 border-0 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none"><button data-slot="dialog-close" data-dialog-close type="button" class="rounded border border-border bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+          Esc
+        </button><script type="module" src="/_astro/DialogClose.astro_astro_type_script_index_0_lang.BFanImhh.js"></script></div><div class="min-h-40 overflow-y-auto p-2"><p data-search-empty role="status" class="py-8 text-center text-sm text-muted-foreground">Type to search…</p><!-- Hidden while it has no options: an empty listbox is invalid. --><div data-search-results role="listbox" id="search-listbox" aria-label="Results" aria-orientation="vertical" hidden></div></div></div><div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-xs text-muted-foreground"><span>↑↓ navigate</span><span>↵ select</span><span>Esc close</span><label class="ms-auto flex cursor-pointer select-none items-center gap-1.5"><input type="checkbox" data-search-all-versions class="accent-current"><span>All versions</span></label><button type="button" role="switch" aria-checked="true" data-slot="switch" data-nb-switch class="group inline-flex cursor-pointer items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground" data-nb-shortcuts-toggle="true" data-slot="shortcuts-toggle"><span class="relative inline-flex shrink-0 ring transition-colors duration-150 ease-out motion-reduce:transition-none bg-border-strong ring-border-strong group-aria-checked:bg-primary group-aria-checked:ring-primary rounded-[5px] supports-[corner-shape:squircle]:rounded-[10px] [corner-shape:squircle] h-4 w-8" aria-hidden="true"><span class="absolute inset-y-0 start-0 bg-background shadow-sm transition-[inset-inline-start] duration-150 ease-out motion-reduce:transition-none rounded-[5px] supports-[corner-shape:squircle]:rounded-[10px] [corner-shape:squircle] w-4 group-aria-checked:start-4"></span></span><span>Single-key shortcuts</span><span class="font-mono" dir="ltr" aria-hidden="true">/ [ ]</span></button><script type="module" src="/_astro/Switch.astro_astro_type_script_index_0_lang.Dw9Lyl0X.js"></script><script type="module" src="/_astro/ShortcutsToggle.astro_astro_type_script_index_0_lang.CcH8lWvu.js"></script></div></div></div></dialog><script type="module" src="/_astro/Dialog.astro_astro_type_script_index_0_lang.D3zPi0Qn.js"></script><script type="module" src="/_astro/SearchDialog.astro_astro_type_script_index_0_lang.CaZ0ARzo.js"></script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.BInfB9YL.js"></script></body></html>
