@@ -127,7 +127,7 @@ Magic __toString method returns verbose message
 <ApiItem href="#messagesmessage-gettype" visibility="public" name="getType" returnType="string" params={[]}>
 </ApiItem>
 <ApiItem href="#messagesmessage-jsonserialize" visibility="public" name="jsonSerialize" returnType="array" params={[]}>
-Serializes the object for json_encode
+Serializes the object for json_encode. An object in the metadata, such
 </ApiItem>
 <ApiItem href="#messagesmessage-setcode" visibility="public" name="setCode" returnType="MessageInterface" params={[{"type":"int","name":"code","default":null}]}>
 Sets code for the message
@@ -223,7 +223,8 @@ public function getType(): string;
 public function jsonSerialize(): array;
 ```
 
-Serializes the object for json_encode
+Serializes the object for json_encode. An object in the metadata, such
+as a model, gives only the name of its class.
 
 <h4 id="messagesmessage-setcode"><code>setCode()</code></h4>
 
@@ -432,7 +433,7 @@ must take part in iteration.
 
 </ApiTree>
 
-<ApiUses>`Iterator` · `JsonSerializable` · `Phalcon\Contracts\Messages\Messages` · `Phalcon\Contracts\Messages\MessagesTypes` · `Phalcon\Messages\Exceptions\MessagesNotIterable` · `Phalcon\Messages\Traits\MessagesHelperTrait` · `Phalcon\Support\Traits\WeakTypesTrait` · `Traversable`</ApiUses>
+<ApiUses>`JsonSerializable` · `Phalcon\Contracts\Messages\Messages` · `Phalcon\Contracts\Messages\MessagesTypes` · `Phalcon\Messages\Exceptions\MessagesNotIterable` · `Phalcon\Messages\Traits\MessagesHelperTrait` · `Phalcon\Support\Traits\WeakTypesTrait` · `Traversable`</ApiUses>
 
 ### Method Summary
 
@@ -492,7 +493,7 @@ Appends an array of messages to the collection
 $messages->appendMessages($messagesArray);
 ```
 
-Accepts an array of MessageInterface objects or an Iterator yielding
+Accepts an array of MessageInterface objects or a Traversable yielding
 them. The parameter stays untyped so that a non-iterable argument
 reaches the guard below and raises MessagesNotIterable rather than a
 TypeError.

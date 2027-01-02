@@ -1966,7 +1966,7 @@ Returns the separator
 Return the current template
 </ApiItem>
 <ApiItem href="#htmlhelperbreadcrumbs-remove" visibility="public" name="remove" returnType="void" params={[{"type":"int","name":"index","default":null}]}>
-Removes crumb by url.
+Removes a crumb by its index. The other crumbs keep their index.
 </ApiItem>
 <ApiItem href="#htmlhelperbreadcrumbs-render" visibility="public" name="render" returnType="string" params={[]}>
 Renders and outputs breadcrumbs based on previously set template.
@@ -2032,7 +2032,7 @@ Adds a new crumb.
 $breadcrumbs->add("Home", "/");
 
 // Adding a crumb with added attributes
-$breadcrumbs->add("Home", "/", ["class" => "main"]);
+$breadcrumbs->add("Home", "/", "", ["class" => "main"]);
 
 // Adding a crumb without a link (normally the last one)
 $breadcrumbs->add("Users");
@@ -2096,10 +2096,10 @@ Return the current template
 public function remove( int $index ): void;
 ```
 
-Removes crumb by url.
+Removes a crumb by its index. The other crumbs keep their index.
 
 ```php
-// Remove the second element
+// Remove the crumb with index 2
 $breadcrumbs->remove(2);
 ```
 
@@ -2546,8 +2546,8 @@ Produce a `<img>` tag.
 
 Shared base for inputs that can be checked: `<input type="checkbox">` and
 `<input type="radio">`. Holds the optional surrounding `<label>` markup,
-the `unchecked` companion hidden input, and the rule that decides whether
-the rendered tag carries `checked="checked"`.
+the hidden input that a checkbox renders for `unchecked`, and the rule that
+decides whether the rendered tag carries `checked="checked"`.
 
 The match between `checked` and `value` is loose (`==`) by default so that
 mixed int/string form input round-trips correctly (e.g. `value=0` against
@@ -2605,8 +2605,8 @@ public function __toString();
 ```
 
 Returns the HTML for the input, optionally surrounded by the label
-fragment configured via `label()` and preceded by the hidden companion
-input emitted when an `unchecked` attribute is supplied.
+fragment configured via `label()`. A checkbox with an `unchecked`
+attribute is preceded by its hidden input, unless it has an array name.
 
 <h4 id="htmlhelperinputabstractchecked-label"><code>label()</code></h4>
 
@@ -2652,7 +2652,14 @@ protected function processUnchecked(): string;
 ```
 
 Returns the markup for the optional hidden companion input that lets
-a checkbox/radio submit a value when unchecked.
+a checkbox submit a value when unchecked.
+It follows the `disabled` and `form` attributes of the checkbox.
+
+The value of `unchecked` must be a string or a number: `false` gives no
+hidden input, and `true` gives a hidden input with no value.
+
+An array name (`emails[]`) has no hidden input, because each one would
+add an item to the submitted array.
 
 
 ## Html\Helper\Input\AbstractGroup
@@ -2960,8 +2967,8 @@ Sets the type of the input.
 <ApiBadge variant="class">Class</ApiBadge>
 <SourceLink href="https://github.com/phalcon/phalcon/blob/v6.0.x/src/Html/Helper/Input/Radio.php" />
 
-Renders an `<input type="radio">`. Behavior (label wrapping, `unchecked`
-companion, loose-by-default `checked` match) lives in `AbstractChecked`.
+Renders an `<input type="radio">`. Behavior (label wrapping,
+loose-by-default `checked` match) lives in `AbstractChecked`.
 
 <ApiTree>
 
@@ -2972,12 +2979,34 @@ companion, loose-by-default `checked` match) lives in `AbstractChecked`.
 
 </ApiTree>
 
+### Method Summary
+
+<ApiList>
+<ApiItem href="#htmlhelperinputradio-processunchecked" visibility="protected" name="processUnchecked" returnType="string" params={[]}>
+Radios of a group share one name, so a hidden input rendered after the
+</ApiItem>
+</ApiList>
+
 ### Properties
 
 <ApiList>
 <ApiItem kind="property" visibility="protected" name="type" type="string" default="&quot;radio&quot;">
 </ApiItem>
 </ApiList>
+
+### Methods
+
+<ApiGroup label="Protected" count="1" />
+
+<h4 id="htmlhelperinputradio-processunchecked"><code>processUnchecked()</code></h4>
+
+```php
+protected function processUnchecked(): string;
+```
+
+Radios of a group share one name, so a hidden input rendered after the
+selected radio would replace its value. The `unchecked` attribute is
+ignored.
 
 
 ## Html\Helper\Input\RadioGroup

@@ -169,6 +169,10 @@ And now we can generate any URL using `get()` in subsequent actions, that will b
 End the base URI with a slash. `setBaseUri()` does not add it: with `/portal`, the call `get('invoices/edit/1')` returns `/portalinvoices/edit/1`.
 :::
 
+:::warning[WARNING]
+Always set the base URI. <Since v="5.26" type="changed" /> Without it, the component uses the folder of `SCRIPT_NAME`, for example `/portal/` for `/portal/index.php`. Before 5.26, it used `PHP_SELF`, which can contain text of the client. The component then wrote this text into the URLs of the page.
+:::
+
 ### Routing
 
 If you are using the [Router][routing] with its default behavior, your application is able to match routes based on the following pattern:

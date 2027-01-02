@@ -64,7 +64,7 @@ $application->main();
 
 </ApiTree>
 
-<ApiUses>`Closure` · `Phalcon\Application\AbstractApplication` · `Phalcon\Di\DiInterface` · `Phalcon\Events\ManagerInterface` · `Phalcon\Http\ResponseInterface` · `Phalcon\Mvc\Application\Exception` · `Phalcon\Mvc\Application\Exceptions\ContainerRequired` · `Phalcon\Mvc\Application\Exceptions\InvalidModuleDefinition` · `Phalcon\Mvc\Application\Exceptions\ModuleDefinitionPathNotFound` · `Phalcon\Mvc\ModuleDefinitionInterface` · `Phalcon\Mvc\Router\RouteInterface` · `Phalcon\Traits\Php\FileTrait`</ApiUses>
+<ApiUses>`Closure` · `Phalcon\Application\AbstractApplication` · `Phalcon\Di\DiInterface` · `Phalcon\Dispatcher\AbstractDispatcher` · `Phalcon\Events\ManagerInterface` · `Phalcon\Http\ResponseInterface` · `Phalcon\Mvc\Application\Exception` · `Phalcon\Mvc\Application\Exceptions\ContainerRequired` · `Phalcon\Mvc\Application\Exceptions\InvalidModuleDefinition` · `Phalcon\Mvc\Application\Exceptions\ModuleDefinitionPathNotFound` · `Phalcon\Mvc\ModuleDefinitionInterface` · `Phalcon\Mvc\Router\RouteInterface` · `Phalcon\Traits\Php\FileTrait`</ApiUses>
 
 ### Method Summary
 
@@ -2524,6 +2524,9 @@ Checks if the object has internal snapshot data
 <ApiItem href="#mvcmodel-hasupdated" visibility="public" name="hasUpdated" returnType="bool" params={[{"type":"mixed","name":"fieldName","default":"null"},{"type":"bool","name":"allFields","default":"false"}]}>
 Check if a specific attribute was updated
 </ApiItem>
+<ApiItem href="#mvcmodel-isinternalsetter" visibility="public" name="isInternalSetter" returnType="bool" params={[{"type":"string","name":"setter","default":null}]}>
+Checks if a setter belongs to the model itself. Such a setter changes
+</ApiItem>
 <ApiItem href="#mvcmodel-isrelationshiploaded" visibility="public" name="isRelationshipLoaded" returnType="bool" params={[{"type":"string","name":"relationshipAlias","default":null}]}>
 Checks if saved related records have already been loaded.
 </ApiItem>
@@ -2759,7 +2762,7 @@ alias (or "*" wildcard) => bool. Cleared after each save().
 
 ### Methods
 
-<ApiGroup label="Public" count="73" />
+<ApiGroup label="Public" count="74" />
 
 <h4 id="mvcmodel-__call"><code>__call()</code></h4>
 
@@ -3656,6 +3659,16 @@ public function hasUpdated(
 
 Check if a specific attribute was updated
 This only works if the model is keeping data snapshots
+
+<h4 id="mvcmodel-isinternalsetter"><code>isInternalSetter()</code></h4>
+
+```php
+public function isInternalSetter( string $setter ): bool;
+```
+
+Checks if a setter belongs to the model itself. Such a setter changes
+the state of the model, not the data of the record. PHP ignores the case
+of a method name, so this method also ignores it.
 
 <h4 id="mvcmodel-isrelationshiploaded"><code>isRelationshipLoaded()</code></h4>
 
@@ -5457,7 +5470,7 @@ This is a class for binding models into params for handler
 
 </ApiTree>
 
-<ApiUses>`Closure` · `Phalcon\Cache\Adapter\AdapterInterface` · `Phalcon\Mvc\Controller\BindModelInterface` · `Phalcon\Mvc\Model` · `Phalcon\Mvc\ModelInterface` · `Phalcon\Mvc\Model\Binder\BindableInterface` · `Phalcon\Mvc\Model\Exceptions\HandlerMustImplementBindable` · `Phalcon\Mvc\Model\Exceptions\InvalidGetModelNameReturn` · `Phalcon\Mvc\Model\Exceptions\MissingMethodName` · `Phalcon\Mvc\Model\Exceptions\MissingModelClassName` · `ReflectionFunction` · `ReflectionMethod` · `ReflectionNamedType`</ApiUses>
+<ApiUses>`Closure` · `Phalcon\Cache\Adapter\AdapterInterface` · `Phalcon\Mvc\Controller\BindModelInterface` · `Phalcon\Mvc\Model` · `Phalcon\Mvc\ModelInterface` · `Phalcon\Mvc\Model\Binder\BindableInterface` · `Phalcon\Mvc\Model\Exceptions\HandlerMustImplementBindable` · `Phalcon\Mvc\Model\Exceptions\InvalidGetModelNameReturn` · `Phalcon\Mvc\Model\Exceptions\MissingMethodName` · `Phalcon\Mvc\Model\Exceptions\MissingModelClassName` · `Phalcon\Mvc\Model\Query\Exceptions\Builder\NoPrimaryKey` · `Phalcon\Support\Settings` · `ReflectionFunction` · `ReflectionMethod` · `ReflectionNamedType`</ApiUses>
 
 ### Method Summary
 
@@ -5480,7 +5493,7 @@ Return the array for original values
 <ApiItem href="#mvcmodelbinder-setcache" visibility="public" name="setCache" returnType="BinderInterface" params={[{"type":"AdapterInterface","name":"cache","default":null}]}>
 Gets cache instance
 </ApiItem>
-<ApiItem href="#mvcmodelbinder-findboundmodel" visibility="protected" name="findBoundModel" returnType="mixed|bool" params={[{"type":"mixed","name":"paramValue","default":null},{"type":"string","name":"className","default":null}]}>
+<ApiItem href="#mvcmodelbinder-findboundmodel" visibility="protected" name="findBoundModel" returnType="mixed|bool|null" params={[{"type":"mixed","name":"paramValue","default":null},{"type":"string","name":"className","default":null}]}>
 Find the model by param value.
 </ApiItem>
 <ApiItem href="#mvcmodelbinder-getparamsfromcache" visibility="protected" name="getParamsFromCache" returnType="array|null" params={[{"type":"string","name":"cacheKey","default":null}]}>
@@ -5573,10 +5586,14 @@ Gets cache instance
 protected function findBoundModel(
     mixed $paramValue,
     string $className
-): mixed|bool;
+): mixed|bool|null;
 ```
 
 Find the model by param value.
+
+A text is the value of the primary key. It can come from the URL, so it
+is never a condition. To use a condition, the parameter must be an array
+with the parameters of `findFirst()`.
 
 <h4 id="mvcmodelbinder-getparamsfromcache"><code>getParamsFromCache()</code></h4>
 
@@ -12536,10 +12553,16 @@ Stores model meta-data in the APCu cache. Data will erased if the web server is 
 
 By default meta-data is stored for 48 hours (172800 seconds)
 
-You can query the meta-data by printing apcu_fetch('$PMM$') or apcu_fetch('$PMM$my-app-id')
+The key of the meta-data is the prefix, `meta-` and the lowercase class name
+of the model, for example apcu_fetch('ph-mm-apcu-meta-invoices')
 
 ```php
-$metaData = new \Phalcon\Mvc\Model\MetaData\Apcu(
+use Phalcon\Cache\AdapterFactory;
+use Phalcon\Mvc\Model\MetaData\Apcu;
+use Phalcon\Storage\SerializerFactory;
+
+$metaData = new Apcu(
+    new AdapterFactory(new SerializerFactory()),
     [
         "prefix"   => "my-app-id",
         "lifetime" => 86400,
@@ -12559,7 +12582,7 @@ $metaData = new \Phalcon\Mvc\Model\MetaData\Apcu(
 ### Method Summary
 
 <ApiList>
-<ApiItem href="#mvcmodelmetadataapcu-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"AdapterFactory","name":"factory","default":null},{"type":"array|null","name":"options","default":"null"}]}>
+<ApiItem href="#mvcmodelmetadataapcu-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"AdapterFactory","name":"factory","default":null},{"type":"array","name":"options","default":"[]"}]}>
 Phalcon\Mvc\Model\MetaData\Apcu constructor
 </ApiItem>
 </ApiList>
@@ -12573,7 +12596,7 @@ Phalcon\Mvc\Model\MetaData\Apcu constructor
 ```php
 public function __construct(
     AdapterFactory $factory,
-    array|null $options = null
+    array $options = []
 );
 ```
 
@@ -13066,9 +13089,12 @@ Stores model meta-data in the Redis.
 By default meta-data is stored for 48 hours (172800 seconds)
 
 ```php
+use Phalcon\Cache\AdapterFactory;
 use Phalcon\Mvc\Model\MetaData\Redis;
+use Phalcon\Storage\SerializerFactory;
 
 $metaData = new Redis(
+    new AdapterFactory(new SerializerFactory()),
     [
         "host"       => "127.0.0.1",
         "port"       => 6379,
@@ -13578,9 +13604,6 @@ Analyzes a SELECT intermediate code and produces an array to be executed later
 <ApiItem href="#mvcmodelquery-prepareupdate" visibility="protected" name="prepareUpdate" returnType="array" params={[]}>
 Analyzes an UPDATE intermediate code and produces an array to be executed
 </ApiItem>
-<ApiItem href="#mvcmodelquery-refreshschemasinintermediate" visibility="protected" name="refreshSchemasInIntermediate" returnType="array" params={[{"type":"array","name":"irPhql","default":null}]}>
-Refreshes the schema/source of every model referenced in a cached
-</ApiItem>
 </ApiList>
 
 ### Constants
@@ -13617,6 +13640,9 @@ Refreshes the schema/source of every model referenced in a cached
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="internalPhqlCache" type="array|null" default="">
 </ApiItem>
+<ApiItem kind="property" visibility="protected" name="internalPhqlSources" type="array|null" default="">
+The schema and the source of each model in the cached statements
+</ApiItem>
 <ApiItem kind="property" visibility="protected" name="manager" type="\Phalcon\Mvc\Model\ManagerInterface|null" default="null">
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="metaData" type="\Phalcon\Mvc\Model\MetaDataInterface|null" default="null">
@@ -13624,6 +13650,9 @@ Refreshes the schema/source of every model referenced in a cached
 <ApiItem kind="property" visibility="protected" name="models" type="array" default="[]">
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="modelsInstances" type="array" default="[]">
+</ApiItem>
+<ApiItem kind="property" visibility="protected" name="modelsSources" type="array" default="[]">
+The schema and the source of each model in the prepared statement
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="nestingLevel" type="int" default="-1">
 </ApiItem>
@@ -13899,7 +13928,7 @@ public function setUniqueRow( bool $uniqueRow ): QueryInterface;
 Tells to the query if only the first row in the resultset must be
 returned
 
-<ApiGroup label="Protected" count="27" />
+<ApiGroup label="Protected" count="26" />
 
 <h4 id="mvcmodelquery-executedelete"><code>executeDelete()</code></h4>
 
@@ -14176,18 +14205,6 @@ final protected function prepareUpdate(): array;
 
 Analyzes an UPDATE intermediate code and produces an array to be executed
 later
-
-<h4 id="mvcmodelquery-refreshschemasinintermediate"><code>refreshSchemasInIntermediate()</code></h4>
-
-```php
-final protected function refreshSchemasInIntermediate( array $irPhql ): array;
-```
-
-Refreshes the schema/source of every model referenced in a cached
-intermediate representation. The PHQL cache is keyed by the PHQL
-string only, so a model that switches its schema or source at
-runtime (for instance via setSchema()/setSource() in initialize())
-would otherwise see the value frozen at first parse. See #17020.
 
 
 ## Mvc\Model\QueryInterface
@@ -20774,7 +20791,7 @@ echo $router->getControllerName();
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Cache\Adapter\AdapterInterface` · `Phalcon\Config\ConfigInterface` · `Phalcon\Contracts\Mvc\MvcTypes` · `Phalcon\Di\AbstractInjectionAware` · `Phalcon\Di\DiInterface` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\ManagerInterface` · `Phalcon\Http\RequestInterface` · `Phalcon\Mvc\Router\Exception` · `Phalcon\Mvc\Router\Exceptions\BeforeMatchNotCallable` · `Phalcon\Mvc\Router\Exceptions\ConfigKeyMustBeArray` · `Phalcon\Mvc\Router\Exceptions\EmptyGroupOfRoutes` · `Phalcon\Mvc\Router\Exceptions\GroupRoutesMustBeArray` · `Phalcon\Mvc\Router\Exceptions\InvalidConfigSource` · `Phalcon\Mvc\Router\Exceptions\InvalidNotFoundPaths` · `Phalcon\Mvc\Router\Exceptions\InvalidRoutePosition` · `Phalcon\Mvc\Router\Exceptions\MissingGroupRouteKey` · `Phalcon\Mvc\Router\Exceptions\MissingRouteConfigKey` · `Phalcon\Mvc\Router\Exceptions\RequestServiceUnavailable` · `Phalcon\Mvc\Router\Exceptions\UnknownHttpMethod` · `Phalcon\Mvc\Router\Exceptions\WrongPathsKey` · `Phalcon\Mvc\Router\Group` · `Phalcon\Mvc\Router\GroupInterface` · `Phalcon\Mvc\Router\Route` · `Phalcon\Mvc\Router\RouteInterface` · `Phalcon\Traits\Php\FileTrait`</ApiUses>
+<ApiUses>`Phalcon\Cache\Adapter\AdapterInterface` · `Phalcon\Config\ConfigInterface` · `Phalcon\Contracts\Mvc\MvcTypes` · `Phalcon\Di\AbstractInjectionAware` · `Phalcon\Di\DiInterface` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\ManagerInterface` · `Phalcon\Http\RequestInterface` · `Phalcon\Mvc\Router\Exception` · `Phalcon\Mvc\Router\Exceptions\BeforeMatchNotCallable` · `Phalcon\Mvc\Router\Exceptions\ConfigKeyMustBeArray` · `Phalcon\Mvc\Router\Exceptions\EmptyGroupOfRoutes` · `Phalcon\Mvc\Router\Exceptions\GroupRoutesMustBeArray` · `Phalcon\Mvc\Router\Exceptions\InvalidConfigSource` · `Phalcon\Mvc\Router\Exceptions\InvalidNotFoundPaths` · `Phalcon\Mvc\Router\Exceptions\InvalidRoutePosition` · `Phalcon\Mvc\Router\Exceptions\MissingGroupRouteKey` · `Phalcon\Mvc\Router\Exceptions\MissingRouteConfigKey` · `Phalcon\Mvc\Router\Exceptions\RequestServiceUnavailable` · `Phalcon\Mvc\Router\Exceptions\UnknownHttpMethod` · `Phalcon\Mvc\Router\Exceptions\WrongPathsKey` · `Phalcon\Mvc\Router\Group` · `Phalcon\Mvc\Router\GroupBeforeMatch` · `Phalcon\Mvc\Router\GroupInterface` · `Phalcon\Mvc\Router\Route` · `Phalcon\Mvc\Router\RouteInterface` · `Phalcon\Traits\Php\FileTrait` · `WeakMap`</ApiUses>
 
 ### Method Summary
 
@@ -21278,7 +21295,7 @@ public function buildDispatcherDump(): array;
 
 Produces a pure-data array describing every piece of state needed
 to reconstruct this router. The returned array is var_export-able
-(no objects, no closures). Used by dumpDispatcher() and by
+(no closures). Used by dumpDispatcher() and by
 Phalcon\Cache integration via useCache().
 
 Throws when a route has a Closure beforeMatch or converter - those
@@ -22154,9 +22171,14 @@ Returns the argument at position 0, or the named one when position 0
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="actionSuffix" type="string" default="&quot;Action&quot;">
 </ApiItem>
+<ApiItem kind="property" visibility="protected" name="annotationRoutes" type="array" default="[]">
+The routes that the last handle() added, by object id
+</ApiItem>
 <ApiItem kind="property" visibility="protected" name="controllerSuffix" type="string" default="&quot;Controller&quot;">
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="handlers" type="array" default="[]">
+</ApiItem>
+<ApiItem kind="property" visibility="protected" name="isHandling" type="bool" default="false">
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="routePrefix" type="string" default="&quot;&quot;">
 </ApiItem>
@@ -23245,6 +23267,77 @@ protected function addRoute(
 ```
 
 Adds a route applying the common attributes
+
+
+## Mvc\Router\GroupBeforeMatch
+
+<ApiBadge variant="final">Final</ApiBadge>
+<SourceLink href="https://github.com/phalcon/cphalcon/blob/5.0.x/phalcon/Mvc/Router/GroupBeforeMatch.zep" />
+
+The before-match condition of a route that is in a group with its own
+condition. Both conditions must accept the request.
+
+<ApiTree>
+
+- **`Phalcon\Mvc\Router\GroupBeforeMatch`**
+
+</ApiTree>
+
+<ApiUses>`Closure` · `Phalcon\Mvc\RouterInterface` · `Phalcon\Mvc\Router\Exceptions\BeforeMatchNotCallable`</ApiUses>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#mvcroutergroupbeforematch-__construct" visibility="public" name="__construct" returnType="" params={[{"type":"mixed","name":"group","default":null},{"type":"mixed","name":"route","default":null}]}>
+</ApiItem>
+<ApiItem href="#mvcroutergroupbeforematch-__invoke" visibility="public" name="__invoke" returnType="bool" params={[{"type":"string","name":"uri","default":null},{"type":"RouteInterface","name":"route","default":null},{"type":"RouterInterface","name":"router","default":null}]}>
+</ApiItem>
+<ApiItem href="#mvcroutergroupbeforematch-hasclosure" visibility="public" name="hasClosure" returnType="bool" params={[]}>
+Checks if one of the conditions is a closure. A closure cannot be cached.
+</ApiItem>
+<ApiItem href="#mvcroutergroupbeforematch-toarray" visibility="public" name="toArray" returnType="array" params={[]}>
+Returns the two conditions. A cache of the router has no objects.
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Public" count="4" />
+
+<h4 id="mvcroutergroupbeforematch-__construct"><code>__construct()</code></h4>
+
+```php
+public function __construct(
+    mixed $group,
+    mixed $route
+);
+```
+
+<h4 id="mvcroutergroupbeforematch-__invoke"><code>__invoke()</code></h4>
+
+```php
+public function __invoke(
+    string $uri,
+    RouteInterface $route,
+    RouterInterface $router
+): bool;
+```
+
+<h4 id="mvcroutergroupbeforematch-hasclosure"><code>hasClosure()</code></h4>
+
+```php
+public function hasClosure(): bool;
+```
+
+Checks if one of the conditions is a closure. A closure cannot be cached.
+
+<h4 id="mvcroutergroupbeforematch-toarray"><code>toArray()</code></h4>
+
+```php
+public function toArray(): array;
+```
+
+Returns the two conditions. A cache of the router has no objects.
 
 
 ## Mvc\Router\GroupInterface
@@ -24898,6 +24991,9 @@ Checks whether view exists
 <ApiItem href="#mvcview-isdisabled" visibility="public" name="isDisabled" returnType="bool" params={[]}>
 Whether automatic rendering is enabled
 </ApiItem>
+<ApiItem href="#mvcview-ispicked" visibility="public" name="isPicked" returnType="bool" params={[]}>
+Checks if `pick()` selected a view
+</ApiItem>
 <ApiItem href="#mvcview-partial" visibility="public" name="partial" returnType="" params={[{"type":"string","name":"partialPath","default":null},{"type":"mixed","name":"params","default":"null"}]}>
 Renders a partial view
 </ApiItem>
@@ -25042,7 +25138,7 @@ Render Level: No render any view
 
 ### Methods
 
-<ApiGroup label="Public" count="47" />
+<ApiGroup label="Public" count="48" />
 
 <h4 id="mvcview-__construct"><code>__construct()</code></h4>
 
@@ -25310,6 +25406,14 @@ public function isDisabled(): bool;
 ```
 
 Whether automatic rendering is enabled
+
+<h4 id="mvcview-ispicked"><code>isPicked()</code></h4>
+
+```php
+public function isPicked(): bool;
+```
+
+Checks if `pick()` selected a view
 
 <h4 id="mvcview-partial"><code>partial()</code></h4>
 
@@ -26333,7 +26437,7 @@ Designer friendly and fast template engine for PHP written in Zephir/C
 
 </ApiTree>
 
-<ApiUses>`Countable` · `Iterator` · `Phalcon\Di\DiInterface` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\ManagerInterface` · `Phalcon\Html\Link\Link` · `Phalcon\Html\Link\Serializer\Header` · `Phalcon\Mvc\View\Engine\Volt\Compiler` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidHaystack` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\MacroNotFound` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\MbstringRequired` · `Phalcon\Mvc\View\Exception` · `Phalcon\Traits\Php\InfoTrait`</ApiUses>
+<ApiUses>`Countable` · `IteratorAggregate` · `Phalcon\Di\DiInterface` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\ManagerInterface` · `Phalcon\Html\Link\Link` · `Phalcon\Html\Link\Serializer\Header` · `Phalcon\Mvc\View\Engine\Volt\Compiler` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\InvalidHaystack` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\MacroNotFound` · `Phalcon\Mvc\View\Engine\Volt\Exceptions\MbstringRequired` · `Phalcon\Mvc\View\Exception` · `Phalcon\Traits\Php\InfoTrait` · `Traversable`</ApiUses>
 
 ### Method Summary
 

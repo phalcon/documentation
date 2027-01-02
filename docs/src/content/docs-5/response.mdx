@@ -507,6 +507,8 @@ Redirect to an external URI (note the second parameter set to `true`)
 
 <Since v="5.20" type="changed" /> Without this parameter, `redirect()` replaces an absolute URI with the default URI. Before 5.20, it sent the redirect to the absolute URI. In these versions, do not give a URI from the request to `redirect()` without a check.
 
+<Since v="5.26" type="changed" /> `redirect()` also replaces an address that has a backslash or a control character before `?` or `#`, or a space at the start. This also applies to an address that it makes from the name of a route. Before 5.26, it sent the redirect to this address, and a browser can read it as a different host.
+
 ```php
 <?php 
 

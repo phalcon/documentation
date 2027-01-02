@@ -103,6 +103,8 @@ The use of the `__construct()` method is not recommended.
 The `initialize()` method is only called if the `beforeExecuteRoute` event has been executed successfully. This is to ensure that if you have authorization checking code in the event, `initialize` will never be invoked
 :::
 
+<Since v="5.26" type="changed" /> If `initialize()` throws an exception, the next call of `dispatch()` of the same dispatcher calls it again. Before 5.26, the action then ran without `initialize()`.
+
 If you want to execute some initialization logic right after the controller object is constructed then you can implement the `onConstruct()` method:
 
 ```php

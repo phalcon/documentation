@@ -473,7 +473,7 @@ Prepares an SQL statement for execution.
 Queries the database and returns a PDOStatement. If the profiler is
 </ApiItem>
 <ApiItem href="#datamapperpdoconnectionabstractconnection-quote" visibility="public" name="quote" returnType="string" params={[{"type":"mixed","name":"value","default":null},{"type":"int","name":"type","default":"PDO::PARAM_STR"}]}>
-Quotes a value for use in an SQL statement. This differs from
+Quotes the name of a table or a column for use in an SQL statement. An
 </ApiItem>
 <ApiItem href="#datamapperpdoconnectionabstractconnection-rollback" visibility="public" name="rollBack" returnType="bool" params={[]}>
 Rolls back the current transaction, and restores autocommit mode. If the
@@ -840,9 +840,9 @@ public function perform(
 ```
 
 Performs a query with bound values and returns the resulting
-PDOStatement; array values will be passed through `quote()` and their
-respective placeholders will be replaced in the query string. If the
-profiler is enabled, the operation will be recorded.
+PDOStatement. An array as a value is `[value, PDO type]`, for example
+`[1, PDO::PARAM_INT]`. If the profiler is enabled, the operation will be
+recorded.
 
 <h4 id="datamapperpdoconnectionabstractconnection-ping"><code>ping()</code></h4>
 
@@ -882,9 +882,11 @@ public function quote(
 ): string;
 ```
 
-Quotes a value for use in an SQL statement. This differs from
-`PDO::quote()` in that it will convert an array into a string of
-comma-separated quoted values. The default type is `PDO::PARAM_STR`
+Quotes the name of a table or a column for use in an SQL statement. An
+array of names gives a string of comma-separated quoted names. The type
+is not used.
+
+This is not `PDO::quote()`: do not use it for a value. Bind the value.
 
 <h4 id="datamapperpdoconnectionabstractconnection-rollback"><code>rollBack()</code></h4>
 
@@ -1243,9 +1245,9 @@ public function perform(
 ```
 
 Performs a query with bound values and returns the resulting
-PDOStatement; array values will be passed through `quote()` and their
-respective placeholders will be replaced in the query string. If the
-profiler is enabled, the operation will be recorded.
+PDOStatement. An array as a value is `[value, PDO type]`, for example
+`[1, PDO::PARAM_INT]`. If the profiler is enabled, the operation will be
+recorded.
 
 <h4 id="datamapperpdoconnectionconnectioninterface-setprofiler"><code>setProfiler()</code></h4>
 
@@ -1374,7 +1376,7 @@ Prepares an SQL statement for execution.
 Queries the database and returns a PDOStatement. If the profiler is
 </ApiItem>
 <ApiItem href="#datamapperpdoconnectionpdointerface-quote" visibility="public" name="quote" returnType="string" params={[{"type":"mixed","name":"value","default":null},{"type":"int","name":"type","default":"PDO::PARAM_STR"}]}>
-Quotes a value for use in an SQL statement. This differs from
+Quotes the name of a table or a column for use in an SQL statement. An
 </ApiItem>
 <ApiItem href="#datamapperpdoconnectionpdointerface-rollback" visibility="public" name="rollBack" returnType="bool" params={[]}>
 Rolls back the current transaction, and restores autocommit mode. If the
@@ -1495,9 +1497,11 @@ public function quote(
 ): string;
 ```
 
-Quotes a value for use in an SQL statement. This differs from
-`PDO::quote()` in that it will convert an array into a string of
-comma-separated quoted values. The default type is `PDO::PARAM_STR`
+Quotes the name of a table or a column for use in an SQL statement. An
+array of names gives a string of comma-separated quoted names. The type
+is not used.
+
+This is not `PDO::quote()`: do not use it for a value. Bind the value.
 
 <h4 id="datamapperpdoconnectionpdointerface-rollback"><code>rollBack()</code></h4>
 
@@ -1683,9 +1687,44 @@ Base Exception class
     - **`Phalcon\DataMapper\Pdo\Exception\Exception`**
         - [`Phalcon\DataMapper\Pdo\Exception\CannotDisconnect`](#datamapperpdoexceptioncannotdisconnect)
         - [`Phalcon\DataMapper\Pdo\Exception\ConnectionNotFound`](#datamapperpdoexceptionconnectionnotfound)
+        - [`Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues`](#datamapperpdoexceptioninnerselecthasvalues)
         - [`Phalcon\DataMapper\Pdo\Exception\OperationCancelled`](#datamapperpdoexceptionoperationcancelled)
 
 </ApiTree>
+
+
+## DataMapper\Pdo\Exception\InnerSelectHasValues
+
+<ApiBadge variant="class">Class</ApiBadge>
+<SourceLink href="https://github.com/phalcon/phalcon/blob/v6.0.x/src/DataMapper/Pdo/Exception/InnerSelectHasValues.php" />
+
+A `Select` with its own values is in a condition of a different query. The
+placeholders of the two queries can have the same names.
+
+<ApiTree>
+
+- `\Exception`
+    - [`Phalcon\DataMapper\Pdo\Exception\Exception`](#datamapperpdoexceptionexception)
+        - **`Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues`**
+
+</ApiTree>
+
+### Method Summary
+
+<ApiList>
+<ApiItem href="#datamapperpdoexceptioninnerselecthasvalues-__construct" visibility="public" name="__construct" returnType="" params={[]}>
+</ApiItem>
+</ApiList>
+
+### Methods
+
+<ApiGroup label="Public" count="1" />
+
+<h4 id="datamapperpdoexceptioninnerselecthasvalues-__construct"><code>__construct()</code></h4>
+
+```php
+public function __construct();
+```
 
 
 ## DataMapper\Pdo\Exception\OperationCancelled
@@ -2528,7 +2567,7 @@ Class AbstractQuery
 
 </ApiTree>
 
-<ApiUses>`PDO` · `PDOStatement` · `Phalcon\Contracts\DataMapper\DataMapperTypes` · `Phalcon\DataMapper\Pdo\Connection`</ApiUses>
+<ApiUses>`PDO` · `PDOStatement` · `Phalcon\Contracts\DataMapper\DataMapperTypes` · `Phalcon\DataMapper\Pdo\Connection` · `Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues`</ApiUses>
 
 ### Method Summary
 
@@ -2587,6 +2626,12 @@ Resets the where
 <ApiItem href="#datamapperqueryabstractquery-setflag" visibility="public" name="setFlag" returnType="void" params={[{"type":"string","name":"flag","default":null},{"type":"bool","name":"enable","default":"true"}]}>
 Sets a flag for the query such as "DISTINCT"
 </ApiItem>
+<ApiItem href="#datamapperqueryabstractquery-subselect" visibility="public" name="subSelect" returnType="Select" params={[]}>
+Start a sub-select
+</ApiItem>
+<ApiItem href="#datamapperqueryabstractquery-bindcolumn" visibility="protected" name="bindColumn" returnType="void" params={[{"type":"string","name":"column","default":null},{"type":"mixed","name":"value","default":null},{"type":"int","name":"type","default":null}]}>
+Binds the value of a column. Without a value, the one of the last row
+</ApiItem>
 <ApiItem href="#datamapperqueryabstractquery-buildflags" visibility="protected" name="buildFlags" returnType="" params={[]}>
 Builds the flags statement(s)
 </ApiItem>
@@ -2611,7 +2656,7 @@ Indents a collection
 
 ### Methods
 
-<ApiGroup label="Public" count="18" />
+<ApiGroup label="Public" count="19" />
 
 <h4 id="datamapperqueryabstractquery-__construct"><code>__construct()</code></h4>
 
@@ -2773,7 +2818,28 @@ public function setFlag(
 
 Sets a flag for the query such as "DISTINCT"
 
-<ApiGroup label="Protected" count="3" />
+<h4 id="datamapperqueryabstractquery-subselect"><code>subSelect()</code></h4>
+
+```php
+public function subSelect(): Select;
+```
+
+Start a sub-select
+
+<ApiGroup label="Protected" count="4" />
+
+<h4 id="datamapperqueryabstractquery-bindcolumn"><code>bindColumn()</code></h4>
+
+```php
+protected function bindColumn(
+    string $column,
+    mixed $value,
+    int $type
+): void;
+```
+
+Binds the value of a column. Without a value, the one of the last row
+does not stay.
 
 <h4 id="datamapperqueryabstractquery-buildflags"><code>buildFlags()</code></h4>
 
@@ -3311,9 +3377,6 @@ Sets a `OR` for a `HAVING` condition
 <ApiItem href="#datamapperqueryselect-reset" visibility="public" name="reset" returnType="void" params={[]}>
 Resets the internal collections
 </ApiItem>
-<ApiItem href="#datamapperqueryselect-subselect" visibility="public" name="subSelect" returnType="Select" params={[]}>
-Start a sub-select
-</ApiItem>
 <ApiItem href="#datamapperqueryselect-union" visibility="public" name="union" returnType="Select" params={[]}>
 Start a `UNION`
 </ApiItem>
@@ -3349,7 +3412,7 @@ Statement builder
 
 ### Methods
 
-<ApiGroup label="Public" count="19" />
+<ApiGroup label="Public" count="18" />
 
 <h4 id="datamapperqueryselect-__call"><code>__call()</code></h4>
 
@@ -3506,14 +3569,6 @@ public function reset(): void;
 ```
 
 Resets the internal collections
-
-<h4 id="datamapperqueryselect-subselect"><code>subSelect()</code></h4>
-
-```php
-public function subSelect(): Select;
-```
-
-Start a sub-select
 
 <h4 id="datamapperqueryselect-union"><code>union()</code></h4>
 
