@@ -185,6 +185,8 @@ protected static function toEncode(
 
 **Returns** the JSON-encoded string. Throws `\JsonException` when the data cannot be encoded.
 
+<Since v="5.26" type="changed" /> The trait gives `$depth` to `json_encode()`. Data that is deeper than `$depth`, or a resource, throws the exception. Before 5.26, the trait ignored `$depth`, and a resource stopped PHP with a segmentation fault.
+
 **Example**
 
 ```php
@@ -220,7 +222,7 @@ protected static function toDecode(
     string $data,
     bool $associative = false,
     int $depth = 512,
-    int $options = 79
+    int $options = 77
 ): mixed
 ```
 
@@ -231,9 +233,11 @@ protected static function toDecode(
 | `$data`        | `string` | -       | The JSON string to decode.                              |
 | `$associative` | `bool`   | `false` | When `true`, objects are decoded to associative arrays. |
 | `$depth`       | `int`    | `512`   | Maximum recursion depth.                                |
-| `$options`     | `int`    | `79`    | Bitmask of `json_decode()` options.                     |
+| `$options`     | `int`    | `77`    | Bitmask of `json_decode()` options.                     |
 
-**Returns** the decoded value (its type depends on the JSON and `$associative`). Throws `\JsonException` when the data cannot be decoded.
+**Returns** the decoded value (its type depends on the JSON and `$associative`). Throws `\JsonException` when the data cannot be decoded. With the default options, an integer that is too large for PHP becomes a float.
+
+<Since v="5.26" type="changed" /> The trait gives `$depth` and `$options` to `json_decode()`. Data that is deeper than `$depth` throws the exception. The option `JSON_BIGINT_AS_STRING` gives a large integer as text. Before 5.26, the trait ignored the two arguments: the depth was always `512`, and a large integer was always a float.
 
 **Example**
 

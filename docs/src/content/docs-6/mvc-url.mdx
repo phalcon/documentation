@@ -76,8 +76,10 @@ echo $url->getStatic('img/logo.png'); // https://assets.phalcon.io/img/logo.png
 The above code will prefix all the static assets with `https://assets.phalcon.io`, ensuring that assets in your production environment use the CDN URL, while local development loads them directly from your machine.
 
 :::info[NOTE]
-The trailing slash in the `setStaticBaseUrl()` parameter is optional. If it is not specified, it will automatically be appended to the passed parameter
+End the base URI with a slash. `setStaticBaseUri()` does not add it: with `https://assets.phalcon.io`, the call `getStatic('img/logo.png')` returns `https://assets.phalcon.ioimg/logo.png`.
 :::
+
+The base URI can also have no scheme, for example `//assets.phalcon.io/`. The browser then uses the scheme of the current page. <Since v="6.2" type="changed" /> `getStatic()` and `get()` keep the two leading slashes. Before 6.2, they removed one of them, and the result was a path on the current host. Start a local base URI with one slash, because a browser reads `//portal/` as the host `portal`.
 
 Finally, depending on the routes you have specified, you can retrieve a static resource that is defined in a named route by passing an array to `getStatic()` and using `for` keyword as a key and the name of the route as a value.
 
@@ -164,7 +166,11 @@ class InvoicesController extends Controller
 And now we can generate any URL using `get()` in subsequent actions, that will be prefixed with `/portal/`
 
 :::info[NOTE]
-The trailing slash in the `setBaseUrl()` parameter is optional. If it is not specified, it will automatically be appended to the passed parameter
+End the base URI with a slash. `setBaseUri()` does not add it: with `/portal`, the call `get('invoices/edit/1')` returns `/portalinvoices/edit/1`.
+:::
+
+:::warning[WARNING]
+Always set the base URI. <Since v="6.2" type="changed" /> Without it, the component uses the folder of `SCRIPT_NAME`, for example `/portal/` for `/portal/index.php`. Before 6.2, it used `PHP_SELF`, which can contain text of the client. The component then wrote this text into the URLs of the page.
 :::
 
 ### Routing
@@ -469,7 +475,7 @@ echo $url->path('storage/config.php'); // /data/app/storage/config.php
 The above code will prefix all the paths with `/data/app/`.
 
 :::info[NOTE]
-The trailing slash in the `setBasePath()` parameter is optional. If it is not specified, it will automatically be appended to the passed parameter
+End the base path with a slash. `setBasePath()` does not add it: with `/data/app`, the call `path('storage/config.php')` returns `/data/appstorage/config.php`.
 :::
 
 ## Custom

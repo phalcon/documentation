@@ -440,6 +440,29 @@ $database = $config->filter(
 <Since v="5.14" type="changed" /> These methods also work on objects created by the adapters (`Ini`, `Json`, `Php`, `Yaml`, `Grouped`). Before 5.14 (5.13), they failed on these objects: use them on `new Config($config->toArray())`.
 :::
 
+<Since v="5.26" type="changed" /> `where()`, and also `column()`, find the keys of the nested configuration objects. Before 5.26 (5.13 to 5.25), they did not look for these keys: in this example, `column()` returned `null` for each item, and `where()` returned an empty object.
+
+```php
+<?php
+
+use Phalcon\Config\Config;
+
+$servers = new Config(
+    [
+        'main'    => ['host' => '10.0.0.1', 'role' => 'write'],
+        'replica' => ['host' => '10.0.0.2', 'role' => 'read'],
+    ]
+);
+
+print_r($servers->column('host'));
+// ['main' => '10.0.0.1', 'replica' => '10.0.0.2']
+
+print_r($servers->where('role', 'read')->toArray());
+// ['replica' => ['host' => '10.0.0.2', 'role' => 'read']]
+```
+
+<Since v="5.26" type="changed" /> If the object has a `$type`, the result of `filter()`, `map()`, `sort()` and `where()` can contain nested configuration objects. Before 5.26 (5.14 to 5.25), such a result threw `InvalidValueType`.
+
 ## Adapters
 
 In addition to the core component [Phalcon\Config\Config][config], designed to accept either a string (file name and path) or a native PHP array, several adapters are available. These adapters facilitate the reading of various file types to load configuration data.

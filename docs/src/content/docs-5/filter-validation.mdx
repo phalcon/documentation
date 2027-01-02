@@ -99,6 +99,12 @@ public static function getDefaultMessage(
 <Since v="5.17" /> Returns the default message registered for a validator class, or an empty string when none has been registered
 
 ```php
+public function getDataKeys(): array
+```
+
+<Since v="5.26" /> Returns the keys of the data for the fields that have a different name
+
+```php
 public function getEntity(): object
 ```
 
@@ -177,6 +183,14 @@ public static function setDefaultMessages(
 ```
 
 <Since v="5.17" /> Registers default messages for validators, keyed by validator class name. Calls are merged with any previously registered defaults. Returns the full map of registered defaults.
+
+```php
+public function setDataKeys(
+    array $dataKeys
+): static
+```
+
+<Since v="5.26" /> Sets the keys of the data for the fields that have a different name. With `['user_email' => 'email']`, the validators of `user_email` get the value of `email`
 
 ```php
 public function setEntity(
@@ -412,6 +426,8 @@ $validator->add(
 );
 ```
 
+<Since v="5.26" type="changed" /> A value that is not correct UTF-8 is not valid. Before 5.26, such a value passed.
+
 ### Between
 
 Validates that a value is between an inclusive range of two values. The validation passes if for a value `L`, the minimum is less or equal to `L`, and `L` is less or equal to the maximum. The boundaries are included in this validation. The formula is:
@@ -462,6 +478,8 @@ $validator->add(
     )
 );
 ```
+
+<Since v="5.26" type="changed" /> If the two limits are numbers, the value must also be a number. Before 5.26, text could pass, for example `1 item` for the limits `0` and `100`.
 
 ### Callback
 
@@ -1051,6 +1069,10 @@ $validator->add(
 );
 ```
 
+:::warning[WARNING]
+This validator needs the `fileinfo` PHP extension. Without it, or if the extension cannot read the file, the validator uses the type that the browser sends, and the client can select this type. Give an uploaded file a new name, and do not save it in a folder where the web server runs PHP.
+:::
+
 By default the detected MIME type must match one of the configured `types` exactly. <Since v="5.17" /> Set the `allowWildcards` option to `true` to match each configured entry as an anchored regular expression instead, which accepts a whole MIME family without listing every subtype:
 
 ```php
@@ -1302,6 +1324,8 @@ $validator->add(
 );
 ```
 
+The unit of `size` can be `B`, `K`, `M`, `G`, `T`, `KB`, `MB`, `GB` or `TB`. With no unit, the size is in bytes. <Since v="5.26" type="changed" /> The unit can also be in lowercase, for example `2mb`. Before 5.26, a lowercase unit gave a PHP warning and the size was read as bytes: use an uppercase unit.
+
 ### File Size Max
 
 Checks if a value has a correct file
@@ -1348,6 +1372,8 @@ $validator->add(
     )
 );
 ```
+
+The unit of `size` can be `B`, `K`, `M`, `G`, `T`, `KB`, `MB`, `GB` or `TB`. With no unit, the size is in bytes. <Since v="5.26" type="changed" /> The unit can also be in lowercase, for example `2mb`. Before 5.26, a lowercase unit gave a PHP warning and the size was read as bytes: use an uppercase unit.
 
 ### File Size Min
 
@@ -1397,6 +1423,8 @@ $validator->add(
     )
 );
 ```
+
+The unit of `size` can be `B`, `K`, `M`, `G`, `T`, `KB`, `MB`, `GB` or `TB`. With no unit, the size is in bytes. <Since v="5.26" type="changed" /> The unit can also be in lowercase, for example `2mb`. Before 5.26, a lowercase unit gave a PHP warning and the size was read as bytes: use an uppercase unit.
 
 ### Files
 
@@ -2144,6 +2172,10 @@ $validator->add(
 );
 ```
 
+:::warning[WARNING]
+The validator accepts each scheme, also `javascript:`. If you use the address for a link, check also that it starts with `http://` or `https://`.
+:::
+
 You can also pass the `flags` option in the array, defining `FILTER_FLAG_PATH_REQUIRED` or `FILTER_FLAG_QUERY_REQUIRED` if necessary.
 
 ```php
@@ -2278,6 +2310,8 @@ if (count($messages)) {
 }
 ```
 
+<Since v="5.26" type="changed" /> `json_encode()` of a message gives only the name of the class for an object in the metadata, for example a model. Before 5.26, it gave the data of the object: in these versions, do not send such a message to the client as JSON.
+
 You can pass a `message` parameter to change/translate the default message in each validator. You can also use the placeholder `:field` in the message to be replaced by the label of the field:
 
 ```php
@@ -2317,6 +2351,74 @@ The message for a validator is resolved in the following order, from highest pri
 2. A message set on the validator instance - the `message` or `template` option, or `setTemplate()`.
 3. <Since v="5.17" /> A default registered for the validator class through `setDefaultMessages()`.
 4. The validator's built-in class default message.
+
+### Labels and Codes
+
+Each built-in validator accepts these two options for its messages:
+
+| Option  | Description                                                                             |
+|---------|-----------------------------------------------------------------------------------------|
+| `code`  | An integer that identifies the message. `getCode()` returns it. The default is `0`.     |
+| `label` | The text that replaces the `:field` placeholder.                                        |
+
+```php
+<?php
+
+use Phalcon\Filter\Validation;
+use Phalcon\Filter\Validation\Validator\PresenceOf;
+
+$validation = new Validation();
+
+$validation->add(
+    'name_last',
+    new PresenceOf(
+        [
+            'label' => 'Last name',
+            'code'  => 1001,
+        ]
+    )
+);
+
+$messages = $validation->validate([]);
+
+echo $messages[0]->getMessage(); // "Field Last name is required"
+echo $messages[0]->getCode();    // 1001
+```
+
+If the validator has more than one field, you can set an array for each option. The array must have an entry for each field:
+
+```php
+<?php
+
+use Phalcon\Filter\Validation\Validator\PresenceOf;
+
+$validation->add(
+    [
+        'name_last',
+        'name_first',
+    ],
+    new PresenceOf(
+        [
+            'label' => [
+                'name_last'  => 'Last name',
+                'name_first' => 'First name',
+            ],
+            'code'  => [
+                'name_last'  => 1001,
+                'name_first' => 1002,
+            ],
+        ]
+    )
+);
+```
+
+The label of a field is resolved in the following order, from highest priority to lowest:
+
+1. The `label` option of the validator.
+2. The label that `setLabels()` sets for the field, for example `$validation->setLabels(['name_last' => 'Last name'])`.
+3. The name of the field.
+
+<Since v="5.26" type="changed" /> `File`, `Files` and `StringLength` use the `code` and `label` options, and `Files` uses the labels of `setLabels()`. Before 5.26, the three validators ignored the two options, and the code was always `0`. For `File` and `StringLength`, set the label with `setLabels()`. `Files` (5.17 to 5.25) also ignored `setLabels()`: write the label in the text of its messages.
 
 ### Default Messages
 
@@ -2398,6 +2500,31 @@ foreach ($messages as $message) {
 echo $messages['database']->getMessage(); // "Reachable by offset only"
 ```
 
+`unset()` removes an entry by its position or by its string key. The entries after the removed one move one position to the front, and the string keys stay:
+
+```php
+<?php
+
+use Phalcon\Messages\Message;
+use Phalcon\Messages\Messages;
+
+$messages = new Messages();
+
+$messages['database'] = new Message('Database');
+$messages->appendMessage(new Message('First'));
+$messages->appendMessage(new Message('Second'));
+
+unset($messages[0]);
+
+echo $messages[0]->getMessage(); // "Second"
+
+unset($messages['database']);
+
+echo count($messages); // 1
+```
+
+<Since v="5.26" type="changed" /> A string key gives the correct result with `unset()`. Before 5.26, `unset()` with a string key gave a `TypeError`. An entry with a string key before the removed position also caused the removal of an incorrect entry.
+
 ### Message Type Enforcement
 Every entry in the collection must implement `Phalcon\Messages\MessageInterface`. Assigning a value of any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject`.
 
@@ -2418,7 +2545,9 @@ try {
 
 <Since v="5.15" type="changed" /> An object that does not implement `Phalcon\Messages\MessageInterface` also throws this exception. Before 5.15, the collection accepted each object, and the text of the exception was `The message must be an object`.
 
-The `appendMessages()` method accepts an array or an `Iterator`. An `IteratorAggregate` object, such as `ArrayObject`, gives a PHP `Error`: give the result of its `getIterator()` method. Passing any other value throws `Phalcon\Messages\Exceptions\MessagesNotIterable`. <Since v="5.15" type="changed" /> An object that is not a `Traversable` also throws this exception. Before 5.15, it gave a PHP `Error`.
+The `appendMessages()` method accepts an array or an `Iterator`. <Since v="5.26" type="changed" /> It also accepts an `IteratorAggregate` object, such as `ArrayObject`. Before 5.26, this object gave a PHP `Error`: give the result of its `getIterator()` method.
+
+Passing any other value throws `Phalcon\Messages\Exceptions\MessagesNotIterable`. <Since v="5.15" type="changed" /> An object that is not a `Traversable` also throws this exception. Before 5.15, it gave a PHP `Error`.
 
 <Since v="5.14" type="changed" /> These two exceptions are subclasses of `Phalcon\Messages\Exception`. Before 5.14, the collection threw `Phalcon\Messages\Exception` itself.
 

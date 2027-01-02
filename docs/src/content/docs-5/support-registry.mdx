@@ -418,6 +418,30 @@ echo $collection->toJson(74 + JSON_PRETTY_PRINT);
 */
 ```
 
+## Collection Methods
+
+<Since v="5.26" type="changed" /> [Phalcon\Support\Registry][registry] inherits the methods `filter()`, `map()`, `sort()` and `where()` of [Phalcon\Support\Collection][support-collection]. Each method returns a new `Registry` and does not change the original object. Before 5.26 (5.13 to 5.25), these methods threw an `ArgumentCountError`: use them on `new Collection($registry->toArray())`.
+
+```php
+<?php
+
+use Phalcon\Support\Registry;
+
+$registry = new Registry(
+    [
+        'products'  => 120,
+        'customers' => 45,
+        'invoices'  => 310,
+    ]
+);
+
+$large = $registry->filter(
+    fn ($value) => $value > 100
+);
+
+print_r($large->toArray()); // ['products' => 120, 'invoices' => 310]
+```
+
 [registry]: /5/api/phalcon_support/#supportregistry
 [rfc4327]: https://www.ietf.org/rfc/rfc4627.txt
 [support-collection]: /5/support-collection/

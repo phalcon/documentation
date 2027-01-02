@@ -417,7 +417,7 @@ The [gettext][wiki-gettext] format has been around for years and many applicatio
 
 | Option          | Description                                                                                                                          |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| `locale`        | The language locale you need                                                                                                         |
+| `locale`        | The locale that you need: a string, or a list of strings                                                                             |
 | `defaultDomain` | The domain for the files. This is the actual name of the files. Both `po` and `mo` files must have the same name.                    |
 | `directory`     | The directory where the translation files are located                                                                                |
 | `category`      | A `LC*` PHP variable defining what category should be used. This maps to a folder (as seen below in the sample directory structure). |
@@ -440,6 +440,21 @@ $options = [
 
 $translator = $factory->newInstance('gettext', $options);
 ```
+
+The name of a locale can be different on each system. To support more than one system, give a list of names. The adapter uses the first locale that the system has:
+
+```php
+<?php
+
+$options = [
+    'locale'        => ['de_DE.UTF-8', 'de_DE.utf8', 'de_DE'],
+    'defaultDomain' => 'translations',
+    'directory'     => '/path/to/application/locales',
+    'category'      => LC_MESSAGES,
+];
+```
+
+<Since v="6.2" type="changed" /> The `locale` option accepts a string. Before 6.2, it accepted only an array, and a string threw a `TypeError`.
 
 :::note[NOTE]
 Creating the `Gettext` adapter changes the locale for the whole process. The adapter calls `setlocale()` and exports the `LC_ALL`, `LANG` and `LANGUAGE` environment variables. `LC_ALL` affects every locale-sensitive operation in the process - `(string)` casts of floats, `strtoupper()` and `strtolower()` tables, date formatting and more - not only translations.
@@ -511,6 +526,8 @@ try {
     echo $ex->getMessage();
 }
 ```
+
+<Since v="6.2" type="changed" /> The `Gettext` adapter finds a translation that is the same as its key, for example `msgid "OK"` with `msgstr "OK"`. An empty key is a missing key. Before 6.2, `has()` returned `false` for such a translation, and `query()` threw an exception for it in strict mode. An empty key returned the header of the translation file.
 
 Override the `notFound()` method on an adapter to change the value returned for a missing key when strict mode is off.
 
@@ -688,6 +705,10 @@ $translator->_(
 ); // Hello Henry, it's 8 o'clock
 ```
 
+If the format specifiers do not match the values, the interpolator returns the text unchanged.
+
+<Since v="6.2" type="changed" /> It does the same for a specifier with a width of more than three digits, such as `%1000s`, and for a width that comes from a value, such as `%*d`. Before 6.2, it filled the text with spaces to this width.
+
 ### Custom Interpolators
 
 The [Phalcon\Translate\Interpolator\InterpolatorInterface][interpolatorinterface] interface must be implemented in order to create your own interpolators or extend the existing ones:
@@ -748,7 +769,7 @@ The component raises granular subclasses of `Phalcon\Translate\Exception` so cal
 
 | Class                                                    | Parent                        | Thrown when                                                                      |
 |----------------------------------------------------------|-------------------------------|----------------------------------------------------------------------------------|
-| `Phalcon\Translate\Exceptions\FileOpenError`             | `Phalcon\Translate\Exception` | A `Csv` or `Json` adapter cannot open the translation file.                      |
+| `Phalcon\Translate\Exceptions\FileOpenError`             | `Phalcon\Translate\Exception` | The `Csv` adapter cannot open the translation file.                              |
 | `Phalcon\Translate\Exceptions\ImmutableObject`           | `Phalcon\Translate\Exception` | A write is attempted on a translate adapter that is read-only by design.         |
 | `Phalcon\Translate\Exceptions\InterpolatorNotRegistered` | `Phalcon\Translate\Exception` | An adapter is asked for an interpolator that has not been registered.            |
 | `Phalcon\Translate\Exceptions\InvalidDataType`           | `Phalcon\Translate\Exception` | The adapter is constructed with `content` that is not an array.                  |

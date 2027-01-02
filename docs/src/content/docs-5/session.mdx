@@ -353,6 +353,16 @@ $session->remove('userId');
 unset($session->userId);
 ```
 
+### Reset
+
+<Since v="5.26" /> `reset()` ends the session of a request in a process that serves more than one request, for example in the worker mode of FrankenPHP. It writes and closes the session. The next `start()` uses the id of the cookie of the next request, or a new id. Do not call it in PHP-FPM: PHP closes the session at the end of each request. See [Long-running Workers](/5/workers/).
+
+```php
+<?php
+
+$session->reset();
+```
+
 ## Adapters
 
 ### Libmemcached
@@ -662,6 +672,16 @@ A container can always be assigned explicitly with `setDI()`, as shown above.
 The bag reads its data from the session once, when it is constructed, and writes the whole group back on every change. Construct the bag after the session has started; a bag constructed before `start()` begins empty and its writes are not persisted.
 :::
 
+<Since v="5.26" type="changed" /> The bag inherits the methods `filter()`, `map()`, `sort()` and `where()` of [Phalcon\Support\Collection][support-collection]. Each method returns a new bag with the same name, and does not change the original bag or the session. If you then change the new bag, for example with `set()`, its data replaces the data of the group in the session. Before 5.26 (5.13 to 5.25), these methods threw an `ArgumentCountError`: use them on `new Collection($user->toArray())`.
+
+```php
+$visible = $user->filter(
+    fn ($value, $key) => 'password' !== $key
+);
+
+print_r($visible->toArray()); // ['name' => 'Dark Helmet']
+```
+
 ## Dependency Injection
 
 If you use the [Phalcon\Di\FactoryDefault][di-factorydefault] container you can register your session manager. An example of the registration of the service as well as accessing it is below:
@@ -841,3 +861,4 @@ The component raises granular subclasses of `Phalcon\Session\Exception` so calle
 [storage-adapter]: /5/api/phalcon_storage/#storageadapterfactory
 [storage-adapter-libmemcached]: /5/api/phalcon_storage/#storageadapterlibmemcached
 [storage-adapter-redis]: /5/api/phalcon_storage/#storageadapterredis
+[support-collection]: /5/support-collection/

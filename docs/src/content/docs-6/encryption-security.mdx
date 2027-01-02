@@ -244,6 +244,10 @@ It is important to remember that you will need to have a valid `session` service
 
 Adding a [captcha][captcha] to the form is also recommended to completely avoid the risks of this attack.
 
+:::warning[WARNING]
+The component keeps the token of its first request. In a process that serves more than one request, make a new `Phalcon\Encryption\Security` object for each request. If you do not, `checkToken()` accepts the token of a different visitor. See [Long-running Workers](/6/workers/).
+:::
+
 ### Disabling Automatic Token Rotation
 
 By default the CSRF token is regenerated on the first call to `getToken()` / `getTokenKey()` in each request - a fresh random value is produced and persisted to the session. More calls in the same request return the same value. This implements the strict "synchronizer-token" pattern (single-use tokens are more resistant to replay attacks), but it also means that **every form render triggers a session write**.

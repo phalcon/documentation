@@ -201,6 +201,10 @@ The `bind` method takes the first array (e.g. `$_POST`) and an entity object (e.
 
 <Since v="5.13" type="changed" /> When the data key does not match any registered form-element identifier directly, `bind()` will fall back to scanning the registered elements for one whose HTML `name` attribute matches the data key. This makes it possible to register multiple `Radio` elements under distinct identifiers (`r0`, `r1`) that share the same HTML `name` (`status`) and still have the value posted under `status` bind correctly. See the [Radios](#radios) section for details. Before 5.13, `bind()` ignored such a data key.
 
+<Since v="5.26" type="changed" /> The validators of an element, `getValue()` and `getFilteredValue()` also use the `name` attribute. If the data has the identifier of the element and its `name` attribute, the form uses the value of the attribute, and does not write the other value to the entity. Before 5.26, the validators did not get the value of such an element, the element did not keep this value when the form rendered again, and `getFilteredValue()` could return it without filters.
+
+Elements that share a `name` attribute, for example radio buttons, keep their own values: `getValue()` does not return the submitted value for them.
+
 For `Check` elements, browsers omit unchecked checkboxes from the submitted payload, which leaves the entity property untouched. <Since v="5.13" /> Calling [`Check::setUncheckedValue($value)`](#checkboxes) opts the element into an "unchecked default": when the element's key is missing from the bind payload, `bind()` injects `$value` so it flows through whitelist, filters, and entity setters exactly like a submitted value.
 
 ```php
@@ -214,6 +218,8 @@ if (true === $form->isValid()) {
 ```
 
 If there are no elements in the form, a [Phalcon\Forms\Exception][forms-exception] will be thrown.
+
+<Since v="5.26" type="changed" /> If `bind()` has a value to write, and the `entity` is neither an object nor `null`, it throws `Phalcon\Forms\Exceptions\InvalidEntity`. Before 5.26 (5.24 and 5.25), a number or an array gave a PHP `Error`. Before 5.24, with the default settings, it gave only a PHP warning. In all these versions, the name of a class that does not exist stopped PHP with a fatal error.
 
 <Since v="5.14" /> A form subclass can run logic before and after the binding process by defining `beforeBind()` and `afterBind()` methods. See [Bind Hooks](#bind-hooks).
 
@@ -345,8 +351,8 @@ Check if messages were generated for a specific element
 
 ```php
 public function isValid(
-    array $data = null, 
-    object $entity = null,
+    mixed $data = null,
+    mixed $entity = null,
     array $whitelist = []
 ): bool
 ```
@@ -362,10 +368,20 @@ The second optional parameter is `entity` (object). If passed, internally the co
 - Call any setters on the `entity` if present
 - Assign the value to the property with the same name on the `entity`.
 
-:::warning[WARNING]
-<Since v="5.10" type="changed" /> With an entity, `isValid()` also writes the keys of the data that have no element in the form, and the whitelist has no effect. A form that already has an entity does the same. Before 5.10, `isValid()` wrote only the elements of the form and used the whitelist.
+If the `data` argument is not an array, `isValid()` uses the data of the earlier `bind()` call. If the `entity` argument is not an object, it uses the entity of the form.
 
-To write only the elements of the form, use a form without an entity: call `isValid($data)`, and then `bind($data, $entity)`. If you use a whitelist, give it to `bind()` as the third parameter.
+<Since v="5.26" type="changed" /> If there is a value to write, the form has no entity, and the `entity` argument is neither an object nor `null`, the call to `bind()` throws `Phalcon\Forms\Exceptions\InvalidEntity`, as the description of `bind()` explains. Before 5.26, it gave the PHP error or warning that `bind()` gave.
+
+If there is no value to write, the same `entity` argument gives a `Phalcon\Filter\Validation\Exception`.
+
+:::warning[WARNING]
+<Since v="5.10" type="changed" /> With an entity, `isValid()` also writes the keys of the data that have no element in the form. A form that already has an entity does the same. Before 5.10, `isValid()` wrote only the elements of the form and used the whitelist.
+
+<Since v="5.26" type="changed" /> If there is a whitelist, `isValid()` writes only the fields of the whitelist. Before 5.26 (5.10 to 5.25), the whitelist had no effect.
+
+<Since v="5.26" /> To write only the elements of the form, set `phalcon.form.bind_only_elements` to `1`. We recommend this setting.
+
+Without this setting, use a form without an entity: call `isValid($data)`, and then `bind($data, $entity)`. If you use a whitelist, give it to `bind()` as the third parameter.
 :::
 
 Once the `bind()` process finishes, the modified `entity` will be passed in the `beforeValidation` event (if events are enabled) and after that, all the validators will be called on the form using the modified `entity` object.
@@ -382,12 +398,18 @@ Passing an `entity` object will result in the object being modified by the user 
 <?php
 
 use MyApp\Models\Customers;
+use Phalcon\Forms\Element\Text;
 use Phalcon\Forms\Form;
 
 $customer = Customers::findFirst();
-$form = new Form($customer);
+$form     = new Form();
 
-if (true === $form->isValid($_POST, $customer)) {
+$form->add(new Text('name'));
+
+if (true === $form->isValid($_POST)) {
+    // Writes only the elements of the form
+    $form->bind($_POST, $customer);
+
     $customer->save();
 }
 ```
@@ -818,7 +840,9 @@ For more information regarding HTML elements, you can check our [TagFactory docu
 :::
 
 :::warning[WARNING]
-The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now use the `Phalcon\Html\Helper\Input\Checkbox` and `Phalcon\Html\Helper\Input\Radio` respectively. The classes use `checked` and `unchecked` parameters to set the state of each control. <Since v="5.13" type="changed" /> If the `checked` parameter is equal (`==`) to the `$value` then the control will be checked. If the `unchecked` parameter is present, it will be set if the `$value` is not the same as the `checked` parameter. Before 5.13, the `checked` parameter had to be identical (`===`) to the `$value`. [more][tagfactory]
+The `Phalcon\Forms\Element\Check` and `Phalcon\Forms\Element\Radio` classes now use the `Phalcon\Html\Helper\Input\Checkbox` and `Phalcon\Html\Helper\Input\Radio` respectively. The classes use the `checked` parameter to set the state of each control. <Since v="5.13" type="changed" /> If the `checked` parameter is equal (`==`) to the `$value` then the control will be checked. Before 5.13, the `checked` parameter had to be identical (`===`) to the `$value`.
+
+<Since v="5.26" type="changed" /> With the `unchecked` parameter, `Check` also renders a hidden input, so the browser sends this value if the box is not checked. `Radio` ignores this parameter. Before 5.26, browsers did not send this value for the two classes. [more][tagfactory]
 :::
 
 The [Phalcon\Forms\Element\Select][forms-element-select] supports the `useEmpty` option to enable the use of a blank element within the list of available options. The options `emptyText` and `emptyValue` are optional, which allow you to customize, respectively, the text and the value of the empty element
@@ -1067,6 +1091,8 @@ public function hasUncheckedValue(): bool
 ```
 
 The injected value flows through the regular `bind()` pipeline: whitelist filtering, configured `setFilters()` filters, setter detection on the entity, and the `phalcon.form.strict_entity_property_check` ini setting all apply. For elements that never call `setUncheckedValue()`, a missing key does not change the entity.
+
+<Since v="5.26" type="changed" /> If the element also has the `unchecked` attribute, the browser sends the value of this attribute for an unchecked box. The key is then in the payload, and `bind()` does not use the value of `setUncheckedValue()`. Before 5.26 (5.13 to 5.25), browsers did not send the value of `unchecked`, and `bind()` used the value of `setUncheckedValue()`.
 
 ### Checkbox groups
 
@@ -1789,9 +1815,6 @@ class ContactForm extends Form
 {
     public function initialize()
     {
-        // Set the same form as the entity
-        $this->setEntity($this);
-
         // Add a text element to capture the 'email'
         $this->add(
             new Text(
@@ -1813,6 +1836,12 @@ class ContactForm extends Form
     }
 }
 ```
+
+The form gets the value of the `csrf` element from `getCsrf()`.
+
+:::warning[WARNING]
+Do not use the form as its own entity, `$this->setEntity($this)`. The data of a request can then change the properties of the form.
+:::
 
 ## Additional Resources
 
@@ -1857,7 +1886,7 @@ The component raises granular exceptions so callers can catch a specific failure
 | `Phalcon\Forms\Exceptions\FormElementNameRequired` | `\InvalidArgumentException` | An element is added without a name.                                              |
 | `Phalcon\Forms\Exceptions\FormNotInLocator`        | `Phalcon\Forms\Exception` | A named form is requested from the locator but has not been registered.          |
 | `Phalcon\Forms\Exceptions\FormNotRegistered`       | `Phalcon\Forms\Exception` | A form name lookup fails after the locator is fully built.                       |
-| `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | The entity that the constructor of the form gets is not an object.               |
+| `Phalcon\Forms\Exceptions\InvalidEntity`           | `Phalcon\Forms\Exception` | The entity that the constructor of the form gets is not an object. <Since v="5.26" /> The same is true for the entity of `bind()` and `isValid()`. |
 | `Phalcon\Forms\Exceptions\InvalidFilterType`       | `Phalcon\Forms\Exception` | A filter set on an element is not a string or array of strings.                  |
 | `Phalcon\Forms\Exceptions\InvalidJsonSchema`       | `Phalcon\Forms\Exception` | A JSON schema fed to the builder is not decodable.                               |
 | `Phalcon\Forms\Exceptions\JsonSchemaNotArray`      | `Phalcon\Forms\Exception` | A JSON schema decodes to a value that is not an array.                           |

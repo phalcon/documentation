@@ -180,7 +180,11 @@ foreach ($messages as $message) {
 }
 ```
 
-Every entry must implement `Phalcon\Messages\MessageInterface`. Assigning any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject` with the message `The message must be an instance of MessageInterface`. The `appendMessages()` method throws `Phalcon\Messages\Exceptions\MessagesNotIterable` when its argument is neither an array nor a `Traversable`. Do not use an `IteratorAggregate` object, such as `ArrayObject`: it gives a PHP `Error`. Give an array or an `Iterator`, for example the result of its `getIterator()` method. The collection implements the `Phalcon\Contracts\Messages\Messages` contract, which application code can type-hint against instead of the concrete class.
+Every entry must implement `Phalcon\Messages\MessageInterface`. Assigning any other type through the array-access interface throws `Phalcon\Messages\Exceptions\MessageNotObject` with the message `The message must be an instance of MessageInterface`. The `appendMessages()` method throws `Phalcon\Messages\Exceptions\MessagesNotIterable` when its argument is neither an array nor a `Traversable`.
+
+<Since v="6.2" type="changed" /> The argument of `appendMessages()` can be an `IteratorAggregate` object, such as `ArrayObject`. Before 6.2, this object gave a PHP `Error`: give an array or an `Iterator`, for example the result of its `getIterator()` method.
+
+The collection implements the `Phalcon\Contracts\Messages\Messages` contract, which application code can type-hint against instead of the concrete class.
 
 ## Failed Events
 

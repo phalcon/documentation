@@ -134,7 +134,7 @@ $container = new Container();
 
 $container->set('mailer', Mailer::class);
 $container->set('logger', Logger::class);
-$container->setAlias('log', 'logger');
+$container->setAlias('logger', 'log');
 $container->setInstance('request', $requestObject, ServiceLifetime::SCOPED);
 $container->setParameter('db.host', 'localhost');
 
@@ -172,7 +172,7 @@ Three lifetimes are available via `Phalcon\Container\Definition\ServiceLifetime`
 | `SINGLETON` | Shared across all requests. Never cleared automatically.                                                                             |
 | `TRANSIENT` | Never cached. A new instance is created on every `get()` call - identical to always calling `new()`.                                 |
 
-In standard PHP (shared-nothing model), `SCOPED` and `SINGLETON` behave identically. The distinction matters only in long-running process environments.
+In standard PHP (shared-nothing model), `SCOPED` and `SINGLETON` behave identically. The distinction matters only in long-running process environments. See [Long-running Workers](/6/workers/).
 
 ```php
 <?php
@@ -230,6 +230,47 @@ $container->setAutowire(false)
 ```
 
 When disabled, only explicitly registered services are resolved.
+
+### Optional Parameters
+
+For an optional constructor parameter that has a class as its type, the container does these steps:
+
+1. If the class is registered, the parameter gets the service. An error in this service is not hidden.
+2. If the class is not registered, the container tries to create it.
+3. <Since v="6.2" type="changed" /> If the container cannot resolve the parameters of this class, the optional parameter gets its default value. Before 6.2, the container threw `CannotResolveParameter`.
+
+```php
+<?php
+
+use Phalcon\Container\Container;
+
+class Report
+{
+    public function __construct(
+        public ?DateTimeZone $timezone = null
+    ) {
+    }
+}
+
+$container = new Container();
+
+// The container does not know the name of the time zone: $timezone is null
+$report = $container->get(Report::class);
+```
+
+To give a value to the parameter, register its class before you get the service:
+
+```php
+<?php
+
+use Phalcon\Container\Container;
+
+$container = new Container();
+$container->set(DateTimeZone::class, fn () => new DateTimeZone('UTC'));
+
+// $timezone is UTC
+$report = $container->get(Report::class);
+```
 
 ---
 
@@ -311,6 +352,18 @@ $container->set(LoggerInterface::class, FileLogger::class);
 $container->setAlias(LoggerInterface::class, 'logger');
 
 // Both names resolve to the same shared instance
+$a = $container->get(LoggerInterface::class);
+$b = $container->get('logger');
+```
+
+<Since v="6.2" type="changed" /> You can also use the alias to replace the service: `set()`, `setDefinition()` and `setInstance()` change the service that the alias names. The `get`, `has` and `unset` methods for definitions and instances also follow the alias. Before 6.2, they did not follow it, and `get()` ignored a service that was set with the name of an alias: use the name of the service.
+
+```php
+<?php
+
+$container->set('logger', MemoryLogger::class);
+
+// Both names now give the MemoryLogger
 $a = $container->get(LoggerInterface::class);
 $b = $container->get('logger');
 ```
@@ -529,6 +582,46 @@ use Phalcon\Container\Provider\Web;
 $container = (new ContainerFactory())
     ->addProvider(new Web())
     ->newContainer();
+```
+
+### Names of the Services
+
+:::tip[TIP]
+Use the interface as the type of a constructor parameter, and the interface or the short name with `get()`. You can then replace the class of a service, and your code does not change.
+:::
+
+```php
+<?php
+
+use Phalcon\Http\ResponseInterface;
+
+class SendInvoice
+{
+    public function __construct(
+        public ResponseInterface $response
+    ) {
+    }
+}
+
+$invoice = $container->get(SendInvoice::class);
+
+// The same object
+$response = $container->get(ResponseInterface::class);
+$response = $container->get('response');
+```
+
+<Since v="6.2" type="changed" /> If a service is registered with its interface, the name of its class is also an alias: `$container->get(Phalcon\Http\Response::class)` gives the same object. Before 6.2, the name of the class gave a second object, with no message: use the interface or the short name.
+
+If you replace a service with a class that does not extend the Phalcon class, a parameter that has the Phalcon class as its type gets your object, and PHP throws a `TypeError`. Change the type of the parameter to the interface. If you cannot change it, remove the alias, and the container creates the Phalcon class for this parameter:
+
+```php
+<?php
+
+use Phalcon\Html\Escaper;
+use Phalcon\Html\Escaper\EscaperInterface;
+
+$container->bind(EscaperInterface::class, MyEscaper::class);
+$container->unsetAlias(Escaper::class);
 ```
 
 ---

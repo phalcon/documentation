@@ -339,6 +339,12 @@ Array
 )
 ```
 
+:::warning[WARNING]
+The console joins the arguments with a space, and the router splits this text again. Thus, `php cli.php users add "Jane Doe"` gives two parameters, `Jane` and `Doe`. If a person that you do not trust writes an argument, this person can add a parameter to the command.
+
+To keep each argument as it is, call `setArgument($argv, false)`. The console then does not use the routes: the arguments are the task, the action and the parameters.
+:::
+
 ## Options
 
 [Phalcon\Cli\Dispatcher][cli-dispatcher] also keeps the options of the command line. `Phalcon\Cli\Console::setArgument()` reads them from `$argv`. An argument that starts with `--` or `-` is an option. `--format=json` gives the option `format` with the value `json`. `--dry-run` and `-v` give the options `dry-run` and `v` with the value `true`.
@@ -364,6 +370,8 @@ $console
     ->setArgument($argv)
     ->handle();
 ```
+
+<Since v="5.26" type="changed" /> You can call `setArgument()` without arguments. The console then has no arguments and no options, and `handle()` runs the default task. Before 5.26, this call threw an exception: use `setArgument([])`.
 
 <Since v="5.25" type="changed" /> The dispatcher sends an option to the action only if the action can accept it:
 

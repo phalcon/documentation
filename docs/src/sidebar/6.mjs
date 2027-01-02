@@ -135,7 +135,8 @@ export default [
             "label": "Use case",
             "link": "/6/use-case/"
           },
-          "performance"
+          "performance",
+          "workers"
         ]
       }
     ]
