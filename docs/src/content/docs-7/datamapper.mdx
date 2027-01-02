@@ -299,7 +299,11 @@ public function perform(
 ): \PDOStatement
 ```
 
-Performs a query with bound values and returns the resulting PDOStatement; array $values will be passed through `quote()` and their respective placeholders will be replaced in the query string. If the profiler is enabled, the operation will be recorded.
+Performs a query with bound values and returns the resulting PDOStatement. To set the type of a value, use an array with the value and the type, for example `[1, \PDO::PARAM_INT]`. The type must be an integer, or PHP throws a `TypeError`.
+
+:::warning[WARNING]
+A request can send an array. Before you bind a value of a request, check that it is not an array, or the client can select the type of the value.
+:::
 
 ```php
 public function ping(): bool
@@ -326,7 +330,11 @@ Queries the database and returns a PDOStatement. If the profiler is enabled, the
 public function quote(mixed $value, int $type = \PDO::PARAM_STR): string
 ```
 
-Quotes a value for use in an SQL statement. This differs from `PDO::quote()` in that it will convert an array into a string of comma-separated quoted values. The default type is `PDO::PARAM_STR`
+Quotes the name of a table or a column. An array of names gives a string of comma-separated quoted names. The component does not use `$type`.
+
+:::danger[WARNING]
+This method is not `PDO::quote()`. Do not use it for a value: `quote('status')` gives the name of a column, `"status"`, and not the text `'status'`. Bind the value with `perform()`.
+:::
 
 ```php
 public function rollBack(): bool
@@ -987,6 +995,23 @@ $connection = new Connection($dsn, $username, $password);
 $factory    = new QueryFactory();
 $select     = $factory->newSelect($connection);
 ```
+
+### Values and SQL Text
+
+The query objects bind the `$value` of a condition and of `column()`. These parameters go into the statement as SQL text:
+
+| Method                                                                                                                                                   | SQL text                                                |
+|----------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|
+| `where()`, `andWhere()`, `orWhere()`, `appendWhere()`, `having()`, `andHaving()`, `orHaving()`, `appendHaving()`, `appendJoin()` | `$condition`                                            |
+| `whereEquals()`                                                                                                                                          | The keys of the array, and a value with a numeric key   |
+| `join()`                                                                                                                                                 | `$join`, `$table` and `$condition`                      |
+| `set()`                                                                                                                                                  | `$value`                                                |
+| `columns()` of `Select`                                                                                                                                  | The names of the columns                                |
+| `from()`, `into()`, `groupBy()`, `orderBy()`, `returning()`, `setFlag()`, `asAlias()`                                                                                 | All the parameters                                      |
+
+:::danger[WARNING]
+Do not use text of a request for these parameters. `whereEquals($_GET)` is not safe, because the client writes the keys of the array. `columns($_POST)` of `Insert` and `Update` quotes the names, but the client then selects the columns to write. Use only the names in a list that you make.
+:::
 
 ### Delete
 
@@ -1682,6 +1707,8 @@ $insert->perform();
 // )
 ```
 
+`columns(['inv_title' => null])` binds `null`. This is also true for `Update`.
+
 :::info[NOTE]
 When using the `columns()` method, you cannot define the `PDO` type of each field/value pair.
 :::
@@ -2360,6 +2387,10 @@ Additionally, the following methods allow you to reset specific areas of the que
 
 If you want to create a subselect, call the `subSelect()` method. When you are done building the subselect, give it an alias using the `asAlias()` method; the object itself can be used in the desired condition or expression. When used in the `FROM` condition, you will need to call the `getStatement()` method, to return the correct SQL statement back to the `Select` object.
 
+`Insert`, `Update` and `Delete` also have the method `subSelect()`.
+
+Always use `subSelect()` if the inner query has values. A `Select` that you make separately throws `Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues` if it has values, also in `join()` and `appendJoin()`.
+
 ```php
 <?php
 
@@ -2991,6 +3022,7 @@ The component raises granular exceptions so callers can catch a specific failure
 | `Phalcon\DataMapper\Pdo\Exception\CannotDisconnect`    | `Phalcon\DataMapper\Pdo\Exception\Exception` | A connection cannot disconnect because its PDO instance was created outside and then injected.    |
 | `Phalcon\DataMapper\Pdo\Exception\ConnectionNotFound`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | The connection locator is asked for a connection under a name that is not registered.             |
 | `Phalcon\DataMapper\Pdo\Exception\DriverNotSupported`  | `\InvalidArgumentException`                  | A DSN names a driver other than `mysql`, `pgsql`, `sqlite` and `mssql`.                           |
+| `Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A condition gets a `Select` that has its own values and does not come from `subSelect()`.         |
 | `Phalcon\DataMapper\Pdo\Exception\OperationCancelled`  | `Phalcon\DataMapper\Pdo\Exception\Exception` | A listener canceled one of the cancellable `before*` events, so the operation did not run.       |
 | `Phalcon\DataMapper\Pdo\Exception\UnknownDriverMethod` | `\BadMethodCallException`                    | A magic method call targets a driver method that does not exist on the PDO connection.            |
 | `Phalcon\DataMapper\Pdo\Exception\UnknownQueryMethod`  | `\BadMethodCallException`                    | A `Query\Select` magic call routes to a method that the underlying query builder does not expose. |

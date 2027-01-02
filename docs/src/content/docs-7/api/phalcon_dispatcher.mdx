@@ -53,7 +53,7 @@ channels. For any given point they run in this order:
 
 </ApiTree>
 
-<ApiUses>`Exception` · `Phalcon\Contracts\Dispatcher\DispatcherTypes` · `Phalcon\Di\AbstractInjectionAware` · `Phalcon\Di\DiInterface` · `Phalcon\Dispatcher\Exception` · `Phalcon\Dispatcher\Exceptions\ForwardInInitializeForbidden` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\ManagerInterface` · `Phalcon\Events\Traits\EventsAwareTrait` · `Phalcon\Filter\FilterInterface` · `Phalcon\Mvc\Model\Binder` · `Phalcon\Mvc\Model\BinderInterface` · `Phalcon\Support\Collection`</ApiUses>
+<ApiUses>`Exception` · `Phalcon\Contracts\Dispatcher\DispatcherTypes` · `Phalcon\Di\AbstractInjectionAware` · `Phalcon\Di\DiInterface` · `Phalcon\Dispatcher\Exception` · `Phalcon\Dispatcher\Exceptions\ForwardInInitializeForbidden` · `Phalcon\Events\EventsAwareInterface` · `Phalcon\Events\ManagerInterface` · `Phalcon\Events\Traits\EventsAwareTrait` · `Phalcon\Filter\FilterInterface` · `Phalcon\Mvc\Model\Binder` · `Phalcon\Mvc\Model\BinderInterface` · `Phalcon\Support\Collection` · `Throwable` · `WeakMap`</ApiUses>
 
 ### Method Summary
 
@@ -168,6 +168,9 @@ Sets action params to be dispatched
 <ApiItem href="#dispatcherabstractdispatcher-setreturnedvalue" visibility="public" name="setReturnedValue" returnType="void" params={[{"type":"mixed","name":"value","default":null}]}>
 Sets the latest returned value by an action manually
 </ApiItem>
+<ApiItem href="#dispatcherabstractdispatcher-wascanceled" visibility="public" name="wasCanceled" returnType="bool" params={[]}>
+Checks if the action of the last handler did not run, because a listener,
+</ApiItem>
 <ApiItem href="#dispatcherabstractdispatcher-wasforwarded" visibility="public" name="wasForwarded" returnType="bool" params={[]}>
 Check if the current executed action was forwarded by another one
 </ApiItem>
@@ -207,8 +210,6 @@ Throws an internal dispatch exception.
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="forwarded" type="bool" default="false">
 </ApiItem>
-<ApiItem kind="property" visibility="protected" name="handlerHashes" type="array" default="[]">
-</ApiItem>
 <ApiItem kind="property" visibility="protected" name="handlerHookCache" type="array" default="[]">
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="handlerName" type="string" default="&quot;&quot;">
@@ -241,7 +242,7 @@ Throws an internal dispatch exception.
 
 ### Methods
 
-<ApiGroup label="Public" count="38" />
+<ApiGroup label="Public" count="39" />
 
 <h4 id="dispatcherabstractdispatcher-callactionmethod"><code>callActionMethod()</code></h4>
 
@@ -601,6 +602,16 @@ public function setReturnedValue( mixed $value ): void;
 ```
 
 Sets the latest returned value by an action manually
+
+<h4 id="dispatcherabstractdispatcher-wascanceled"><code>wasCanceled()</code></h4>
+
+```php
+public function wasCanceled(): bool;
+```
+
+Checks if the action of the last handler did not run, because a listener,
+a method of the handler or a handled exception canceled it. It is `false`
+if the action threw an exception or does not exist.
 
 <h4 id="dispatcherabstractdispatcher-wasforwarded"><code>wasForwarded()</code></h4>
 

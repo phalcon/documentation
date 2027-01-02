@@ -523,6 +523,8 @@ $tokenObject = $parser->parse($tokenReceived);
 $validator = new Validator($tokenObject, 100); // allow for a time shift of 100
 ```
 
+You can use one object for more than one token: call `setToken()` for the next one. The object reads the time for each validation, and `setToken()` removes the errors of the last token.
+
 You can use the [Phalcon\Encryption\Security\JWT\Validator][security-jwt-validator] object to validate each claim by calling the `validate*` methods with the necessary parameters (taken from the [Phalcon\Encryption\Security\JWT\Token\Token][security-jwt-token-token]). The internal `errors` array in the [Phalcon\Encryption\Security\JWT\Validator][security-jwt-validator] will be populated accordingly, returning the results with the `getErrors()` method.
 
 #### Methods

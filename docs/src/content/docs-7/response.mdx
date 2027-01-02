@@ -507,6 +507,8 @@ Redirect to an external URI (note the second parameter set to `true`)
 
 Without this parameter, `redirect()` replaces an absolute URI with the default URI.
 
+`redirect()` also replaces an address that has a backslash or a control character before `?` or `#`, or a space at the start. This also applies to an address that it makes from the name of a route.
+
 ```php
 <?php
 

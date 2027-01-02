@@ -796,7 +796,7 @@ Process the class string
 
 </ApiTree>
 
-<ApiUses>`Phalcon\Container\Exceptions\FrozenDefinition` · `Phalcon\Container\Exceptions\InvalidExtender` · `Phalcon\Container\Exceptions\NoClassSet` · `Phalcon\Container\Exceptions\NoFactorySet` · `Phalcon\Contracts\Container\ContainerTypes` · `Phalcon\Contracts\Container\Ioc\IocContainer` · `Phalcon\Contracts\Container\Resolver\Resolvable` · `Phalcon\Contracts\Container\Service\Collection` · `ReflectionClass` · `ReflectionException`</ApiUses>
+<ApiUses>`Phalcon\Container\Exceptions\FrozenDefinition` · `Phalcon\Container\Exceptions\InvalidExtender` · `Phalcon\Container\Exceptions\NoClassSet` · `Phalcon\Container\Exceptions\NoFactorySet` · `Phalcon\Contracts\Container\ContainerTypes` · `Phalcon\Contracts\Container\Ioc\IocContainer` · `Phalcon\Contracts\Container\Resolver\Resolvable` · `Phalcon\Contracts\Container\Service\Collection` · `ReflectionClass` · `ReflectionException` · `Throwable`</ApiUses>
 
 ### Method Summary
 
@@ -813,7 +813,7 @@ Adds a tag
 Builds a service and returns the instance back
 </ApiItem>
 <ApiItem href="#containerdefinitionservicedefinition-freeze" visibility="public" name="freeze" returnType="void" params={[{"type":"object","name":"container","default":null}]}>
-Freezes the container
+Freezes the definition. The values of the constructor are not resolved
 </ApiItem>
 <ApiItem href="#containerdefinitionservicedefinition-getarguments" visibility="public" name="getArguments" returnType="array" params={[]}>
 Returns the arguments
@@ -901,6 +901,9 @@ Check if frozen. The setters call this method only when the
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="constructorArgs" type="array" default="[]">
 </ApiItem>
+<ApiItem kind="property" visibility="protected" name="constructorParams" type="array|null" default="null">
+The parameters of the constructor, if the container resolves them
+</ApiItem>
 <ApiItem kind="property" visibility="protected" name="container" type="object|null" default="null">
 </ApiItem>
 <ApiItem kind="property" visibility="protected" name="extenders" type="array" default="[]">
@@ -967,7 +970,8 @@ Builds a service and returns the instance back
 public function freeze( object $container ): void;
 ```
 
-Freezes the container
+Freezes the definition. The values of the constructor are not resolved
+here, but in each build.
 
 <h4 id="containerdefinitionservicedefinition-getarguments"><code>getArguments()</code></h4>
 

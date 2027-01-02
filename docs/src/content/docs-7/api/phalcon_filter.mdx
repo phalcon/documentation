@@ -1192,6 +1192,9 @@ Verify if validation fails by verifying if there are messages in the current val
 </ApiItem>
 <ApiItem href="#filtervalidation-getdata" visibility="public" name="getData" returnType="mixed" params={[]}>
 </ApiItem>
+<ApiItem href="#filtervalidation-getdatakeys" visibility="public" name="getDataKeys" returnType="array" params={[]}>
+Returns the keys of the data for the fields that have a different name
+</ApiItem>
 <ApiItem href="#filtervalidation-getdefaultmessage" visibility="public" name="getDefaultMessage" returnType="string" params={[{"type":"string","name":"validatorClassName","default":null}]}>
 Returns the default message registered for a validator class, or an
 </ApiItem>
@@ -1224,6 +1227,9 @@ Alias of `add` method
 </ApiItem>
 <ApiItem href="#filtervalidation-rules" visibility="public" name="rules" returnType="static" params={[{"type":"mixed","name":"field","default":null},{"type":"array","name":"validators","default":null}]}>
 Adds the validators to a field
+</ApiItem>
+<ApiItem href="#filtervalidation-setdatakeys" visibility="public" name="setDataKeys" returnType="static" params={[{"type":"array","name":"dataKeys","default":null}]}>
+Sets the keys of the data for the fields that have a different name.
 </ApiItem>
 <ApiItem href="#filtervalidation-setdefaultmessages" visibility="public" name="setDefaultMessages" returnType="array" params={[{"type":"array","name":"messages","default":"[]"}]}>
 Registers default messages for validators, keyed by validator class
@@ -1283,7 +1289,7 @@ Calculated values
 
 ### Methods
 
-<ApiGroup label="Public" count="23" />
+<ApiGroup label="Public" count="25" />
 
 <h4 id="filtervalidation-__construct"><code>__construct()</code></h4>
 
@@ -1346,6 +1352,14 @@ Verify if validation fails by verifying if there are messages in the current val
 ```php
 public function getData(): mixed;
 ```
+
+<h4 id="filtervalidation-getdatakeys"><code>getDataKeys()</code></h4>
+
+```php
+public function getDataKeys(): array;
+```
+
+Returns the keys of the data for the fields that have a different name
 
 <h4 id="filtervalidation-getdefaultmessage"><code>getDefaultMessage()</code></h4>
 
@@ -1449,6 +1463,20 @@ public function rules(
 ```
 
 Adds the validators to a field
+
+<h4 id="filtervalidation-setdatakeys"><code>setDataKeys()</code></h4>
+
+```php
+public function setDataKeys( array $dataKeys ): static;
+```
+
+Sets the keys of the data for the fields that have a different name.
+The messages, the labels and the filters use the name of the field.
+
+```php
+// The validators of "user_email" get the value of "email"
+$validation->setDataKeys(['user_email' => 'email']);
+```
 
 <h4 id="filtervalidation-setdefaultmessages"><code>setDefaultMessages()</code></h4>
 
@@ -2626,6 +2654,9 @@ Appends a message to the messages list
 <ApiItem href="#filtervalidationvalidationinterface-bind" visibility="public" name="bind" returnType="ValidationInterface" params={[{"type":"mixed","name":"entity","default":null},{"type":"mixed","name":"data","default":null},{"type":"array","name":"whitelist","default":"[]"}]}>
 Assigns the data to an entity
 </ApiItem>
+<ApiItem href="#filtervalidationvalidationinterface-getdatakeys" visibility="public" name="getDataKeys" returnType="array" params={[]}>
+Returns the keys of the data for the fields that have a different name
+</ApiItem>
 <ApiItem href="#filtervalidationvalidationinterface-getentity" visibility="public" name="getEntity" returnType="mixed" params={[]}>
 Returns the bound entity
 </ApiItem>
@@ -2650,6 +2681,12 @@ Alias of `add` method
 <ApiItem href="#filtervalidationvalidationinterface-rules" visibility="public" name="rules" returnType="ValidationInterface" params={[{"type":"string","name":"field","default":null},{"type":"array","name":"validators","default":null}]}>
 Adds the validators to a field
 </ApiItem>
+<ApiItem href="#filtervalidationvalidationinterface-setdatakeys" visibility="public" name="setDataKeys" returnType="ValidationInterface" params={[{"type":"array","name":"dataKeys","default":null}]}>
+Sets the keys of the data for the fields that have a different name
+</ApiItem>
+<ApiItem href="#filtervalidationvalidationinterface-setentity" visibility="public" name="setEntity" returnType="void" params={[{"type":"mixed","name":"entity","default":null}]}>
+Sets the bound entity
+</ApiItem>
 <ApiItem href="#filtervalidationvalidationinterface-setfilters" visibility="public" name="setFilters" returnType="ValidationInterface" params={[{"type":"string","name":"field","default":null},{"type":"mixed","name":"filters","default":null}]}>
 Adds filters to the field
 </ApiItem>
@@ -2663,7 +2700,7 @@ Validate a set of data according to a set of rules
 
 ### Methods
 
-<ApiGroup label="Public" count="14" />
+<ApiGroup label="Public" count="17" />
 
 <h4 id="filtervalidationvalidationinterface-add"><code>add()</code></h4>
 
@@ -2696,6 +2733,14 @@ public function bind(
 
 Assigns the data to an entity
 The entity is used to obtain the validation values
+
+<h4 id="filtervalidationvalidationinterface-getdatakeys"><code>getDataKeys()</code></h4>
+
+```php
+public function getDataKeys(): array;
+```
+
+Returns the keys of the data for the fields that have a different name
 
 <h4 id="filtervalidationvalidationinterface-getentity"><code>getEntity()</code></h4>
 
@@ -2766,6 +2811,22 @@ public function rules(
 ```
 
 Adds the validators to a field
+
+<h4 id="filtervalidationvalidationinterface-setdatakeys"><code>setDataKeys()</code></h4>
+
+```php
+public function setDataKeys( array $dataKeys ): ValidationInterface;
+```
+
+Sets the keys of the data for the fields that have a different name
+
+<h4 id="filtervalidationvalidationinterface-setentity"><code>setEntity()</code></h4>
+
+```php
+public function setEntity( mixed $entity ): void;
+```
+
+Sets the bound entity
 
 <h4 id="filtervalidationvalidationinterface-setfilters"><code>setFilters()</code></h4>
 

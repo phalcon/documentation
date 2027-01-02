@@ -199,7 +199,13 @@ Binds data to the entity. The first parameter `data` is an array of key/values. 
 
 The `bind` method takes the first array (e.g. `$_POST`) and an entity object (e.g. `Invoices`). It loops through the array and if it finds an array key that exists in the form, it applies the necessary filters (defined in the form) to the value of the array. After that, it checks the entity object (`Invoices`) and assigns this value to any property that matches the array key. If a method exists as a setter with the same name as an array key, it will be called first (i.e. `name` -> `setName()`). This method allows us to quickly filter input and assign this input to the passed entity object.
 
-When the data key does not match any registered form-element identifier directly, `bind()` will fall back to scanning the registered elements for one whose HTML `name` attribute matches the data key. This makes it possible to register multiple `Radio` elements under distinct identifiers (`r0`, `r1`) that share the same HTML `name` (`status`) and still have the value posted under `status` bind correctly. See the [Radios](#radios) section for details.
+The key of an element in the data is its `name` attribute. If the element has no `name` attribute, the key is its identifier. This makes it possible to register multiple `Radio` elements under distinct identifiers (`r0`, `r1`) that share the same HTML `name` (`status`): the form writes the value of `status`. See the [Radios](#radios) section for details. The validators of an element, `getValue()` and `getFilteredValue()` use the same key.
+
+If the `name` attribute is different from the identifier, the form ignores a value that has the identifier as its key.
+
+For a name such as `roles[]`, the key is `roles`. The validators get the list, and the form writes it to the property `roles` of the entity.
+
+Elements that share a `name` attribute, for example radio buttons, keep their own values: `getValue()` does not return the submitted value for them.
 
 For `Check` elements, browsers omit unchecked checkboxes from the submitted payload, which leaves the entity property untouched. Calling [`Check::setUncheckedValue($value)`](#checkboxes) opts the element into an "unchecked default": when the element's key is missing from the bind payload, `bind()` injects `$value` so it flows through whitelist, filters, and entity setters exactly like a submitted value.
 
@@ -370,11 +376,7 @@ If there is a value to write, the form has no entity, and the `entity` argument 
 
 If there is no value to write, the same `entity` argument gives a `Phalcon\Filter\Validation\Exception`.
 
-:::warning[WARNING]
-With an entity, `isValid()` also writes the keys of the data that have no element in the form, and the whitelist has no effect. A form that already has an entity does the same.
-
-To write only the elements of the form, use a form without an entity: call `isValid($data)`, and then `bind($data, $entity)`. If you use a whitelist, give it to `bind()` as the third parameter.
-:::
+With an entity, `isValid()` writes only the elements of the form. It ignores a key of the data that has no element. If there is a whitelist, `isValid()` writes only the fields of the whitelist.
 
 Once the `bind()` process finishes, the modified `entity` will be passed in the `beforeValidation` event (if events are enabled) and after that, all the validators will be called on the form using the modified `entity` object.
 
@@ -390,11 +392,15 @@ Passing an `entity` object will result in the object being modified by the user 
 <?php
 
 use MyApp\Models\Customers;
+use Phalcon\Forms\Element\Text;
 use Phalcon\Forms\Form;
 
 $customer = Customers::findFirst();
-$form = new Form($customer);
+$form     = new Form();
 
+$form->add(new Text('name'));
+
+// Writes only the elements of the form to the customer
 if (true === $form->isValid($_POST, $customer)) {
     $customer->save();
 }
@@ -1791,9 +1797,6 @@ class ContactForm extends Form
 {
     public function initialize()
     {
-        // Set the same form as the entity
-        $this->setEntity($this);
-
         // Add a text element to capture the 'email'
         $this->add(
             new Text(
@@ -1815,6 +1818,12 @@ class ContactForm extends Form
     }
 }
 ```
+
+The form gets the value of the `csrf` element from `getCsrf()`.
+
+:::warning[WARNING]
+Do not use the form as its own entity, `$this->setEntity($this)`. The data of a request can then change a property of the form that has the name of an element.
+:::
 
 ## Additional Resources
 

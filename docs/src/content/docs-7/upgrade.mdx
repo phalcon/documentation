@@ -255,6 +255,10 @@ $adapter = $locator->getClass('ldap')::fromOptions($security, $options);
 
 `Phalcon\Auth\ManagerFactory` creates the adapters and the guards in this way. `Phalcon\Auth\Access\AccessLocator` does not change: it accepts the container, and its method `newInstance()` returns a new object. Rector does not make these changes.
 
+#### `DUMMY_HASH` Is Removed
+
+The constant `DUMMY_HASH` of `Phalcon\Auth\Adapter\AbstractAdapter` is removed. If you have your own adapter and it uses the constant, call `burnHash()`. Rector does not make this change.
+
 #### Manager
 
 The parameter `$accessFactory` of the constructor of `Phalcon\Auth\Manager` and the protected property with the same name are renamed to `$accessLocator`. Change the name if your code uses the named argument, or if your class extends the manager and uses the property. Rector does not make this change.
@@ -262,6 +266,10 @@ The parameter `$accessFactory` of the constructor of `Phalcon\Auth\Manager` and 
 #### Session Guard
 
 `Phalcon\Auth\Guard\Session::fromOptions()` looks for a clock in the container. If your container has a service with the ID `Phalcon\Contracts\Time\Clock`, the guard uses this clock for the expiration time of the remember-me cookie. If it does not, the guard uses a system clock in UTC, the same as in v5. See [Session Guard][auth-session-guard].
+
+#### Type of the Password
+
+The `password` of the credentials must be text. In v5, a number was also accepted. Rector does not make this change.
 
 ### Container
 
@@ -479,6 +487,42 @@ The method `load()` of these factories throws the exception of the factory when 
 
 The message is `The 'options' element of the factory config parameter must be an array.` If there are no options, remove the element, or set it to an empty array or `null`.
 
+### Filter
+
+#### `ValidationInterface`
+
+`Phalcon\Filter\Validation\ValidationInterface` has the new methods `getDataKeys()`, `setDataKeys()` and `setEntity()`. If your class implements the interface and does not extend `Phalcon\Filter\Validation`, add them. Without them, PHP stops with a fatal error when it loads your class. Rector does not make this change.
+
+### Forms
+
+#### The Entity Gets Only the Elements
+
+`Phalcon\Forms\Form::isValid()` with an entity writes only the elements of the form. This is the behavior of v5.26 with the setting `phalcon.form.bind_only_elements`. In v5 without this setting, it also wrote the keys of the data that have no element. The setting is removed: delete it from your configuration.
+
+If your application needs such a key, add an element for it, or write the value to the entity. Rector does not make this change. See [Forms][forms].
+
+#### The `name` Attribute
+
+If an element has a `name` attribute that is different from its identifier, the data must have the `name` attribute. In v5, the form also accepted the identifier:
+
+```php
+<?php
+
+$form->add(new Text('user_email', ['name' => 'email']));
+
+// v5
+$form->isValid(['user_email' => 'ann@example.com']);
+
+// v7
+$form->isValid(['email' => 'ann@example.com']);
+```
+
+A browser always sends the `name` attribute, so check your tests and the clients of your API. Rector does not make this change.
+
+#### Names With Brackets
+
+For an element with a name such as `roles[]`, for example `Phalcon\Forms\Element\CheckGroup`, the form gives the list to the validators, and writes it to the property `roles` of the entity. In v5, the validators did not get the list. Check the validators of the element and the type of the property. Rector does not make this change.
+
 ### Html
 
 #### `TagFactory` Is `TagLocator`
@@ -628,6 +672,10 @@ The protected property `$timezone` of `Phalcon\Logger\AbstractLogger` is removed
 
 ### Mvc
 
+#### Disabled Levels of the View
+
+`Phalcon\Mvc\View::getRender()` does not use the levels that you disabled before the call, and `reset()` removes them. Call `disableLevel()` in the callback of `getRender()`, and again after `reset()`. Rector does not make this change.
+
 #### Micro Collections
 
 `Phalcon\Mvc\Micro\Collection` and `Phalcon\Mvc\Micro\CollectionInterface` accept a callable or the name of a method for `$handler`, the same as in v5. If your class extends the collection or implements the interface, do not declare the parameter as `callable`:
@@ -639,6 +687,12 @@ public function get(string $routePattern, $handler, ?string $name = null): Colle
 #### Router Factory
 
 The message of `Phalcon\Mvc\Router\Exceptions\InvalidRouterFactoryConfig` is `Config must be array or Phalcon\Config\Config object`. If your code compares the message, change the text. If your code creates this exception, give the message to the constructor.
+
+### Session
+
+#### `ManagerInterface`
+
+`Phalcon\Session\ManagerInterface` has the new method `reset()`. If your class implements the interface and does not extend `Phalcon\Session\Manager`, add it. Without it, PHP stops with a fatal error when it loads your class. Rector does not make this change. See [Long-running Workers][workers].
 
 ### Support
 
@@ -1031,6 +1085,7 @@ Phalcon v7 reads the `phalcon.*` settings from the INI configuration of PHP. `Ph
 [auth-session-guard]: /7/auth/#session-guard
 [config-trait]: /7/traits/#configtrait
 [container-names]: /7/container/#names-of-the-services
+[forms]: /7/forms/
 [installation]: /7/installation/
 [logger-clock]: /7/logger/#clock
 [pad-factory]: /7/encryption-crypt/#padfactory
@@ -1042,3 +1097,4 @@ Phalcon v7 reads the `phalcon.*` settings from the INI configuration of PHP. `Ph
 [tag-locator]: /7/html-taglocator/
 [time-clock]: /7/time-clock/
 [translate]: /7/translate/
+[workers]: /7/workers/

@@ -353,6 +353,16 @@ $session->remove('userId');
 unset($session->userId);
 ```
 
+### Reset
+
+`reset()` ends the session of a request in a process that serves more than one request, for example in the worker mode of FrankenPHP. It writes and closes the session. The next `start()` uses the id of the cookie of the next request, or a new id. Do not call it in PHP-FPM: PHP closes the session at the end of each request. See [Long-running Workers](/7/workers/).
+
+```php
+<?php
+
+$session->reset();
+```
+
 ## Adapters
 
 ### Libmemcached

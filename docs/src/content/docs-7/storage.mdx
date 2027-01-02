@@ -21,7 +21,7 @@ With the `Json` serializer, the `Stream` adapter makes no object of a class that
 
 If you must keep the `Php` serializer, restrict the classes it may instantiate with the `allowedClasses` adapter option (`false` for none, or a list of class names) - it is passed to `Phalcon\Storage\Serializer\Php::setAllowedClasses()` and also covers the nested content of the `Stream` adapter. A stored object of a class outside the list is reported as a failed read. An object of such a class inside an array or inside another object becomes a `__PHP_Incomplete_Class` object, and the read does not fail. If the object is in a property with a class type, PHP throws a `TypeError`.
 
-The `Igbinary` serializer has no such option: it instantiates whatever class the stored bytes name, so use it only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
+The `Igbinary` and `Msgpack` serializers have no such option: they instantiate whatever class the stored bytes name, so use them only with a store you fully trust. The store itself is not an integrity boundary; if the backend is shared, sign the stored values (for example an HMAC over the serialized bytes) and verify the signature before reading them.
 :::
 
 The storage adapter can be configured to use a different serializer. The available serializers are:

@@ -886,6 +886,8 @@ $router->mount(
 );
 ```
 
+A group can also have a hostname, with `setHostName()`, and a condition, with `beforeMatch()`. A route keeps its own hostname. If the route and its group have a condition, the two must accept the request.
+
 ### Loading from Configuration
 
 For applications that prefer declarative, data-driven setup, the router can be initialized from an array (or any [ `Phalcon\Config\ConfigInterface`][config-interface] instance). Two entry points are provided: the instance method `Phalcon\Mvc\Router::loadFromConfig()` for composing routes on an existing router, and the [Phalcon\Mvc\Router\RouterFactory][mvc-router-factory] for building a configured router in one step.
@@ -1697,6 +1699,8 @@ $container['router'] = function () {
 ```
 
 In the above example, we utilize the [Phalcon\Mvc\Router\Annotations][mvc-router-annotations] component to set up our routes. We pass `false` to remove the default behavior. After that, we are instructing the component to read the annotations from the `InvoicesController` if the URI matches `/admin/invoices`.
+
+If you call `handle()` more than one time, for example in a [worker](/7/workers/), each call replaces the routes of the last one.
 
 The `InvoicesController` will need to have the following implementation:
 

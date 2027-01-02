@@ -1173,7 +1173,7 @@ Session manager class
 
 </ApiTree>
 
-<ApiUses>`InvalidArgumentException` · `Phalcon\Contracts\Session\SessionTypes` · `Phalcon\Di\AbstractInjectionAware` · `Phalcon\Di\DiInterface` · `Phalcon\Session\Exceptions\InvalidSessionAdapter` · `Phalcon\Session\Exceptions\InvalidSessionId` · `Phalcon\Session\Exceptions\InvalidSessionName` · `Phalcon\Session\Exceptions\SessionAlreadyStarted` · `Phalcon\Session\Exceptions\SessionModificationDenied` · `Phalcon\Traits\Php\HeaderTrait` · `Phalcon\Traits\Support\Helper\Arr\GetTrait` · `SessionHandlerInterface`</ApiUses>
+<ApiUses>`InvalidArgumentException` · `Phalcon\Contracts\Session\SessionTypes` · `Phalcon\Di\AbstractInjectionAware` · `Phalcon\Di\DiInterface` · `Phalcon\Session\Exceptions\InvalidSessionAdapter` · `Phalcon\Session\Exceptions\InvalidSessionId` · `Phalcon\Session\Exceptions\InvalidSessionName` · `Phalcon\Session\Exceptions\SessionAlreadyStarted` · `Phalcon\Session\Exceptions\SessionModificationDenied` · `Phalcon\Traits\Php\HeaderTrait` · `Phalcon\Traits\Support\Helper\Arr\GetTrait` · `SessionHandlerInterface` · `Throwable`</ApiUses>
 
 ### Method Summary
 
@@ -1223,6 +1223,9 @@ Regenerates the session id via `session_regenerate_id()` (when the
 <ApiItem href="#sessionmanager-remove" visibility="public" name="remove" returnType="void" params={[{"type":"string","name":"key","default":null}]}>
 Removes a session variable from an application context
 </ApiItem>
+<ApiItem href="#sessionmanager-reset" visibility="public" name="reset" returnType="void" params={[]}>
+Ends the session of a request, in a process that serves more than one
+</ApiItem>
 <ApiItem href="#sessionmanager-set" visibility="public" name="set" returnType="void" params={[{"type":"string","name":"key","default":null},{"type":"mixed","name":"value","default":null}]}>
 Sets a session variable in an application context
 </ApiItem>
@@ -1248,7 +1251,7 @@ Returns the status of the current session.
 
 ### Methods
 
-<ApiGroup label="Public" count="22" />
+<ApiGroup label="Public" count="23" />
 
 <h4 id="sessionmanager-__construct"><code>__construct()</code></h4>
 
@@ -1379,6 +1382,16 @@ public function remove( string $key ): void;
 
 Removes a session variable from an application context
 
+<h4 id="sessionmanager-reset"><code>reset()</code></h4>
+
+```php
+public function reset(): void;
+```
+
+Ends the session of a request, in a process that serves more than one
+request. It writes and closes the session. The next start() uses the id
+of the cookie of the next request, or a new id.
+
 <h4 id="sessionmanager-set"><code>set()</code></h4>
 
 ```php
@@ -1501,6 +1514,9 @@ Regenerates the session id using the adapter.
 <ApiItem href="#sessionmanagerinterface-remove" visibility="public" name="remove" returnType="void" params={[{"type":"string","name":"key","default":null}]}>
 Removes a session variable from an application context
 </ApiItem>
+<ApiItem href="#sessionmanagerinterface-reset" visibility="public" name="reset" returnType="void" params={[]}>
+Ends the session of a request, in a process that serves more than one
+</ApiItem>
 <ApiItem href="#sessionmanagerinterface-set" visibility="public" name="set" returnType="void" params={[{"type":"string","name":"key","default":null},{"type":"mixed","name":"value","default":null}]}>
 Sets a session variable in an application context
 </ApiItem>
@@ -1537,7 +1553,7 @@ Returns the status of the current session.
 
 ### Methods
 
-<ApiGroup label="Public" count="21" />
+<ApiGroup label="Public" count="22" />
 
 <h4 id="sessionmanagerinterface-__get"><code>__get()</code></h4>
 
@@ -1657,6 +1673,15 @@ public function remove( string $key ): void;
 ```
 
 Removes a session variable from an application context
+
+<h4 id="sessionmanagerinterface-reset"><code>reset()</code></h4>
+
+```php
+public function reset(): void;
+```
+
+Ends the session of a request, in a process that serves more than one
+request
 
 <h4 id="sessionmanagerinterface-set"><code>set()</code></h4>
 

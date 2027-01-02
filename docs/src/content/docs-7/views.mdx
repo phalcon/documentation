@@ -234,6 +234,8 @@ $template = $this->view->getRender(
 );
 ```
 
+This method does not use a view that you selected with `pick()`, or a level that you disabled, before the call. Call `pick()` and `disableLevel()` in the function of `$configCallback`.
+
 ```php
 public function getVar(string $key)
 ```
@@ -257,6 +259,12 @@ public function isDisabled(): bool
 ```
 
 Whether automatic rendering is enabled
+
+```php
+public function isPicked(): bool
+```
+
+Checks if `pick()` selected a view
 
 ```php
 public function partial(
@@ -1533,6 +1541,8 @@ In the above example, we set up the engine and then echo a rendered template on 
 | `beforeRender`     | Before starting the render process  |   Yes    |
 | `beforeRenderView` | Before rendering an existing view   |   Yes    |
 | `notFoundView`     | When a view was not found           |    No    |
+
+If a listener of `beforeRender` returns `false`, `render()` of `Phalcon\Mvc\View\Simple` gives empty content.
 
 The following example demonstrates how to attach listeners to this component:
 

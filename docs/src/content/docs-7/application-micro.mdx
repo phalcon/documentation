@@ -139,7 +139,7 @@ Get the model binder
 public function getReturnedValue(): mixed
 ```
 
-Returns the value returned by the executed handler
+Returns the value returned by the executed handler. It is `null` in the handler of `notFound()`.
 
 ```php
 public function getRouter(): RouterInterface

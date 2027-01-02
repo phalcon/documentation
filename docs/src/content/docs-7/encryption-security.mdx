@@ -246,6 +246,10 @@ The first call to `getToken()` or `getTokenKey()` in each request makes a new to
 
 Adding a [captcha][captcha] to the form is also recommended to completely avoid the risks of this attack.
 
+:::warning[WARNING]
+The component keeps the token of its first request. In a process that serves more than one request, make a new `Phalcon\Encryption\Security` object for each request. If you do not, `checkToken()` accepts the token of a different visitor. See [Long-running Workers](/7/workers/).
+:::
+
 ### Disabling Automatic Token Rotation
 
 The new token in each request implements the strict "synchronizer-token" pattern (single-use tokens are more resistant to replay attacks), but it also means that **every form render triggers a session write**.
