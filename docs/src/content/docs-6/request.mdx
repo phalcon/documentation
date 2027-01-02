@@ -408,7 +408,7 @@ When you call `getClientAddress(true)`, the request component can resolve client
 Resolution order:
 
 1. If `trustedProxies` is configured and `REMOTE_ADDR` is not trusted, return `REMOTE_ADDR`.
-2. If `trustedProxyHeader` is configured and its value is an address, return this address.
+2. If the request has the header of `setTrustedProxyHeader()`, return its address. If its value is not one address, return `REMOTE_ADDR`.
 3. Otherwise, parse `HTTP_X_FORWARDED_FOR` from right to left, skip trusted proxies, and return the first valid public IP.
 
 ```php
@@ -430,7 +430,7 @@ $ipAddress = $request->getClientAddress(true);
 Give the addresses of all your proxies to `setTrustedProxies()`. Without this list, each client can select the address that `getClientAddress(true)` returns, also with `setTrustedProxyHeader()`.
 :::
 
-<Since v="6.2" type="changed" /> The component reads the header of `setTrustedProxyHeader()` only from a trusted proxy, and it uses only one valid address. It ignores an address with a port, a list of addresses and other text. Before 6.2, it returned the header as it was, from each sender: in these versions, use `setTrustedProxyHeader()` only if each request comes through your proxy, and your proxy always overwrites this header.
+<Since v="6.2" type="changed" /> The component reads the header of `setTrustedProxyHeader()` only from a trusted proxy, and it uses only one valid address. For an address with a port, a list of addresses or other text, it returns the address of the proxy: configure the proxy to send only the address. Before 6.2, it returned the header as it was, from each sender: in these versions, use `setTrustedProxyHeader()` only if each request comes through your proxy, and your proxy always overwrites this header.
 
 The component skips the private addresses in `HTTP_X_FORWARDED_FOR`, for example `10.0.0.5`, and uses the next address to the left. A client in the private network of your proxy can write this next address. If you have such clients, use `setTrustedProxyHeader()` with a header that your proxy always overwrites.
 

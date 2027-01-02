@@ -501,7 +501,7 @@ $response->redirect('posts/index');
 
 Redirect to an external URI (note the second parameter set to `true`)
 
-Without this parameter, `redirect()` replaces an absolute URI with the default URI. <Since v="6.2" type="changed" /> It also replaces an address that has a backslash or a control character before `?` or `#`, or a space at the start. Before 6.2, it sent the redirect to this address, and a browser can read it as a different host.
+Without this parameter, `redirect()` replaces an absolute URI with the default URI. <Since v="6.2" type="changed" /> It also replaces an address that has a backslash or a control character before `?` or `#`, or a space at the start. This also applies to an address that it makes from the name of a route. Before 6.2, it sent the redirect to this address, and a browser can read it as a different host.
 
 ```php
 <?php 

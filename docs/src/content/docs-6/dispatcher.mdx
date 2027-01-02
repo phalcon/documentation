@@ -1221,7 +1221,7 @@ The `afterBinding` event and method are the one lifecycle point that does not ro
 
 ### Refused Actions
 
-A listener refuses an action if it returns `false` for `beforeDispatch`, `beforeExecuteRoute`, `afterInitialize` or `afterBinding`. The action does not run.
+A listener refuses an action if it returns `false` for `beforeDispatch`, `beforeExecuteRoute`, `afterInitialize` or `afterBinding`. The action does not run. It also does not run if an exception occurs before it, and a listener of `dispatch:beforeException` handles this exception.
 
 <Since v="6.2" type="changed" /> `Phalcon\Mvc\Application` then does not render a view, and the answer has only the text that the listener printed. To show a page, forward to a different action, select a view with `pick()`, or set a response with `setReturnedValue()`. Before 6.2, the application rendered the view of the refused action: in these versions, forward to a different action or call `$view->disable()`.
 

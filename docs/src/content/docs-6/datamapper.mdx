@@ -2387,7 +2387,7 @@ If you want to create a subselect, call the `subSelect()` method. When you are d
 
 <Since v="6.2" /> `Insert`, `Update` and `Delete` also have the method `subSelect()`.
 
-<Since v="6.2" type="changed" /> Always use `subSelect()` if the inner query has values. A `Select` that you make separately throws `Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues` if it has values. Before 6.2, the inner query used the values of the outer query.
+<Since v="6.2" type="changed" /> Always use `subSelect()` if the inner query has values. A `Select` that you make separately throws `Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues` if it has values, also in `join()` and `appendJoin()`. Before 6.2, the inner query used the values of the outer query.
 
 ```php
 <?php

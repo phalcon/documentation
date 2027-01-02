@@ -201,7 +201,9 @@ The `bind` method takes the first array (e.g. `$_POST`) and an entity object (e.
 
 <Since v="5.13" type="changed" /> When the data key does not match any registered form-element identifier directly, `bind()` will fall back to scanning the registered elements for one whose HTML `name` attribute matches the data key. This makes it possible to register multiple `Radio` elements under distinct identifiers (`r0`, `r1`) that share the same HTML `name` (`status`) and still have the value posted under `status` bind correctly. See the [Radios](#radios) section for details. Before 5.13, `bind()` ignored such a data key.
 
-<Since v="5.26" type="changed" /> The validators of an element and `getFilteredValue()` also use the `name` attribute. If the data has the identifier of the element and its `name` attribute, the form uses the value of the attribute. Before 5.26, the validators did not get the value of such an element, and `getFilteredValue()` could return it without filters.
+<Since v="5.26" type="changed" /> The validators of an element, `getValue()` and `getFilteredValue()` also use the `name` attribute. If the data has the identifier of the element and its `name` attribute, the form uses the value of the attribute, and does not write the other value to the entity. Before 5.26, the validators did not get the value of such an element, the element did not keep this value when the form rendered again, and `getFilteredValue()` could return it without filters.
+
+Elements that share a `name` attribute, for example radio buttons, keep their own values: `getValue()` does not return the submitted value for them.
 
 For `Check` elements, browsers omit unchecked checkboxes from the submitted payload, which leaves the entity property untouched. <Since v="5.13" /> Calling [`Check::setUncheckedValue($value)`](#checkboxes) opts the element into an "unchecked default": when the element's key is missing from the bind payload, `bind()` injects `$value` so it flows through whitelist, filters, and entity setters exactly like a submitted value.
 
@@ -373,9 +375,11 @@ If the `data` argument is not an array, `isValid()` uses the data of the earlier
 If there is no value to write, the same `entity` argument gives a `Phalcon\Filter\Validation\Exception`.
 
 :::warning[WARNING]
-<Since v="5.10" type="changed" /> With an entity, `isValid()` also writes the keys of the data that have no element in the form, and the whitelist has no effect. A form that already has an entity does the same. Before 5.10, `isValid()` wrote only the elements of the form and used the whitelist.
+<Since v="5.10" type="changed" /> With an entity, `isValid()` also writes the keys of the data that have no element in the form. A form that already has an entity does the same. Before 5.10, `isValid()` wrote only the elements of the form and used the whitelist.
 
-<Since v="5.26" /> To write only the elements of the form and to use the whitelist, set `phalcon.form.bind_only_elements` to `1`. We recommend this setting.
+<Since v="5.26" type="changed" /> If there is a whitelist, `isValid()` writes only the fields of the whitelist. Before 5.26 (5.10 to 5.25), the whitelist had no effect.
+
+<Since v="5.26" /> To write only the elements of the form, set `phalcon.form.bind_only_elements` to `1`. We recommend this setting.
 
 Without this setting, use a form without an entity: call `isValid($data)`, and then `bind($data, $entity)`. If you use a whitelist, give it to `bind()` as the third parameter.
 :::

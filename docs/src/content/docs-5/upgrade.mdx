@@ -97,7 +97,7 @@ After the upgrade, delete the cache of the router and the cache of the model bin
 
 `Phalcon\Auth\Adapter\AbstractAdapter::burnHash()` makes a hash with the work factor of your application. The constant `DUMMY_HASH` is deprecated, and Phalcon does not use it. If you have your own adapter, call `burnHash()` only when the credentials have a `password`, as the adapters of Phalcon do.
 
-`Phalcon\Auth\Guard\Token::validate()` refuses an empty token.
+`Phalcon\Auth\Guard\Token::validate()` refuses an empty token and `false`.
 
 ### Container
 
@@ -108,7 +108,7 @@ After the upgrade, delete the cache of the router and the cache of the model bin
 
 ### DataMapper
 
-- A `Phalcon\DataMapper\Query\Select` with its own values in a condition of a different query throws `Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues`. In v5.25, it used the values of the outer query. Make the inner query with `subSelect()` of the outer query.
+- A `Phalcon\DataMapper\Query\Select` with its own values in a condition or a join of a different query throws `Phalcon\DataMapper\Pdo\Exception\InnerSelectHasValues`. In v5.25, it used the values of the outer query. Make the inner query with `subSelect()` of the outer query.
 - `Insert` and `Update` bind `null` for `columns(['x' => null])`, and for `column('x')` after an earlier `column('x', 1)`. In v5.25, the value of the last row stayed.
 - The type in a `[value, type]` array must be an integer, or PHP throws a `TypeError`. Use the `PDO::PARAM_*` constants.
 - `quote()` quotes the name of a table or a column. The documentation said that it quotes a value. If you use it for a value, bind the value with `perform()` (see [Values and SQL Text][datamapper-values]).
@@ -116,6 +116,8 @@ After the upgrade, delete the cache of the router and the cache of the model bin
 ### Dispatcher and Application
 
 - If a listener refuses an action and nobody selects a view, `Phalcon\Mvc\Application` gives an empty answer. In v5.25, it rendered the view of the refused action. To show a page, forward to a different action, call `pick()` or set a response with `setReturnedValue()` (see [Refused Actions][dispatcher-refused]). The application does not send `application:viewRender` for a refused action.
+- An action is also refused if an exception in `dispatch:beforeCallAction` is handled by a listener.
+- If `initialize()` of a controller throws an exception, the next call of `dispatch()` of the same dispatcher calls it again. In v5.25, the action then ran without `initialize()`.
 - `dispatch()` removes a value that you set with `setReturnedValue()` before the call. Set it in a listener of `dispatch:beforeDispatchLoop`.
 - In the handler of `Phalcon\Mvc\Micro::notFound()`, `getActiveHandler()` and `getReturnedValue()` return `null`. In v5.25, they could return the ones of an earlier call of `handle()`.
 
@@ -127,7 +129,10 @@ After the upgrade, delete the cache of the router and the cache of the model bin
 
 - A request cannot change the internal properties of a model. `Phalcon\Forms\Form`, `Phalcon\Filter\Validation` and `Phalcon\Mvc\Model::writeAttribute()` ignore the names of the properties of `Phalcon\Mvc\Model` itself, and do not call its own setters, such as `setSource()`.
 - `isValid()` with an entity also writes the keys of the data that have no element in the form. Set `phalcon.form.bind_only_elements` to `1` to write only the elements of the form. We recommend this setting. It will be the only behavior in the next major version.
-- The validators of an element with a different `name` attribute get its value. In v5.25, they did not get it, so the form can refuse data that it accepted before.
+- The validators of an element with a different `name` attribute get its value. In v5.25, they did not get it, so the form can refuse data that it accepted before. If the data also has the identifier of the element, the form does not write this value to the entity.
+- `getValue()` gives the submitted value of an element with a different `name` attribute, so the field keeps it when the form renders again. Elements that share this attribute, such as radio buttons, keep their own values.
+- The filters of an element with a different `name` attribute also apply to the value that `isValid()` writes to the entity.
+- `isValid()` with an entity and a whitelist writes only the fields of the whitelist. In v5.25, it wrote all the data. If your application needs more fields, add them to the whitelist. The validators of a field that is not in the whitelist get the value of the entity.
 - `bind()` throws `Phalcon\Forms\Exceptions\InvalidEntity` for an entity that is not an object. In v5.25, it gave a PHP `Error`.
 
 ### Html
@@ -136,8 +141,8 @@ After the upgrade, delete the cache of the router and the cache of the model bin
 
 ### Http
 
-- `Phalcon\Http\Request::getClientAddress(true)` uses the header of `setTrustedProxyHeader()` only from a trusted proxy, and only if the value is one address. It ignores an address with a port, a list of addresses and other text.
-- `Phalcon\Http\Response::redirect()` and `Phalcon\ADR\Responder\RedirectResponder` refuse a local address that has a backslash or a control character before `?` or `#`, or a space at the start.
+- `Phalcon\Http\Request::getClientAddress(true)` uses the header of `setTrustedProxyHeader()` only from a trusted proxy, and only if the value is one address. For an address with a port, a list of addresses or other text, it returns the address of the proxy. Configure the proxy to send only the address.
+- `Phalcon\Http\Response::redirect()` and `Phalcon\ADR\Responder\RedirectResponder` refuse a local address that has a backslash or a control character before `?` or `#`, or a space at the start. `redirect()` also checks the address of a named route.
 
 ### Image
 
