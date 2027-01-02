@@ -335,7 +335,7 @@ Returns a new collection containing only the items whose
 Builds a new collection of the same concrete class, carrying over the
 </ApiItem>
 <ApiItem href="#supportcollection-extractvalue" visibility="protected" name="extractValue" returnType="mixed" params={[{"type":"mixed","name":"item","default":null},{"type":"string","name":"propertyOrMethod","default":null}]}>
-Extracts a single value from an item. For arrays returns the keyed
+Extracts a single value from an item. For arrays, and for collections
 </ApiItem>
 <ApiItem href="#supportcollection-processkey" visibility="protected" name="processKey" returnType="string" params={[{"type":"string","name":"element","default":null}]}>
 Checks if we need insensitive keys and if so, converts the element to
@@ -755,9 +755,10 @@ protected function extractValue(
 ): mixed;
 ```
 
-Extracts a single value from an item. For arrays returns the keyed
-entry; for objects, prefers a callable method, then a readable
-property. Returns null when nothing matches.
+Extracts a single value from an item. For arrays, and for collections
+that have the key, returns the keyed entry; for objects, prefers a
+callable method, then a readable property. Returns null when nothing
+matches.
 
 <h4 id="supportcollection-processkey"><code>processKey()</code></h4>
 
@@ -3194,10 +3195,8 @@ public function __invoke(
 Decodes a string using `json_decode` and throws an exception if the
 JSON data cannot be decoded
 
-The following options are used if none specified for json_encode
-
-JSON_HEX_TAG, JSON_HEX_APOS, JSON_HEX_AMP, JSON_HEX_QUOT,
-JSON_UNESCAPED_SLASHES
+The default options do not include JSON_BIGINT_AS_STRING: an integer that is
+too large for PHP becomes a float.
 
 If JSON_THROW_ON_ERROR is defined in the options a JsonException will be
 thrown in the case of an error. Otherwise, any error will throw
@@ -3214,7 +3213,7 @@ JsonDecodeError
 ### Method Summary
 
 <ApiList>
-<ApiItem href="#supporthelperjsondecode-__invoke" visibility="public" name="__invoke" returnType="" params={[{"type":"string","name":"data","default":null},{"type":"bool","name":"associative","default":"false"},{"type":"int","name":"depth","default":"512"},{"type":"int","name":"options","default":"79"}]}>
+<ApiItem href="#supporthelperjsondecode-__invoke" visibility="public" name="__invoke" returnType="" params={[{"type":"string","name":"data","default":null},{"type":"bool","name":"associative","default":"false"},{"type":"int","name":"depth","default":"512"},{"type":"int","name":"options","default":"77"}]}>
 </ApiItem>
 </ApiList>
 
@@ -3229,7 +3228,7 @@ public function __invoke(
     string $data,
     bool $associative = false,
     int $depth = 512,
-    int $options = 79
+    int $options = 77
 );
 ```
 
@@ -4810,6 +4809,9 @@ Returns the object in a JSON format
 <ApiItem href="#supportregistry-unserialize" visibility="public" name="unserialize" returnType="void" params={[{"type":"string","name":"data","default":null}]}>
 Unserializes the object
 </ApiItem>
+<ApiItem href="#supportregistry-cloneempty" visibility="protected" name="cloneEmpty" returnType="static" params={[{"type":"array","name":"data","default":"[]"}]}>
+Builds a new registry with the given data. It clones the object, because
+</ApiItem>
 </ApiList>
 
 ### Methods
@@ -5009,6 +5011,18 @@ final public function unserialize( string $data ): void;
 ```
 
 Unserializes the object
+
+<ApiGroup label="Protected" count="1" />
+
+<h4 id="supportregistry-cloneempty"><code>cloneEmpty()</code></h4>
+
+```php
+final protected function cloneEmpty( array $data = [] ): static;
+```
+
+Builds a new registry with the given data. It clones the object, because
+the constructor accepts only the data and not the other arguments of the
+parent constructor.
 
 
 ## Support\Settings

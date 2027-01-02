@@ -1904,8 +1904,8 @@ Constructor
 <ApiItem href="#imageimagefactory-load" visibility="public" name="load" returnType="AdapterInterface" params={[{"type":"mixed","name":"config","default":null}]}>
 Factory to create an instance from a Config object
 </ApiItem>
-<ApiItem href="#imageimagefactory-newinstance" visibility="public" name="newInstance" returnType="AdapterInterface" params={[{"type":"string","name":"name","default":null},{"type":"string","name":"file","default":null},{"type":"int|null","name":"width","default":"null"},{"type":"int|null","name":"height","default":"null"}]}>
-Creates a new instance
+<ApiItem href="#imageimagefactory-newinstance" visibility="public" name="newInstance" returnType="AdapterInterface" params={[{"type":"string","name":"name","default":null},{"type":"string","name":"file","default":null},{"type":"int|null","name":"width","default":"null"},{"type":"int|null","name":"height","default":"null"},{"type":"int","name":"maxPixels","default":"0"}]}>
+Creates a new instance. Zero for `maxPixels` is the default limit of the
 </ApiItem>
 <ApiItem href="#imageimagefactory-getexceptionclass" visibility="protected" name="getExceptionClass" returnType="string" params={[]}>
 </ApiItem>
@@ -1941,11 +1941,13 @@ public function newInstance(
     string $name,
     string $file,
     int|null $width = null,
-    int|null $height = null
+    int|null $height = null,
+    int $maxPixels = 0
 ): AdapterInterface;
 ```
 
-Creates a new instance
+Creates a new instance. Zero for `maxPixels` is the default limit of the
+adapter.
 
 <ApiGroup label="Protected" count="2" />
 

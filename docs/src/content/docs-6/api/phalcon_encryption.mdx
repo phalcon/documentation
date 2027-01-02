@@ -3126,7 +3126,7 @@ Class Validator
 Validator constructor.
 </ApiItem>
 <ApiItem href="#encryptionsecurityjwtvalidator-get" visibility="public" name="get" returnType="mixed" params={[{"type":"string","name":"claim","default":null}]}>
-Return the value of a claim
+Return the value of a claim. A time claim that is not set is "now".
 </ApiItem>
 <ApiItem href="#encryptionsecurityjwtvalidator-geterrors" visibility="public" name="getErrors" returnType="array" params={[]}>
 Return an array with validation errors (if any)
@@ -3135,7 +3135,7 @@ Return an array with validation errors (if any)
 Set the value of a claim, for comparison with the token values
 </ApiItem>
 <ApiItem href="#encryptionsecurityjwtvalidator-settoken" visibility="public" name="setToken" returnType="static" params={[{"type":"Token","name":"token","default":null}]}>
-Set the token to be validated
+Set the token to be validated. The errors of the last token are removed.
 </ApiItem>
 <ApiItem href="#encryptionsecurityjwtvalidator-validateaudience" visibility="public" name="validateAudience" returnType="static" params={[{"type":"mixed","name":"audience","default":null}]}>
 Validate the audience
@@ -3188,7 +3188,7 @@ Validator constructor.
 public function get( string $claim ): mixed;
 ```
 
-Return the value of a claim
+Return the value of a claim. A time claim that is not set is "now".
 
 <h4 id="encryptionsecurityjwtvalidator-geterrors"><code>getErrors()</code></h4>
 
@@ -3215,7 +3215,7 @@ Set the value of a claim, for comparison with the token values
 public function setToken( Token $token ): static;
 ```
 
-Set the token to be validated
+Set the token to be validated. The errors of the last token are removed.
 
 <h4 id="encryptionsecurityjwtvalidator-validateaudience"><code>validateAudience()</code></h4>
 

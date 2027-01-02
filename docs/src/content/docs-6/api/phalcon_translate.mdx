@@ -340,8 +340,10 @@ Phalcon\Translate\Adapter\Gettext
 
 ```php
 use Phalcon\Translate\Adapter\Gettext;
+use Phalcon\Translate\InterpolatorFactory;
 
 $adapter = new Gettext(
+    new InterpolatorFactory(),
     [
         "locale"        => "de_DE.UTF-8",
         "defaultDomain" => "translations",
@@ -1102,6 +1104,16 @@ Replaces placeholders by the values passed
 <ApiList>
 <ApiItem href="#translateinterpolatorindexedarray-replaceplaceholders" visibility="public" name="replacePlaceholders" returnType="string" params={[{"type":"string","name":"translation","default":null},{"type":"array","name":"placeholders","default":"[]"}]}>
 Replaces placeholders by the values passed
+</ApiItem>
+</ApiList>
+
+### Constants
+
+<ApiList>
+<ApiItem kind="constant" name="LARGE_WIDTH" type="mixed" default="">
+Finds a format specifier with a width of more than three digits, or with
+a width that comes from a value (`*`). It skips each other specifier as
+a whole: argument number, flags, width, precision and type.
 </ApiItem>
 </ApiList>
 
